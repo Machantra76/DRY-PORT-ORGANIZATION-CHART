@@ -24,7 +24,7 @@ pool.on('error', (err) => {
   console.error('Unexpected Neon PG pool error:', err);
 });
 
-app.use(express.json({ limit: '8mb' }));
+app.use(express.json({ limit: '12mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 const SEED_PRODUCTS = [
@@ -77,12 +77,18 @@ async function initDatabase() {
       longitude DOUBLE PRECISION,
       accuracy_m DOUBLE PRECISION,
       google_maps_url TEXT DEFAULT '',
+      customer_photo_url TEXT DEFAULT '',
       items_json JSONB NOT NULL,
       total_usd NUMERIC(10, 2) NOT NULL DEFAULT 0,
       status VARCHAR(30) NOT NULL DEFAULT 'New',
       notes TEXT DEFAULT '',
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+  `);
+
+  await pool.query(`
+    ALTER TABLE shop_orders
+    ADD COLUMN IF NOT EXISTS customer_photo_url TEXT DEFAULT '';
   `);
 
   const countRes = await pool.query('SELECT COUNT(*)::int AS cnt FROM shop_products');
@@ -199,7 +205,24 @@ app.get('/api/orders', async (req, res) => {
       'SELECT * FROM shop_orders ORDER BY created_at DESC, id DESC LIMIT 200'
     );
 
-    let rows = result.rows;
+    const prodRes = await pool.query('SELECT id, image_url FROM shop_products');
+    const prodImageById = new Map(
+      prodRes.rows.map((p) => [Number(p.id), String(p.image_url || '')])
+    );
+
+    let rows = result.rows.map((r) => {
+      const items = Array.isArray(r.items_json)
+        ? r.items_json.map((it) => ({
+            ...it,
+            image_url: it.image_url || prodImageById.get(Number(it.id)) || ''
+          }))
+        : [];
+      return {
+        ...r,
+        items_json: items
+      };
+    });
+
     if (status && status !== 'ALL') {
       rows = rows.filter((r) => String(r.status).toLowerCase() === status.toLowerCase());
     }
@@ -223,6 +246,7 @@ app.post('/api/orders', async (req, res) => {
     const phone = String(req.body.phone || '').trim();
     const addressText = String(req.body.address_text || '').trim();
     const notes = String(req.body.notes || '').trim();
+    const customerPhotoUrl = String(req.body.customer_photo_url || '').trim();
     const items = Array.isArray(req.body.items) ? req.body.items : [];
 
     const lat =
@@ -245,13 +269,20 @@ app.post('/api/orders', async (req, res) => {
       return res.status(400).json({ success: false, error: 'សូមជ្រើសរើសទំនិញយ៉ាងហោចណាស់ ១ មុខ' });
     }
 
+    const prodRes = await pool.query('SELECT id, image_url FROM shop_products');
+    const prodImageById = new Map(
+      prodRes.rows.map((p) => [Number(p.id), String(p.image_url || '')])
+    );
+
     const cleanItems = items.map((it) => {
       const qty = Math.max(1, parseInt(it.qty, 10) || 1);
       const price = Math.max(0, Number(it.price) || 0);
+      const imageUrl = String(it.image_url || '').trim() || prodImageById.get(Number(it.id)) || '';
       return {
         id: it.id,
         name: String(it.name || 'ទំនិញ'),
         category: String(it.category || ''),
+        image_url: imageUrl,
         price,
         qty,
         lineTotal: Number((qty * price).toFixed(2))
@@ -273,8 +304,8 @@ app.post('/api/orders', async (req, res) => {
       `INSERT INTO shop_orders (
         order_code, customer_name, phone, address_text,
         latitude, longitude, accuracy_m, google_maps_url,
-        items_json, total_usd, status, notes
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, 'New', $11)
+        customer_photo_url, items_json, total_usd, status, notes
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, 'New', $12)
       RETURNING *`,
       [
         tempCode,
@@ -285,6 +316,7 @@ app.post('/api/orders', async (req, res) => {
         hasCoords ? lng : null,
         hasCoords && Number.isFinite(accuracyM) ? accuracyM : null,
         googleMapsUrl,
+        customerPhotoUrl,
         JSON.stringify(cleanItems),
         totalUsd,
         notes
