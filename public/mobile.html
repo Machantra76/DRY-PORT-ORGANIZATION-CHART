@@ -16,6 +16,7 @@
       --ink-muted: #64748b;
       --accent: #2563eb;
       --accent-2: #06b6d4;
+      --success: #10b981;
       --border-soft: rgba(15, 23, 42, 0.08);
     }
 
@@ -29,7 +30,7 @@
       background-color: var(--bg-app);
       color: var(--ink-main);
       margin: 0;
-      padding-bottom: 94px;
+      padding-bottom: 98px;
     }
 
     .hidden { display: none !important; }
@@ -39,13 +40,15 @@
       top: 0;
       z-index: 1020;
       background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       padding: 11px 14px;
       color: #ffffff;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
     }
 
     .brand-mark {
@@ -59,6 +62,19 @@
       color: #ffffff;
       font-size: 1rem;
       flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.35);
+    }
+
+    .top-cart-btn {
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
     }
 
     .mobile-hero {
@@ -66,7 +82,20 @@
       border-radius: 22px;
       padding: 18px;
       color: #ffffff;
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+    .mobile-hero::after {
+      content: '';
+      position: absolute;
+      right: -30px;
+      top: -30px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
     }
 
     .search-pill-wrap {
@@ -89,6 +118,10 @@
       font-size: 0.88rem;
       outline: none;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .search-pill-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
 
     .category-strip {
@@ -130,6 +163,10 @@
       flex-direction: column;
       justify-content: space-between;
       height: 100%;
+      transition: transform 0.16s ease;
+    }
+    .p-card:active {
+      transform: scale(0.98);
     }
     .p-img-box {
       position: relative;
@@ -149,6 +186,7 @@
       left: 8px;
       top: 8px;
       background: rgba(15, 23, 42, 0.74);
+      backdrop-filter: blur(6px);
       color: #ffffff;
       font-size: 0.66rem;
       font-weight: 600;
@@ -170,14 +208,122 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      box-shadow: 0 6px 12px rgba(37, 99, 235, 0.25);
     }
 
-    .checkout-panel {
+    /* Modern Slide-Up Cart & Order Drawer */
+    .order-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1050;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .order-drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .order-drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1060;
+      max-height: 92vh;
       background: var(--surface);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      box-shadow: 0 -16px 40px rgba(15, 23, 42, 0.24);
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .order-drawer.open {
+      transform: translateY(0);
+    }
+
+    .drawer-handle-wrap {
+      padding: 10px 0 4px;
+      display: flex;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .drawer-handle {
+      width: 42px;
+      height: 5px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+
+    .drawer-header {
+      padding: 6px 18px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-body {
+      padding: 14px 18px 24px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .cart-item-card {
+      background: #f8fafc;
       border: 1px solid var(--border-soft);
-      border-radius: 22px;
-      padding: 18px;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .cart-item-img {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid #e2e8f0;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 2px 6px;
+    }
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: #eef2ff;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .order-form-card {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 14px;
+      margin-top: 12px;
     }
 
     .mobile-floating-bar {
@@ -188,23 +334,31 @@
       z-index: 1030;
       background: #0f172a;
       color: #ffffff;
-      border-radius: 18px;
-      padding: 11px 16px;
-      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.3);
+      border-radius: 20px;
+      padding: 12px 16px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.34);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
   </style>
 </head>
 <body>
   <header class="mobile-topbar">
-    <span class="brand-mark"><i class="fa-solid fa-store"></i></span>
-    <div class="min-w-0">
-      <div class="fw-bold text-truncate" style="font-size: 0.95rem; line-height: 1.2;">Online Shop</div>
-      <div class="text-white-50 text-truncate" style="font-size: 0.72rem;">បញ្ជាទិញតាមទូរស័ព្ទ • ទាញ Location</div>
+    <div class="d-flex align-items-center gap-2.5 min-w-0">
+      <span class="brand-mark"><i class="fa-solid fa-store"></i></span>
+      <div class="min-w-0">
+        <div class="fw-bold text-truncate" style="font-size: 0.95rem; line-height: 1.2;">Online Shop</div>
+        <div class="text-white-50 text-truncate" style="font-size: 0.72rem;">បញ្ជាទិញតាមទូរស័ព្ទ • GPS Location</div>
+      </div>
     </div>
+
+    <button type="button" class="top-cart-btn" onclick="openOrderDrawer()">
+      <i class="fa-solid fa-cart-shopping text-info me-1"></i>
+      <span id="topCartCount">0</span> • <span id="topCartTotal">$0.00</span>
+    </button>
   </header>
 
   <main class="container py-3 px-3">
@@ -214,7 +368,7 @@
       </span>
       <h5 class="fw-bold mb-1" style="font-size: 1.06rem;">ជ្រើសទំនិញ & ផ្ញើ Location ដឹកជញ្ជូន</h5>
       <p class="mb-0 text-white-50" style="font-size: 0.78rem;">
-        ចុចដាក់កន្ត្រក វាយលេខទូរស័ព្ទ និងចុច «ទាញ Location» ដើម្បីបញ្ជាទិញភ្លាមៗ
+        ចុចដាក់កន្ត្រក រួចបើកផ្ទាំង Order ដើម្បីវាយលេខទូរស័ព្ទ និងទាញ Location ភ្លាមៗ
       </p>
     </div>
 
@@ -226,86 +380,13 @@
 
     <div class="category-strip mb-3" id="categoryTabsBar"></div>
 
-    <div class="row g-2.5 mb-4" id="productsGrid">
+    <div class="row g-2.5" id="productsGrid">
       <div class="col-12 text-center text-muted py-4">កំពុងទាញបញ្ជីទំនិញ...</div>
-    </div>
-
-    <div class="checkout-panel" id="checkoutAnchor">
-      <div class="d-flex justify-content-between align-items-center mb-2.5">
-        <h6 class="fw-bold mb-0" style="font-size: 0.98rem;">
-          <i class="fa-solid fa-cart-shopping text-primary me-1.5"></i> កន្ត្រក & ព័ត៌មាន Order
-        </h6>
-        <span class="badge bg-primary-subtle text-primary rounded-pill" id="cartQtyPill">0 មុខ</span>
-      </div>
-
-      <div class="border rounded-4 p-2.5 bg-light mb-3" style="max-height: 200px; overflow-y: auto;">
-        <div id="cartList" class="small text-muted text-center py-2">មិនទាន់មានទំនិញក្នុងកន្ត្រក</div>
-      </div>
-
-      <div class="d-flex justify-content-between align-items-center mb-3 px-1">
-        <span class="fw-bold small text-secondary">ទឹកប្រាក់សរុប:</span>
-        <span id="cartTotalUsd" class="fs-5 fw-bold text-success">$0.00</span>
-      </div>
-
-      <form id="orderForm" onsubmit="submitOrder(event)">
-        <div class="mb-2.5">
-          <label class="form-label small fw-bold mb-1">ឈ្មោះភ្ញៀវ *</label>
-          <input type="text" id="custName" class="form-control rounded-3" required placeholder="ឧ. សុខ វិចិត្រ" />
-        </div>
-
-        <div class="mb-2.5">
-          <label class="form-label small fw-bold mb-1">លេខទូរស័ព្ទ (Phone) *</label>
-          <input type="tel" id="custPhone" class="form-control rounded-3 fw-bold" required placeholder="012 345 678" />
-        </div>
-
-        <div class="mb-2.5">
-          <div class="d-flex justify-content-between align-items-center mb-1">
-            <label class="form-label small fw-bold mb-0">ទីតាំងដឹកជញ្ជូន (GPS)</label>
-            <button type="button" id="btnGetLocation" class="btn btn-primary btn-sm rounded-pill px-2.5 py-1 fw-bold"
-              style="font-size: 0.75rem;" onclick="fetchCurrentLocation()">
-              <i class="fa-solid fa-location-crosshairs me-1"></i> ទាញ Location
-            </button>
-          </div>
-          <div id="locationBox" class="p-2.5 rounded-3 border bg-light small text-muted">
-            ចុច «ទាញ Location» ដើម្បីផ្ញើទីតាំង GPS ពិតប្រាកដ
-          </div>
-          <input type="hidden" id="latInput" />
-          <input type="hidden" id="lngInput" />
-          <input type="hidden" id="accInput" />
-        </div>
-
-        <div class="mb-2.5">
-          <label class="form-label small fw-bold mb-1">រូបភាពបន្ថែម (បើមាន)</label>
-          <input type="file" id="customerPhotoFile" class="form-control form-control-sm rounded-3" accept="image/*" />
-          <input type="hidden" id="customerPhotoData" />
-          <div id="customerPhotoPreviewWrap" class="mt-2 hidden d-flex align-items-center gap-2">
-            <img id="customerPhotoPreview" src="" alt="Customer Photo"
-              style="width: 46px; height: 46px; object-fit: cover; border-radius: 10px; border: 1px solid #cbd5e1;" />
-            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 rounded-pill" onclick="clearCustomerPhoto()">
-              លុបរូប
-            </button>
-          </div>
-        </div>
-
-        <div class="mb-2.5">
-          <label class="form-label small fw-bold mb-1">អាសយដ្ឋានបន្ថែម</label>
-          <input type="text" id="addressInput" class="form-control rounded-3" placeholder="ផ្ទះលេខ / ផ្លូវ / សង្កាត់..." />
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label small fw-bold mb-1">កំណត់សម្គាល់</label>
-          <input type="text" id="notesInput" class="form-control rounded-3" placeholder="ខលមុនដល់..." />
-        </div>
-
-        <button type="submit" id="btnSubmitOrder" class="btn btn-success w-100 fw-bold py-2.5 rounded-3 shadow-sm">
-          <i class="fa-solid fa-paper-plane me-1.5"></i> ផ្ញើ Order ឥឡូវនេះ
-        </button>
-        <div id="orderFeedback" class="small fw-bold mt-2 text-center"></div>
-      </form>
     </div>
   </main>
 
-  <div class="mobile-floating-bar" onclick="scrollToCheckout()">
+  <!-- FLOATING CART BAR -->
+  <div class="mobile-floating-bar" onclick="openOrderDrawer()">
     <div>
       <div class="small text-white-50" style="font-size: 0.7rem;">
         កន្ត្រក: <strong class="text-info" id="mobileCartItemsText">0 មុខ</strong>
@@ -313,9 +394,108 @@
       <div class="fw-bold fs-6 text-success" id="mobileCartTotalText">$0.00</div>
     </div>
     <button type="button" class="btn btn-primary btn-sm fw-bold rounded-pill px-3 py-2">
-      បំពេញ Order <i class="fa-solid fa-arrow-down ms-1"></i>
+      <i class="fa-solid fa-cart-shopping me-1"></i> កន្ត្រក & Order
     </button>
   </div>
+
+  <!-- SLIDE-UP DRAWER: CART & ORDER INFO -->
+  <div class="order-drawer-backdrop" id="orderDrawerBackdrop" onclick="closeOrderDrawer()"></div>
+  <section class="order-drawer" id="orderDrawer" aria-label="កន្ត្រក & ព័ត៌មាន Order">
+    <div class="drawer-handle-wrap" onclick="closeOrderDrawer()">
+      <div class="drawer-handle"></div>
+    </div>
+
+    <div class="drawer-header">
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1.5">
+          <i class="fa-solid fa-cart-shopping"></i>
+        </span>
+        <div>
+          <h6 class="fw-bold mb-0" style="font-size: 0.98rem;">កន្ត្រក & ព័ត៌មាន Order</h6>
+          <small class="text-muted" id="cartQtyPill">0 មុខក្នុងកន្ត្រក</small>
+        </div>
+      </div>
+      <button type="button" class="btn btn-light btn-sm rounded-circle" style="width: 34px; height: 34px;"
+        onclick="closeOrderDrawer()" aria-label="បិទ">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <div id="cartList">
+        <div class="small text-muted text-center py-3 bg-light rounded-4 border">
+          មិនទាន់មានទំនិញក្នុងកន្ត្រក — ចុច <strong>+</strong> លើទំនិញដើម្បីដាក់កន្ត្រក
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mt-3 mb-1 px-1">
+        <span class="fw-bold small text-secondary">ទឹកប្រាក់សរុប (Total):</span>
+        <span id="cartTotalUsd" class="fs-5 fw-bold text-success">$0.00</span>
+      </div>
+
+      <div class="order-form-card">
+        <div class="fw-bold small text-primary mb-2">
+          <i class="fa-solid fa-user-check me-1"></i> ព័ត៌មានអ្នកបញ្ជាទិញ & ទីតាំងដឹកជញ្ជូន
+        </div>
+
+        <form id="orderForm" onsubmit="submitOrder(event)">
+          <div class="mb-2.5">
+            <label class="form-label small fw-bold mb-1">ឈ្មោះភ្ញៀវ *</label>
+            <input type="text" id="custName" class="form-control rounded-3 bg-white" required placeholder="ឧ. សុខ វិចិត្រ" />
+          </div>
+
+          <div class="mb-2.5">
+            <label class="form-label small fw-bold mb-1">លេខទូរស័ព្ទ (Phone) *</label>
+            <input type="tel" id="custPhone" class="form-control rounded-3 bg-white fw-bold" required placeholder="012 345 678" />
+          </div>
+
+          <div class="mb-2.5">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label small fw-bold mb-0">ទីតាំងដឹកជញ្ជូន (GPS)</label>
+              <button type="button" id="btnGetLocation" class="btn btn-primary btn-sm rounded-pill px-2.5 py-1 fw-bold"
+                style="font-size: 0.74rem;" onclick="fetchCurrentLocation()">
+                <i class="fa-solid fa-location-crosshairs me-1"></i> ទាញ Location
+              </button>
+            </div>
+            <div id="locationBox" class="p-2.5 rounded-3 border bg-white small text-muted">
+              ចុច «ទាញ Location» ដើម្បីផ្ញើទីតាំង GPS ពិតប្រាកដ
+            </div>
+            <input type="hidden" id="latInput" />
+            <input type="hidden" id="lngInput" />
+            <input type="hidden" id="accInput" />
+          </div>
+
+          <div class="mb-2.5">
+            <label class="form-label small fw-bold mb-1">រូបភាពបន្ថែម (បើមាន)</label>
+            <input type="file" id="customerPhotoFile" class="form-control form-control-sm rounded-3 bg-white" accept="image/*" />
+            <input type="hidden" id="customerPhotoData" />
+            <div id="customerPhotoPreviewWrap" class="mt-2 hidden d-flex align-items-center gap-2">
+              <img id="customerPhotoPreview" src="" alt="Customer Photo"
+                style="width: 46px; height: 46px; object-fit: cover; border-radius: 10px; border: 1px solid #cbd5e1;" />
+              <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 rounded-pill" onclick="clearCustomerPhoto()">
+                លុបរូប
+              </button>
+            </div>
+          </div>
+
+          <div class="mb-2.5">
+            <label class="form-label small fw-bold mb-1">អាសយដ្ឋានបន្ថែម</label>
+            <input type="text" id="addressInput" class="form-control rounded-3 bg-white" placeholder="ផ្ទះលេខ / ផ្លូវ / សង្កាត់..." />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold mb-1">កំណត់សម្គាល់</label>
+            <input type="text" id="notesInput" class="form-control rounded-3 bg-white" placeholder="ខលមុនដល់..." />
+          </div>
+
+          <button type="submit" id="btnSubmitOrder" class="btn btn-success w-100 fw-bold py-2.5 rounded-3 shadow-sm">
+            <i class="fa-solid fa-paper-plane me-1.5"></i> ផ្ញើ Order ឥឡូវនេះ
+          </button>
+          <div id="orderFeedback" class="small fw-bold mt-2 text-center"></div>
+        </form>
+      </div>
+    </div>
+  </section>
 
   <script>
     const DEFAULT_CATEGORIES = [
@@ -332,15 +512,22 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    function scrollToCheckout() {
-      const el = document.getElementById('checkoutAnchor');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    function openOrderDrawer() {
+      document.getElementById('orderDrawerBackdrop').classList.add('open');
+      document.getElementById('orderDrawer').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeOrderDrawer() {
+      document.getElementById('orderDrawerBackdrop').classList.remove('open');
+      document.getElementById('orderDrawer').classList.remove('open');
+      document.body.style.overflow = '';
     }
 
     function compressImageFile(file, maxW, quality, cb) {
@@ -493,13 +680,21 @@
       const qtyPill = document.getElementById('cartQtyPill');
       const mobileItemsText = document.getElementById('mobileCartItemsText');
       const mobileTotalText = document.getElementById('mobileCartTotalText');
+      const topCartCount = document.getElementById('topCartCount');
+      const topCartTotal = document.getElementById('topCartTotal');
 
       if (cart.length === 0) {
-        box.innerHTML = '<div class="small text-muted text-center py-2">មិនទាន់មានទំនិញក្នុងកន្ត្រក</div>';
+        box.innerHTML = `
+          <div class="small text-muted text-center py-3 bg-light rounded-4 border">
+            មិនទាន់មានទំនិញក្នុងកន្ត្រក — ចុច <strong>+</strong> លើទំនិញដើម្បីដាក់កន្ត្រក
+          </div>
+        `;
         document.getElementById('cartTotalUsd').textContent = '$0.00';
-        qtyPill.textContent = '0 មុខ';
+        qtyPill.textContent = '0 មុខក្នុងកន្ត្រក';
         mobileItemsText.textContent = '0 មុខ';
         mobileTotalText.textContent = '$0.00';
+        topCartCount.textContent = '0';
+        topCartTotal.textContent = '$0.00';
         return;
       }
 
@@ -510,28 +705,30 @@
         total += line;
         totalQty += item.qty;
         return `
-          <div class="d-flex justify-content-between align-items-center border-bottom py-1.5 small gap-1">
-            <img src="${escapeHtml(item.image_url || FALLBACK_IMG)}" alt="${escapeHtml(item.name)}"
-              style="width: 34px; height: 34px; border-radius: 8px; object-fit: cover; flex-shrink: 0;"
-              onerror="this.src='${FALLBACK_IMG}'" />
-            <div class="text-truncate" style="max-width: 44%;">
-              <strong>${escapeHtml(item.name)}</strong><br/>
-              <span class="text-muted">$${item.price.toFixed(2)} x ${item.qty}</span>
+          <div class="cart-item-card">
+            <div class="d-flex align-items-center gap-2.5 min-w-0">
+              <img src="${escapeHtml(item.image_url || FALLBACK_IMG)}" alt="${escapeHtml(item.name)}"
+                class="cart-item-img" onerror="this.src='${FALLBACK_IMG}'" />
+              <div class="min-w-0">
+                <div class="fw-bold text-truncate small">${escapeHtml(item.name)}</div>
+                <div class="text-muted" style="font-size: 0.75rem;">$${item.price.toFixed(2)} • សរុប <strong class="text-dark">$${line.toFixed(2)}</strong></div>
+              </div>
             </div>
-            <div class="d-flex align-items-center gap-1">
-              <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1.5" onclick="changeQty(${idx}, -1)">-</button>
-              <span class="fw-bold">${item.qty}</span>
-              <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1.5" onclick="changeQty(${idx}, 1)">+</button>
-              <span class="fw-bold ms-1">$${line.toFixed(2)}</span>
+            <div class="qty-stepper flex-shrink-0">
+              <button type="button" class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
+              <span class="fw-bold small px-1">${item.qty}</span>
+              <button type="button" class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
             </div>
           </div>
         `;
       }).join('');
 
       document.getElementById('cartTotalUsd').textContent = `$${total.toFixed(2)}`;
-      qtyPill.textContent = `${totalQty} មុខ`;
+      qtyPill.textContent = `${totalQty} មុខក្នុងកន្ត្រក`;
       mobileItemsText.textContent = `${totalQty} មុខ`;
       mobileTotalText.textContent = `$${total.toFixed(2)}`;
+      topCartCount.textContent = String(totalQty);
+      topCartTotal.textContent = `$${total.toFixed(2)}`;
     }
 
     function fetchCurrentLocation() {
@@ -624,7 +821,7 @@
           document.getElementById('latInput').value = '';
           document.getElementById('lngInput').value = '';
           document.getElementById('accInput').value = '';
-          document.getElementById('locationBox').className = 'p-2.5 rounded-3 border bg-light small text-muted';
+          document.getElementById('locationBox').className = 'p-2.5 rounded-3 border bg-white small text-muted';
           document.getElementById('locationBox').textContent = 'ចុច «ទាញ Location» ដើម្បីផ្ញើទីតាំង GPS ពិតប្រាកដ';
         } else {
           fb.className = 'small fw-bold mt-2 text-center text-danger';
