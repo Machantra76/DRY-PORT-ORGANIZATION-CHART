@@ -227,6 +227,32 @@
       box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
     }
 
+    /* Order Item & Customer Photo Thumbnails */
+    .order-item-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .order-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid #e2e8f0;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .customer-photo-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 11px;
+      object-fit: cover;
+      border: 2px solid #0ea5e9;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     @media (min-width: 992px) {
       body {
         padding-bottom: 24px;
@@ -390,6 +416,19 @@
               </div>
 
               <div class="mb-2.5">
+                <label class="form-label small fw-bold mb-1">រូបភាពភ្ញៀវ / រូបបន្ថែម (បើមាន)</label>
+                <input type="file" id="customerPhotoFile" class="form-control form-control-sm rounded-3" accept="image/*" />
+                <input type="hidden" id="customerPhotoData" />
+                <div id="customerPhotoPreviewWrap" class="mt-2 hidden d-flex align-items-center gap-2">
+                  <img id="customerPhotoPreview" src="" alt="Customer Photo"
+                    style="width: 48px; height: 48px; object-fit: cover; border-radius: 10px; border: 1px solid #cbd5e1;" />
+                  <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 rounded-pill" onclick="clearCustomerPhoto()">
+                    លុបរូប
+                  </button>
+                </div>
+              </div>
+
+              <div class="mb-2.5">
                 <label class="form-label small fw-bold mb-1">អាសយដ្ឋានបន្ថែម</label>
                 <input type="text" id="addressInput" class="form-control rounded-3" placeholder="ផ្ទះលេខ / ផ្លូវ / សង្កាត់..." />
               </div>
@@ -442,7 +481,8 @@
               <tr>
                 <th>កូដ</th>
                 <th>ភ្ញៀវ & ទូរស័ព្ទ</th>
-                <th>ទំនិញ</th>
+                <th>រូបភ្ញៀវ</th>
+                <th>ទំនិញដែលកម្ម៉ង់</th>
                 <th class="text-end">សរុប</th>
                 <th>Location</th>
                 <th>ស្ថានភាព</th>
@@ -450,7 +490,7 @@
               </tr>
             </thead>
             <tbody id="ordersTableBody">
-              <tr><td colspan="7" class="text-center text-muted py-4">កំពុងទាញទិន្នន័យ...</td></tr>
+              <tr><td colspan="8" class="text-center text-muted py-4">កំពុងទាញទិន្នន័យ...</td></tr>
             </tbody>
           </table>
         </div>
@@ -469,6 +509,22 @@
     <button type="button" class="btn btn-primary btn-sm fw-bold rounded-pill px-3 py-2">
       បំពេញ Order <i class="fa-solid fa-arrow-down ms-1"></i>
     </button>
+  </div>
+
+  <!-- MODAL: PHOTO VIEWER -->
+  <div class="modal fade" id="photoPreviewModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow rounded-4 text-center">
+        <div class="modal-header bg-dark text-white">
+          <h6 class="modal-title fw-bold mb-0" id="photoPreviewTitle">រូបភាព Order</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-3 bg-light">
+          <img id="photoPreviewModalImg" src="" alt="Preview"
+            style="max-width: 100%; max-height: 70vh; border-radius: 14px; object-fit: contain;" />
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL: ADD PRODUCT BY CATEGORY -->
@@ -567,20 +623,65 @@
       'ប្រើប្រាស់ប្រចាំថ្ងៃ (Lifestyle)',
       'យានយន្ត & គ្រឿងបន្លាស់ (Vehicles)'
     ];
+    const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
 
     let productsCache = [];
+    let ordersCache = [];
     let selectedCategory = 'ALL';
     let cart = [];
     let addProductModalObj = null;
     let qrOrderModalObj = null;
+    let photoPreviewModalObj = null;
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
     }
+
+    function compressImageFile(file, maxW, quality, cb) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          cb(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openPhotoViewer(encodedUrl, title) {
+      const url = decodeURIComponent(encodedUrl || '');
+      if (!url) return;
+      document.getElementById('photoPreviewTitle').textContent = title || 'រូបភាព Order';
+      document.getElementById('photoPreviewModalImg').src = url;
+      photoPreviewModalObj.show();
+    }
+
+    function clearCustomerPhoto() {
+      document.getElementById('customerPhotoFile').value = '';
+      document.getElementById('customerPhotoData').value = '';
+      document.getElementById('customerPhotoPreview').src = '';
+      document.getElementById('customerPhotoPreviewWrap').classList.add('hidden');
+    }
+
+    document.getElementById('customerPhotoFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      compressImageFile(file, 600, 0.8, (dataUrl) => {
+        document.getElementById('customerPhotoData').value = dataUrl;
+        document.getElementById('customerPhotoPreview').src = dataUrl;
+        document.getElementById('customerPhotoPreviewWrap').classList.remove('hidden');
+      });
+    });
 
     function scrollToCheckout() {
       const el = document.getElementById('checkoutAnchor');
@@ -655,7 +756,7 @@
             <div>
               <div class="p-img-box">
                 <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
-                  onerror="this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80'" />
+                  onerror="this.src='${FALLBACK_IMG}'" />
                 <span class="p-cat-tag">${escapeHtml(p.category || 'General')}</span>
               </div>
               <div class="p-2.5 pb-1">
@@ -677,8 +778,7 @@
       document.getElementById('addProductForm').reset();
       document.getElementById('addProductFeedback').textContent = '';
       document.getElementById('customCategoryWrap').classList.add('hidden');
-      document.getElementById('prodImagePreview').src =
-        'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
+      document.getElementById('prodImagePreview').src = FALLBACK_IMG;
 
       const sel = document.getElementById('prodCategorySelect');
       const cats = getAllCategories();
@@ -708,23 +808,10 @@
     document.getElementById('prodImageFileInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxW = 500;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-          document.getElementById('prodImageUrlInput').value = dataUrl;
-          document.getElementById('prodImagePreview').src = dataUrl;
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
+      compressImageFile(file, 500, 0.82, (dataUrl) => {
+        document.getElementById('prodImageUrlInput').value = dataUrl;
+        document.getElementById('prodImagePreview').src = dataUrl;
+      });
     });
 
     async function saveNewProduct(e) {
@@ -829,6 +916,7 @@
           id: prod.id,
           name: prod.name,
           category: prod.category,
+          image_url: prod.image_url || '',
           price: Number(prod.price),
           qty: 1
         });
@@ -864,8 +952,11 @@
         total += line;
         totalQty += item.qty;
         return `
-          <div class="d-flex justify-content-between align-items-center border-bottom py-1.5 small">
-            <div class="text-truncate" style="max-width: 48%;">
+          <div class="d-flex justify-content-between align-items-center border-bottom py-1.5 small gap-1">
+            <img src="${escapeHtml(item.image_url || FALLBACK_IMG)}" alt="${escapeHtml(item.name)}"
+              style="width: 34px; height: 34px; border-radius: 8px; object-fit: cover; flex-shrink: 0;"
+              onerror="this.src='${FALLBACK_IMG}'" />
+            <div class="text-truncate" style="max-width: 44%;">
               <strong>${escapeHtml(item.name)}</strong><br/>
               <span class="text-muted">$${item.price.toFixed(2)} x ${item.qty}</span>
             </div>
@@ -947,6 +1038,7 @@
         phone: document.getElementById('custPhone').value.trim(),
         address_text: document.getElementById('addressInput').value.trim(),
         notes: document.getElementById('notesInput').value.trim(),
+        customer_photo_url: document.getElementById('customerPhotoData').value.trim(),
         latitude: document.getElementById('latInput').value,
         longitude: document.getElementById('lngInput').value,
         accuracy_m: document.getElementById('accInput').value,
@@ -969,6 +1061,7 @@
           fb.textContent = `✅ ផ្ញើ Order ${data.data.order_code} រួចរាល់!`;
           cart = [];
           renderCart();
+          clearCustomerPhoto();
           document.getElementById('orderForm').reset();
           document.getElementById('latInput').value = '';
           document.getElementById('lngInput').value = '';
@@ -1004,18 +1097,36 @@
       const res = await fetch(`/api/orders?search=${search}&status=${status}`);
       const data = await res.json();
       const rows = data.data || [];
+      ordersCache = rows;
       document.getElementById('orderCountBadge').textContent = rows.length;
 
       const tbody = document.getElementById('ordersTableBody');
       if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">មិនមាន Order ទេ</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">មិនមាន Order ទេ</td></tr>';
         return;
       }
 
       tbody.innerHTML = rows.map((o) => {
         const itemsHtml = (Array.isArray(o.items_json) ? o.items_json : [])
-          .map((i) => `${escapeHtml(i.name)} (${i.qty})`)
-          .join(', ');
+          .map((i) => {
+            const imgSrc = i.image_url || FALLBACK_IMG;
+            const safeImg = encodeURIComponent(imgSrc);
+            const safeTitle = encodeURIComponent(`${i.name} (${o.order_code})`);
+            return `
+              <div class="order-item-row">
+                <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(i.name)}" class="order-thumb"
+                  onclick="openPhotoViewer('${safeImg}', decodeURIComponent('${safeTitle}'))"
+                  onerror="this.src='${FALLBACK_IMG}'" />
+                <span>${escapeHtml(i.name)} <strong>(${i.qty})</strong></span>
+              </div>
+            `;
+          })
+          .join('');
+
+        const custPhotoHtml = o.customer_photo_url
+          ? `<img src="${escapeHtml(o.customer_photo_url)}" alt="${escapeHtml(o.customer_name)}" class="customer-photo-thumb"
+               onclick="openPhotoViewer('${encodeURIComponent(o.customer_photo_url)}', decodeURIComponent('${encodeURIComponent('រូបភ្ញៀវ: ' + o.customer_name + ' - ' + o.order_code)}'))" />`
+          : '<span class="text-muted">-</span>';
 
         const locHtml = o.google_maps_url
           ? `<a href="${escapeHtml(o.google_maps_url)}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm py-0 px-2 fw-bold">
@@ -1042,6 +1153,7 @@
                 <i class="fa-solid fa-phone text-success me-1"></i>${escapeHtml(o.phone)}
               </a>
             </td>
+            <td>${custPhotoHtml}</td>
             <td>${itemsHtml}</td>
             <td class="text-end fw-bold text-success">$${Number(o.total_usd).toFixed(2)}</td>
             <td>${locHtml}</td>
@@ -1064,6 +1176,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       addProductModalObj = new bootstrap.Modal(document.getElementById('addProductModal'));
       qrOrderModalObj = new bootstrap.Modal(document.getElementById('qrOrderModal'));
+      photoPreviewModalObj = new bootstrap.Modal(document.getElementById('photoPreviewModal'));
       renderCategoryTabs();
       renderCart();
       loadProducts();
