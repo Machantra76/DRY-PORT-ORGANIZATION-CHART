@@ -7,39 +7,91 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
+    :root {
+      --bg-soft: #f1f5f9;
+      --ink-main: #0f172a;
+      --brand-grad: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0ea5e9 100%);
+    }
     body {
       font-family: 'Kantumruy Pro', sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
+      background-color: var(--bg-soft);
+      color: var(--ink-main);
     }
     .hidden { display: none !important; }
+
+    .hero-banner {
+      background: var(--brand-grad);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 20px 24px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    .cat-pill {
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 15px;
+      transition: all 0.18s ease;
+    }
+
     .product-card {
       border: 1px solid #e2e8f0;
-      border-radius: 16px;
+      border-radius: 18px;
       background: #ffffff;
       overflow: hidden;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
       height: 100%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
     .product-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.09);
+      border-color: #93c5fd;
+    }
+    .product-img-wrap {
+      position: relative;
+      height: 170px;
+      background: #e2e8f0;
+      overflow: hidden;
     }
     .product-img {
       width: 100%;
-      height: 165px;
+      height: 100%;
       object-fit: cover;
-      background: #e2e8f0;
+      display: block;
     }
+    .cat-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(4px);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
     @media (min-width: 992px) {
       .sticky-checkout {
         position: sticky;
         top: 18px;
       }
+    }
+
+    #qrCanvasBox {
+      display: inline-flex;
+      padding: 14px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
     }
   </style>
 </head>
@@ -49,89 +101,122 @@
       <span class="navbar-brand fw-bold fs-6 mb-0">
         <i class="fa-solid fa-store text-info me-2"></i> Online Shop Order & Location
       </span>
-      <div class="d-flex gap-2">
+      <div class="d-flex flex-wrap gap-2">
         <button type="button" id="tabShopBtn" class="btn btn-primary btn-sm fw-bold" onclick="switchTab('shop')">
           <i class="fa-solid fa-bag-shopping me-1"></i> ទិញទំនិញ (Shop)
         </button>
         <button type="button" id="tabOrdersBtn" class="btn btn-outline-light btn-sm fw-bold" onclick="switchTab('orders')">
           <i class="fa-solid fa-list-check me-1"></i> បញ្ជី Order (<span id="orderCountBadge">0</span>)
         </button>
+        <button type="button" class="btn btn-warning btn-sm fw-bold text-dark" onclick="openAddProductModal()">
+          <i class="fa-solid fa-plus-circle me-1"></i> បញ្ចូលទំនិញ
+        </button>
+        <button type="button" class="btn btn-info btn-sm fw-bold text-dark" onclick="openQrModal()">
+          <i class="fa-solid fa-qrcode me-1"></i> QR ស្កេន Order
+        </button>
       </div>
     </div>
   </nav>
 
   <div class="container py-4">
-    <!-- TAB 1: SHOP & CHECKOUT WITH PHONE + LOCATION -->
-    <div id="shopSection" class="row g-4">
-      <div class="col-12 col-lg-8">
-        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-          <div>
-            <h4 class="fw-bold mb-0">ទំនិញមានលក់ (Products)</h4>
-            <small class="text-muted">ចុច «ដាក់កន្ត្រក» រួចបំពេញលេខទូរស័ព្ទ និងទាញ Location ដើម្បី Order</small>
-          </div>
-          <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
-            <i class="fa-solid fa-database me-1"></i> Neon Cloud DB
+    <!-- TAB 1: SHOP + CATEGORY FILTER + CART + PHONE + GPS LOCATION -->
+    <div id="shopSection">
+      <div class="hero-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <span class="badge bg-info text-dark fw-bold mb-2">
+            <i class="fa-solid fa-bolt me-1"></i> ស្កេន QR ឬ ចុច Link Order ភ្លាមតាមទូរស័ព្ទ
           </span>
+          <h4 class="fw-bold mb-1">ហាងលក់ទំនិញអនឡាញ — ទាញ Location & បញ្ជាទិញរហ័ស</h4>
+          <p class="mb-0 small text-white-50">
+            ជ្រើស Category ដាក់កន្ត្រក បំពេញលេខទូរស័ព្ទ និងចុច «ទាញ Location» រក្សាទុកផ្ទាល់លើ Neon Database
+          </p>
         </div>
-        <div class="row g-3" id="productsGrid"></div>
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-light btn-sm fw-bold text-dark px-3 py-2 rounded-3" onclick="openAddProductModal()">
+            <i class="fa-solid fa-folder-plus me-1 text-primary"></i> បញ្ចូលទំនិញតាម Category
+          </button>
+          <button type="button" class="btn btn-outline-light btn-sm fw-bold px-3 py-2 rounded-3" onclick="openQrModal()">
+            <i class="fa-solid fa-qrcode me-1"></i> បង្ហាញ QR Code
+          </button>
+        </div>
       </div>
 
-      <div class="col-12 col-lg-4">
-        <div class="card border-0 shadow-sm rounded-4 p-3 sticky-checkout bg-white">
-          <h5 class="fw-bold mb-3">
-            <i class="fa-solid fa-cart-shopping text-primary me-2"></i> កន្ត្រក និងព័ត៌មាន Order
-          </h5>
-
-          <div class="border rounded-3 p-2 bg-light mb-3" style="max-height: 210px; overflow-y: auto;">
-            <div id="cartList" class="small text-muted text-center py-2">មិនទាន់មានទំនិញក្នុងកន្ត្រក</div>
+      <div class="row g-4">
+        <div class="col-12 col-lg-8">
+          <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+            <h5 class="fw-bold mb-0">
+              <i class="fa-solid fa-boxes-stacked text-primary me-2"></i> ទំនិញមានលក់ (Products)
+            </h5>
+            <input type="text" id="productSearchInput" class="form-control form-control-sm" style="max-width: 240px;"
+              placeholder="ស្វែងរកឈ្មោះទំនិញ..." oninput="renderProducts()" />
           </div>
 
-          <div class="d-flex justify-content-between align-items-center mb-3 px-1">
-            <span class="fw-bold">ទឹកប្រាក់សរុប (Total):</span>
-            <span id="cartTotalUsd" class="fs-5 fw-bold text-success">$0.00</span>
+          <!-- Category Filter Bar -->
+          <div class="d-flex flex-wrap gap-2 mb-3" id="categoryTabsBar"></div>
+
+          <!-- Products Grid -->
+          <div class="row g-3" id="productsGrid">
+            <div class="col-12 text-center text-muted py-4">កំពុងទាញបញ្ជីទំនិញ...</div>
           </div>
+        </div>
 
-          <form id="orderForm" onsubmit="submitOrder(event)">
-            <div class="mb-2">
-              <label class="form-label small fw-bold mb-1">ឈ្មោះភ្ញៀវ *</label>
-              <input type="text" id="custName" class="form-control form-control-sm" required placeholder="ឧ. សុខ វិចិត្រ" />
+        <div class="col-12 col-lg-4">
+          <div class="card border-0 shadow-sm rounded-4 p-3 sticky-checkout bg-white">
+            <h5 class="fw-bold mb-3">
+              <i class="fa-solid fa-cart-shopping text-primary me-2"></i> កន្ត្រក និងព័ត៌មាន Order
+            </h5>
+
+            <div class="border rounded-3 p-2 bg-light mb-3" style="max-height: 205px; overflow-y: auto;">
+              <div id="cartList" class="small text-muted text-center py-2">មិនទាន់មានទំនិញក្នុងកន្ត្រក</div>
             </div>
 
-            <div class="mb-2">
-              <label class="form-label small fw-bold mb-1">លេខទូរស័ព្ទ (Phone) *</label>
-              <input type="tel" id="custPhone" class="form-control form-control-sm fw-bold" required placeholder="012 345 678" />
+            <div class="d-flex justify-content-between align-items-center mb-3 px-1">
+              <span class="fw-bold">ទឹកប្រាក់សរុប (Total):</span>
+              <span id="cartTotalUsd" class="fs-5 fw-bold text-success">$0.00</span>
             </div>
 
-            <div class="mb-2">
-              <div class="d-flex justify-content-between align-items-center mb-1">
-                <label class="form-label small fw-bold mb-0">ទីតាំងដឹកជញ្ជូន (GPS Location)</label>
-                <button type="button" id="btnGetLocation" class="btn btn-outline-primary btn-sm py-0 px-2 fw-bold" onclick="fetchCurrentLocation()">
-                  <i class="fa-solid fa-location-crosshairs me-1"></i> ទាញ Location
-                </button>
+            <form id="orderForm" onsubmit="submitOrder(event)">
+              <div class="mb-2">
+                <label class="form-label small fw-bold mb-1">ឈ្មោះភ្ញៀវ *</label>
+                <input type="text" id="custName" class="form-control form-control-sm" required placeholder="ឧ. សុខ វិចិត្រ" />
               </div>
-              <div id="locationBox" class="p-2 rounded-3 border bg-light small text-muted">
-                មិនទាន់ទាញ GPS Location ទេ (ចុច «ទាញ Location» ដើម្បីផ្ញើទីតាំងពិតប្រាកដ)
+
+              <div class="mb-2">
+                <label class="form-label small fw-bold mb-1">លេខទូរស័ព្ទ (Phone) *</label>
+                <input type="tel" id="custPhone" class="form-control form-control-sm fw-bold" required placeholder="012 345 678" />
               </div>
-              <input type="hidden" id="latInput" />
-              <input type="hidden" id="lngInput" />
-              <input type="hidden" id="accInput" />
-            </div>
 
-            <div class="mb-2">
-              <label class="form-label small fw-bold mb-1">អាសយដ្ឋានបន្ថែម / ផ្ទះលេខ / ផ្លូវ</label>
-              <input type="text" id="addressInput" class="form-control form-control-sm" placeholder="ឧ. ផ្ទះលេខ 12, ផ្លូវ 271, ភ្នំពេញ" />
-            </div>
+              <div class="mb-2">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="form-label small fw-bold mb-0">ទីតាំងដឹកជញ្ជូន (GPS Location)</label>
+                  <button type="button" id="btnGetLocation" class="btn btn-outline-primary btn-sm py-0 px-2 fw-bold" onclick="fetchCurrentLocation()">
+                    <i class="fa-solid fa-location-crosshairs me-1"></i> ទាញ Location
+                  </button>
+                </div>
+                <div id="locationBox" class="p-2 rounded-3 border bg-light small text-muted">
+                  មិនទាន់ទាញ GPS Location ទេ (ចុច «ទាញ Location» ដើម្បីផ្ញើទីតាំងពិតប្រាកដ)
+                </div>
+                <input type="hidden" id="latInput" />
+                <input type="hidden" id="lngInput" />
+                <input type="hidden" id="accInput" />
+              </div>
 
-            <div class="mb-3">
-              <label class="form-label small fw-bold mb-1">កំណត់សម្គាល់</label>
-              <input type="text" id="notesInput" class="form-control form-control-sm" placeholder="ឧ. ទូរស័ព្ទមុនពេលមកដល់..." />
-            </div>
+              <div class="mb-2">
+                <label class="form-label small fw-bold mb-1">អាសយដ្ឋានបន្ថែម / ផ្ទះលេខ / ផ្លូវ</label>
+                <input type="text" id="addressInput" class="form-control form-control-sm" placeholder="ឧ. ផ្ទះលេខ 12, ផ្លូវ 271, ភ្នំពេញ" />
+              </div>
 
-            <button type="submit" id="btnSubmitOrder" class="btn btn-success w-100 fw-bold py-2 rounded-3">
-              <i class="fa-solid fa-paper-plane me-1"></i> ផ្ញើ Order ឥឡូវនេះ
-            </button>
-            <div id="orderFeedback" class="small fw-bold mt-2 text-center"></div>
-          </form>
+              <div class="mb-3">
+                <label class="form-label small fw-bold mb-1">កំណត់សម្គាល់</label>
+                <input type="text" id="notesInput" class="form-control form-control-sm" placeholder="ឧ. ទូរស័ព្ទមុនពេលមកដល់..." />
+              </div>
+
+              <button type="submit" id="btnSubmitOrder" class="btn btn-success w-100 fw-bold py-2 rounded-3">
+                <i class="fa-solid fa-paper-plane me-1"></i> ផ្ញើ Order ឥឡូវនេះ
+              </button>
+              <div id="orderFeedback" class="small fw-bold mt-2 text-center"></div>
+            </form>
+          </div>
         </div>
       </div>
     </div>
@@ -185,35 +270,108 @@
     </div>
   </div>
 
+  <!-- MODAL: ADD NEW PRODUCT BY CATEGORY -->
+  <div class="modal fade" id="addProductModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow rounded-4">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title fw-bold">
+            <i class="fa-solid fa-plus-circle me-1"></i> បញ្ចូលទំនិញថ្មីតាម Category
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="addProductForm" class="modal-body" onsubmit="saveNewProduct(event)">
+          <div class="mb-2">
+            <label class="form-label small fw-bold">ឈ្មោះទំនិញ *</label>
+            <input type="text" id="prodNameInput" class="form-control form-control-sm" required placeholder="ឧ. កាសឥតខ្សែ / អាវយឺត / មួកសុវត្ថិភាព" />
+          </div>
+
+          <div class="row g-2 mb-2">
+            <div class="col-7">
+              <label class="form-label small fw-bold">ជ្រើស Category *</label>
+              <select id="prodCategorySelect" class="form-select form-select-sm" onchange="toggleCustomCategoryInput()"></select>
+            </div>
+            <div class="col-5">
+              <label class="form-label small fw-bold">តម្លៃ ($ USD) *</label>
+              <input type="number" id="prodPriceInput" step="0.01" min="0" class="form-control form-control-sm fw-bold text-success" required placeholder="15.00" />
+            </div>
+          </div>
+
+          <div class="mb-2 hidden" id="customCategoryWrap">
+            <label class="form-label small fw-bold text-primary">ឈ្មោះ Category ថ្មី *</label>
+            <input type="text" id="prodCustomCategoryInput" class="form-control form-control-sm" placeholder="ឧ. គ្រឿងសម្អាង / ឧបករណ៍ផ្ទះបាយ" />
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label small fw-bold">Link រូបភាព (URL) ឬ Upload រូបភាព</label>
+            <input type="text" id="prodImageUrlInput" class="form-control form-control-sm mb-2" placeholder="https://..." oninput="updateProdPreview()" />
+            <input type="file" id="prodImageFileInput" class="form-control form-control-sm" accept="image/*" />
+          </div>
+
+          <div class="text-center border rounded-3 p-2 bg-light mb-3">
+            <img id="prodImagePreview" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80"
+              alt="Preview" style="max-height: 115px; border-radius: 10px; object-fit: cover;" />
+          </div>
+
+          <div id="addProductFeedback" class="small fw-bold mb-2 text-center"></div>
+          <div class="d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-secondary btn-sm fw-bold" data-bs-dismiss="modal">បោះបង់</button>
+            <button type="submit" id="btnSaveProduct" class="btn btn-primary btn-sm fw-bold px-3">
+              <i class="fa-solid fa-check me-1"></i> រក្សាទុកទំនិញ
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: QR CODE FOR CUSTOMERS TO SCAN & ORDER ON MOBILE -->
+  <div class="modal fade" id="qrOrderModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow rounded-4 text-center">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title fw-bold">
+            <i class="fa-solid fa-qrcode text-info me-1"></i> ស្កេន QR Code ដើម្បី Order តាមទូរស័ព្ទ
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p class="text-muted small mb-3">
+            ឱ្យភ្ញៀវបើក Camera ឬ Telegram / QR Scanner ស្កេនរូបខាងក្រោម ដើម្បីបើកហាងលើទូរស័ព្ទភ្លាមៗ
+          </p>
+          <div id="qrCanvasBox" class="mb-3"></div>
+          <div class="input-group input-group-sm mb-3">
+            <input type="text" id="shopShareLinkInput" class="form-control fw-bold text-primary bg-light" readonly />
+            <button type="button" class="btn btn-outline-primary fw-bold" onclick="copyShopLink()">
+              <i class="fa-solid fa-copy me-1"></i> ចម្លង Link
+            </button>
+          </div>
+          <div id="copyLinkMsg" class="small text-success fw-bold mb-2"></div>
+          <div class="d-flex justify-content-center gap-2">
+            <button type="button" class="btn btn-success btn-sm fw-bold px-3" onclick="downloadQrPng()">
+              <i class="fa-solid fa-download me-1"></i> ទាញយក QR រូបភាព
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm fw-bold px-3" data-bs-dismiss="modal">បិទ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    const PRODUCTS = [
-      {
-        id: 1,
-        name: 'កាសស្តាប់ត្រចៀក Bluetooth',
-        price: 18.00,
-        image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80'
-      },
-      {
-        id: 2,
-        name: 'នាឡិកាដៃ Smart Watch',
-        price: 32.00,
-        image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80'
-      },
-      {
-        id: 3,
-        name: 'កាបូបស្ពាយ Travel Bag',
-        price: 24.50,
-        image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&q=80'
-      },
-      {
-        id: 4,
-        name: 'កែវទឹករក្សាកម្ដៅ Tumbler',
-        price: 12.00,
-        image: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=400&q=80'
-      }
+    const DEFAULT_CATEGORIES = [
+      'អេឡិចត្រូនិក (Electronics)',
+      'សម្លៀកបំពាក់ & កាបូប (Fashion & Bags)',
+      'ប្រើប្រាស់ប្រចាំថ្ងៃ (Lifestyle)',
+      'យានយន្ត & គ្រឿងបន្លាស់ (Vehicles)'
     ];
 
+    let productsCache = [];
+    let selectedCategory = 'ALL';
     let cart = [];
+    let addProductModalObj = null;
+    let qrOrderModalObj = null;
 
     function escapeHtml(str) {
       return String(str || '')
@@ -223,18 +381,84 @@
         .replace(/"/g, '"');
     }
 
+    function getAllCategories() {
+      const set = new Set(DEFAULT_CATEGORIES);
+      productsCache.forEach((p) => {
+        if (p.category && String(p.category).trim()) {
+          set.add(String(p.category).trim());
+        }
+      });
+      return Array.from(set);
+    }
+
+    function renderCategoryTabs() {
+      const bar = document.getElementById('categoryTabsBar');
+      const cats = ['ALL', ...getAllCategories()];
+      bar.innerHTML = cats.map((cat) => {
+        const active = selectedCategory === cat;
+        const label = cat === 'ALL' ? 'ទាំងអស់ (All)' : cat;
+        const safeCat = encodeURIComponent(cat);
+        return `
+          <button type="button"
+            class="btn cat-pill ${active ? 'btn-primary shadow-sm' : 'btn-outline-secondary bg-white'}"
+            onclick="selectCategory('${safeCat}')">
+            ${escapeHtml(label)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(encodedCat) {
+      selectedCategory = decodeURIComponent(encodedCat);
+      renderCategoryTabs();
+      renderProducts();
+    }
+
+    async function loadProducts() {
+      try {
+        const res = await fetch('/api/products');
+        const data = await res.json();
+        productsCache = Array.isArray(data.data) ? data.data : [];
+        renderCategoryTabs();
+        renderProducts();
+      } catch {
+        document.getElementById('productsGrid').innerHTML =
+          '<div class="col-12 text-center text-danger py-4">មិនអាចទាញបញ្ជីទំនិញពី Server បានទេ</div>';
+      }
+    }
+
     function renderProducts() {
       const grid = document.getElementById('productsGrid');
-      grid.innerHTML = PRODUCTS.map((p) => `
+      const q = (document.getElementById('productSearchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = productsCache.filter((p) => {
+        const matchCat = selectedCategory === 'ALL' || String(p.category) === selectedCategory;
+        const matchQ =
+          !q ||
+          String(p.name).toLowerCase().includes(q) ||
+          String(p.category).toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="col-12 text-center text-muted py-4">មិនមានទំនិញក្នុង Category នេះទេ</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map((p) => `
         <div class="col-12 col-sm-6">
           <div class="product-card shadow-sm">
-            <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="product-img" />
+            <div class="product-img-wrap">
+              <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" class="product-img"
+                onerror="this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80'" />
+              <span class="cat-badge">${escapeHtml(p.category || 'General')}</span>
+            </div>
             <div class="p-3 d-flex justify-content-between align-items-center gap-2">
-              <div>
-                <div class="fw-bold">${escapeHtml(p.name)}</div>
-                <div class="text-success fw-bold">$${Number(p.price).toFixed(2)}</div>
+              <div class="min-w-0">
+                <div class="fw-bold text-truncate" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
+                <div class="text-success fw-bold fs-6">$${Number(p.price).toFixed(2)}</div>
               </div>
-              <button type="button" class="btn btn-primary btn-sm fw-bold px-3" onclick="addToCart(${p.id})">
+              <button type="button" class="btn btn-primary btn-sm fw-bold px-3 flex-shrink-0" onclick="addToCart(${p.id})">
                 <i class="fa-solid fa-plus me-1"></i> ដាក់កន្ត្រក
               </button>
             </div>
@@ -243,14 +467,165 @@
       `).join('');
     }
 
+    function openAddProductModal() {
+      document.getElementById('addProductForm').reset();
+      document.getElementById('addProductFeedback').textContent = '';
+      document.getElementById('customCategoryWrap').classList.add('hidden');
+      document.getElementById('prodImagePreview').src =
+        'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
+
+      const sel = document.getElementById('prodCategorySelect');
+      const cats = getAllCategories();
+      const defaultSelected = selectedCategory !== 'ALL' ? selectedCategory : cats[0];
+      sel.innerHTML =
+        cats.map((c) => `<option value="${escapeHtml(c)}" ${c === defaultSelected ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('') +
+        '<option value="__NEW__">+ បង្កើត Category ថ្មី...</option>';
+
+      addProductModalObj.show();
+    }
+
+    function toggleCustomCategoryInput() {
+      const isNew = document.getElementById('prodCategorySelect').value === '__NEW__';
+      document.getElementById('customCategoryWrap').classList.toggle('hidden', !isNew);
+      if (isNew) {
+        document.getElementById('prodCustomCategoryInput').focus();
+      }
+    }
+
+    function updateProdPreview() {
+      const url = document.getElementById('prodImageUrlInput').value.trim();
+      if (url) {
+        document.getElementById('prodImagePreview').src = url;
+      }
+    }
+
+    document.getElementById('prodImageFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 500;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          document.getElementById('prodImageUrlInput').value = dataUrl;
+          document.getElementById('prodImagePreview').src = dataUrl;
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    async function saveNewProduct(e) {
+      e.preventDefault();
+      const fb = document.getElementById('addProductFeedback');
+      fb.textContent = '';
+
+      const name = document.getElementById('prodNameInput').value.trim();
+      let category = document.getElementById('prodCategorySelect').value;
+      if (category === '__NEW__') {
+        category = document.getElementById('prodCustomCategoryInput').value.trim();
+      }
+      const price = parseFloat(document.getElementById('prodPriceInput').value);
+      const imageUrl = document.getElementById('prodImageUrlInput').value.trim();
+
+      if (!name || !category || !Number.isFinite(price)) {
+        fb.className = 'small fw-bold mb-2 text-center text-danger';
+        fb.textContent = 'សូមបំពេញឈ្មោះ Category និងតម្លៃឱ្យបានត្រឹមត្រូវ!';
+        return;
+      }
+
+      const btn = document.getElementById('btnSaveProduct');
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, category, price, image_url: imageUrl })
+        });
+        const data = await res.json();
+        if (data.success) {
+          selectedCategory = category;
+          await loadProducts();
+          addProductModalObj.hide();
+        } else {
+          fb.className = 'small fw-bold mb-2 text-center text-danger';
+          fb.textContent = data.error || 'មិនអាចរក្សាទុកទំនិញបានទេ';
+        }
+      } catch {
+        fb.className = 'small fw-bold mb-2 text-center text-danger';
+        fb.textContent = 'មិនអាចតភ្ជាប់ទៅ Server បានទេ';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function openQrModal() {
+      const shareUrl = window.location.origin + '/';
+      document.getElementById('shopShareLinkInput').value = shareUrl;
+      document.getElementById('copyLinkMsg').textContent = '';
+
+      const box = document.getElementById('qrCanvasBox');
+      box.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(box, {
+          text: shareUrl,
+          width: 200,
+          height: 200,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      }
+      qrOrderModalObj.show();
+    }
+
+    async function copyShopLink() {
+      const val = document.getElementById('shopShareLinkInput').value;
+      const msg = document.getElementById('copyLinkMsg');
+      try {
+        await navigator.clipboard.writeText(val);
+        msg.textContent = '✅ បានចម្លង Link រួចរាល់!';
+      } catch {
+        const inp = document.getElementById('shopShareLinkInput');
+        inp.select();
+        document.execCommand('copy');
+        msg.textContent = '✅ បានចម្លង Link រួចរាល់!';
+      }
+    }
+
+    function downloadQrPng() {
+      const box = document.getElementById('qrCanvasBox');
+      const canvas = box.querySelector('canvas');
+      const img = box.querySelector('img');
+      const href = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+      if (!href) return;
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = 'shop-order-qr.png';
+      a.click();
+    }
+
     function addToCart(productId) {
-      const prod = PRODUCTS.find((x) => x.id === productId);
+      const prod = productsCache.find((x) => Number(x.id) === Number(productId));
       if (!prod) return;
-      const found = cart.find((c) => c.id === prod.id);
+      const found = cart.find((c) => Number(c.id) === Number(prod.id));
       if (found) {
         found.qty += 1;
       } else {
-        cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+        cart.push({
+          id: prod.id,
+          name: prod.name,
+          category: prod.category,
+          price: Number(prod.price),
+          qty: 1
+        });
       }
       renderCart();
     }
@@ -467,9 +842,14 @@
       loadOrders();
     }
 
-    renderProducts();
-    renderCart();
-    loadOrders();
+    document.addEventListener('DOMContentLoaded', () => {
+      addProductModalObj = new bootstrap.Modal(document.getElementById('addProductModal'));
+      qrOrderModalObj = new bootstrap.Modal(document.getElementById('qrOrderModal'));
+      renderCategoryTabs();
+      renderCart();
+      loadProducts();
+      loadOrders();
+    });
   </script>
 </body>
 </html>
