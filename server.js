@@ -24,10 +24,48 @@ pool.on('error', (err) => {
   console.error('Unexpected Neon PG pool error:', err);
 });
 
-app.use(express.json({ limit: '5mb' }));
+app.use(express.json({ limit: '8mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+const SEED_PRODUCTS = [
+  {
+    name: 'កាសស្តាប់ត្រចៀក Bluetooth',
+    category: 'អេឡិចត្រូនិក (Electronics)',
+    price: 18.00,
+    image_url: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80'
+  },
+  {
+    name: 'នាឡិកាដៃ Smart Watch',
+    category: 'អេឡិចត្រូនិក (Electronics)',
+    price: 32.00,
+    image_url: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&q=80'
+  },
+  {
+    name: 'កាបូបស្ពាយ Travel Bag',
+    category: 'សម្លៀកបំពាក់ & កាបូប (Fashion & Bags)',
+    price: 24.50,
+    image_url: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500&q=80'
+  },
+  {
+    name: 'កែវទឹករក្សាកម្ដៅ Tumbler',
+    category: 'ប្រើប្រាស់ប្រចាំថ្ងៃ (Lifestyle)',
+    price: 12.00,
+    image_url: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=500&q=80'
+  }
+];
+
 async function initDatabase() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS shop_products (
+      id SERIAL PRIMARY KEY,
+      name VARCHAR(160) NOT NULL,
+      category VARCHAR(120) NOT NULL DEFAULT 'ប្រើប្រាស់ប្រចាំថ្ងៃ (Lifestyle)',
+      price NUMERIC(10, 2) NOT NULL DEFAULT 0,
+      image_url TEXT DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+
   await pool.query(`
     CREATE TABLE IF NOT EXISTS shop_orders (
       id SERIAL PRIMARY KEY,
@@ -46,7 +84,18 @@ async function initDatabase() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `);
-  console.log('✅ Connected to Neon PostgreSQL & ensured shop_orders table exists.');
+
+  const countRes = await pool.query('SELECT COUNT(*)::int AS cnt FROM shop_products');
+  if (countRes.rows[0].cnt === 0) {
+    for (const p of SEED_PRODUCTS) {
+      await pool.query(
+        'INSERT INTO shop_products (name, category, price, image_url) VALUES ($1, $2, $3, $4)',
+        [p.name, p.category, p.price, p.image_url]
+      );
+    }
+  }
+
+  console.log('✅ Connected to Neon PostgreSQL & ensured tables exist.');
 }
 
 function formatOrderCode(id) {
@@ -62,6 +111,85 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
+// --- PRODUCTS API ---
+app.get('/api/products', async (req, res) => {
+  try {
+    const category = String(req.query.category || 'ALL').trim();
+    const search = String(req.query.search || '').trim().toLowerCase();
+
+    const result = await pool.query(
+      'SELECT * FROM shop_products ORDER BY id DESC'
+    );
+
+    let rows = result.rows.map((r) => ({
+      ...r,
+      price: Number(r.price)
+    }));
+
+    if (category && category !== 'ALL') {
+      rows = rows.filter((r) => String(r.category) === category);
+    }
+    if (search) {
+      rows = rows.filter(
+        (r) =>
+          String(r.name).toLowerCase().includes(search) ||
+          String(r.category).toLowerCase().includes(search)
+      );
+    }
+
+    res.json({ success: true, data: rows });
+  } catch (err) {
+    console.error('GET /api/products error:', err);
+    res.status(500).json({ success: false, error: 'មិនអាចទាញបញ្ជីទំនិញបានទេ' });
+  }
+});
+
+app.post('/api/products', async (req, res) => {
+  try {
+    const name = String(req.body.name || '').trim();
+    const category = String(req.body.category || '').trim() || 'ប្រើប្រាស់ប្រចាំថ្ងៃ (Lifestyle)';
+    const price = Number(req.body.price);
+    const imageUrl =
+      String(req.body.image_url || '').trim() ||
+      'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&q=80';
+
+    if (!name) {
+      return res.status(400).json({ success: false, error: 'សូមបញ្ចូលឈ្មោះទំនិញ' });
+    }
+    if (!Number.isFinite(price) || price < 0) {
+      return res.status(400).json({ success: false, error: 'តម្លៃទំនិញមិនត្រឹមត្រូវ' });
+    }
+
+    const inserted = await pool.query(
+      `INSERT INTO shop_products (name, category, price, image_url)
+       VALUES ($1, $2, $3, $4)
+       RETURNING *`,
+      [name, category, Number(price.toFixed(2)), imageUrl]
+    );
+
+    const row = { ...inserted.rows[0], price: Number(inserted.rows[0].price) };
+    res.status(201).json({ success: true, data: row });
+  } catch (err) {
+    console.error('POST /api/products error:', err);
+    res.status(500).json({ success: false, error: 'មិនអាចបញ្ចូលទំនិញទៅ Neon បានទេ' });
+  }
+});
+
+app.delete('/api/products/:id', async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ success: false, error: 'ID មិនត្រឹមត្រូវ' });
+    }
+    await pool.query('DELETE FROM shop_products WHERE id = $1', [id]);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('DELETE /api/products/:id error:', err);
+    res.status(500).json({ success: false, error: 'មិនអាចលុបទំនិញបានទេ' });
+  }
+});
+
+// --- ORDERS API ---
 app.get('/api/orders', async (req, res) => {
   try {
     const search = String(req.query.search || '').trim().toLowerCase();
@@ -123,6 +251,7 @@ app.post('/api/orders', async (req, res) => {
       return {
         id: it.id,
         name: String(it.name || 'ទំនិញ'),
+        category: String(it.category || ''),
         price,
         qty,
         lineTotal: Number((qty * price).toFixed(2))
@@ -203,7 +332,7 @@ app.patch('/api/orders/:id/status', async (req, res) => {
 initDatabase()
   .then(() => {
     app.listen(PORT, () => {
-      console.log(`🚀 Online Shop running on http://localhost:${PORT}`);
+      console.log(`🚀 Online Shop running on port ${PORT}`);
     });
   })
   .catch((err) => {
