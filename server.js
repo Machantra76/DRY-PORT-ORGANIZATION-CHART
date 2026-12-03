@@ -189,7 +189,6 @@ app.post('/api/products', async (req, res) => {
   }
 });
 
-// Remove or update product image only
 app.patch('/api/products/:id/image', async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
@@ -392,6 +391,23 @@ app.patch('/api/orders/:id/status', async (req, res) => {
   } catch (err) {
     console.error('PATCH /api/orders/:id/status error:', err);
     res.status(500).json({ success: false, error: 'មិនអាចកែស្ថានភាពបានទេ' });
+  }
+});
+
+app.delete('/api/orders/:id', async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ success: false, error: 'ID មិនត្រឹមត្រូវ' });
+    }
+    const deleted = await pool.query('DELETE FROM shop_orders WHERE id = $1 RETURNING id', [id]);
+    if (deleted.rowCount === 0) {
+      return res.status(404).json({ success: false, error: 'រកមិនឃើញ Order' });
+    }
+    res.json({ success: true });
+  } catch (err) {
+    console.error('DELETE /api/orders/:id error:', err);
+    res.status(500).json({ success: false, error: 'មិនអាចលុប Order បានទេ' });
   }
 });
 
