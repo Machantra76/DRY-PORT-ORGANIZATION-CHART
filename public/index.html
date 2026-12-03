@@ -180,6 +180,32 @@
       border-radius: 18px;
     }
 
+    /* 80mm Thermal Receipt Styling */
+    .invoice-80mm {
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
+      color: #0f172a;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .inv-dashed {
+      border-top: 1px dashed #334155;
+      margin: 8px 0;
+    }
+    .inv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    @page {
+      size: 80mm auto;
+      margin: 3mm;
+    }
+
     @media print {
       body * {
         visibility: hidden !important;
@@ -192,9 +218,19 @@
         position: fixed;
         left: 0;
         top: 0;
-        width: 100%;
-        padding: 16px;
+        width: 74mm;
+        max-width: 74mm;
+        padding: 0 !important;
+        margin: 0 !important;
         background: #ffffff !important;
+      }
+      .invoice-80mm {
+        width: 74mm !important;
+        max-width: 74mm !important;
+        font-size: 11px !important;
+      }
+      .inv-no-print-img {
+        display: none !important;
       }
       .no-print {
         display: none !important;
@@ -400,23 +436,46 @@
     </div>
   </main>
 
-  <!-- MODAL: ORDER INVOICE -->
+  <!-- MODAL: 80mm ORDER INVOICE (NO LOCATION, WITH DISCOUNT, EXCHANGE RATE & KHR) -->
   <div class="modal fade" id="invoiceModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow rounded-4">
         <div class="modal-header bg-dark text-white no-print">
           <h6 class="modal-title fw-bold mb-0">
-            <i class="fa-solid fa-file-invoice-dollar text-info me-1.5"></i> វិក្កយបត្រ Order (Invoice)
+            <i class="fa-solid fa-receipt text-info me-1.5"></i> វិក្កយបត្រ 80mm (Invoice)
           </h6>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
-        <div class="modal-body p-4" id="invoicePrintableArea">
+
+        <div class="p-3 bg-light border-bottom no-print">
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label small fw-bold mb-1">Exchange Rate (៛ / $1)</label>
+              <input type="number" id="invExchangeRateInput" class="form-control form-control-sm fw-bold"
+                value="4100" min="1" step="1" oninput="renderInvoiceDetails()" />
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-bold mb-1">Discount</label>
+              <div class="input-group input-group-sm">
+                <input type="number" id="invDiscountValInput" class="form-control fw-bold text-danger"
+                  value="0" min="0" step="0.01" oninput="renderInvoiceDetails()" />
+                <select id="invDiscountTypeSelect" class="form-select" style="max-width: 72px;" onchange="renderInvoiceDetails()">
+                  <option value="USD">$</option>
+                  <option value="PCT">%</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-body p-3" id="invoicePrintableArea">
           <div id="invoiceContent"></div>
         </div>
-        <div class="modal-footer bg-light no-print">
+
+        <div class="modal-footer bg-light no-print d-flex justify-content-between">
           <button type="button" class="btn btn-secondary btn-sm fw-bold rounded-3" data-bs-dismiss="modal">បិទ</button>
-          <button type="button" class="btn btn-primary btn-sm fw-bold rounded-3 px-3" onclick="window.print()">
-            <i class="fa-solid fa-print me-1"></i> បោះពុម្ព Invoice
+          <button type="button" class="btn btn-success btn-sm fw-bold rounded-3 px-4" onclick="window.print()">
+            <i class="fa-solid fa-print me-1"></i> Print ក្រដាស 80mm
           </button>
         </div>
       </div>
@@ -537,6 +596,7 @@
 
     let productsCache = [];
     let ordersCache = [];
+    let activeInvoiceOrder = null;
     let selectedCategory = 'ALL';
     let cart = [];
     let addProductModalObj = null;
@@ -550,6 +610,11 @@
         .replace(/</g, '<')
         .replace(/>/g, '>')
         .replace(/"/g, '"');
+    }
+
+    function formatKhr(val) {
+      const rounded = Math.round(Number(val || 0) / 100) * 100;
+      return rounded.toLocaleString('en-US') + ' ៛';
     }
 
     function compressImageFile(file, maxW, quality, cb) {
@@ -1015,95 +1080,106 @@
     function openInvoiceModal(orderId) {
       const o = ordersCache.find((x) => Number(x.id) === Number(orderId));
       if (!o) return;
+      activeInvoiceOrder = o;
+      document.getElementById('invDiscountValInput').value = '0';
+      document.getElementById('invDiscountTypeSelect').value = 'USD';
+      renderInvoiceDetails();
+      invoiceModalObj.show();
+    }
+
+    function renderInvoiceDetails() {
+      const o = activeInvoiceOrder;
+      if (!o) return;
+
+      const rate = Math.max(1, Number(document.getElementById('invExchangeRateInput')?.value) || 4100);
+      const discRaw = Math.max(0, Number(document.getElementById('invDiscountValInput')?.value) || 0);
+      const discType = document.getElementById('invDiscountTypeSelect')?.value || 'USD';
 
       const items = Array.isArray(o.items_json) ? o.items_json : [];
-      const rowsHtml = items.map((it, idx) => {
+      let subtotalUsd = 0;
+
+      const itemsBlock = items.map((it) => {
         const qty = Number(it.qty) || 1;
         const price = Number(it.price) || 0;
         const line = Number(it.lineTotal !== undefined ? it.lineTotal : qty * price);
+        subtotalUsd += line;
         const imgSrc = String(it.image_url || '').trim() || FALLBACK_IMG;
+
         return `
-          <tr>
-            <td>${idx + 1}</td>
-            <td>
-              <div class="d-flex align-items-center gap-2">
-                <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(it.name)}"
-                  style="width: 36px; height: 36px; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0;"
-                  onerror="this.src='${FALLBACK_IMG}'" />
-                <span class="fw-bold">${escapeHtml(it.name)}</span>
+          <div class="inv-row">
+            <div class="d-flex align-items-center gap-1.5" style="max-width: 68%;">
+              <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(it.name)}" class="inv-no-print-img"
+                style="width: 26px; height: 26px; border-radius: 5px; object-fit: cover; flex-shrink: 0;"
+                onerror="this.src='${FALLBACK_IMG}'" />
+              <div>
+                <div class="fw-bold">${escapeHtml(it.name)}</div>
+                <div style="font-size: 10.5px; color: #475569;">${qty} x $${price.toFixed(2)}</div>
               </div>
-            </td>
-            <td class="text-center">${qty}</td>
-            <td class="text-end">$${price.toFixed(2)}</td>
-            <td class="text-end fw-bold">$${line.toFixed(2)}</td>
-          </tr>
+            </div>
+            <div class="fw-bold text-end">$${line.toFixed(2)}</div>
+          </div>
         `;
       }).join('');
 
+      if (subtotalUsd === 0 && Number(o.total_usd) > 0) {
+        subtotalUsd = Number(o.total_usd);
+      }
+
+      const discountUsd = discType === 'PCT'
+        ? Math.min(subtotalUsd, (subtotalUsd * Math.min(100, discRaw)) / 100)
+        : Math.min(subtotalUsd, discRaw);
+
+      const finalUsd = Math.max(0, subtotalUsd - discountUsd);
+      const finalKhr = finalUsd * rate;
       const createdAtStr = o.created_at ? new Date(o.created_at).toLocaleString() : '';
-      const custPhotoBlock = o.customer_photo_url
-        ? `<div class="mt-2"><img src="${escapeHtml(o.customer_photo_url)}" alt="Customer"
-             style="width: 64px; height: 64px; object-fit: cover; border-radius: 12px; border: 1px solid #cbd5e1;" /></div>`
-        : '';
 
       document.getElementById('invoiceContent').innerHTML = `
-        <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3 flex-wrap gap-2">
-          <div>
-            <h4 class="fw-bold mb-1 text-primary">INVOICE • ${escapeHtml(o.order_code)}</h4>
-            <div class="small text-muted">កាលបរិច្ឆេទ: ${escapeHtml(createdAtStr)}</div>
+        <div class="invoice-80mm">
+          <div class="text-center">
+            <div class="fw-bold fs-6">INVOICE / វិក្កយបត្រ</div>
+            <div style="font-size: 11px;">Order: <strong>${escapeHtml(o.order_code)}</strong> • ${escapeHtml(o.status || 'New')}</div>
+            <div style="font-size: 10.5px; color: #475569;">${escapeHtml(createdAtStr)}</div>
           </div>
-          <div class="text-end">
-            <span class="badge bg-primary fs-6 px-3 py-1.5 rounded-pill">${escapeHtml(o.status || 'New')}</span>
-          </div>
-        </div>
 
-        <div class="row g-3 mb-3 small">
-          <div class="col-12 col-sm-6">
-            <div class="p-3 rounded-3 bg-light border h-100">
-              <div class="fw-bold text-secondary mb-1">ព័ត៌មានភ្ញៀវ (Customer)</div>
-              <div class="fw-bold fs-6">${escapeHtml(o.customer_name)}</div>
-              <div><i class="fa-solid fa-phone text-success me-1"></i> ${escapeHtml(o.phone)}</div>
-              ${o.address_text ? `<div class="mt-1 text-muted">${escapeHtml(o.address_text)}</div>` : ''}
-              ${o.notes ? `<div class="mt-1 text-info-emphasis"><strong>កំណត់សម្គាល់:</strong> ${escapeHtml(o.notes)}</div>` : ''}
-              ${custPhotoBlock}
-            </div>
-          </div>
-          <div class="col-12 col-sm-6">
-            <div class="p-3 rounded-3 bg-light border h-100">
-              <div class="fw-bold text-secondary mb-1">ទីតាំងដឹកជញ្ជូន (Location)</div>
-              ${o.google_maps_url
-                ? `<div class="fw-bold text-success mb-1"><i class="fa-solid fa-location-dot me-1"></i> GPS Attached</div>
-                   <div class="text-muted mb-2">${Number(o.latitude).toFixed(6)}, ${Number(o.longitude).toFixed(6)}</div>
-                   <a href="${escapeHtml(o.google_maps_url)}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm fw-bold">
-                     បើក Google Maps
-                   </a>`
-                : `<div class="text-muted">មិនមានទិន្នន័យ GPS</div>`}
-            </div>
-          </div>
-        </div>
+          <div class="inv-dashed"></div>
 
-        <div class="table-responsive mb-3">
-          <table class="table table-bordered align-middle mb-0 small">
-            <thead class="table-light">
-              <tr>
-                <th style="width: 45px;">#</th>
-                <th>ទំនិញ</th>
-                <th class="text-center" style="width: 80px;">ចំនួន</th>
-                <th class="text-end" style="width: 110px;">តម្លៃរាយ</th>
-                <th class="text-end" style="width: 120px;">សរុប</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        </div>
+          <div class="inv-row"><span>ភ្ញៀវ:</span><strong>${escapeHtml(o.customer_name)}</strong></div>
+          <div class="inv-row"><span>ទូរស័ព្ទ:</span><strong>${escapeHtml(o.phone)}</strong></div>
+          ${o.address_text ? `<div class="inv-row"><span>អាសយដ្ឋាន:</span><span class="text-end">${escapeHtml(o.address_text)}</span></div>` : ''}
+          ${o.notes ? `<div class="inv-row"><span>កំណត់សម្គាល់:</span><span class="text-end">${escapeHtml(o.notes)}</span></div>` : ''}
 
-        <div class="d-flex justify-content-end align-items-center gap-3 pt-2 border-top">
-          <span class="fw-bold fs-6 text-secondary">ទឹកប្រាក់សរុប (Total USD):</span>
-          <span class="fw-bold fs-4 text-success">$${Number(o.total_usd).toFixed(2)}</span>
+          <div class="inv-dashed"></div>
+          ${itemsBlock}
+          <div class="inv-dashed"></div>
+
+          <div class="inv-row">
+            <span>សរុបមុនបញ្ចុះ (Subtotal):</span>
+            <strong>$${subtotalUsd.toFixed(2)}</strong>
+          </div>
+          <div class="inv-row">
+            <span>Discount ${discType === 'PCT' ? `(${discRaw}%)` : ''}:</span>
+            <strong class="text-danger">-$${discountUsd.toFixed(2)}</strong>
+          </div>
+          <div class="inv-row">
+            <span>Exchange Rate:</span>
+            <strong>$1 = ${rate.toLocaleString('en-US')} ៛</strong>
+          </div>
+
+          <div class="inv-dashed"></div>
+
+          <div class="inv-row" style="font-size: 13.5px;">
+            <span class="fw-bold">សរុប (USD):</span>
+            <span class="fw-bold text-success">$${finalUsd.toFixed(2)}</span>
+          </div>
+          <div class="inv-row" style="font-size: 14px;">
+            <span class="fw-bold">ប្រាក់រៀល (KHR):</span>
+            <span class="fw-bold text-primary">${formatKhr(finalKhr)}</span>
+          </div>
+
+          <div class="inv-dashed"></div>
+          <div class="text-center" style="font-size: 10.5px; color: #475569;">សូមអរគុណសម្រាប់ការបញ្ជាទិញ!</div>
         </div>
       `;
-
-      invoiceModalObj.show();
     }
 
     async function deleteOrder(orderId) {
