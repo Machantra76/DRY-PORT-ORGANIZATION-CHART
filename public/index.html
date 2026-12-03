@@ -179,6 +179,27 @@
       border: 1px solid #e2e8f0;
       border-radius: 18px;
     }
+
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #invoicePrintableArea,
+      #invoicePrintableArea * {
+        visibility: visible !important;
+      }
+      #invoicePrintableArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 16px;
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -367,16 +388,40 @@
                 <th>Location</th>
                 <th>ស្ថានភាព</th>
                 <th>ម៉ោង</th>
+                <th class="text-end">Invoice & លុប</th>
               </tr>
             </thead>
             <tbody id="ordersTableBody">
-              <tr><td colspan="8" class="text-center text-muted py-4">កំពុងទាញទិន្នន័យ...</td></tr>
+              <tr><td colspan="9" class="text-center text-muted py-4">កំពុងទាញទិន្នន័យ...</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </div>
   </main>
+
+  <!-- MODAL: ORDER INVOICE -->
+  <div class="modal fade" id="invoiceModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow rounded-4">
+        <div class="modal-header bg-dark text-white no-print">
+          <h6 class="modal-title fw-bold mb-0">
+            <i class="fa-solid fa-file-invoice-dollar text-info me-1.5"></i> វិក្កយបត្រ Order (Invoice)
+          </h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4" id="invoicePrintableArea">
+          <div id="invoiceContent"></div>
+        </div>
+        <div class="modal-footer bg-light no-print">
+          <button type="button" class="btn btn-secondary btn-sm fw-bold rounded-3" data-bs-dismiss="modal">បិទ</button>
+          <button type="button" class="btn btn-primary btn-sm fw-bold rounded-3 px-3" onclick="window.print()">
+            <i class="fa-solid fa-print me-1"></i> បោះពុម្ព Invoice
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: PHOTO VIEWER -->
   <div class="modal fade" id="photoPreviewModal" tabindex="-1">
@@ -491,11 +536,13 @@
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
 
     let productsCache = [];
+    let ordersCache = [];
     let selectedCategory = 'ALL';
     let cart = [];
     let addProductModalObj = null;
     let qrOrderModalObj = null;
     let photoPreviewModalObj = null;
+    let invoiceModalObj = null;
 
     function escapeHtml(str) {
       return String(str || '')
@@ -591,7 +638,6 @@
       }
     }
 
-    // Delete the entire product card from database and UI
     async function deleteProductCard(productId) {
       const res = await fetch(`/api/products/${productId}`, {
         method: 'DELETE'
@@ -966,6 +1012,110 @@
       if (tab === 'orders') loadOrders();
     }
 
+    function openInvoiceModal(orderId) {
+      const o = ordersCache.find((x) => Number(x.id) === Number(orderId));
+      if (!o) return;
+
+      const items = Array.isArray(o.items_json) ? o.items_json : [];
+      const rowsHtml = items.map((it, idx) => {
+        const qty = Number(it.qty) || 1;
+        const price = Number(it.price) || 0;
+        const line = Number(it.lineTotal !== undefined ? it.lineTotal : qty * price);
+        const imgSrc = String(it.image_url || '').trim() || FALLBACK_IMG;
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(it.name)}"
+                  style="width: 36px; height: 36px; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0;"
+                  onerror="this.src='${FALLBACK_IMG}'" />
+                <span class="fw-bold">${escapeHtml(it.name)}</span>
+              </div>
+            </td>
+            <td class="text-center">${qty}</td>
+            <td class="text-end">$${price.toFixed(2)}</td>
+            <td class="text-end fw-bold">$${line.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const createdAtStr = o.created_at ? new Date(o.created_at).toLocaleString() : '';
+      const custPhotoBlock = o.customer_photo_url
+        ? `<div class="mt-2"><img src="${escapeHtml(o.customer_photo_url)}" alt="Customer"
+             style="width: 64px; height: 64px; object-fit: cover; border-radius: 12px; border: 1px solid #cbd5e1;" /></div>`
+        : '';
+
+      document.getElementById('invoiceContent').innerHTML = `
+        <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3 flex-wrap gap-2">
+          <div>
+            <h4 class="fw-bold mb-1 text-primary">INVOICE • ${escapeHtml(o.order_code)}</h4>
+            <div class="small text-muted">កាលបរិច្ឆេទ: ${escapeHtml(createdAtStr)}</div>
+          </div>
+          <div class="text-end">
+            <span class="badge bg-primary fs-6 px-3 py-1.5 rounded-pill">${escapeHtml(o.status || 'New')}</span>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3 small">
+          <div class="col-12 col-sm-6">
+            <div class="p-3 rounded-3 bg-light border h-100">
+              <div class="fw-bold text-secondary mb-1">ព័ត៌មានភ្ញៀវ (Customer)</div>
+              <div class="fw-bold fs-6">${escapeHtml(o.customer_name)}</div>
+              <div><i class="fa-solid fa-phone text-success me-1"></i> ${escapeHtml(o.phone)}</div>
+              ${o.address_text ? `<div class="mt-1 text-muted">${escapeHtml(o.address_text)}</div>` : ''}
+              ${o.notes ? `<div class="mt-1 text-info-emphasis"><strong>កំណត់សម្គាល់:</strong> ${escapeHtml(o.notes)}</div>` : ''}
+              ${custPhotoBlock}
+            </div>
+          </div>
+          <div class="col-12 col-sm-6">
+            <div class="p-3 rounded-3 bg-light border h-100">
+              <div class="fw-bold text-secondary mb-1">ទីតាំងដឹកជញ្ជូន (Location)</div>
+              ${o.google_maps_url
+                ? `<div class="fw-bold text-success mb-1"><i class="fa-solid fa-location-dot me-1"></i> GPS Attached</div>
+                   <div class="text-muted mb-2">${Number(o.latitude).toFixed(6)}, ${Number(o.longitude).toFixed(6)}</div>
+                   <a href="${escapeHtml(o.google_maps_url)}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm fw-bold">
+                     បើក Google Maps
+                   </a>`
+                : `<div class="text-muted">មិនមានទិន្នន័យ GPS</div>`}
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive mb-3">
+          <table class="table table-bordered align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 45px;">#</th>
+                <th>ទំនិញ</th>
+                <th class="text-center" style="width: 80px;">ចំនួន</th>
+                <th class="text-end" style="width: 110px;">តម្លៃរាយ</th>
+                <th class="text-end" style="width: 120px;">សរុប</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+
+        <div class="d-flex justify-content-end align-items-center gap-3 pt-2 border-top">
+          <span class="fw-bold fs-6 text-secondary">ទឹកប្រាក់សរុប (Total USD):</span>
+          <span class="fw-bold fs-4 text-success">$${Number(o.total_usd).toFixed(2)}</span>
+        </div>
+      `;
+
+      invoiceModalObj.show();
+    }
+
+    async function deleteOrder(orderId) {
+      const res = await fetch(`/api/orders/${orderId}`, {
+        method: 'DELETE'
+      });
+      const data = await res.json();
+      if (data.success) {
+        await loadOrders();
+      }
+    }
+
     async function loadOrders() {
       const search = encodeURIComponent(document.getElementById('orderSearchInput').value.trim());
       const status = encodeURIComponent(document.getElementById('orderStatusFilter').value);
@@ -973,11 +1123,12 @@
       const res = await fetch(`/api/orders?search=${search}&status=${status}`);
       const data = await res.json();
       const rows = data.data || [];
+      ordersCache = rows;
       document.getElementById('orderCountBadge').textContent = rows.length;
 
       const tbody = document.getElementById('ordersTableBody');
       if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">មិនមាន Order ទេ</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">មិនមាន Order ទេ</td></tr>';
         return;
       }
 
@@ -1012,7 +1163,7 @@
 
         const statuses = ['New', 'Confirmed', 'Delivering', 'Completed', 'Cancelled'];
         const selectHtml = `
-          <select class="form-select form-select-sm" style="width: 125px;" onchange="updateStatus(${o.id}, this.value)">
+          <select class="form-select form-select-sm" style="width: 120px;" onchange="updateStatus(${o.id}, this.value)">
             ${statuses.map((st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
           </select>
         `;
@@ -1034,6 +1185,16 @@
             <td>${locHtml}</td>
             <td>${selectHtml}</td>
             <td class="text-muted">${escapeHtml(timeText)}</td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <button type="button" class="btn btn-outline-dark btn-sm py-1 px-2 fw-bold" onclick="openInvoiceModal(${o.id})">
+                  <i class="fa-solid fa-file-invoice me-1"></i> Invoice
+                </button>
+                <button type="button" class="btn btn-outline-danger btn-sm py-1 px-2 fw-bold" onclick="deleteOrder(${o.id})" title="លុប Order">
+                  <i class="fa-solid fa-trash-can"></i> លុប
+                </button>
+              </div>
+            </td>
           </tr>
         `;
       }).join('');
@@ -1052,6 +1213,7 @@
       addProductModalObj = new bootstrap.Modal(document.getElementById('addProductModal'));
       qrOrderModalObj = new bootstrap.Modal(document.getElementById('qrOrderModal'));
       photoPreviewModalObj = new bootstrap.Modal(document.getElementById('photoPreviewModal'));
+      invoiceModalObj = new bootstrap.Modal(document.getElementById('invoiceModal'));
       renderCategoryTabs();
       renderCart();
       loadProducts();
