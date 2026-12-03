@@ -41,7 +41,7 @@
       position: sticky;
       top: 0;
       z-index: 1020;
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.94);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -69,6 +69,13 @@
       font-weight: 700;
       padding: 6px 12px;
       white-space: nowrap;
+    }
+
+    /* Hide admin/management buttons ONLY on mobile (< 992px); keep intact on desktop */
+    @media (max-width: 991.98px) {
+      .mobile-hide-admin {
+        display: none !important;
+      }
     }
 
     /* Modern Mobile Hero Card */
@@ -277,14 +284,14 @@
         <button type="button" id="tabShopBtn" class="btn btn-primary top-pill-btn" onclick="switchTab('shop')">
           <i class="fa-solid fa-bag-shopping me-1"></i> Shop
         </button>
-        <button type="button" id="tabOrdersBtn" class="btn btn-outline-light top-pill-btn" onclick="switchTab('orders')">
+        <button type="button" id="tabOrdersBtn" class="btn btn-outline-light top-pill-btn mobile-hide-admin" onclick="switchTab('orders')">
           <i class="fa-solid fa-receipt me-1"></i> Orders (<span id="orderCountBadge">0</span>)
         </button>
-        <button type="button" class="btn btn-warning top-pill-btn text-dark" onclick="openAddProductModal()" title="បញ្ចូលទំនិញ">
-          <i class="fa-solid fa-plus"></i><span class="d-none d-sm-inline ms-1">ទំនិញ</span>
+        <button type="button" class="btn btn-warning top-pill-btn text-dark mobile-hide-admin" onclick="openAddProductModal()" title="បញ្ចូលទំនិញ">
+          <i class="fa-solid fa-plus"></i><span class="ms-1">ទំនិញ</span>
         </button>
-        <button type="button" class="btn btn-info top-pill-btn text-dark" onclick="openQrModal()" title="QR ស្កេន Order">
-          <i class="fa-solid fa-qrcode"></i><span class="d-none d-sm-inline ms-1">QR</span>
+        <button type="button" class="btn btn-info top-pill-btn text-dark mobile-hide-admin" onclick="openQrModal()" title="QR ស្កេន Order">
+          <i class="fa-solid fa-qrcode"></i><span class="ms-1">QR</span>
         </button>
       </div>
     </div>
@@ -304,7 +311,7 @@
               ជ្រើស Category ដាក់កន្ត្រក វាយលេខទូរស័ព្ទ និងចុចទាញទីតាំងផ្ទាល់
             </p>
           </div>
-          <button type="button" class="btn btn-light btn-sm fw-bold text-dark rounded-3 px-2.5 py-1.5 flex-shrink-0"
+          <button type="button" class="btn btn-light btn-sm fw-bold text-dark rounded-3 px-2.5 py-1.5 flex-shrink-0 mobile-hide-admin"
             onclick="openQrModal()">
             <i class="fa-solid fa-qrcode text-primary"></i>
           </button>
@@ -324,7 +331,7 @@
             <span class="small fw-bold text-secondary">
               <i class="fa-solid fa-layer-group me-1 text-primary"></i> Category
             </span>
-            <button type="button" class="btn btn-link btn-sm text-decoration-none fw-bold p-0" onclick="openAddProductModal()">
+            <button type="button" class="btn btn-link btn-sm text-decoration-none fw-bold p-0 mobile-hide-admin" onclick="openAddProductModal()">
               + បញ្ចូលទំនិញថ្មី
             </button>
           </div>
@@ -569,10 +576,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function scrollToCheckout() {
@@ -986,7 +993,7 @@
       document.getElementById('ordersSection').classList.toggle('hidden', tab !== 'orders');
       document.getElementById('mobileCartBar').classList.toggle('hidden', tab !== 'shop');
       document.getElementById('tabShopBtn').className = tab === 'shop' ? 'btn btn-primary top-pill-btn' : 'btn btn-outline-light top-pill-btn';
-      document.getElementById('tabOrdersBtn').className = tab === 'orders' ? 'btn btn-primary top-pill-btn' : 'btn btn-outline-light top-pill-btn';
+      document.getElementById('tabOrdersBtn').className = tab === 'orders' ? 'btn btn-primary top-pill-btn' : 'btn btn-outline-light top-pill-btn mobile-hide-admin';
       if (tab === 'orders') loadOrders();
     }
 
