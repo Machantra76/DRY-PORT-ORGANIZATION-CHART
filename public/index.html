@@ -586,12 +586,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    const DEFAULT_CATEGORIES = [
-      'អេឡិចត្រូនិក (Electronics)',
-      'សម្លៀកបំពាក់ & កាបូប (Fashion & Bags)',
-      'ប្រើប្រាស់ប្រចាំថ្ងៃ (Lifestyle)',
-      'យានយន្ត & គ្រឿងបន្លាស់ (Vehicles)'
-    ];
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
 
     let productsCache = [];
@@ -659,19 +653,29 @@
       });
     });
 
-    function getAllCategories() {
-      const set = new Set(DEFAULT_CATEGORIES);
+    function getActiveCategories() {
+      const set = new Set();
       productsCache.forEach((p) => {
-        if (p.category && String(p.category).trim()) {
-          set.add(String(p.category).trim());
+        const cat = String(p.category || '').trim();
+        if (cat) {
+          set.add(cat);
         }
       });
       return Array.from(set);
     }
 
+    function syncSelectedCategory() {
+      if (selectedCategory === 'ALL') return;
+      const activeCats = getActiveCategories();
+      if (!activeCats.includes(selectedCategory)) {
+        selectedCategory = 'ALL';
+      }
+    }
+
     function renderCategoryTabs() {
+      syncSelectedCategory();
       const bar = document.getElementById('categoryTabsBar');
-      const cats = ['ALL', ...getAllCategories()];
+      const cats = ['ALL', ...getActiveCategories()];
       bar.innerHTML = cats.map((cat) => {
         const active = selectedCategory === cat ? 'active' : '';
         const label = cat === 'ALL' ? 'ទាំងអស់ (All)' : cat;
@@ -716,25 +720,28 @@
     }
 
     function renderProducts() {
+      syncSelectedCategory();
       const grid = document.getElementById('productsGrid');
       const q = (document.getElementById('productSearchInput')?.value || '').trim().toLowerCase();
 
       const filtered = productsCache.filter((p) => {
-        const matchCat = selectedCategory === 'ALL' || String(p.category) === selectedCategory;
+        const cat = String(p.category || '').trim();
+        const matchCat = selectedCategory === 'ALL' || cat === selectedCategory;
         const matchQ =
           !q ||
           String(p.name).toLowerCase().includes(q) ||
-          String(p.category).toLowerCase().includes(q);
+          cat.toLowerCase().includes(q);
         return matchCat && matchQ;
       });
 
       if (filtered.length === 0) {
-        grid.innerHTML = '<div class="col-12 text-center text-muted py-4">មិនមានទំនិញក្នុង Category នេះទេ</div>';
+        grid.innerHTML = '<div class="col-12 text-center text-muted py-4">មិនមានទំនិញទេ</div>';
         return;
       }
 
       grid.innerHTML = filtered.map((p) => {
         const imgSrc = String(p.image_url || '').trim() || FALLBACK_IMG;
+        const catLabel = String(p.category || '').trim();
 
         return `
           <div class="col-12 col-sm-6 col-md-4">
@@ -746,7 +753,9 @@
                 </div>
                 <div class="p-3 pb-1">
                   <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
-                    <span class="p-cat-badge mb-0" title="${escapeHtml(p.category || 'General')}">${escapeHtml(p.category || 'General')}</span>
+                    ${catLabel
+                      ? `<span class="p-cat-badge mb-0" title="${escapeHtml(catLabel)}">${escapeHtml(catLabel)}</span>`
+                      : '<span></span>'}
                     <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1.5 flex-shrink-0"
                       style="font-size: 0.7rem;" onclick="deleteProductCard(${p.id})" title="លុបកាតទំនិញនេះ">
                       <i class="fa-solid fa-trash-can me-0.5"></i> លុប
@@ -774,12 +783,13 @@
       document.getElementById('prodImagePreview').src = FALLBACK_IMG;
 
       const sel = document.getElementById('prodCategorySelect');
-      const cats = getAllCategories();
-      const defaultSelected = selectedCategory !== 'ALL' ? selectedCategory : cats[0];
+      const cats = getActiveCategories();
+      const defaultSelected = selectedCategory !== 'ALL' ? selectedCategory : (cats[0] || '__NEW__');
       sel.innerHTML =
         cats.map((c) => `<option value="${escapeHtml(c)}" ${c === defaultSelected ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('') +
-        '<option value="__NEW__">+ បង្កើត Category ថ្មី...</option>';
+        `<option value="__NEW__" ${defaultSelected === '__NEW__' ? 'selected' : ''}>+ បង្កើត Category ថ្មី...</option>`;
 
+      toggleCustomCategoryInput();
       addProductModalObj.show();
     }
 
