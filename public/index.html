@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Shop Order & Location</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Kantumruy Pro', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .hidden { display: none !important; }
+    .product-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      background: #ffffff;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .product-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+    }
+    .product-img {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      background: #e2e8f0;
+    }
+    @media (min-width: 992px) {
+      .sticky-checkout {
+        position: sticky;
+        top: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-dark bg-dark px-3 py-2 shadow-sm">
+    <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span class="navbar-brand fw-bold fs-6 mb-0">
+        <i class="fa-solid fa-store text-info me-2"></i> Online Shop Order & Location
+      </span>
+      <div class="d-flex gap-2">
+        <button type="button" id="tabShopBtn" class="btn btn-primary btn-sm fw-bold" onclick="switchTab('shop')">
+          <i class="fa-solid fa-bag-shopping me-1"></i> ទិញទំនិញ (Shop)
+        </button>
+        <button type="button" id="tabOrdersBtn" class="btn btn-outline-light btn-sm fw-bold" onclick="switchTab('orders')">
+          <i class="fa-solid fa-list-check me-1"></i> បញ្ជី Order (<span id="orderCountBadge">0</span>)
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container py-4">
+    <!-- TAB 1: SHOP & CHECKOUT WITH PHONE + LOCATION -->
+    <div id="shopSection" class="row g-4">
+      <div class="col-12 col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <div>
+            <h4 class="fw-bold mb-0">ទំនិញមានលក់ (Products)</h4>
+            <small class="text-muted">ចុច «ដាក់កន្ត្រក» រួចបំពេញលេខទូរស័ព្ទ និងទាញ Location ដើម្បី Order</small>
+          </div>
+          <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+            <i class="fa-solid fa-database me-1"></i> Neon Cloud DB
+          </span>
+        </div>
+        <div class="row g-3" id="productsGrid"></div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 sticky-checkout bg-white">
+          <h5 class="fw-bold mb-3">
+            <i class="fa-solid fa-cart-shopping text-primary me-2"></i> កន្ត្រក និងព័ត៌មាន Order
+          </h5>
+
+          <div class="border rounded-3 p-2 bg-light mb-3" style="max-height: 210px; overflow-y: auto;">
+            <div id="cartList" class="small text-muted text-center py-2">មិនទាន់មានទំនិញក្នុងកន្ត្រក</div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-3 px-1">
+            <span class="fw-bold">ទឹកប្រាក់សរុប (Total):</span>
+            <span id="cartTotalUsd" class="fs-5 fw-bold text-success">$0.00</span>
+          </div>
+
+          <form id="orderForm" onsubmit="submitOrder(event)">
+            <div class="mb-2">
+              <label class="form-label small fw-bold mb-1">ឈ្មោះភ្ញៀវ *</label>
+              <input type="text" id="custName" class="form-control form-control-sm" required placeholder="ឧ. សុខ វិចិត្រ" />
+            </div>
+
+            <div class="mb-2">
+              <label class="form-label small fw-bold mb-1">លេខទូរស័ព្ទ (Phone) *</label>
+              <input type="tel" id="custPhone" class="form-control form-control-sm fw-bold" required placeholder="012 345 678" />
+            </div>
+
+            <div class="mb-2">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label class="form-label small fw-bold mb-0">ទីតាំងដឹកជញ្ជូន (GPS Location)</label>
+                <button type="button" id="btnGetLocation" class="btn btn-outline-primary btn-sm py-0 px-2 fw-bold" onclick="fetchCurrentLocation()">
+                  <i class="fa-solid fa-location-crosshairs me-1"></i> ទាញ Location
+                </button>
+              </div>
+              <div id="locationBox" class="p-2 rounded-3 border bg-light small text-muted">
+                មិនទាន់ទាញ GPS Location ទេ (ចុច «ទាញ Location» ដើម្បីផ្ញើទីតាំងពិតប្រាកដ)
+              </div>
+              <input type="hidden" id="latInput" />
+              <input type="hidden" id="lngInput" />
+              <input type="hidden" id="accInput" />
+            </div>
+
+            <div class="mb-2">
+              <label class="form-label small fw-bold mb-1">អាសយដ្ឋានបន្ថែម / ផ្ទះលេខ / ផ្លូវ</label>
+              <input type="text" id="addressInput" class="form-control form-control-sm" placeholder="ឧ. ផ្ទះលេខ 12, ផ្លូវ 271, ភ្នំពេញ" />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold mb-1">កំណត់សម្គាល់</label>
+              <input type="text" id="notesInput" class="form-control form-control-sm" placeholder="ឧ. ទូរស័ព្ទមុនពេលមកដល់..." />
+            </div>
+
+            <button type="submit" id="btnSubmitOrder" class="btn btn-success w-100 fw-bold py-2 rounded-3">
+              <i class="fa-solid fa-paper-plane me-1"></i> ផ្ញើ Order ឥឡូវនេះ
+            </button>
+            <div id="orderFeedback" class="small fw-bold mt-2 text-center"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ORDERS DASHBOARD ON WEBSITE -->
+    <div id="ordersSection" class="hidden">
+      <div class="card border-0 shadow-sm rounded-4 p-3 mb-3 bg-white">
+        <div class="row g-2 align-items-center">
+          <div class="col-12 col-md-6">
+            <input type="text" id="orderSearchInput" class="form-control form-control-sm"
+              placeholder="ស្វែងរកតាមលេខកូដ ឈ្មោះ លេខទូរស័ព្ទ ឬអាសយដ្ឋាន..." oninput="loadOrders()" />
+          </div>
+          <div class="col-8 col-md-4">
+            <select id="orderStatusFilter" class="form-select form-select-sm" onchange="loadOrders()">
+              <option value="ALL">ស្ថានភាពទាំងអស់</option>
+              <option value="New">New</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Delivering">Delivering</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div class="col-4 col-md-2 text-end">
+            <button type="button" class="btn btn-outline-secondary btn-sm w-100 fw-bold" onclick="loadOrders()">
+              <i class="fa-solid fa-rotate"></i> Refresh
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>កូដ Order</th>
+                <th>ភ្ញៀវ & ទូរស័ព្ទ</th>
+                <th>ទំនិញ</th>
+                <th class="text-end">សរុប</th>
+                <th>Location (GPS)</th>
+                <th>ស្ថានភាព</th>
+                <th>ម៉ោង</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody">
+              <tr><td colspan="7" class="text-center text-muted py-4">កំពុងទាញទិន្នន័យ...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRODUCTS = [
+      {
+        id: 1,
+        name: 'កាសស្តាប់ត្រចៀក Bluetooth',
+        price: 18.00,
+        image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80'
+      },
+      {
+        id: 2,
+        name: 'នាឡិកាដៃ Smart Watch',
+        price: 32.00,
+        image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80'
+      },
+      {
+        id: 3,
+        name: 'កាបូបស្ពាយ Travel Bag',
+        price: 24.50,
+        image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&q=80'
+      },
+      {
+        id: 4,
+        name: 'កែវទឹករក្សាកម្ដៅ Tumbler',
+        price: 12.00,
+        image: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=400&q=80'
+      }
+    ];
+
+    let cart = [];
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productsGrid');
+      grid.innerHTML = PRODUCTS.map((p) => `
+        <div class="col-12 col-sm-6">
+          <div class="product-card shadow-sm">
+            <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="product-img" />
+            <div class="p-3 d-flex justify-content-between align-items-center gap-2">
+              <div>
+                <div class="fw-bold">${escapeHtml(p.name)}</div>
+                <div class="text-success fw-bold">$${Number(p.price).toFixed(2)}</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm fw-bold px-3" onclick="addToCart(${p.id})">
+                <i class="fa-solid fa-plus me-1"></i> ដាក់កន្ត្រក
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addToCart(productId) {
+      const prod = PRODUCTS.find((x) => x.id === productId);
+      if (!prod) return;
+      const found = cart.find((c) => c.id === prod.id);
+      if (found) {
+        found.qty += 1;
+      } else {
+        cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function changeQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      const box = document.getElementById('cartList');
+      if (cart.length === 0) {
+        box.innerHTML = '<div class="small text-muted text-center py-2">មិនទាន់មានទំនិញក្នុងកន្ត្រក</div>';
+        document.getElementById('cartTotalUsd').textContent = '$0.00';
+        return;
+      }
+
+      let total = 0;
+      box.innerHTML = cart.map((item, idx) => {
+        const line = item.price * item.qty;
+        total += line;
+        return `
+          <div class="d-flex justify-content-between align-items-center border-bottom py-1.5 small">
+            <div class="text-truncate" style="max-width: 48%;">
+              <strong>${escapeHtml(item.name)}</strong><br/>
+              <span class="text-muted">$${item.price.toFixed(2)} x ${item.qty}</span>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+              <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1.5" onclick="changeQty(${idx}, -1)">-</button>
+              <span class="fw-bold">${item.qty}</span>
+              <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1.5" onclick="changeQty(${idx}, 1)">+</button>
+              <span class="fw-bold ms-1">$${line.toFixed(2)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('cartTotalUsd').textContent = `$${total.toFixed(2)}`;
+    }
+
+    function fetchCurrentLocation() {
+      const box = document.getElementById('locationBox');
+      const btn = document.getElementById('btnGetLocation');
+
+      if (!navigator.geolocation) {
+        box.className = 'p-2 rounded-3 border bg-danger-subtle text-danger small';
+        box.textContent = 'Browser នេះមិនគាំទ្រ GPS Geolocation ទេ។';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> កំពុងទាញ...';
+      box.className = 'p-2 rounded-3 border bg-info-subtle text-dark small';
+      box.textContent = 'សូមចុច Allow នៅលើ Browser ដើម្បីផ្ញើទីតាំងរបស់អ្នក...';
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const acc = Math.round(pos.coords.accuracy || 0);
+          const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+
+          document.getElementById('latInput').value = lat;
+          document.getElementById('lngInput').value = lng;
+          document.getElementById('accInput').value = acc;
+
+          box.className = 'p-2 rounded-3 border bg-success-subtle text-success small fw-bold';
+          box.innerHTML = `
+            <div><i class="fa-solid fa-location-dot me-1"></i> បានទាញ Location រួចរាល់ (±${acc}m)</div>
+            <div class="text-dark fw-normal mt-0.5">${lat.toFixed(6)}, ${lng.toFixed(6)}</div>
+            <a href="${mapsUrl}" target="_blank" rel="noopener" class="small text-primary">មើលលើ Google Maps</a>
+          `;
+
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-location-crosshairs me-1"></i> ទាញម្តងទៀត';
+        },
+        (err) => {
+          box.className = 'p-2 rounded-3 border bg-warning-subtle text-dark small';
+          box.textContent = `មិនអាចទាញ GPS បាន (${err.message}) — អ្នកអាចបំពេញអាសយដ្ឋានខាងក្រោមជំនួសបាន។`;
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-location-crosshairs me-1"></i> ទាញ Location';
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    }
+
+    async function submitOrder(e) {
+      e.preventDefault();
+      const fb = document.getElementById('orderFeedback');
+      fb.textContent = '';
+
+      if (cart.length === 0) {
+        fb.className = 'small fw-bold mt-2 text-center text-danger';
+        fb.textContent = 'សូមដាក់ទំនិញចូលកន្ត្រកជាមុនសិន!';
+        return;
+      }
+
+      const payload = {
+        customer_name: document.getElementById('custName').value.trim(),
+        phone: document.getElementById('custPhone').value.trim(),
+        address_text: document.getElementById('addressInput').value.trim(),
+        notes: document.getElementById('notesInput').value.trim(),
+        latitude: document.getElementById('latInput').value,
+        longitude: document.getElementById('lngInput').value,
+        accuracy_m: document.getElementById('accInput').value,
+        items: cart
+      };
+
+      const btn = document.getElementById('btnSubmitOrder');
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          fb.className = 'small fw-bold mt-2 text-center text-success';
+          fb.textContent = `✅ ផ្ញើ Order ${data.data.order_code} ទៅ Neon រួចរាល់!`;
+          cart = [];
+          renderCart();
+          document.getElementById('orderForm').reset();
+          document.getElementById('latInput').value = '';
+          document.getElementById('lngInput').value = '';
+          document.getElementById('accInput').value = '';
+          document.getElementById('locationBox').className = 'p-2 rounded-3 border bg-light small text-muted';
+          document.getElementById('locationBox').textContent = 'មិនទាន់ទាញ GPS Location ទេ';
+          await loadOrders();
+        } else {
+          fb.className = 'small fw-bold mt-2 text-center text-danger';
+          fb.textContent = data.error || 'បរាជ័យក្នុងការផ្ញើ Order';
+        }
+      } catch {
+        fb.className = 'small fw-bold mt-2 text-center text-danger';
+        fb.textContent = 'មិនអាចតភ្ជាប់ទៅ Server បានទេ';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function switchTab(tab) {
+      document.getElementById('shopSection').classList.toggle('hidden', tab !== 'shop');
+      document.getElementById('ordersSection').classList.toggle('hidden', tab !== 'orders');
+      document.getElementById('tabShopBtn').className = tab === 'shop' ? 'btn btn-primary btn-sm fw-bold' : 'btn btn-outline-light btn-sm fw-bold';
+      document.getElementById('tabOrdersBtn').className = tab === 'orders' ? 'btn btn-primary btn-sm fw-bold' : 'btn btn-outline-light btn-sm fw-bold';
+      if (tab === 'orders') loadOrders();
+    }
+
+    async function loadOrders() {
+      const search = encodeURIComponent(document.getElementById('orderSearchInput').value.trim());
+      const status = encodeURIComponent(document.getElementById('orderStatusFilter').value);
+
+      const res = await fetch(`/api/orders?search=${search}&status=${status}`);
+      const data = await res.json();
+      const rows = data.data || [];
+      document.getElementById('orderCountBadge').textContent = rows.length;
+
+      const tbody = document.getElementById('ordersTableBody');
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">មិនមាន Order ទេ</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map((o) => {
+        const itemsHtml = (Array.isArray(o.items_json) ? o.items_json : [])
+          .map((i) => `${escapeHtml(i.name)} (${i.qty})`)
+          .join(', ');
+
+        const locHtml = o.google_maps_url
+          ? `<a href="${escapeHtml(o.google_maps_url)}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm py-0 px-2 fw-bold">
+               <i class="fa-solid fa-map-location-dot me-1"></i> Maps
+             </a>
+             ${o.address_text ? `<div class="text-muted mt-1">${escapeHtml(o.address_text)}</div>` : ''}`
+          : (o.address_text ? escapeHtml(o.address_text) : '<span class="text-muted">គ្មាន GPS</span>');
+
+        const statuses = ['New', 'Confirmed', 'Delivering', 'Completed', 'Cancelled'];
+        const selectHtml = `
+          <select class="form-select form-select-sm" style="width: 125px;" onchange="updateStatus(${o.id}, this.value)">
+            ${statuses.map((st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+          </select>
+        `;
+
+        const timeText = o.created_at ? new Date(o.created_at).toLocaleString() : '';
+
+        return `
+          <tr>
+            <td class="fw-bold text-primary">${escapeHtml(o.order_code)}</td>
+            <td>
+              <div class="fw-bold">${escapeHtml(o.customer_name)}</div>
+              <a href="tel:${escapeHtml(o.phone)}" class="text-decoration-none fw-bold text-dark">
+                <i class="fa-solid fa-phone text-success me-1"></i>${escapeHtml(o.phone)}
+              </a>
+            </td>
+            <td>${itemsHtml}</td>
+            <td class="text-end fw-bold text-success">$${Number(o.total_usd).toFixed(2)}</td>
+            <td>${locHtml}</td>
+            <td>${selectHtml}</td>
+            <td class="text-muted">${escapeHtml(timeText)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function updateStatus(id, status) {
+      await fetch(`/api/orders/${id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      loadOrders();
+    }
+
+    renderProducts();
+    renderCart();
+    loadOrders();
+  </script>
+</body>
+</html>
