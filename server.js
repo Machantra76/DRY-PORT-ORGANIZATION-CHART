@@ -116,6 +116,14 @@ app.get('/api/health', async (req, res) => {
     res.status(500).json({ ok: false, error: err.message });
   }
 });
+app.get('/', (req, res, next) => {
+  const ua = String(req.headers['user-agent'] || '').toLowerCase();
+  const isMobile = /android|iphone|ipad|ipod|mobile|opera mini|iemobile/i.test(ua);
+  if (isMobile) {
+    return res.sendFile(path.join(__dirname, 'public', 'mobile.html'));
+  }
+  return res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
 
 // --- PRODUCTS API ---
 app.get('/api/products', async (req, res) => {
