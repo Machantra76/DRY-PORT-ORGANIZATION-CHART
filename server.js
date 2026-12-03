@@ -25,6 +25,16 @@ pool.on('error', (err) => {
 });
 
 app.use(express.json({ limit: '12mb' }));
+
+app.get('/', (req, res) => {
+  const ua = String(req.headers['user-agent'] || '').toLowerCase();
+  const isMobile = /android|iphone|ipad|ipod|mobile|opera mini|iemobile/i.test(ua);
+  if (isMobile) {
+    return res.sendFile(path.join(__dirname, 'public', 'mobile.html'));
+  }
+  return res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 const SEED_PRODUCTS = [
@@ -116,14 +126,6 @@ app.get('/api/health', async (req, res) => {
     res.status(500).json({ ok: false, error: err.message });
   }
 });
-app.get('/', (req, res, next) => {
-  const ua = String(req.headers['user-agent'] || '').toLowerCase();
-  const isMobile = /android|iphone|ipad|ipod|mobile|opera mini|iemobile/i.test(ua);
-  if (isMobile) {
-    return res.sendFile(path.join(__dirname, 'public', 'mobile.html'));
-  }
-  return res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
 
 // --- PRODUCTS API ---
 app.get('/api/products', async (req, res) => {
@@ -163,9 +165,7 @@ app.post('/api/products', async (req, res) => {
     const name = String(req.body.name || '').trim();
     const category = String(req.body.category || '').trim() || 'ប្រើប្រាស់ប្រចាំថ្ងៃ (Lifestyle)';
     const price = Number(req.body.price);
-    const imageUrl =
-      String(req.body.image_url || '').trim() ||
-      'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&q=80';
+    const imageUrl = String(req.body.image_url || '').trim();
 
     if (!name) {
       return res.status(400).json({ success: false, error: 'សូមបញ្ចូលឈ្មោះទំនិញ' });
@@ -186,6 +186,29 @@ app.post('/api/products', async (req, res) => {
   } catch (err) {
     console.error('POST /api/products error:', err);
     res.status(500).json({ success: false, error: 'មិនអាចបញ្ចូលទំនិញទៅ Neon បានទេ' });
+  }
+});
+
+// Remove or update product image only
+app.patch('/api/products/:id/image', async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ success: false, error: 'ID មិនត្រឹមត្រូវ' });
+    }
+    const imageUrl = String(req.body.image_url || '').trim();
+    const updated = await pool.query(
+      'UPDATE shop_products SET image_url = $1 WHERE id = $2 RETURNING *',
+      [imageUrl, id]
+    );
+    if (updated.rowCount === 0) {
+      return res.status(404).json({ success: false, error: 'រកមិនឃើញទំនិញ' });
+    }
+    const row = { ...updated.rows[0], price: Number(updated.rows[0].price) };
+    res.json({ success: true, data: row });
+  } catch (err) {
+    console.error('PATCH /api/products/:id/image error:', err);
+    res.status(500).json({ success: false, error: 'មិនអាចកែរូបភាពទំនិញបានទេ' });
   }
 });
 
@@ -222,7 +245,7 @@ app.get('/api/orders', async (req, res) => {
       const items = Array.isArray(r.items_json)
         ? r.items_json.map((it) => ({
             ...it,
-            image_url: it.image_url || prodImageById.get(Number(it.id)) || ''
+            image_url: it.image_url !== undefined ? it.image_url : (prodImageById.get(Number(it.id)) || '')
           }))
         : [];
       return {
@@ -285,7 +308,10 @@ app.post('/api/orders', async (req, res) => {
     const cleanItems = items.map((it) => {
       const qty = Math.max(1, parseInt(it.qty, 10) || 1);
       const price = Math.max(0, Number(it.price) || 0);
-      const imageUrl = String(it.image_url || '').trim() || prodImageById.get(Number(it.id)) || '';
+      const imageUrl =
+        it.image_url !== undefined
+          ? String(it.image_url || '').trim()
+          : (prodImageById.get(Number(it.id)) || '');
       return {
         id: it.id,
         name: String(it.name || 'ទំនិញ'),
