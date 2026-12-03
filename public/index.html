@@ -58,7 +58,6 @@
       box-shadow: 0 12px 26px rgba(15, 23, 42, 0.12);
     }
 
-    /* Wrap categories cleanly on Computer so nothing gets clipped */
     .category-wrap {
       display: flex;
       flex-wrap: wrap;
@@ -105,12 +104,17 @@
       transform: translateY(-3px);
       box-shadow: 0 12px 24px rgba(15, 23, 42, 0.09);
     }
+
+    /* Strictly clipped image box so category badges never spill over */
     .p-img-box {
       position: relative;
       height: 170px;
       width: 100%;
       background: #e2e8f0;
       overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .p-img-box img {
       width: 100%;
@@ -118,20 +122,28 @@
       object-fit: cover;
       display: block;
     }
+    .p-no-img {
+      color: #64748b;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 12px;
+      text-align: center;
+    }
     .p-cat-tag {
       position: absolute;
       left: 10px;
       top: 10px;
       background: rgba(15, 23, 42, 0.78);
       color: #ffffff;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
-      padding: 4px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
-      max-width: 85%;
+      max-width: calc(100% - 20px);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      pointer-events: none;
     }
 
     .checkout-panel {
@@ -496,10 +508,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function compressImageFile(file, maxW, quality, cb) {
@@ -588,6 +600,20 @@
       }
     }
 
+    async function removeProductImage(productId) {
+      const res = await fetch(`/api/products/${productId}/image`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image_url: '' })
+      });
+      const data = await res.json();
+      if (data.success) {
+        cart = cart.map((c) => (Number(c.id) === Number(productId) ? { ...c, image_url: '' } : c));
+        renderCart();
+        await loadProducts();
+      }
+    }
+
     function renderProducts() {
       const grid = document.getElementById('productsGrid');
       const q = (document.getElementById('productSearchInput')?.value || '').trim().toLowerCase();
@@ -606,28 +632,39 @@
         return;
       }
 
-      grid.innerHTML = filtered.map((p) => `
-        <div class="col-12 col-sm-6 col-md-4">
-          <div class="p-card">
-            <div>
-              <div class="p-img-box">
-                <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
-                  onerror="this.src='${FALLBACK_IMG}'" />
-                <span class="p-cat-tag">${escapeHtml(p.category || 'General')}</span>
+      grid.innerHTML = filtered.map((p) => {
+        const hasImg = Boolean(String(p.image_url || '').trim());
+        const mediaHtml = hasImg
+          ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
+               onerror="this.replaceWith(Object.assign(document.createElement('div'), {className:'p-no-img', textContent:'គ្មានរូបភាព'}))" />`
+          : `<div class="p-no-img"><i class="fa-regular fa-image fa-lg d-block mb-1"></i>បានលុបរូបភាព</div>`;
+
+        return `
+          <div class="col-12 col-sm-6 col-md-4">
+            <div class="p-card">
+              <div>
+                <div class="p-img-box">
+                  ${mediaHtml}
+                  <span class="p-cat-tag" title="${escapeHtml(p.category || 'General')}">${escapeHtml(p.category || 'General')}</span>
+                </div>
+                <div class="p-3 pb-1 d-flex justify-content-between align-items-start gap-2">
+                  <div class="fw-bold text-truncate" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
+                  ${hasImg ? `<button type="button" class="btn btn-outline-danger btn-sm py-0 px-1.5 flex-shrink-0"
+                    style="font-size: 0.7rem;" onclick="removeProductImage(${p.id})" title="លុបរូបទំនិញចាស់">
+                    <i class="fa-solid fa-trash-can me-0.5"></i> លុបរូប
+                  </button>` : ''}
+                </div>
               </div>
-              <div class="p-3 pb-1">
-                <div class="fw-bold text-truncate" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
+              <div class="px-3 pb-3 pt-1 d-flex justify-content-between align-items-center gap-2">
+                <span class="text-success fw-bold fs-6">$${Number(p.price).toFixed(2)}</span>
+                <button type="button" class="btn btn-primary btn-sm fw-bold px-3" onclick="addToCart(${p.id})">
+                  <i class="fa-solid fa-plus me-1"></i> ដាក់កន្ត្រក
+                </button>
               </div>
-            </div>
-            <div class="px-3 pb-3 pt-1 d-flex justify-content-between align-items-center gap-2">
-              <span class="text-success fw-bold fs-6">$${Number(p.price).toFixed(2)}</span>
-              <button type="button" class="btn btn-primary btn-sm fw-bold px-3" onclick="addToCart(${p.id})">
-                <i class="fa-solid fa-plus me-1"></i> ដាក់កន្ត្រក
-              </button>
             </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function openAddProductModal() {
@@ -803,11 +840,13 @@
         const line = item.price * item.qty;
         total += line;
         totalQty += item.qty;
+        const thumbHtml = item.image_url
+          ? `<img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)}"
+               style="width: 34px; height: 34px; border-radius: 8px; object-fit: cover; flex-shrink: 0;" />`
+          : `<span class="badge bg-secondary-subtle text-secondary">គ្មានរូប</span>`;
         return `
           <div class="d-flex justify-content-between align-items-center border-bottom py-1.5 small gap-1">
-            <img src="${escapeHtml(item.image_url || FALLBACK_IMG)}" alt="${escapeHtml(item.name)}"
-              style="width: 34px; height: 34px; border-radius: 8px; object-fit: cover; flex-shrink: 0;"
-              onerror="this.src='${FALLBACK_IMG}'" />
+            ${thumbHtml}
             <div class="text-truncate" style="max-width: 44%;">
               <strong>${escapeHtml(item.name)}</strong><br/>
               <span class="text-muted">$${item.price.toFixed(2)} x ${item.qty}</span>
@@ -957,14 +996,16 @@
       tbody.innerHTML = rows.map((o) => {
         const itemsHtml = (Array.isArray(o.items_json) ? o.items_json : [])
           .map((i) => {
-            const imgSrc = i.image_url || FALLBACK_IMG;
+            const imgSrc = String(i.image_url || '').trim();
             const safeImg = encodeURIComponent(imgSrc);
             const safeTitle = encodeURIComponent(`${i.name} (${o.order_code})`);
+            const thumbEl = imgSrc
+              ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(i.name)}" class="order-thumb"
+                   onclick="openPhotoViewer('${safeImg}', decodeURIComponent('${safeTitle}'))" />`
+              : `<span class="badge bg-secondary-subtle text-secondary">គ្មានរូប</span>`;
             return `
               <div class="order-item-row">
-                <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(i.name)}" class="order-thumb"
-                  onclick="openPhotoViewer('${safeImg}', decodeURIComponent('${safeTitle}'))"
-                  onerror="this.src='${FALLBACK_IMG}'" />
+                ${thumbEl}
                 <span>${escapeHtml(i.name)} <strong>(${i.qty})</strong></span>
               </div>
             `;
