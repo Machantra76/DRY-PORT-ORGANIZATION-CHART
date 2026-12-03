@@ -2,87 +2,253 @@
 <html lang="km">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
   <title>Online Shop Order & Location</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --bg-soft: #f1f5f9;
+      --bg-app: #f4f7fb;
+      --surface: #ffffff;
       --ink-main: #0f172a;
-      --brand-grad: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0ea5e9 100%);
+      --ink-muted: #64748b;
+      --accent: #2563eb;
+      --accent-2: #06b6d4;
+      --success: #10b981;
+      --border-soft: rgba(15, 23, 42, 0.08);
     }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       font-family: 'Kantumruy Pro', sans-serif;
-      background-color: var(--bg-soft);
+      background-color: var(--bg-app);
       color: var(--ink-main);
+      margin: 0;
+      padding-bottom: 92px;
     }
+
     .hidden { display: none !important; }
 
-    .hero-banner {
-      background: var(--brand-grad);
+    /* Glass Top Header */
+    .app-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 14px;
       color: #ffffff;
-      border-radius: 20px;
-      padding: 20px 24px;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
     }
 
-    .cat-pill {
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 1rem;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.35);
+      flex-shrink: 0;
+    }
+
+    .top-pill-btn {
       border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      padding: 6px 15px;
-      transition: all 0.18s ease;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      white-space: nowrap;
     }
 
-    .product-card {
-      border: 1px solid #e2e8f0;
-      border-radius: 18px;
-      background: #ffffff;
+    /* Modern Mobile Hero Card */
+    .mobile-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e40af 58%, #0284c7 100%);
+      border-radius: 22px;
+      padding: 18px;
+      color: #ffffff;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
+      position: relative;
       overflow: hidden;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-      height: 100%;
+    }
+    .mobile-hero::after {
+      content: '';
+      position: absolute;
+      right: -35px;
+      top: -35px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    /* Search Pill */
+    .search-pill-wrap {
+      position: relative;
+    }
+    .search-pill-wrap i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+    }
+    .search-pill-input {
+      width: 100%;
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 10px 16px 10px 38px;
+      font-size: 0.88rem;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      outline: none;
+    }
+    .search-pill-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    /* Horizontal Scroll Category Strip on Mobile */
+    .category-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .category-strip::-webkit-scrollbar {
+      display: none;
+    }
+    .cat-chip {
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--ink-main);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .cat-chip.active {
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.28);
+    }
+
+    /* Sleek Product Card */
+    .p-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      height: 100%;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-    .product-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.09);
-      border-color: #93c5fd;
+    .p-card:active {
+      transform: scale(0.98);
     }
-    .product-img-wrap {
+    .p-img-box {
       position: relative;
-      height: 170px;
+      aspect-ratio: 4 / 3;
+      width: 100%;
       background: #e2e8f0;
       overflow: hidden;
     }
-    .product-img {
+    .p-img-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
-    .cat-badge {
+    .p-cat-tag {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(4px);
+      left: 8px;
+      top: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
       color: #ffffff;
-      font-size: 0.72rem;
+      font-size: 0.66rem;
       font-weight: 600;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
+      max-width: 85%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .p-add-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+    }
+
+    /* Checkout Sheet Card */
+    .checkout-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
     }
 
     @media (min-width: 992px) {
-      .sticky-checkout {
-        position: sticky;
-        top: 18px;
+      body {
+        padding-bottom: 24px;
       }
+      .checkout-panel {
+        position: sticky;
+        top: 72px;
+      }
+      .mobile-floating-bar {
+        display: none !important;
+      }
+    }
+
+    /* Floating Mobile Cart Bar */
+    .mobile-floating-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 1030;
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 11px 16px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
 
     #qrCanvasBox {
@@ -90,129 +256,144 @@
       padding: 14px;
       background: #ffffff;
       border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
     }
   </style>
 </head>
 <body>
-  <nav class="navbar navbar-dark bg-dark px-3 py-2 shadow-sm">
-    <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <span class="navbar-brand fw-bold fs-6 mb-0">
-        <i class="fa-solid fa-store text-info me-2"></i> Online Shop Order & Location
-      </span>
-      <div class="d-flex flex-wrap gap-2">
-        <button type="button" id="tabShopBtn" class="btn btn-primary btn-sm fw-bold" onclick="switchTab('shop')">
-          <i class="fa-solid fa-bag-shopping me-1"></i> ទិញទំនិញ (Shop)
+  <!-- TOP NAVIGATION -->
+  <header class="app-topbar">
+    <div class="container-fluid px-0 d-flex justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 min-w-0">
+        <span class="brand-mark"><i class="fa-solid fa-store"></i></span>
+        <div class="min-w-0">
+          <div class="fw-bold text-truncate" style="font-size: 0.92rem; line-height: 1.2;">Online Shop</div>
+          <div class="text-white-50 text-truncate" style="font-size: 0.7rem;">Order • Phone • GPS</div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-1.5 flex-shrink-0">
+        <button type="button" id="tabShopBtn" class="btn btn-primary top-pill-btn" onclick="switchTab('shop')">
+          <i class="fa-solid fa-bag-shopping me-1"></i> Shop
         </button>
-        <button type="button" id="tabOrdersBtn" class="btn btn-outline-light btn-sm fw-bold" onclick="switchTab('orders')">
-          <i class="fa-solid fa-list-check me-1"></i> បញ្ជី Order (<span id="orderCountBadge">0</span>)
+        <button type="button" id="tabOrdersBtn" class="btn btn-outline-light top-pill-btn" onclick="switchTab('orders')">
+          <i class="fa-solid fa-receipt me-1"></i> Orders (<span id="orderCountBadge">0</span>)
         </button>
-        <button type="button" class="btn btn-warning btn-sm fw-bold text-dark" onclick="openAddProductModal()">
-          <i class="fa-solid fa-plus-circle me-1"></i> បញ្ចូលទំនិញ
+        <button type="button" class="btn btn-warning top-pill-btn text-dark" onclick="openAddProductModal()" title="បញ្ចូលទំនិញ">
+          <i class="fa-solid fa-plus"></i><span class="d-none d-sm-inline ms-1">ទំនិញ</span>
         </button>
-        <button type="button" class="btn btn-info btn-sm fw-bold text-dark" onclick="openQrModal()">
-          <i class="fa-solid fa-qrcode me-1"></i> QR ស្កេន Order
+        <button type="button" class="btn btn-info top-pill-btn text-dark" onclick="openQrModal()" title="QR ស្កេន Order">
+          <i class="fa-solid fa-qrcode"></i><span class="d-none d-sm-inline ms-1">QR</span>
         </button>
       </div>
     </div>
-  </nav>
+  </header>
 
-  <div class="container py-4">
-    <!-- TAB 1: SHOP + CATEGORY FILTER + CART + PHONE + GPS LOCATION -->
+  <main class="container py-3 px-3">
+    <!-- TAB 1: MOBILE-FIRST SHOP & ORDER -->
     <div id="shopSection">
-      <div class="hero-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <div>
-          <span class="badge bg-info text-dark fw-bold mb-2">
-            <i class="fa-solid fa-bolt me-1"></i> ស្កេន QR ឬ ចុច Link Order ភ្លាមតាមទូរស័ព្ទ
-          </span>
-          <h4 class="fw-bold mb-1">ហាងលក់ទំនិញអនឡាញ — ទាញ Location & បញ្ជាទិញរហ័ស</h4>
-          <p class="mb-0 small text-white-50">
-            ជ្រើស Category ដាក់កន្ត្រក បំពេញលេខទូរស័ព្ទ និងចុច «ទាញ Location» រក្សាទុកផ្ទាល់លើ Neon Database
-          </p>
-        </div>
-        <div class="d-flex gap-2 flex-wrap">
-          <button type="button" class="btn btn-light btn-sm fw-bold text-dark px-3 py-2 rounded-3" onclick="openAddProductModal()">
-            <i class="fa-solid fa-folder-plus me-1 text-primary"></i> បញ្ចូលទំនិញតាម Category
-          </button>
-          <button type="button" class="btn btn-outline-light btn-sm fw-bold px-3 py-2 rounded-3" onclick="openQrModal()">
-            <i class="fa-solid fa-qrcode me-1"></i> បង្ហាញ QR Code
+      <div class="mobile-hero mb-3">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <span class="badge bg-info text-dark fw-bold mb-2" style="border-radius: 999px; font-size: 0.7rem;">
+              <i class="fa-solid fa-mobile-screen-button me-1"></i> Mobile Order Ready
+            </span>
+            <h5 class="fw-bold mb-1" style="font-size: 1.08rem;">បញ្ជាទិញតាមទូរស័ព្ទ & ទាញ Location</h5>
+            <p class="mb-0 text-white-50" style="font-size: 0.78rem;">
+              ជ្រើស Category ដាក់កន្ត្រក វាយលេខទូរស័ព្ទ និងចុចទាញទីតាំងផ្ទាល់
+            </p>
+          </div>
+          <button type="button" class="btn btn-light btn-sm fw-bold text-dark rounded-3 px-2.5 py-1.5 flex-shrink-0"
+            onclick="openQrModal()">
+            <i class="fa-solid fa-qrcode text-primary"></i>
           </button>
         </div>
       </div>
 
-      <div class="row g-4">
+      <div class="row g-3 g-lg-4">
+        <!-- CATALOG COLUMN -->
         <div class="col-12 col-lg-8">
-          <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-            <h5 class="fw-bold mb-0">
-              <i class="fa-solid fa-boxes-stacked text-primary me-2"></i> ទំនិញមានលក់ (Products)
-            </h5>
-            <input type="text" id="productSearchInput" class="form-control form-control-sm" style="max-width: 240px;"
+          <div class="search-pill-wrap mb-2.5">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="productSearchInput" class="search-pill-input"
               placeholder="ស្វែងរកឈ្មោះទំនិញ..." oninput="renderProducts()" />
           </div>
 
-          <!-- Category Filter Bar -->
-          <div class="d-flex flex-wrap gap-2 mb-3" id="categoryTabsBar"></div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-bold text-secondary">
+              <i class="fa-solid fa-layer-group me-1 text-primary"></i> Category
+            </span>
+            <button type="button" class="btn btn-link btn-sm text-decoration-none fw-bold p-0" onclick="openAddProductModal()">
+              + បញ្ចូលទំនិញថ្មី
+            </button>
+          </div>
 
-          <!-- Products Grid -->
-          <div class="row g-3" id="productsGrid">
+          <div class="category-strip mb-3" id="categoryTabsBar"></div>
+
+          <div class="row g-2.5 g-sm-3" id="productsGrid">
             <div class="col-12 text-center text-muted py-4">កំពុងទាញបញ្ជីទំនិញ...</div>
           </div>
         </div>
 
-        <div class="col-12 col-lg-4">
-          <div class="card border-0 shadow-sm rounded-4 p-3 sticky-checkout bg-white">
-            <h5 class="fw-bold mb-3">
-              <i class="fa-solid fa-cart-shopping text-primary me-2"></i> កន្ត្រក និងព័ត៌មាន Order
-            </h5>
+        <!-- CART & PHONE + LOCATION CHECKOUT COLUMN -->
+        <div class="col-12 col-lg-4" id="checkoutAnchor">
+          <div class="checkout-panel">
+            <div class="d-flex justify-content-between align-items-center mb-2.5">
+              <h6 class="fw-bold mb-0" style="font-size: 0.98rem;">
+                <i class="fa-solid fa-cart-shopping text-primary me-1.5"></i> កន្ត្រក & ព័ត៌មាន Order
+              </h6>
+              <span class="badge bg-primary-subtle text-primary rounded-pill" id="cartQtyPill">0 មុខ</span>
+            </div>
 
-            <div class="border rounded-3 p-2 bg-light mb-3" style="max-height: 205px; overflow-y: auto;">
+            <div class="border rounded-4 p-2.5 bg-light mb-3" style="max-height: 200px; overflow-y: auto;">
               <div id="cartList" class="small text-muted text-center py-2">មិនទាន់មានទំនិញក្នុងកន្ត្រក</div>
             </div>
 
             <div class="d-flex justify-content-between align-items-center mb-3 px-1">
-              <span class="fw-bold">ទឹកប្រាក់សរុប (Total):</span>
+              <span class="fw-bold small text-secondary">ទឹកប្រាក់សរុប:</span>
               <span id="cartTotalUsd" class="fs-5 fw-bold text-success">$0.00</span>
             </div>
 
             <form id="orderForm" onsubmit="submitOrder(event)">
-              <div class="mb-2">
+              <div class="mb-2.5">
                 <label class="form-label small fw-bold mb-1">ឈ្មោះភ្ញៀវ *</label>
-                <input type="text" id="custName" class="form-control form-control-sm" required placeholder="ឧ. សុខ វិចិត្រ" />
+                <input type="text" id="custName" class="form-control rounded-3" required placeholder="ឧ. សុខ វិចិត្រ" />
               </div>
 
-              <div class="mb-2">
+              <div class="mb-2.5">
                 <label class="form-label small fw-bold mb-1">លេខទូរស័ព្ទ (Phone) *</label>
-                <input type="tel" id="custPhone" class="form-control form-control-sm fw-bold" required placeholder="012 345 678" />
+                <input type="tel" id="custPhone" class="form-control rounded-3 fw-bold" required placeholder="012 345 678" />
               </div>
 
-              <div class="mb-2">
+              <div class="mb-2.5">
                 <div class="d-flex justify-content-between align-items-center mb-1">
-                  <label class="form-label small fw-bold mb-0">ទីតាំងដឹកជញ្ជូន (GPS Location)</label>
-                  <button type="button" id="btnGetLocation" class="btn btn-outline-primary btn-sm py-0 px-2 fw-bold" onclick="fetchCurrentLocation()">
+                  <label class="form-label small fw-bold mb-0">ទីតាំងដឹកជញ្ជូន (GPS)</label>
+                  <button type="button" id="btnGetLocation" class="btn btn-primary btn-sm rounded-pill px-2.5 py-1 fw-bold"
+                    style="font-size: 0.75rem;" onclick="fetchCurrentLocation()">
                     <i class="fa-solid fa-location-crosshairs me-1"></i> ទាញ Location
                   </button>
                 </div>
-                <div id="locationBox" class="p-2 rounded-3 border bg-light small text-muted">
-                  មិនទាន់ទាញ GPS Location ទេ (ចុច «ទាញ Location» ដើម្បីផ្ញើទីតាំងពិតប្រាកដ)
+                <div id="locationBox" class="p-2.5 rounded-3 border bg-light small text-muted">
+                  ចុច «ទាញ Location» ដើម្បីផ្ញើទីតាំង GPS ពិតប្រាកដ
                 </div>
                 <input type="hidden" id="latInput" />
                 <input type="hidden" id="lngInput" />
                 <input type="hidden" id="accInput" />
               </div>
 
-              <div class="mb-2">
-                <label class="form-label small fw-bold mb-1">អាសយដ្ឋានបន្ថែម / ផ្ទះលេខ / ផ្លូវ</label>
-                <input type="text" id="addressInput" class="form-control form-control-sm" placeholder="ឧ. ផ្ទះលេខ 12, ផ្លូវ 271, ភ្នំពេញ" />
+              <div class="mb-2.5">
+                <label class="form-label small fw-bold mb-1">អាសយដ្ឋានបន្ថែម</label>
+                <input type="text" id="addressInput" class="form-control rounded-3" placeholder="ផ្ទះលេខ / ផ្លូវ / សង្កាត់..." />
               </div>
 
               <div class="mb-3">
                 <label class="form-label small fw-bold mb-1">កំណត់សម្គាល់</label>
-                <input type="text" id="notesInput" class="form-control form-control-sm" placeholder="ឧ. ទូរស័ព្ទមុនពេលមកដល់..." />
+                <input type="text" id="notesInput" class="form-control rounded-3" placeholder="ខលមុនដល់..." />
               </div>
 
-              <button type="submit" id="btnSubmitOrder" class="btn btn-success w-100 fw-bold py-2 rounded-3">
-                <i class="fa-solid fa-paper-plane me-1"></i> ផ្ញើ Order ឥឡូវនេះ
+              <button type="submit" id="btnSubmitOrder" class="btn btn-success w-100 fw-bold py-2.5 rounded-3 shadow-sm">
+                <i class="fa-solid fa-paper-plane me-1.5"></i> ផ្ញើ Order ឥឡូវនេះ
               </button>
               <div id="orderFeedback" class="small fw-bold mt-2 text-center"></div>
             </form>
@@ -221,16 +402,16 @@
       </div>
     </div>
 
-    <!-- TAB 2: ORDERS DASHBOARD ON WEBSITE -->
+    <!-- TAB 2: ORDERS LIST -->
     <div id="ordersSection" class="hidden">
-      <div class="card border-0 shadow-sm rounded-4 p-3 mb-3 bg-white">
+      <div class="checkout-panel mb-3">
         <div class="row g-2 align-items-center">
           <div class="col-12 col-md-6">
-            <input type="text" id="orderSearchInput" class="form-control form-control-sm"
-              placeholder="ស្វែងរកតាមលេខកូដ ឈ្មោះ លេខទូរស័ព្ទ ឬអាសយដ្ឋាន..." oninput="loadOrders()" />
+            <input type="text" id="orderSearchInput" class="form-control form-control-sm rounded-3"
+              placeholder="ស្វែងរកកូដ ឈ្មោះ លេខទូរស័ព្ទ..." oninput="loadOrders()" />
           </div>
           <div class="col-8 col-md-4">
-            <select id="orderStatusFilter" class="form-select form-select-sm" onchange="loadOrders()">
+            <select id="orderStatusFilter" class="form-select form-select-sm rounded-3" onchange="loadOrders()">
               <option value="ALL">ស្ថានភាពទាំងអស់</option>
               <option value="New">New</option>
               <option value="Confirmed">Confirmed</option>
@@ -239,24 +420,24 @@
               <option value="Cancelled">Cancelled</option>
             </select>
           </div>
-          <div class="col-4 col-md-2 text-end">
-            <button type="button" class="btn btn-outline-secondary btn-sm w-100 fw-bold" onclick="loadOrders()">
-              <i class="fa-solid fa-rotate"></i> Refresh
+          <div class="col-4 col-md-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm w-100 fw-bold rounded-3" onclick="loadOrders()">
+              <i class="fa-solid fa-rotate"></i>
             </button>
           </div>
         </div>
       </div>
 
-      <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+      <div class="checkout-panel p-0 overflow-hidden">
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0 small">
             <thead class="table-light">
               <tr>
-                <th>កូដ Order</th>
+                <th>កូដ</th>
                 <th>ភ្ញៀវ & ទូរស័ព្ទ</th>
                 <th>ទំនិញ</th>
                 <th class="text-end">សរុប</th>
-                <th>Location (GPS)</th>
+                <th>Location</th>
                 <th>ស្ថានភាព</th>
                 <th>ម៉ោង</th>
               </tr>
@@ -268,44 +449,57 @@
         </div>
       </div>
     </div>
+  </main>
+
+  <!-- FLOATING CART BAR FOR MOBILE PHONES -->
+  <div class="mobile-floating-bar" id="mobileCartBar" onclick="scrollToCheckout()">
+    <div>
+      <div class="small text-white-50" style="font-size: 0.7rem;">
+        កន្ត្រក: <strong class="text-info" id="mobileCartItemsText">0 មុខ</strong>
+      </div>
+      <div class="fw-bold fs-6 text-success" id="mobileCartTotalText">$0.00</div>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm fw-bold rounded-pill px-3 py-2">
+      បំពេញ Order <i class="fa-solid fa-arrow-down ms-1"></i>
+    </button>
   </div>
 
-  <!-- MODAL: ADD NEW PRODUCT BY CATEGORY -->
+  <!-- MODAL: ADD PRODUCT BY CATEGORY -->
   <div class="modal fade" id="addProductModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
       <div class="modal-content border-0 shadow rounded-4">
         <div class="modal-header bg-primary text-white">
-          <h5 class="modal-title fw-bold">
+          <h6 class="modal-title fw-bold mb-0">
             <i class="fa-solid fa-plus-circle me-1"></i> បញ្ចូលទំនិញថ្មីតាម Category
-          </h5>
+          </h6>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <form id="addProductForm" class="modal-body" onsubmit="saveNewProduct(event)">
-          <div class="mb-2">
+          <div class="mb-2.5">
             <label class="form-label small fw-bold">ឈ្មោះទំនិញ *</label>
-            <input type="text" id="prodNameInput" class="form-control form-control-sm" required placeholder="ឧ. កាសឥតខ្សែ / អាវយឺត / មួកសុវត្ថិភាព" />
+            <input type="text" id="prodNameInput" class="form-control rounded-3" required placeholder="ឧ. កាសឥតខ្សែ / អាវយឺត" />
           </div>
 
-          <div class="row g-2 mb-2">
+          <div class="row g-2 mb-2.5">
             <div class="col-7">
               <label class="form-label small fw-bold">ជ្រើស Category *</label>
-              <select id="prodCategorySelect" class="form-select form-select-sm" onchange="toggleCustomCategoryInput()"></select>
+              <select id="prodCategorySelect" class="form-select rounded-3" onchange="toggleCustomCategoryInput()"></select>
             </div>
             <div class="col-5">
               <label class="form-label small fw-bold">តម្លៃ ($ USD) *</label>
-              <input type="number" id="prodPriceInput" step="0.01" min="0" class="form-control form-control-sm fw-bold text-success" required placeholder="15.00" />
+              <input type="number" id="prodPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-success" required placeholder="15.00" />
             </div>
           </div>
 
-          <div class="mb-2 hidden" id="customCategoryWrap">
+          <div class="mb-2.5 hidden" id="customCategoryWrap">
             <label class="form-label small fw-bold text-primary">ឈ្មោះ Category ថ្មី *</label>
-            <input type="text" id="prodCustomCategoryInput" class="form-control form-control-sm" placeholder="ឧ. គ្រឿងសម្អាង / ឧបករណ៍ផ្ទះបាយ" />
+            <input type="text" id="prodCustomCategoryInput" class="form-control rounded-3" placeholder="ឧ. គ្រឿងសម្អាង / ឧបករណ៍ផ្ទះបាយ" />
           </div>
 
-          <div class="mb-2">
+          <div class="mb-2.5">
             <label class="form-label small fw-bold">Link រូបភាព (URL) ឬ Upload រូបភាព</label>
-            <input type="text" id="prodImageUrlInput" class="form-control form-control-sm mb-2" placeholder="https://..." oninput="updateProdPreview()" />
-            <input type="file" id="prodImageFileInput" class="form-control form-control-sm" accept="image/*" />
+            <input type="text" id="prodImageUrlInput" class="form-control rounded-3 mb-2" placeholder="https://..." oninput="updateProdPreview()" />
+            <input type="file" id="prodImageFileInput" class="form-control rounded-3" accept="image/*" />
           </div>
 
           <div class="text-center border rounded-3 p-2 bg-light mb-3">
@@ -315,9 +509,9 @@
 
           <div id="addProductFeedback" class="small fw-bold mb-2 text-center"></div>
           <div class="d-flex justify-content-end gap-2">
-            <button type="button" class="btn btn-secondary btn-sm fw-bold" data-bs-dismiss="modal">បោះបង់</button>
-            <button type="submit" id="btnSaveProduct" class="btn btn-primary btn-sm fw-bold px-3">
-              <i class="fa-solid fa-check me-1"></i> រក្សាទុកទំនិញ
+            <button type="button" class="btn btn-secondary fw-bold rounded-3" data-bs-dismiss="modal">បោះបង់</button>
+            <button type="submit" id="btnSaveProduct" class="btn btn-primary fw-bold rounded-3 px-4">
+              <i class="fa-solid fa-check me-1"></i> រក្សាទុក
             </button>
           </div>
         </form>
@@ -325,33 +519,33 @@
     </div>
   </div>
 
-  <!-- MODAL: QR CODE FOR CUSTOMERS TO SCAN & ORDER ON MOBILE -->
+  <!-- MODAL: QR CODE FOR CUSTOMERS TO SCAN ON MOBILE -->
   <div class="modal fade" id="qrOrderModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow rounded-4 text-center">
         <div class="modal-header bg-dark text-white">
-          <h5 class="modal-title fw-bold">
-            <i class="fa-solid fa-qrcode text-info me-1"></i> ស្កេន QR Code ដើម្បី Order តាមទូរស័ព្ទ
-          </h5>
+          <h6 class="modal-title fw-bold mb-0">
+            <i class="fa-solid fa-qrcode text-info me-1"></i> ស្កេន QR ដើម្បី Order តាមទូរស័ព្ទ
+          </h6>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-4">
           <p class="text-muted small mb-3">
-            ឱ្យភ្ញៀវបើក Camera ឬ Telegram / QR Scanner ស្កេនរូបខាងក្រោម ដើម្បីបើកហាងលើទូរស័ព្ទភ្លាមៗ
+            ឱ្យភ្ញៀវស្កេន QR Code នេះ ដើម្បីបើកហាងលើទូរស័ព្ទភ្លាមៗ
           </p>
           <div id="qrCanvasBox" class="mb-3"></div>
           <div class="input-group input-group-sm mb-3">
             <input type="text" id="shopShareLinkInput" class="form-control fw-bold text-primary bg-light" readonly />
             <button type="button" class="btn btn-outline-primary fw-bold" onclick="copyShopLink()">
-              <i class="fa-solid fa-copy me-1"></i> ចម្លង Link
+              <i class="fa-solid fa-copy me-1"></i> ចម្លង
             </button>
           </div>
           <div id="copyLinkMsg" class="small text-success fw-bold mb-2"></div>
           <div class="d-flex justify-content-center gap-2">
-            <button type="button" class="btn btn-success btn-sm fw-bold px-3" onclick="downloadQrPng()">
-              <i class="fa-solid fa-download me-1"></i> ទាញយក QR រូបភាព
+            <button type="button" class="btn btn-success btn-sm fw-bold rounded-3 px-3" onclick="downloadQrPng()">
+              <i class="fa-solid fa-download me-1"></i> ទាញយក QR
             </button>
-            <button type="button" class="btn btn-secondary btn-sm fw-bold px-3" data-bs-dismiss="modal">បិទ</button>
+            <button type="button" class="btn btn-secondary btn-sm fw-bold rounded-3 px-3" data-bs-dismiss="modal">បិទ</button>
           </div>
         </div>
       </div>
@@ -381,6 +575,11 @@
         .replace(/"/g, '"');
     }
 
+    function scrollToCheckout() {
+      const el = document.getElementById('checkoutAnchor');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function getAllCategories() {
       const set = new Set(DEFAULT_CATEGORIES);
       productsCache.forEach((p) => {
@@ -395,13 +594,11 @@
       const bar = document.getElementById('categoryTabsBar');
       const cats = ['ALL', ...getAllCategories()];
       bar.innerHTML = cats.map((cat) => {
-        const active = selectedCategory === cat;
+        const active = selectedCategory === cat ? 'active' : '';
         const label = cat === 'ALL' ? 'ទាំងអស់ (All)' : cat;
         const safeCat = encodeURIComponent(cat);
         return `
-          <button type="button"
-            class="btn cat-pill ${active ? 'btn-primary shadow-sm' : 'btn-outline-secondary bg-white'}"
-            onclick="selectCategory('${safeCat}')">
+          <button type="button" class="cat-chip ${active}" onclick="selectCategory('${safeCat}')">
             ${escapeHtml(label)}
           </button>
         `;
@@ -446,20 +643,22 @@
       }
 
       grid.innerHTML = filtered.map((p) => `
-        <div class="col-12 col-sm-6">
-          <div class="product-card shadow-sm">
-            <div class="product-img-wrap">
-              <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" class="product-img"
-                onerror="this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80'" />
-              <span class="cat-badge">${escapeHtml(p.category || 'General')}</span>
-            </div>
-            <div class="p-3 d-flex justify-content-between align-items-center gap-2">
-              <div class="min-w-0">
-                <div class="fw-bold text-truncate" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
-                <div class="text-success fw-bold fs-6">$${Number(p.price).toFixed(2)}</div>
+        <div class="col-6 col-md-6">
+          <div class="p-card">
+            <div>
+              <div class="p-img-box">
+                <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
+                  onerror="this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80'" />
+                <span class="p-cat-tag">${escapeHtml(p.category || 'General')}</span>
               </div>
-              <button type="button" class="btn btn-primary btn-sm fw-bold px-3 flex-shrink-0" onclick="addToCart(${p.id})">
-                <i class="fa-solid fa-plus me-1"></i> ដាក់កន្ត្រក
+              <div class="p-2.5 pb-1">
+                <div class="fw-bold text-truncate" style="font-size: 0.88rem;" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
+              </div>
+            </div>
+            <div class="px-2.5 pb-2.5 pt-1 d-flex justify-content-between align-items-center gap-1">
+              <span class="text-success fw-bold" style="font-size: 0.95rem;">$${Number(p.price).toFixed(2)}</span>
+              <button type="button" class="p-add-btn" onclick="addToCart(${p.id})" title="ដាក់កន្ត្រក">
+                <i class="fa-solid fa-plus" style="font-size: 0.82rem;"></i>
               </button>
             </div>
           </div>
@@ -576,8 +775,8 @@
       if (typeof QRCode !== 'undefined') {
         new QRCode(box, {
           text: shareUrl,
-          width: 200,
-          height: 200,
+          width: 196,
+          height: 196,
           colorDark: '#0f172a',
           colorLight: '#ffffff',
           correctLevel: QRCode.CorrectLevel.H
@@ -638,16 +837,25 @@
 
     function renderCart() {
       const box = document.getElementById('cartList');
+      const qtyPill = document.getElementById('cartQtyPill');
+      const mobileItemsText = document.getElementById('mobileCartItemsText');
+      const mobileTotalText = document.getElementById('mobileCartTotalText');
+
       if (cart.length === 0) {
         box.innerHTML = '<div class="small text-muted text-center py-2">មិនទាន់មានទំនិញក្នុងកន្ត្រក</div>';
         document.getElementById('cartTotalUsd').textContent = '$0.00';
+        qtyPill.textContent = '0 មុខ';
+        if (mobileItemsText) mobileItemsText.textContent = '0 មុខ';
+        if (mobileTotalText) mobileTotalText.textContent = '$0.00';
         return;
       }
 
       let total = 0;
+      let totalQty = 0;
       box.innerHTML = cart.map((item, idx) => {
         const line = item.price * item.qty;
         total += line;
+        totalQty += item.qty;
         return `
           <div class="d-flex justify-content-between align-items-center border-bottom py-1.5 small">
             <div class="text-truncate" style="max-width: 48%;">
@@ -665,6 +873,9 @@
       }).join('');
 
       document.getElementById('cartTotalUsd').textContent = `$${total.toFixed(2)}`;
+      qtyPill.textContent = `${totalQty} មុខ`;
+      if (mobileItemsText) mobileItemsText.textContent = `${totalQty} មុខ`;
+      if (mobileTotalText) mobileTotalText.textContent = `$${total.toFixed(2)}`;
     }
 
     function fetchCurrentLocation() {
@@ -672,15 +883,15 @@
       const btn = document.getElementById('btnGetLocation');
 
       if (!navigator.geolocation) {
-        box.className = 'p-2 rounded-3 border bg-danger-subtle text-danger small';
+        box.className = 'p-2.5 rounded-3 border bg-danger-subtle text-danger small';
         box.textContent = 'Browser នេះមិនគាំទ្រ GPS Geolocation ទេ។';
         return;
       }
 
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> កំពុងទាញ...';
-      box.className = 'p-2 rounded-3 border bg-info-subtle text-dark small';
-      box.textContent = 'សូមចុច Allow នៅលើ Browser ដើម្បីផ្ញើទីតាំងរបស់អ្នក...';
+      box.className = 'p-2.5 rounded-3 border bg-info-subtle text-dark small';
+      box.textContent = 'សូមចុច Allow នៅលើទូរស័ព្ទដើម្បីផ្ញើទីតាំង...';
 
       navigator.geolocation.getCurrentPosition(
         (pos) => {
@@ -693,7 +904,7 @@
           document.getElementById('lngInput').value = lng;
           document.getElementById('accInput').value = acc;
 
-          box.className = 'p-2 rounded-3 border bg-success-subtle text-success small fw-bold';
+          box.className = 'p-2.5 rounded-3 border bg-success-subtle text-success small fw-bold';
           box.innerHTML = `
             <div><i class="fa-solid fa-location-dot me-1"></i> បានទាញ Location រួចរាល់ (±${acc}m)</div>
             <div class="text-dark fw-normal mt-0.5">${lat.toFixed(6)}, ${lng.toFixed(6)}</div>
@@ -704,8 +915,8 @@
           btn.innerHTML = '<i class="fa-solid fa-location-crosshairs me-1"></i> ទាញម្តងទៀត';
         },
         (err) => {
-          box.className = 'p-2 rounded-3 border bg-warning-subtle text-dark small';
-          box.textContent = `មិនអាចទាញ GPS បាន (${err.message}) — អ្នកអាចបំពេញអាសយដ្ឋានខាងក្រោមជំនួសបាន។`;
+          box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
+          box.textContent = `មិនអាចទាញ GPS បាន (${err.message}) — បំពេញអាសយដ្ឋានខាងក្រោមបាន។`;
           btn.disabled = false;
           btn.innerHTML = '<i class="fa-solid fa-location-crosshairs me-1"></i> ទាញ Location';
         },
@@ -748,15 +959,15 @@
 
         if (data.success) {
           fb.className = 'small fw-bold mt-2 text-center text-success';
-          fb.textContent = `✅ ផ្ញើ Order ${data.data.order_code} ទៅ Neon រួចរាល់!`;
+          fb.textContent = `✅ ផ្ញើ Order ${data.data.order_code} រួចរាល់!`;
           cart = [];
           renderCart();
           document.getElementById('orderForm').reset();
           document.getElementById('latInput').value = '';
           document.getElementById('lngInput').value = '';
           document.getElementById('accInput').value = '';
-          document.getElementById('locationBox').className = 'p-2 rounded-3 border bg-light small text-muted';
-          document.getElementById('locationBox').textContent = 'មិនទាន់ទាញ GPS Location ទេ';
+          document.getElementById('locationBox').className = 'p-2.5 rounded-3 border bg-light small text-muted';
+          document.getElementById('locationBox').textContent = 'ចុច «ទាញ Location» ដើម្បីផ្ញើទីតាំង GPS ពិតប្រាកដ';
           await loadOrders();
         } else {
           fb.className = 'small fw-bold mt-2 text-center text-danger';
@@ -773,8 +984,9 @@
     function switchTab(tab) {
       document.getElementById('shopSection').classList.toggle('hidden', tab !== 'shop');
       document.getElementById('ordersSection').classList.toggle('hidden', tab !== 'orders');
-      document.getElementById('tabShopBtn').className = tab === 'shop' ? 'btn btn-primary btn-sm fw-bold' : 'btn btn-outline-light btn-sm fw-bold';
-      document.getElementById('tabOrdersBtn').className = tab === 'orders' ? 'btn btn-primary btn-sm fw-bold' : 'btn btn-outline-light btn-sm fw-bold';
+      document.getElementById('mobileCartBar').classList.toggle('hidden', tab !== 'shop');
+      document.getElementById('tabShopBtn').className = tab === 'shop' ? 'btn btn-primary top-pill-btn' : 'btn btn-outline-light top-pill-btn';
+      document.getElementById('tabOrdersBtn').className = tab === 'orders' ? 'btn btn-primary top-pill-btn' : 'btn btn-outline-light top-pill-btn';
       if (tab === 'orders') loadOrders();
     }
 
@@ -807,7 +1019,7 @@
 
         const statuses = ['New', 'Confirmed', 'Delivering', 'Completed', 'Cancelled'];
         const selectHtml = `
-          <select class="form-select form-select-sm" style="width: 125px;" onchange="updateStatus(${o.id}, this.value)">
+          <select class="form-select form-select-sm" style="width: 120px;" onchange="updateStatus(${o.id}, this.value)">
             ${statuses.map((st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
           </select>
         `;
