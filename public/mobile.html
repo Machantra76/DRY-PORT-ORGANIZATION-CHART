@@ -482,12 +482,6 @@
   </section>
 
   <script>
-    const DEFAULT_CATEGORIES = [
-      'អេឡិចត្រូនិក (Electronics)',
-      'សម្លៀកបំពាក់ & កាបូប (Fashion & Bags)',
-      'ប្រើប្រាស់ប្រចាំថ្ងៃ (Lifestyle)',
-      'យានយន្ត & គ្រឿងបន្លាស់ (Vehicles)'
-    ];
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
 
     let productsCache = [];
@@ -548,19 +542,29 @@
       });
     });
 
-    function getAllCategories() {
-      const set = new Set(DEFAULT_CATEGORIES);
+    function getActiveCategories() {
+      const set = new Set();
       productsCache.forEach((p) => {
-        if (p.category && String(p.category).trim()) {
-          set.add(String(p.category).trim());
+        const cat = String(p.category || '').trim();
+        if (cat) {
+          set.add(cat);
         }
       });
       return Array.from(set);
     }
 
+    function syncSelectedCategory() {
+      if (selectedCategory === 'ALL') return;
+      const activeCats = getActiveCategories();
+      if (!activeCats.includes(selectedCategory)) {
+        selectedCategory = 'ALL';
+      }
+    }
+
     function renderCategoryTabs() {
+      syncSelectedCategory();
       const bar = document.getElementById('categoryTabsBar');
-      const cats = ['ALL', ...getAllCategories()];
+      const cats = ['ALL', ...getActiveCategories()];
       bar.innerHTML = cats.map((cat) => {
         const active = selectedCategory === cat ? 'active' : '';
         const label = cat === 'ALL' ? 'ទាំងអស់ (All)' : cat;
@@ -593,20 +597,22 @@
     }
 
     function renderProducts() {
+      syncSelectedCategory();
       const grid = document.getElementById('productsGrid');
       const q = (document.getElementById('productSearchInput')?.value || '').trim().toLowerCase();
 
       const filtered = productsCache.filter((p) => {
-        const matchCat = selectedCategory === 'ALL' || String(p.category) === selectedCategory;
+        const cat = String(p.category || '').trim();
+        const matchCat = selectedCategory === 'ALL' || cat === selectedCategory;
         const matchQ =
           !q ||
           String(p.name).toLowerCase().includes(q) ||
-          String(p.category).toLowerCase().includes(q);
+          cat.toLowerCase().includes(q);
         return matchCat && matchQ;
       });
 
       if (filtered.length === 0) {
-        grid.innerHTML = '<div class="col-12 text-center text-muted py-4">មិនមានទំនិញក្នុង Category នេះទេ</div>';
+        grid.innerHTML = '<div class="col-12 text-center text-muted py-4">មិនមានទំនិញទេ</div>';
         return;
       }
 
