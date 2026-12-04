@@ -180,6 +180,15 @@
       border-radius: 18px;
     }
 
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+      height: 100%;
+    }
+
     /* 80mm Thermal Receipt Styling */
     .invoice-80mm {
       width: 100%;
@@ -210,11 +219,12 @@
       body * {
         visibility: hidden !important;
       }
-      #invoicePrintableArea,
-      #invoicePrintableArea * {
+
+      body.printing-invoice #invoicePrintableArea,
+      body.printing-invoice #invoicePrintableArea * {
         visibility: visible !important;
       }
-      #invoicePrintableArea {
+      body.printing-invoice #invoicePrintableArea {
         position: fixed;
         left: 0;
         top: 0;
@@ -224,14 +234,29 @@
         margin: 0 !important;
         background: #ffffff !important;
       }
-      .invoice-80mm {
+      body.printing-invoice .invoice-80mm {
         width: 74mm !important;
         max-width: 74mm !important;
         font-size: 11px !important;
       }
-      .inv-no-print-img {
+      body.printing-invoice .inv-no-print-img {
         display: none !important;
       }
+
+      body.printing-qr #qrPrintableArea,
+      body.printing-qr #qrPrintableArea * {
+        visibility: visible !important;
+      }
+      body.printing-qr #qrPrintableArea {
+        position: fixed;
+        left: 50%;
+        top: 20px;
+        transform: translateX(-50%);
+        text-align: center;
+        background: #ffffff !important;
+        padding: 12px !important;
+      }
+
       .no-print {
         display: none !important;
       }
@@ -240,7 +265,7 @@
 </head>
 <body>
   <header class="app-topbar">
-    <div class="container-fluid px-0 d-flex justify-content-between align-items-center gap-3">
+    <div class="container-fluid px-0 d-flex justify-content-between align-items-center gap-3 flex-wrap">
       <div class="d-flex align-items-center gap-2.5">
         <span class="brand-mark"><i class="fa-solid fa-store"></i></span>
         <div>
@@ -249,12 +274,15 @@
         </div>
       </div>
 
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
         <button type="button" id="tabShopBtn" class="btn btn-primary btn-sm fw-bold rounded-pill px-3" onclick="switchTab('shop')">
           <i class="fa-solid fa-bag-shopping me-1"></i> Shop
         </button>
         <button type="button" id="tabOrdersBtn" class="btn btn-outline-light btn-sm fw-bold rounded-pill px-3" onclick="switchTab('orders')">
           <i class="fa-solid fa-receipt me-1"></i> Orders (<span id="orderCountBadge">0</span>)
+        </button>
+        <button type="button" id="tabReportBtn" class="btn btn-outline-light btn-sm fw-bold rounded-pill px-3" onclick="switchTab('report')">
+          <i class="fa-solid fa-chart-line me-1"></i> ចំណូល • ចំណាយ • ចំណេញ
         </button>
         <button type="button" class="btn btn-warning btn-sm fw-bold text-dark rounded-pill px-3" onclick="openAddProductModal()">
           <i class="fa-solid fa-plus me-1"></i> បញ្ចូលទំនិញ
@@ -270,6 +298,7 @@
   </header>
 
   <main class="container py-4">
+    <!-- TAB 1: SHOP -->
     <div id="shopSection">
       <div class="hero-banner mb-4 d-flex justify-content-between align-items-center gap-3 flex-wrap">
         <div>
@@ -386,6 +415,7 @@
       </div>
     </div>
 
+    <!-- TAB 2: ORDERS -->
     <div id="ordersSection" class="hidden">
       <div class="card border-0 shadow-sm rounded-4 p-3 mb-3 bg-white">
         <div class="row g-2 align-items-center">
@@ -434,6 +464,120 @@
         </div>
       </div>
     </div>
+
+    <!-- TAB 3: DAILY REVENUE, EXPENSE & PROFIT -->
+    <div id="reportSection" class="hidden">
+      <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+        <div class="row g-2 align-items-end">
+          <div class="col-12 col-md-4">
+            <label class="form-label small fw-bold mb-1">ជ្រើសថ្ងៃ (Daily Date)</label>
+            <input type="date" id="reportDateInput" class="form-control form-control-sm rounded-3 fw-bold"
+              onchange="renderDailyReport()" />
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label small fw-bold mb-1">Exchange Rate (៛ / $1)</label>
+            <input type="number" id="reportRateInput" class="form-control form-control-sm rounded-3 fw-bold"
+              value="4100" min="1" step="1" oninput="renderDailyReport()" />
+          </div>
+          <div class="col-6 col-md-2">
+            <button type="button" class="btn btn-outline-primary btn-sm w-100 fw-bold rounded-3" onclick="setTodayReportDate()">
+              <i class="fa-solid fa-calendar-day me-1"></i> ថ្ងៃនេះ
+            </button>
+          </div>
+          <div class="col-12 col-md-3">
+            <button type="button" class="btn btn-outline-secondary btn-sm w-100 fw-bold rounded-3" onclick="loadOrders().then(renderDailyReport)">
+              <i class="fa-solid fa-rotate me-1"></i> ធ្វើបច្ចុប្បន្នភាព
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+          <div class="stat-card border-start border-4 border-success">
+            <div class="small text-muted fw-bold">ទឹកប្រាក់ចូលប្រចាំថ្ងៃ (Daily Revenue)</div>
+            <div id="dailyRevenueUsd" class="fs-4 fw-bold text-success mt-1">$0.00</div>
+            <div id="dailyRevenueKhr" class="small fw-bold text-secondary">0 ៛</div>
+            <div id="dailyOrdersCountText" class="small text-muted mt-1">0 Orders</div>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <div class="stat-card border-start border-4 border-danger">
+            <div class="small text-muted fw-bold">ចំណាយប្រចាំថ្ងៃ (Daily Expense)</div>
+            <div id="dailyExpenseUsd" class="fs-4 fw-bold text-danger mt-1">$0.00</div>
+            <div id="dailyExpenseKhr" class="small fw-bold text-secondary">0 ៛</div>
+            <div id="dailyExpenseCountText" class="small text-muted mt-1">0 ចំណាយ</div>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <div class="stat-card border-start border-4 border-primary">
+            <div class="small text-muted fw-bold">ប្រាក់ចំណេញសុទ្ធប្រចាំថ្ងៃ (Daily Net Profit)</div>
+            <div id="dailyProfitUsd" class="fs-4 fw-bold text-primary mt-1">$0.00</div>
+            <div id="dailyProfitKhr" class="small fw-bold text-primary">0 ៛</div>
+            <div id="dailyProfitHint" class="small text-muted mt-1">ចំណូល - ចំណាយ</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-12 col-lg-5">
+          <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <h6 class="fw-bold mb-3">
+              <i class="fa-solid fa-wallet text-danger me-1.5"></i> បញ្ចូលការចំណាយប្រចាំថ្ងៃ
+            </h6>
+            <form id="expenseForm" onsubmit="addDailyExpense(event)">
+              <div class="mb-2.5">
+                <label class="form-label small fw-bold mb-1">មូលហេតុចំណាយ *</label>
+                <input type="text" id="expTitleInput" class="form-control form-control-sm rounded-3"
+                  required placeholder="ឧ. ថ្លៃដឹក / ថ្លៃទិញទំនិញ / ថ្លៃកញ្ចប់" />
+              </div>
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label class="form-label small fw-bold mb-1">ចំនួនទឹកប្រាក់ *</label>
+                  <input type="number" id="expAmountInput" class="form-control form-control-sm rounded-3 fw-bold"
+                    required min="0.01" step="0.01" placeholder="5.00" />
+                </div>
+                <div class="col-6">
+                  <label class="form-label small fw-bold mb-1">រូបិយប័ណ្ណ</label>
+                  <select id="expCurrencySelect" class="form-select form-select-sm rounded-3 fw-bold">
+                    <option value="USD">USD ($)</option>
+                    <option value="KHR">KHR (៛)</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-danger btn-sm w-100 fw-bold py-2 rounded-3">
+                <i class="fa-solid fa-plus me-1"></i> រក្សាទុកចំណាយ
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-7">
+          <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <h6 class="fw-bold mb-3">
+              <i class="fa-solid fa-list-check text-primary me-1.5"></i> បញ្ជីចំណាយប្រចាំថ្ងៃ
+            </h6>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                  <tr>
+                    <th>មូលហេតុចំណាយ</th>
+                    <th class="text-end">ទឹកប្រាក់</th>
+                    <th class="text-end">ស្មើ (USD)</th>
+                    <th class="text-end">លុប</th>
+                  </tr>
+                </thead>
+                <tbody id="dailyExpensesTableBody">
+                  <tr><td colspan="4" class="text-center text-muted py-3">មិនទាន់មានចំណាយសម្រាប់ថ្ងៃនេះទេ</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <!-- MODAL: 80mm ORDER INVOICE (NO LOCATION, WITH DISCOUNT, EXCHANGE RATE & KHR) -->
@@ -474,7 +618,7 @@
 
         <div class="modal-footer bg-light no-print d-flex justify-content-between">
           <button type="button" class="btn btn-secondary btn-sm fw-bold rounded-3" data-bs-dismiss="modal">បិទ</button>
-          <button type="button" class="btn btn-success btn-sm fw-bold rounded-3 px-4" onclick="window.print()">
+          <button type="button" class="btn btn-success btn-sm fw-bold rounded-3 px-4" onclick="printInvoice80mm()">
             <i class="fa-solid fa-print me-1"></i> Print ក្រដាស 80mm
           </button>
         </div>
@@ -557,23 +701,31 @@
   <div class="modal fade" id="qrOrderModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow rounded-4 text-center">
-        <div class="modal-header bg-dark text-white">
+        <div class="modal-header bg-dark text-white no-print">
           <h6 class="modal-title fw-bold mb-0">
             <i class="fa-solid fa-qrcode text-info me-1"></i> ស្កេន QR ដើម្បី Order តាមទូរស័ព្ទ
           </h6>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-4">
-          <p class="text-muted small mb-3">ឱ្យភ្ញៀវស្កេន QR Code នេះ ដើម្បីបើកហាងលើទូរស័ព្ទភ្លាមៗ</p>
-          <div id="qrCanvasBox" class="mb-3"></div>
-          <div class="input-group input-group-sm mb-3">
+          <div id="qrPrintableArea">
+            <p class="text-muted small mb-3 no-print">ឱ្យភ្ញៀវស្កេន QR Code នេះ ដើម្បីបើកហាងលើទូរស័ព្ទភ្លាមៗ</p>
+            <div class="fw-bold mb-2">ស្កេន QR ដើម្បី Order</div>
+            <div id="qrCanvasBox" class="mb-2"></div>
+            <div id="qrPrintLinkLabel" class="small text-muted"></div>
+          </div>
+
+          <div class="input-group input-group-sm my-3 no-print">
             <input type="text" id="shopShareLinkInput" class="form-control fw-bold text-primary bg-light" readonly />
             <button type="button" class="btn btn-outline-primary fw-bold" onclick="copyShopLink()">
               <i class="fa-solid fa-copy me-1"></i> ចម្លង
             </button>
           </div>
-          <div id="copyLinkMsg" class="small text-success fw-bold mb-2"></div>
-          <div class="d-flex justify-content-center gap-2">
+          <div id="copyLinkMsg" class="small text-success fw-bold mb-2 no-print"></div>
+          <div class="d-flex justify-content-center gap-2 flex-wrap no-print">
+            <button type="button" class="btn btn-primary btn-sm fw-bold rounded-3 px-3" onclick="printQrCode()">
+              <i class="fa-solid fa-print me-1"></i> Print QR
+            </button>
             <button type="button" class="btn btn-success btn-sm fw-bold rounded-3 px-3" onclick="downloadQrPng()">
               <i class="fa-solid fa-download me-1"></i> ទាញយក QR
             </button>
@@ -587,6 +739,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
+    const EXPENSES_STORAGE_KEY = 'online_shop_daily_expenses_v1';
 
     let productsCache = [];
     let ordersCache = [];
@@ -609,6 +762,147 @@
     function formatKhr(val) {
       const rounded = Math.round(Number(val || 0) / 100) * 100;
       return rounded.toLocaleString('en-US') + ' ៛';
+    }
+
+    function toLocalDateInputValue(dateObj) {
+      const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+      if (Number.isNaN(d.getTime())) return '';
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function setTodayReportDate() {
+      const el = document.getElementById('reportDateInput');
+      if (el) {
+        el.value = toLocalDateInputValue(new Date());
+        renderDailyReport();
+      }
+    }
+
+    function getAllExpenses() {
+      try {
+        const raw = localStorage.getItem(EXPENSES_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveAllExpenses(list) {
+      localStorage.setItem(EXPENSES_STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function addDailyExpense(e) {
+      e.preventDefault();
+      const title = document.getElementById('expTitleInput').value.trim();
+      const amount = parseFloat(document.getElementById('expAmountInput').value);
+      const currency = document.getElementById('expCurrencySelect').value || 'USD';
+      const dateStr = document.getElementById('reportDateInput').value || toLocalDateInputValue(new Date());
+
+      if (!title || !Number.isFinite(amount) || amount <= 0) return;
+
+      const list = getAllExpenses();
+      list.unshift({
+        id: Date.now(),
+        date: dateStr,
+        title,
+        amount,
+        currency
+      });
+      saveAllExpenses(list);
+      document.getElementById('expenseForm').reset();
+      renderDailyReport();
+    }
+
+    function deleteDailyExpense(id) {
+      const list = getAllExpenses().filter((item) => Number(item.id) !== Number(id));
+      saveAllExpenses(list);
+      renderDailyReport();
+    }
+
+    function renderDailyReport() {
+      const dateStr = document.getElementById('reportDateInput')?.value || toLocalDateInputValue(new Date());
+      const rate = Math.max(1, Number(document.getElementById('reportRateInput')?.value) || 4100);
+
+      const dayOrders = ordersCache.filter((o) => {
+        if (!o.created_at) return false;
+        if (String(o.status || '').toLowerCase() === 'cancelled') return false;
+        return toLocalDateInputValue(o.created_at) === dateStr;
+      });
+
+      const revenueUsd = dayOrders.reduce((sum, o) => sum + (Number(o.total_usd) || 0), 0);
+      const revenueKhr = revenueUsd * rate;
+
+      const dayExpenses = getAllExpenses().filter((item) => item.date === dateStr);
+      const expenseUsd = dayExpenses.reduce((sum, item) => {
+        const amt = Number(item.amount) || 0;
+        return sum + (item.currency === 'KHR' ? amt / rate : amt);
+      }, 0);
+      const expenseKhr = expenseUsd * rate;
+
+      const profitUsd = revenueUsd - expenseUsd;
+      const profitKhr = profitUsd * rate;
+
+      document.getElementById('dailyRevenueUsd').textContent = `$${revenueUsd.toFixed(2)}`;
+      document.getElementById('dailyRevenueKhr').textContent = formatKhr(revenueKhr);
+      document.getElementById('dailyOrdersCountText').textContent = `${dayOrders.length} Orders`;
+
+      document.getElementById('dailyExpenseUsd').textContent = `$${expenseUsd.toFixed(2)}`;
+      document.getElementById('dailyExpenseKhr').textContent = formatKhr(expenseKhr);
+      document.getElementById('dailyExpenseCountText').textContent = `${dayExpenses.length} ចំណាយ`;
+
+      const profitUsdEl = document.getElementById('dailyProfitUsd');
+      const profitKhrEl = document.getElementById('dailyProfitKhr');
+      const profitHintEl = document.getElementById('dailyProfitHint');
+
+      profitUsdEl.textContent = `${profitUsd < 0 ? '-' : ''}$${Math.abs(profitUsd).toFixed(2)}`;
+      profitKhrEl.textContent = `${profitKhr < 0 ? '-' : ''}${formatKhr(Math.abs(profitKhr))}`;
+
+      const colorClass = profitUsd >= 0 ? 'text-primary' : 'text-danger';
+      profitUsdEl.className = `fs-4 fw-bold mt-1 ${colorClass}`;
+      profitKhrEl.className = `small fw-bold ${colorClass}`;
+      profitHintEl.textContent = profitUsd >= 0 ? 'ចំណេញ (Profit)' : 'ខាត / ចំណាយលើសចំណូល';
+
+      const tbody = document.getElementById('dailyExpensesTableBody');
+      if (dayExpenses.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">មិនទាន់មានចំណាយសម្រាប់ថ្ងៃនេះទេ</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = dayExpenses.map((exp) => {
+        const amt = Number(exp.amount) || 0;
+        const usdVal = exp.currency === 'KHR' ? amt / rate : amt;
+        const rawDisplay = exp.currency === 'KHR' ? formatKhr(amt) : `$${amt.toFixed(2)}`;
+        return `
+          <tr>
+            <td class="fw-bold">${escapeHtml(exp.title)}</td>
+            <td class="text-end text-danger fw-bold">${rawDisplay}</td>
+            <td class="text-end text-secondary">$${usdVal.toFixed(2)}</td>
+            <td class="text-end">
+              <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1.5" onclick="deleteDailyExpense(${exp.id})" title="លុប">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function printInvoice80mm() {
+      document.body.classList.remove('printing-qr');
+      document.body.classList.add('printing-invoice');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-invoice'), 300);
+    }
+
+    function printQrCode() {
+      document.body.classList.remove('printing-invoice');
+      document.body.classList.add('printing-qr');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-qr'), 300);
     }
 
     function compressImageFile(file, maxW, quality, cb) {
@@ -865,6 +1159,7 @@
     function openQrModal() {
       const shareUrl = window.location.origin + '/mobile.html';
       document.getElementById('shopShareLinkInput').value = shareUrl;
+      document.getElementById('qrPrintLinkLabel').textContent = shareUrl;
       document.getElementById('copyLinkMsg').textContent = '';
 
       const box = document.getElementById('qrCanvasBox');
@@ -1082,9 +1377,20 @@
     function switchTab(tab) {
       document.getElementById('shopSection').classList.toggle('hidden', tab !== 'shop');
       document.getElementById('ordersSection').classList.toggle('hidden', tab !== 'orders');
+      document.getElementById('reportSection').classList.toggle('hidden', tab !== 'report');
+
       document.getElementById('tabShopBtn').className = tab === 'shop' ? 'btn btn-primary btn-sm fw-bold rounded-pill px-3' : 'btn btn-outline-light btn-sm fw-bold rounded-pill px-3';
       document.getElementById('tabOrdersBtn').className = tab === 'orders' ? 'btn btn-primary btn-sm fw-bold rounded-pill px-3' : 'btn btn-outline-light btn-sm fw-bold rounded-pill px-3';
+      document.getElementById('tabReportBtn').className = tab === 'report' ? 'btn btn-primary btn-sm fw-bold rounded-pill px-3' : 'btn btn-outline-light btn-sm fw-bold rounded-pill px-3';
+
       if (tab === 'orders') loadOrders();
+      if (tab === 'report') {
+        if (!document.getElementById('reportDateInput').value) {
+          setTodayReportDate();
+        } else {
+          renderDailyReport();
+        }
+      }
     }
 
     function openInvoiceModal(orderId) {
@@ -1211,6 +1517,7 @@
       const rows = data.data || [];
       ordersCache = rows;
       document.getElementById('orderCountBadge').textContent = rows.length;
+      renderDailyReport();
 
       const tbody = document.getElementById('ordersTableBody');
       if (rows.length === 0) {
@@ -1300,6 +1607,7 @@
       qrOrderModalObj = new bootstrap.Modal(document.getElementById('qrOrderModal'));
       photoPreviewModalObj = new bootstrap.Modal(document.getElementById('photoPreviewModal'));
       invoiceModalObj = new bootstrap.Modal(document.getElementById('invoiceModal'));
+      setTodayReportDate();
       renderCategoryTabs();
       renderCart();
       loadProducts();
