@@ -462,11 +462,6 @@
             </div>
           </div>
 
-          <div class="mb-2.5">
-            <label class="form-label small fw-bold mb-1">អាសយដ្ឋានបន្ថែម</label>
-            <input type="text" id="addressInput" class="form-control rounded-3 bg-white" placeholder="ផ្ទះលេខ / ផ្លូវ / សង្កាត់..." />
-          </div>
-
           <div class="mb-3">
             <label class="form-label small fw-bold mb-1">កំណត់សម្គាល់</label>
             <input type="text" id="notesInput" class="form-control rounded-3 bg-white" placeholder="ខលមុនដល់..." />
@@ -758,7 +753,7 @@
         },
         (err) => {
           box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
-          box.textContent = `មិនអាចទាញ GPS បាន (${err.message}) — បំពេញអាសយដ្ឋានខាងក្រោមបាន។`;
+          box.textContent = `មិនអាចទាញ GPS បាន (${err.message}) — បំពេញកំណត់សម្គាល់ខាងក្រោមបាន។`;
           btn.disabled = false;
           btn.innerHTML = '<i class="fa-solid fa-location-crosshairs me-1"></i> ទាញ Location';
         },
@@ -780,7 +775,6 @@
       const payload = {
         customer_name: document.getElementById('custName').value.trim(),
         phone: document.getElementById('custPhone').value.trim(),
-        address_text: document.getElementById('addressInput').value.trim(),
         notes: document.getElementById('notesInput').value.trim(),
         customer_photo_url: document.getElementById('customerPhotoData').value.trim(),
         latitude: document.getElementById('latInput').value,
