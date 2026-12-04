@@ -200,6 +200,55 @@ app.post('/api/products', async (req, res) => {
   }
 });
 
+app.patch('/api/products/:id', async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ success: false, error: 'ID មិនត្រឹមត្រូវ' });
+    }
+
+    const existingRes = await pool.query('SELECT * FROM shop_products WHERE id = $1', [id]);
+    if (existingRes.rowCount === 0) {
+      return res.status(404).json({ success: false, error: 'រកមិនឃើញទំនិញ' });
+    }
+    const existing = existingRes.rows[0];
+
+    const name =
+      req.body.name !== undefined ? String(req.body.name || '').trim() : String(existing.name || '');
+    const category =
+      req.body.category !== undefined
+        ? (String(req.body.category || '').trim() || String(existing.category || ''))
+        : String(existing.category || '');
+    const price =
+      req.body.price !== undefined ? Number(req.body.price) : Number(existing.price);
+    const imageUrl =
+      req.body.image_url !== undefined
+        ? String(req.body.image_url || '').trim()
+        : String(existing.image_url || '');
+
+    if (!name) {
+      return res.status(400).json({ success: false, error: 'សូមបញ្ចូលឈ្មោះទំនិញ' });
+    }
+    if (!Number.isFinite(price) || price < 0) {
+      return res.status(400).json({ success: false, error: 'តម្លៃទំនិញមិនត្រឹមត្រូវ' });
+    }
+
+    const updated = await pool.query(
+      `UPDATE shop_products
+       SET name = $1, category = $2, price = $3, image_url = $4
+       WHERE id = $5
+       RETURNING *`,
+      [name, category, Number(price.toFixed(2)), imageUrl, id]
+    );
+
+    const row = { ...updated.rows[0], price: Number(updated.rows[0].price) };
+    res.json({ success: true, data: row });
+  } catch (err) {
+    console.error('PATCH /api/products/:id error:', err);
+    res.status(500).json({ success: false, error: 'មិនអាចកែសម្រួលទំនិញបានទេ' });
+  }
+});
+
 app.patch('/api/products/:id/image', async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
