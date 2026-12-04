@@ -101,6 +101,17 @@ async function initDatabase() {
     ADD COLUMN IF NOT EXISTS customer_photo_url TEXT DEFAULT '';
   `);
 
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS shop_expenses (
+      id SERIAL PRIMARY KEY,
+      expense_date VARCHAR(20) NOT NULL,
+      title VARCHAR(180) NOT NULL,
+      amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+      currency VARCHAR(10) NOT NULL DEFAULT 'USD',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+
   const countRes = await pool.query('SELECT COUNT(*)::int AS cnt FROM shop_products');
   if (countRes.rows[0].cnt === 0) {
     for (const p of SEED_PRODUCTS) {
@@ -408,6 +419,94 @@ app.delete('/api/orders/:id', async (req, res) => {
   } catch (err) {
     console.error('DELETE /api/orders/:id error:', err);
     res.status(500).json({ success: false, error: 'មិនអាចលុប Order បានទេ' });
+  }
+});
+
+// --- EXPENSES API ---
+app.get('/api/expenses', async (req, res) => {
+  try {
+    const dateStr = String(req.query.date || '').trim();
+    const result = dateStr
+      ? await pool.query(
+          'SELECT * FROM shop_expenses WHERE expense_date = $1 ORDER BY id DESC',
+          [dateStr]
+        )
+      : await pool.query(
+          'SELECT * FROM shop_expenses ORDER BY expense_date DESC, id DESC LIMIT 300'
+        );
+
+    const rows = result.rows.map((r) => ({
+      id: r.id,
+      date: r.expense_date,
+      title: r.title,
+      amount: Number(r.amount),
+      currency: r.currency || 'USD',
+      created_at: r.created_at
+    }));
+
+    res.json({ success: true, data: rows });
+  } catch (err) {
+    console.error('GET /api/expenses error:', err);
+    res.status(500).json({ success: false, error: 'មិនអាចទាញបញ្ជីចំណាយបានទេ' });
+  }
+});
+
+app.post('/api/expenses', async (req, res) => {
+  try {
+    const title = String(req.body.title || '').trim();
+    const amount = Number(req.body.amount);
+    const currency = String(req.body.currency || 'USD').trim().toUpperCase() === 'KHR' ? 'KHR' : 'USD';
+    const expenseDate = String(req.body.date || '').trim();
+
+    if (!title) {
+      return res.status(400).json({ success: false, error: 'សូមបញ្ចូលមូលហេតុចំណាយ' });
+    }
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return res.status(400).json({ success: false, error: 'ចំនួនទឹកប្រាក់ចំណាយមិនត្រឹមត្រូវ' });
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(expenseDate)) {
+      return res.status(400).json({ success: false, error: 'កាលបរិច្ឆេទមិនត្រឹមត្រូវ' });
+    }
+
+    const inserted = await pool.query(
+      `INSERT INTO shop_expenses (expense_date, title, amount, currency)
+       VALUES ($1, $2, $3, $4)
+       RETURNING *`,
+      [expenseDate, title, Number(amount.toFixed(2)), currency]
+    );
+
+    const r = inserted.rows[0];
+    res.status(201).json({
+      success: true,
+      data: {
+        id: r.id,
+        date: r.expense_date,
+        title: r.title,
+        amount: Number(r.amount),
+        currency: r.currency,
+        created_at: r.created_at
+      }
+    });
+  } catch (err) {
+    console.error('POST /api/expenses error:', err);
+    res.status(500).json({ success: false, error: 'មិនអាចរក្សាទុកចំណាយទៅ Neon បានទេ' });
+  }
+});
+
+app.delete('/api/expenses/:id', async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ success: false, error: 'ID មិនត្រឹមត្រូវ' });
+    }
+    const deleted = await pool.query('DELETE FROM shop_expenses WHERE id = $1 RETURNING id', [id]);
+    if (deleted.rowCount === 0) {
+      return res.status(404).json({ success: false, error: 'រកមិនឃើញធាតុចំណាយ' });
+    }
+    res.json({ success: true });
+  } catch (err) {
+    console.error('DELETE /api/expenses/:id error:', err);
+    res.status(500).json({ success: false, error: 'មិនអាចលុបធាតុចំណាយបានទេ' });
   }
 });
 
