@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Online Shop Order & Location — Desktop</title>
+  <title>Online Shop Order, Stock, Pricing & Ledger — Desktop</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -80,9 +80,7 @@
       transition: all 0.18s ease;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
     }
-    .cat-chip:hover {
-      border-color: #93c5fd;
-    }
+    .cat-chip:hover { border-color: #93c5fd; }
     .cat-chip.active {
       background: linear-gradient(135deg, #1d4ed8, #0284c7);
       color: #ffffff;
@@ -109,7 +107,7 @@
 
     .p-img-box {
       position: relative;
-      height: 165px;
+      height: 155px;
       width: 100%;
       background: #f1f5f9;
       overflow: hidden;
@@ -223,9 +221,7 @@
     }
 
     @media print {
-      body * {
-        visibility: hidden !important;
-      }
+      body * { visibility: hidden !important; }
 
       body.printing-invoice #invoicePrintableArea,
       body.printing-invoice #invoicePrintableArea * {
@@ -264,9 +260,7 @@
         padding: 12px !important;
       }
 
-      .no-print {
-        display: none !important;
-      }
+      .no-print { display: none !important; }
     }
   </style>
 </head>
@@ -276,26 +270,29 @@
       <div class="d-flex align-items-center gap-2.5">
         <span class="brand-mark"><i class="fa-solid fa-store"></i></span>
         <div>
-          <div class="fw-bold" style="font-size: 1rem; line-height: 1.2;">Online Shop Order & Location</div>
-          <div class="text-white" style="font-size: 0.75rem; opacity: 0.9;">Desktop Management & Ordering • Neon Cloud DB</div>
+          <div class="fw-bold" style="font-size: 1rem; line-height: 1.2;">Online Shop Order, Stock & Ledger</div>
+          <div class="text-white" style="font-size: 0.75rem; opacity: 0.9;">Retail & Wholesale • Stock In/Out • Expense Category • Account Ledger</div>
         </div>
       </div>
 
       <div class="d-flex align-items-center gap-2 flex-wrap">
         <button type="button" id="tabShopBtn" class="btn btn-light btn-sm fw-bold text-primary rounded-pill px-3" onclick="switchTab('shop')">
-          <i class="fa-solid fa-bag-shopping me-1"></i> Shop
+          <i class="fa-solid fa-bag-shopping me-1"></i> Shop & POS
         </button>
         <button type="button" id="tabOrdersBtn" class="btn btn-outline-light btn-sm fw-bold rounded-pill px-3" onclick="switchTab('orders')">
-          <i class="fa-solid fa-receipt me-1"></i> Orders (<span id="orderCountBadge">0</span>)
+          <i class="fa-solid fa-receipt me-1"></i> Orders & Invoice (<span id="orderCountBadge">0</span>)
+        </button>
+        <button type="button" id="tabStockBtn" class="btn btn-outline-light btn-sm fw-bold rounded-pill px-3" onclick="switchTab('stock')">
+          <i class="fa-solid fa-warehouse me-1"></i> ស្តុកចេញចូល
         </button>
         <button type="button" id="tabReportBtn" class="btn btn-outline-light btn-sm fw-bold rounded-pill px-3" onclick="switchTab('report')">
-          <i class="fa-solid fa-chart-line me-1"></i> ចំណូល • ចំណាយ • ចំណេញ
+          <i class="fa-solid fa-chart-line me-1"></i> ចំណាយ Category & អែកកត្តា
         </button>
         <button type="button" class="btn btn-warning btn-sm fw-bold text-dark rounded-pill px-3" onclick="openAddProductModal()">
           <i class="fa-solid fa-plus me-1"></i> បញ្ចូលទំនិញ
         </button>
         <button type="button" class="btn btn-info btn-sm fw-bold text-dark rounded-pill px-3" onclick="openQrModal()">
-          <i class="fa-solid fa-qrcode me-1"></i> QR ស្កេន Order
+          <i class="fa-solid fa-qrcode me-1"></i> QR Order
         </button>
         <a href="/mobile.html" class="btn btn-outline-light btn-sm fw-bold rounded-pill px-3">
           <i class="fa-solid fa-mobile-screen me-1"></i> Mobile View
@@ -305,24 +302,24 @@
   </header>
 
   <main class="container py-4">
-    <!-- TAB 1: SHOP -->
+    <!-- TAB 1: SHOP & POS (RETAIL + WHOLESALE + STOCK CHECK) -->
     <div id="shopSection">
       <div class="hero-banner mb-4 d-flex justify-content-between align-items-center gap-3 flex-wrap">
         <div>
           <span class="badge bg-info text-dark fw-bold mb-2">
-            <i class="fa-solid fa-desktop me-1"></i> Desktop View
+            <i class="fa-solid fa-layer-group me-1"></i> Connected POS + Stock + Wholesale/Retail + Invoice
           </span>
-          <h4 class="fw-bold mb-1">ហាងលក់ទំនិញអនឡាញ — ទាញ Location & បញ្ជាទិញរហ័ស</h4>
+          <h4 class="fw-bold mb-1">ហាងលក់ទំនិញ — តម្លៃរាយ & ដុំ • កាត់ស្តុកស្វ័យប្រវត្តិ • វិក្កយបត្រ 80mm</h4>
           <p class="mb-0 small text-white-50">
-            ជ្រើស Category ដាក់កន្ត្រក បំពេញលេខទូរស័ព្ទ និងចុច «ទាញ Location» រក្សាទុកផ្ទាល់លើ Neon Database
+            ជ្រើសប្រភេទលក់ (រាយ / ដុំ) ដាក់កន្ត្រក ផ្ញើ Order ដើម្បីកាត់ស្តុក & ចេញ Invoice ភ្ជាប់ទៅ Ledger
           </p>
         </div>
-        <div class="d-flex gap-2">
-          <button type="button" class="btn btn-light btn-sm fw-bold text-dark px-3 py-2 rounded-3" onclick="openAddProductModal()">
-            <i class="fa-solid fa-folder-plus me-1 text-primary"></i> បញ្ចូលទំនិញតាម Category
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-light btn-sm fw-bold text-dark px-3 py-2 rounded-3" onclick="openStockMovementModal(null, 'IN')">
+            <i class="fa-solid fa-arrow-down-to-bracket me-1 text-success"></i> បញ្ចូលស្តុកចូល (Stock In)
           </button>
-          <button type="button" class="btn btn-outline-light btn-sm fw-bold px-3 py-2 rounded-3" onclick="openQrModal()">
-            <i class="fa-solid fa-qrcode me-1"></i> បង្ហាញ QR Code
+          <button type="button" class="btn btn-outline-light btn-sm fw-bold px-3 py-2 rounded-3" onclick="openAddProductModal()">
+            <i class="fa-solid fa-folder-plus me-1"></i> បញ្ចូលទំនិញថ្មី
           </button>
         </div>
       </div>
@@ -331,10 +328,17 @@
         <div class="col-12 col-lg-8">
           <div class="d-flex justify-content-between align-items-center mb-2 gap-2 flex-wrap">
             <h5 class="fw-bold mb-0">
-              <i class="fa-solid fa-boxes-stacked text-primary me-2"></i> ទំនិញមានលក់ (Products)
+              <i class="fa-solid fa-boxes-stacked text-primary me-2"></i> ទំនិញមានលក់ (Retail & Wholesale)
             </h5>
-            <input type="text" id="productSearchInput" class="form-control form-control-sm rounded-pill px-3"
-              style="max-width: 260px;" placeholder="ស្វែងរកឈ្មោះទំនិញ..." oninput="renderProducts()" />
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+              <select id="defaultPriceModeSelect" class="form-select form-select-sm rounded-pill fw-bold" style="width: auto;" onchange="renderProducts()">
+                <option value="AUTO">តម្លៃស្វ័យប្រវត្តិ (Auto)</option>
+                <option value="RETAIL">បង្ហាញតម្លៃរាយ (Retail)</option>
+                <option value="WHOLESALE">បង្ហាញតម្លៃដុំ (Wholesale)</option>
+              </select>
+              <input type="text" id="productSearchInput" class="form-control form-control-sm rounded-pill px-3"
+                style="max-width: 240px;" placeholder="ស្វែងរកឈ្មោះទំនិញ..." oninput="renderProducts()" />
+            </div>
           </div>
 
           <div class="category-wrap mb-3" id="categoryTabsBar"></div>
@@ -346,14 +350,23 @@
 
         <div class="col-12 col-lg-4">
           <div class="checkout-panel">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
               <h5 class="fw-bold mb-0">
-                <i class="fa-solid fa-cart-shopping text-primary me-2"></i> កន្ត្រក & ព័ត៌មាន Order
+                <i class="fa-solid fa-cart-shopping text-primary me-2"></i> កន្ត្រក & Invoice Order
               </h5>
               <span class="badge bg-primary-subtle text-primary rounded-pill" id="cartQtyPill">0 មុខ</span>
             </div>
 
-            <div class="border rounded-4 p-2.5 bg-light mb-3" style="max-height: 210px; overflow-y: auto;">
+            <div class="mb-2">
+              <label class="form-label small fw-bold mb-1">គណនីទទួលប្រាក់ (Account)</label>
+              <select id="orderAccountSelect" class="form-select form-select-sm rounded-3 fw-bold">
+                <option value="Cash">សាច់ប្រាក់ (Cash)</option>
+                <option value="ABA Bank">ធនាគារ / ABA Bank</option>
+                <option value="ACLEDA">ACLEDA / Wing</option>
+              </select>
+            </div>
+
+            <div class="border rounded-4 p-2.5 bg-light mb-3" style="max-height: 230px; overflow-y: auto;">
               <div id="cartList" class="small text-muted text-center py-2">មិនទាន់មានទំនិញក្នុងកន្ត្រក</div>
             </div>
 
@@ -413,7 +426,7 @@
               </div>
 
               <button type="submit" id="btnSubmitOrder" class="btn btn-success w-100 fw-bold py-2 rounded-3 shadow-sm">
-                <i class="fa-solid fa-paper-plane me-1.5"></i> ផ្ញើ Order ឥឡូវនេះ
+                <i class="fa-solid fa-paper-plane me-1.5"></i> ផ្ញើ Order • កាត់ស្តុក & ចេញ Invoice
               </button>
               <div id="orderFeedback" class="small fw-bold mt-2 text-center"></div>
             </form>
@@ -422,13 +435,13 @@
       </div>
     </div>
 
-    <!-- TAB 2: ORDERS -->
+    <!-- TAB 2: ORDERS & LINKED INVOICE -->
     <div id="ordersSection" class="hidden">
       <div class="card border-0 shadow-sm rounded-4 p-3 mb-3 bg-white">
         <div class="row g-2 align-items-center">
           <div class="col-12 col-md-6">
             <input type="text" id="orderSearchInput" class="form-control form-control-sm rounded-3"
-              placeholder="ស្វែងរកកូដ ឈ្មោះ លេខទូរស័ព្ទ..." oninput="loadOrders()" />
+              placeholder="ស្វែងរកកូដ Invoice ឈ្មោះ លេខទូរស័ព្ទ..." oninput="loadOrders()" />
           </div>
           <div class="col-8 col-md-4">
             <select id="orderStatusFilter" class="form-select form-select-sm rounded-3" onchange="loadOrders()">
@@ -437,7 +450,7 @@
               <option value="Confirmed">Confirmed</option>
               <option value="Delivering">Delivering</option>
               <option value="Completed">Completed</option>
-              <option value="Cancelled">Cancelled</option>
+              <option value="Cancelled">Cancelled (បង្វិលស្តុកចូល)</option>
             </select>
           </div>
           <div class="col-4 col-md-2">
@@ -453,12 +466,12 @@
           <table class="table table-hover align-middle mb-0 small">
             <thead class="table-light">
               <tr>
-                <th>កូដ</th>
+                <th>Invoice / កូដ</th>
                 <th>ភ្ញៀវ & ទូរស័ព្ទ</th>
                 <th>រូបភ្ញៀវ</th>
-                <th>ទំនិញដែលកម្ម៉ង់</th>
+                <th>ទំនិញ & ប្រភេទតម្លៃ</th>
                 <th class="text-end">សរុប</th>
-                <th>Location</th>
+                <th>Account / GPS</th>
                 <th>ស្ថានភាព</th>
                 <th>ម៉ោង</th>
                 <th class="text-end">Invoice & លុប</th>
@@ -472,7 +485,89 @@
       </div>
     </div>
 
-    <!-- TAB 3: DAILY REVENUE, EXPENSE & PROFIT -->
+    <!-- TAB 3: STOCK IN / OUT & MOVEMENT LOG -->
+    <div id="stockSection" class="hidden">
+      <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
+        <div>
+          <h5 class="fw-bold mb-0"><i class="fa-solid fa-warehouse text-primary me-2"></i> គ្រប់គ្រងស្តុកកាត់ចេញចូល (Stock In / Out)</h5>
+          <div class="small text-muted">ភ្ជាប់ដោយផ្ទាល់ជាមួយបញ្ជីទំនិញ និងវិក្កយបត្រ (Invoice)</div>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-success btn-sm fw-bold rounded-pill px-3" onclick="openStockMovementModal(null, 'IN')">
+            <i class="fa-solid fa-plus-circle me-1"></i> បញ្ចូលស្តុកចូល (Stock In)
+          </button>
+          <button type="button" class="btn btn-danger btn-sm fw-bold rounded-pill px-3" onclick="openStockMovementModal(null, 'OUT')">
+            <i class="fa-solid fa-minus-circle me-1"></i> កាត់ស្តុកចេញ (Stock Out)
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+          <div class="stat-card border-start border-4 border-primary">
+            <div class="small text-muted fw-bold">ស្តុកសរុបគ្រប់មុខ (Total Units)</div>
+            <div id="totalStockUnitsText" class="fs-4 fw-bold text-primary mt-1">0</div>
+            <div id="totalStockProductsText" class="small text-muted mt-1">0 មុខទំនិញ</div>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="stat-card border-start border-4 border-warning">
+            <div class="small text-muted fw-bold">ស្តុកជិតអស់ / អស់ស្តុក (Low / Out)</div>
+            <div id="lowStockCountText" class="fs-4 fw-bold text-warning mt-1">0 មុខ</div>
+            <div class="small text-muted mt-1">ទាបជាង ឬស្មើកម្រិតប្រកាសអាសន្ន</div>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="stat-card border-start border-4 border-success">
+            <div class="small text-muted fw-bold">តម្លៃស្តុកប៉ាន់ស្មាន (លក់រាយ)</div>
+            <div id="stockRetailValueText" class="fs-4 fw-bold text-success mt-1">$0.00</div>
+            <div id="stockWholesaleValueText" class="small text-secondary mt-1">ដុំ: $0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+        <h6 class="fw-bold mb-3"><i class="fa-solid fa-boxes-stacked text-primary me-1.5"></i> តារាងស្តុកទំនិញបច្ចុប្បន្ន</h6>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>ទំនិញ</th>
+                <th>Category</th>
+                <th class="text-end">តម្លៃរាយ</th>
+                <th class="text-end">តម្លៃដុំ (≥Qty)</th>
+                <th class="text-center">ស្តុកបច្ចុប្បន្ន</th>
+                <th class="text-end">សកម្មភាពស្តុក</th>
+              </tr>
+            </thead>
+            <tbody id="stockOverviewTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+        <h6 class="fw-bold mb-3"><i class="fa-solid fa-clock-rotate-left text-info me-1.5"></i> ប្រវត្តិចេញចូលស្តុក (Stock Movement Log)</h6>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>កាលបរិច្ឆេទ</th>
+                <th>ប្រភេទ</th>
+                <th>ទំនិញ</th>
+                <th class="text-center">ចំនួន</th>
+                <th>យោង / មូលហេតុ</th>
+                <th class="text-center">ស្តុកនៅសល់</th>
+              </tr>
+            </thead>
+            <tbody id="stockMovementsTableBody">
+              <tr><td colspan="6" class="text-center text-muted py-3">មិនទាន់មានប្រវត្តិចលនាស្តុកទេ</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: EXPENSE BY CATEGORY & ACCOUNT LEDGER (អែកកត្តា) -->
     <div id="reportSection" class="hidden">
       <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
         <div class="row g-2 align-items-end">
@@ -502,16 +597,16 @@
       <div class="row g-3 mb-4">
         <div class="col-12 col-md-4">
           <div class="stat-card border-start border-4 border-success">
-            <div class="small text-muted fw-bold">ទឹកប្រាក់ចូលប្រចាំថ្ងៃ (Daily Revenue)</div>
+            <div class="small text-muted fw-bold">ចំណូលពី Invoice ប្រចាំថ្ងៃ (Revenue)</div>
             <div id="dailyRevenueUsd" class="fs-4 fw-bold text-success mt-1">$0.00</div>
             <div id="dailyRevenueKhr" class="small fw-bold text-secondary">0 ៛</div>
-            <div id="dailyOrdersCountText" class="small text-muted mt-1">0 Orders</div>
+            <div id="dailyOrdersCountText" class="small text-muted mt-1">0 Invoices</div>
           </div>
         </div>
 
         <div class="col-12 col-md-4">
           <div class="stat-card border-start border-4 border-danger">
-            <div class="small text-muted fw-bold">ចំណាយប្រចាំថ្ងៃ (Daily Expense)</div>
+            <div class="small text-muted fw-bold">ចំណាយតាម Category ប្រចាំថ្ងៃ (Expense)</div>
             <div id="dailyExpenseUsd" class="fs-4 fw-bold text-danger mt-1">$0.00</div>
             <div id="dailyExpenseKhr" class="small fw-bold text-secondary">0 ៛</div>
             <div id="dailyExpenseCountText" class="small text-muted mt-1">0 ចំណាយ</div>
@@ -520,26 +615,48 @@
 
         <div class="col-12 col-md-4">
           <div class="stat-card border-start border-4 border-primary">
-            <div class="small text-muted fw-bold">ប្រាក់ចំណេញសុទ្ធប្រចាំថ្ងៃ (Daily Net Profit)</div>
+            <div class="small text-muted fw-bold">ប្រាក់ចំណេញសុទ្ធប្រចាំថ្ងៃ (Net Profit)</div>
             <div id="dailyProfitUsd" class="fs-4 fw-bold text-primary mt-1">$0.00</div>
             <div id="dailyProfitKhr" class="small fw-bold text-primary">0 ៛</div>
-            <div id="dailyProfitHint" class="small text-muted mt-1">ចំណូល - ចំណាយ</div>
+            <div id="dailyProfitHint" class="small text-muted mt-1">ចំណូល Invoice - ចំណាយ Category</div>
           </div>
         </div>
       </div>
 
-      <div class="row g-4">
+      <div class="row g-4 mb-4">
         <div class="col-12 col-lg-5">
           <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
             <h6 class="fw-bold mb-3">
-              <i class="fa-solid fa-wallet text-danger me-1.5"></i> បញ្ចូលការចំណាយប្រចាំថ្ងៃ
+              <i class="fa-solid fa-wallet text-danger me-1.5"></i> បញ្ចូលចំណាយតាម Category & អែកកត្តា
             </h6>
             <form id="expenseForm" onsubmit="addDailyExpense(event)">
+              <div class="row g-2 mb-2.5">
+                <div class="col-6">
+                  <label class="form-label small fw-bold mb-1">Category ចំណាយ *</label>
+                  <select id="expCategorySelect" class="form-select form-select-sm rounded-3 fw-bold">
+                    <option value="ទិញទំនិញ / Stock">ទិញទំនិញ / Stock</option>
+                    <option value="ដឹកជញ្ជូន / Delivery">ដឹកជញ្ជូន / Delivery</option>
+                    <option value="កញ្ចប់ / Packaging">កញ្ចប់ / Packaging</option>
+                    <option value="ជួល / ភ្លើង / Utilities">ជួល / ភ្លើង / Utilities</option>
+                    <option value="ផ្សេងៗ / Other">ផ្សេងៗ / Other</option>
+                  </select>
+                </div>
+                <div class="col-6">
+                  <label class="form-label small fw-bold mb-1">អែកកត្តា / Account *</label>
+                  <select id="expAccountSelect" class="form-select form-select-sm rounded-3 fw-bold">
+                    <option value="Cash">សាច់ប្រាក់ (Cash)</option>
+                    <option value="ABA Bank">ធនាគារ / ABA Bank</option>
+                    <option value="ACLEDA">ACLEDA / Wing</option>
+                  </select>
+                </div>
+              </div>
+
               <div class="mb-2.5">
                 <label class="form-label small fw-bold mb-1">មូលហេតុចំណាយ *</label>
                 <input type="text" id="expTitleInput" class="form-control form-control-sm rounded-3"
-                  required placeholder="ឧ. ថ្លៃដឹក / ថ្លៃទិញទំនិញ / ថ្លៃកញ្ចប់" />
+                  required placeholder="ឧ. ថ្លៃដឹក / ថ្លៃកញ្ចប់ / ថ្លៃទិញទំនិញ" />
               </div>
+
               <div class="row g-2 mb-3">
                 <div class="col-6">
                   <label class="form-label small fw-bold mb-1">ចំនួនទឹកប្រាក់ *</label>
@@ -554,40 +671,129 @@
                   </select>
                 </div>
               </div>
+
               <button type="submit" class="btn btn-danger btn-sm w-100 fw-bold py-2 rounded-3">
-                <i class="fa-solid fa-plus me-1"></i> រក្សាទុកចំណាយ
+                <i class="fa-solid fa-plus me-1"></i> រក្សាទុកចំណាយ & កត់អែកកត្តា
               </button>
             </form>
           </div>
         </div>
 
         <div class="col-12 col-lg-7">
-          <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
-            <h6 class="fw-bold mb-3">
+          <div class="card border-0 shadow-sm rounded-4 p-3 bg-white mb-3">
+            <h6 class="fw-bold mb-2">
+              <i class="fa-solid fa-tags text-warning me-1.5"></i> សង្ខេបចំណាយតាម Category (ថ្ងៃដែលបានជ្រើស)
+            </h6>
+            <div id="expenseByCategorySummary" class="d-flex flex-wrap gap-2 mb-3">
+              <span class="text-muted small">មិនទាន់មានទិន្នន័យចំណាយទេ</span>
+            </div>
+
+            <h6 class="fw-bold mb-2">
               <i class="fa-solid fa-list-check text-primary me-1.5"></i> បញ្ជីចំណាយប្រចាំថ្ងៃ
             </h6>
             <div class="table-responsive">
               <table class="table table-hover align-middle mb-0 small">
                 <thead class="table-light">
                   <tr>
-                    <th>មូលហេតុចំណាយ</th>
+                    <th>Category</th>
+                    <th>មូលហេតុ & Account</th>
                     <th class="text-end">ទឹកប្រាក់</th>
                     <th class="text-end">ស្មើ (USD)</th>
                     <th class="text-end">លុប</th>
                   </tr>
                 </thead>
                 <tbody id="dailyExpensesTableBody">
-                  <tr><td colspan="4" class="text-center text-muted py-3">មិនទាន់មានចំណាយសម្រាប់ថ្ងៃនេះទេ</td></tr>
+                  <tr><td colspan="5" class="text-center text-muted py-3">មិនទាន់មានចំណាយសម្រាប់ថ្ងៃនេះទេ</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- ACCOUNT LEDGER (អែកកត្តា) -->
+      <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <div>
+            <h6 class="fw-bold mb-0">
+              <i class="fa-solid fa-book-open text-primary me-1.5"></i> អែកកត្តា / បញ្ជីគណនីភ្ជាប់ Invoice & ចំណាយ (Account Ledger)
+            </h6>
+            <div class="small text-muted">បង្ហាញប្រតិបត្តិការចូល (Invoice) និងចេញ (Expense) ព្រមទាំងសមតុល្យបន្ត</div>
+          </div>
+          <select id="ledgerAccountFilter" class="form-select form-select-sm rounded-3 fw-bold" style="width: 190px;" onchange="renderAccountLedger()">
+            <option value="ALL">អែកកត្តាទាំងអស់ (All)</option>
+            <option value="Cash">សាច់ប្រាក់ (Cash)</option>
+            <option value="ABA Bank">ធនាគារ / ABA Bank</option>
+            <option value="ACLEDA">ACLEDA / Wing</option>
+          </select>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>កាលបរិច្ឆេទ</th>
+                <th>អែកកត្តា</th>
+                <th>ប្រភេទ / យោង Invoice</th>
+                <th>បរិយាយ</th>
+                <th class="text-end">ចូល (+)</th>
+                <th class="text-end">ចេញ (-)</th>
+                <th class="text-end">សមតុល្យ (USD)</th>
+              </tr>
+            </thead>
+            <tbody id="accountLedgerTableBody">
+              <tr><td colspan="7" class="text-center text-muted py-3">មិនទាន់មានប្រតិបត្តិការអែកកត្តាទេ</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </main>
 
-  <!-- MODAL: 80mm ORDER INVOICE (NO LOCATION, WITH DISCOUNT, EXCHANGE RATE & KHR) -->
+  <!-- MODAL: STOCK IN / OUT MOVEMENT -->
+  <div class="modal fade" id="stockMovementModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow rounded-4">
+        <div class="modal-header bg-dark text-white">
+          <h6 class="modal-title fw-bold mb-0" id="stockModalTitle">
+            <i class="fa-solid fa-boxes-stacked text-info me-1.5"></i> កត់ត្រាស្តុកចេញចូល (Stock In / Out)
+          </h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="stockMovementForm" class="modal-body" onsubmit="submitStockMovement(event)">
+          <div class="mb-2.5">
+            <label class="form-label small fw-bold">ជ្រើសទំនិញ *</label>
+            <select id="stockProdSelect" class="form-select rounded-3 fw-bold" required></select>
+          </div>
+          <div class="row g-2 mb-2.5">
+            <div class="col-6">
+              <label class="form-label small fw-bold">ប្រភេទចលនា *</label>
+              <select id="stockTypeSelect" class="form-select rounded-3 fw-bold">
+                <option value="IN">បញ្ចូលស្តុកចូល (Stock In +)</option>
+                <option value="OUT">កាត់ស្តុកចេញ (Stock Out -)</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-bold">ចំនួន (Qty) *</label>
+              <input type="number" id="stockQtyInput" class="form-control rounded-3 fw-bold" min="1" step="1" required placeholder="10" />
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold">មូលហេតុ / លេខយោង</label>
+            <input type="text" id="stockNoteInput" class="form-control rounded-3" placeholder="ឧ. ទិញចូលបន្ថែម / ពិនិត្យស្តុកខូច" />
+          </div>
+          <div id="stockModalFeedback" class="small fw-bold mb-2 text-center text-danger"></div>
+          <div class="d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-secondary fw-bold rounded-3" data-bs-dismiss="modal">បោះបង់</button>
+            <button type="submit" class="btn btn-primary fw-bold rounded-3 px-4">
+              <i class="fa-solid fa-check me-1"></i> រក្សាទុកស្តុក
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: 80mm ORDER INVOICE (LINKED WITH RETAIL/WHOLESALE, STOCK, DISCOUNT & KHR) -->
   <div class="modal fade" id="invoiceModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow rounded-4">
@@ -649,13 +855,13 @@
     </div>
   </div>
 
-  <!-- MODAL: EDIT PRODUCT -->
+  <!-- MODAL: EDIT PRODUCT (RETAIL + WHOLESALE + STOCK) -->
   <div class="modal fade" id="editProductModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow rounded-4">
         <div class="modal-header bg-info text-dark">
           <h6 class="modal-title fw-bold mb-0">
-            <i class="fa-solid fa-pen-to-square me-1"></i> កែសម្រួលទំនិញ (Edit Product)
+            <i class="fa-solid fa-pen-to-square me-1"></i> កែសម្រួលទំនិញ • តម្លៃរាយ/ដុំ & ស្តុក
           </h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
@@ -668,13 +874,28 @@
           </div>
 
           <div class="row g-2 mb-2.5">
-            <div class="col-7">
+            <div class="col-6">
               <label class="form-label small fw-bold">Category *</label>
               <input type="text" id="editProdCategoryInput" class="form-control rounded-3" required />
             </div>
-            <div class="col-5">
-              <label class="form-label small fw-bold">តម្លៃ ($ USD) *</label>
+            <div class="col-6">
+              <label class="form-label small fw-bold">តម្លៃលក់រាយ ($ USD) *</label>
               <input type="number" id="editProdPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-success" required />
+            </div>
+          </div>
+
+          <div class="row g-2 mb-2.5">
+            <div class="col-6">
+              <label class="form-label small fw-bold">តម្លៃលក់ដុំ ($ USD)</label>
+              <input type="number" id="editProdWholesalePriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-primary" />
+            </div>
+            <div class="col-3">
+              <label class="form-label small fw-bold">ដុំចាប់ពី</label>
+              <input type="number" id="editProdWholesaleMinQtyInput" min="1" step="1" class="form-control rounded-3 fw-bold" />
+            </div>
+            <div class="col-3">
+              <label class="form-label small fw-bold">ស្តុក</label>
+              <input type="number" id="editProdStockQtyInput" min="0" step="1" class="form-control rounded-3 fw-bold" />
             </div>
           </div>
 
@@ -686,7 +907,7 @@
 
           <div class="text-center border rounded-3 p-2 bg-light mb-3">
             <img id="editProdImagePreview" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80"
-              alt="Edit Preview" style="max-height: 115px; border-radius: 10px; object-fit: cover;" />
+              alt="Edit Preview" style="max-height: 110px; border-radius: 10px; object-fit: cover;" />
           </div>
 
           <div id="editProductFeedback" class="small fw-bold mb-2 text-center"></div>
@@ -701,13 +922,13 @@
     </div>
   </div>
 
-  <!-- MODAL: ADD PRODUCT BY CATEGORY -->
+  <!-- MODAL: ADD PRODUCT BY CATEGORY (RETAIL + WHOLESALE + STOCK) -->
   <div class="modal fade" id="addProductModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow rounded-4">
         <div class="modal-header bg-primary text-white">
           <h6 class="modal-title fw-bold mb-0">
-            <i class="fa-solid fa-plus-circle me-1"></i> បញ្ចូលទំនិញថ្មីតាម Category
+            <i class="fa-solid fa-plus-circle me-1"></i> បញ្ចូលទំនិញថ្មី • តម្លៃរាយ/ដុំ & ស្តុកដើម
           </h6>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
@@ -718,13 +939,28 @@
           </div>
 
           <div class="row g-2 mb-2.5">
-            <div class="col-7">
+            <div class="col-6">
               <label class="form-label small fw-bold">ជ្រើស Category *</label>
               <select id="prodCategorySelect" class="form-select rounded-3" onchange="toggleCustomCategoryInput()"></select>
             </div>
-            <div class="col-5">
-              <label class="form-label small fw-bold">តម្លៃ ($ USD) *</label>
+            <div class="col-6">
+              <label class="form-label small fw-bold">តម្លៃលក់រាយ ($ USD) *</label>
               <input type="number" id="prodPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-success" required placeholder="15.00" />
+            </div>
+          </div>
+
+          <div class="row g-2 mb-2.5">
+            <div class="col-6">
+              <label class="form-label small fw-bold">តម្លៃលក់ដុំ ($ USD)</label>
+              <input type="number" id="prodWholesalePriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-primary" placeholder="12.00" />
+            </div>
+            <div class="col-3">
+              <label class="form-label small fw-bold">ដុំចាប់ពី</label>
+              <input type="number" id="prodWholesaleMinQtyInput" min="1" step="1" class="form-control rounded-3 fw-bold" value="5" />
+            </div>
+            <div class="col-3">
+              <label class="form-label small fw-bold">ស្តុកដើម</label>
+              <input type="number" id="prodStockQtyInput" min="0" step="1" class="form-control rounded-3 fw-bold" value="20" />
             </div>
           </div>
 
@@ -741,7 +977,7 @@
 
           <div class="text-center border rounded-3 p-2 bg-light mb-3">
             <img id="prodImagePreview" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80"
-              alt="Preview" style="max-height: 115px; border-radius: 10px; object-fit: cover;" />
+              alt="Preview" style="max-height: 110px; border-radius: 10px; object-fit: cover;" />
           </div>
 
           <div id="addProductFeedback" class="small fw-bold mb-2 text-center"></div>
@@ -798,18 +1034,22 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
-    const EXPENSES_STORAGE_KEY = 'online_shop_daily_expenses_v1';
+    const EXPENSES_STORAGE_KEY = 'online_shop_daily_expenses_v2';
+    const STOCK_MOVEMENTS_STORAGE_KEY = 'online_shop_stock_movements_v1';
+    const PRODUCT_META_STORAGE_KEY = 'online_shop_product_meta_v1';
 
     let productsCache = [];
     let ordersCache = [];
     let activeInvoiceOrder = null;
     let selectedCategory = 'ALL';
     let cart = [];
+
     let addProductModalObj = null;
     let editProductModalObj = null;
     let qrOrderModalObj = null;
     let photoPreviewModalObj = null;
     let invoiceModalObj = null;
+    let stockMovementModalObj = null;
 
     function escapeHtml(str) {
       return String(str || '')
@@ -841,6 +1081,265 @@
       }
     }
 
+    /* ---------------- PRODUCT META (WHOLESALE & STOCK FALLBACK) ---------------- */
+    function getProductMetaMap() {
+      try {
+        const raw = localStorage.getItem(PRODUCT_META_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveProductMetaMap(map) {
+      localStorage.setItem(PRODUCT_META_STORAGE_KEY, JSON.stringify(map));
+    }
+
+    function enrichProduct(p) {
+      const map = getProductMetaMap();
+      const meta = map[String(p.id)] || {};
+      const retailPrice = Number(p.price || 0);
+      const wholesalePrice = p.wholesale_price !== undefined && p.wholesale_price !== null
+        ? Number(p.wholesale_price)
+        : (meta.wholesale_price !== undefined ? Number(meta.wholesale_price) : Number((retailPrice * 0.85).toFixed(2)));
+      const wholesaleMinQty = p.wholesale_min_qty !== undefined && p.wholesale_min_qty !== null
+        ? Math.max(1, Number(p.wholesale_min_qty))
+        : Math.max(1, Number(meta.wholesale_min_qty || 5));
+      const stockQty = p.stock_qty !== undefined && p.stock_qty !== null
+        ? Math.max(0, Number(p.stock_qty))
+        : Math.max(0, Number(meta.stock_qty !== undefined ? meta.stock_qty : 20));
+      const lowStockAlert = p.low_stock_alert !== undefined && p.low_stock_alert !== null
+        ? Math.max(0, Number(p.low_stock_alert))
+        : Math.max(0, Number(meta.low_stock_alert !== undefined ? meta.low_stock_alert : 5));
+
+      return {
+        ...p,
+        price: retailPrice,
+        wholesale_price: wholesalePrice,
+        wholesale_min_qty: wholesaleMinQty,
+        stock_qty: stockQty,
+        low_stock_alert: lowStockAlert
+      };
+    }
+
+    function persistProductMeta(productId, fields) {
+      const map = getProductMetaMap();
+      const prev = map[String(productId)] || {};
+      map[String(productId)] = { ...prev, ...fields };
+      saveProductMetaMap(map);
+    }
+
+    function getUnitPriceForItem(item) {
+      const retail = Number(item.retail_price ?? item.price ?? 0);
+      const wholesale = Number(item.wholesale_price ?? retail);
+      const minQty = Math.max(1, Number(item.wholesale_min_qty || 5));
+      const qty = Math.max(1, Number(item.qty || 1));
+      const mode = item.price_mode || 'AUTO';
+
+      if (mode === 'WHOLESALE') {
+        return { unitPrice: wholesale, appliedType: 'WHOLESALE' };
+      }
+      if (mode === 'RETAIL') {
+        return { unitPrice: retail, appliedType: 'RETAIL' };
+      }
+      if (qty >= minQty && wholesale > 0 && wholesale < retail) {
+        return { unitPrice: wholesale, appliedType: 'WHOLESALE' };
+      }
+      return { unitPrice: retail, appliedType: 'RETAIL' };
+    }
+
+    /* ---------------- STOCK IN / OUT & MOVEMENTS ---------------- */
+    function getStockMovements() {
+      try {
+        const raw = localStorage.getItem(STOCK_MOVEMENTS_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveStockMovements(arr) {
+      localStorage.setItem(STOCK_MOVEMENTS_STORAGE_KEY, JSON.stringify(arr));
+    }
+
+    function recordStockMovement({ productId, productName, type, qty, reason, remainingStock }) {
+      const list = getStockMovements();
+      list.unshift({
+        id: Date.now() + Math.random(),
+        created_at: new Date().toISOString(),
+        product_id: Number(productId),
+        product_name: productName,
+        type, // 'IN' | 'OUT' | 'RETURN'
+        qty: Math.abs(Number(qty) || 0),
+        reason: reason || '',
+        remaining_stock: Number(remainingStock ?? 0)
+      });
+      saveStockMovements(list.slice(0, 300));
+    }
+
+    function openStockMovementModal(productId = null, defaultType = 'IN') {
+      const sel = document.getElementById('stockProdSelect');
+      sel.innerHTML = productsCache.map((p) =>
+        `<option value="${p.id}" ${Number(p.id) === Number(productId) ? 'selected' : ''}>${escapeHtml(p.name)} (ស្តុក: ${p.stock_qty})</option>`
+      ).join('');
+      document.getElementById('stockTypeSelect').value = defaultType;
+      document.getElementById('stockQtyInput').value = '1';
+      document.getElementById('stockNoteInput').value = '';
+      document.getElementById('stockModalFeedback').textContent = '';
+      stockMovementModalObj.show();
+    }
+
+    async function submitStockMovement(e) {
+      e.preventDefault();
+      const fb = document.getElementById('stockModalFeedback');
+      fb.textContent = '';
+
+      const productId = Number(document.getElementById('stockProdSelect').value);
+      const type = document.getElementById('stockTypeSelect').value;
+      const qty = parseInt(document.getElementById('stockQtyInput').value, 10);
+      const reason = document.getElementById('stockNoteInput').value.trim();
+
+      const prod = productsCache.find((x) => Number(x.id) === productId);
+      if (!prod || !Number.isFinite(qty) || qty <= 0) {
+        fb.textContent = 'សូមជ្រើសទំនិញ និងចំនួនឱ្យបានត្រឹមត្រូវ!';
+        return;
+      }
+
+      if (type === 'OUT' && prod.stock_qty < qty) {
+        fb.textContent = `ស្តុកមិនគ្រប់គ្រាន់ទេ! (ស្តុកបច្ចុប្បន្នមានតែ ${prod.stock_qty})`;
+        return;
+      }
+
+      const newStock = type === 'IN' ? prod.stock_qty + qty : Math.max(0, prod.stock_qty - qty);
+      prod.stock_qty = newStock;
+      persistProductMeta(productId, { stock_qty: newStock });
+
+      try {
+        await fetch(`/api/products/${productId}/stock`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stock_qty: newStock, movement_type: type, qty, reason })
+        });
+      } catch {
+        // Fallback to local state
+      }
+
+      recordStockMovement({
+        productId,
+        productName: prod.name,
+        type,
+        qty,
+        reason: reason || (type === 'IN' ? 'បញ្ចូលស្តុកចូល' : 'កាត់ស្តុកចេញ'),
+        remainingStock: newStock
+      });
+
+      stockMovementModalObj.hide();
+      renderProducts();
+      renderStockTab();
+    }
+
+    function applyOrderStockDelta(items, mode) {
+      // mode: 'DEDUCT' on order creation, 'RESTORE' on order cancel/delete
+      const list = Array.isArray(items) ? items : [];
+      list.forEach((it) => {
+        const prod = productsCache.find((p) => Number(p.id) === Number(it.id));
+        const qty = Math.max(0, Number(it.qty || 0));
+        if (!prod || qty <= 0) return;
+
+        if (mode === 'DEDUCT') {
+          prod.stock_qty = Math.max(0, Number(prod.stock_qty || 0) - qty);
+          persistProductMeta(prod.id, { stock_qty: prod.stock_qty });
+          recordStockMovement({
+            productId: prod.id,
+            productName: prod.name,
+            type: 'OUT',
+            qty,
+            reason: 'កាត់ស្តុកតាម Invoice / Order',
+            remainingStock: prod.stock_qty
+          });
+        } else if (mode === 'RESTORE') {
+          prod.stock_qty = Number(prod.stock_qty || 0) + qty;
+          persistProductMeta(prod.id, { stock_qty: prod.stock_qty });
+          recordStockMovement({
+            productId: prod.id,
+            productName: prod.name,
+            type: 'RETURN',
+            qty,
+            reason: 'បង្វិលស្តុកចូល (Order Cancelled/Deleted)',
+            remainingStock: prod.stock_qty
+          });
+        }
+      });
+      renderProducts();
+      renderStockTab();
+    }
+
+    function renderStockTab() {
+      const totalUnits = productsCache.reduce((s, p) => s + Number(p.stock_qty || 0), 0);
+      const lowItems = productsCache.filter((p) => Number(p.stock_qty || 0) <= Number(p.low_stock_alert ?? 5));
+      const retailVal = productsCache.reduce((s, p) => s + Number(p.stock_qty || 0) * Number(p.price || 0), 0);
+      const wholesaleVal = productsCache.reduce((s, p) => s + Number(p.stock_qty || 0) * Number(p.wholesale_price ?? p.price ?? 0), 0);
+
+      document.getElementById('totalStockUnitsText').textContent = totalUnits.toLocaleString('en-US');
+      document.getElementById('totalStockProductsText').textContent = `${productsCache.length} មុខទំនិញ`;
+      document.getElementById('lowStockCountText').textContent = `${lowItems.length} មុខ`;
+      document.getElementById('stockRetailValueText').textContent = `$${retailVal.toFixed(2)}`;
+      document.getElementById('stockWholesaleValueText').textContent = `ដុំ: $${wholesaleVal.toFixed(2)}`;
+
+      const overviewBody = document.getElementById('stockOverviewTableBody');
+      if (overviewBody) {
+        overviewBody.innerHTML = productsCache.length === 0
+          ? '<tr><td colspan="6" class="text-center text-muted py-3">មិនមានទំនិញទេ</td></tr>'
+          : productsCache.map((p) => {
+              const isLow = Number(p.stock_qty) <= Number(p.low_stock_alert ?? 5);
+              return `
+                <tr>
+                  <td class="fw-bold">${escapeHtml(p.name)}</td>
+                  <td><span class="p-cat-badge">${escapeHtml(p.category || '-')}</span></td>
+                  <td class="text-end text-success fw-bold">$${Number(p.price).toFixed(2)}</td>
+                  <td class="text-end text-primary fw-bold">$${Number(p.wholesale_price).toFixed(2)} <span class="text-muted fw-normal">(≥${p.wholesale_min_qty})</span></td>
+                  <td class="text-center">
+                    <span class="badge ${isLow ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-success-subtle text-success border border-success-subtle'} px-2.5 py-1">
+                      ${p.stock_qty} ឯកតា
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <button type="button" class="btn btn-success btn-sm py-0 px-2 fw-bold me-1" onclick="openStockMovementModal(${p.id}, 'IN')">+ ចូល</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 fw-bold" onclick="openStockMovementModal(${p.id}, 'OUT')">- កាត់</button>
+                  </td>
+                </tr>
+              `;
+            }).join('');
+      }
+
+      const movBody = document.getElementById('stockMovementsTableBody');
+      const moves = getStockMovements();
+      if (movBody) {
+        movBody.innerHTML = moves.length === 0
+          ? '<tr><td colspan="6" class="text-center text-muted py-3">មិនទាន់មានប្រវត្តិចលនាស្តុកទេ</td></tr>'
+          : moves.map((m) => {
+              const badge = m.type === 'IN'
+                ? '<span class="badge bg-success">Stock In (+)</span>'
+                : m.type === 'RETURN'
+                  ? '<span class="badge bg-info text-dark">Return (+)</span>'
+                  : '<span class="badge bg-danger">Stock Out (-)</span>';
+              const sign = (m.type === 'IN' || m.type === 'RETURN') ? '+' : '-';
+              return `
+                <tr>
+                  <td class="text-muted">${escapeHtml(m.created_at ? new Date(m.created_at).toLocaleString() : '')}</td>
+                  <td>${badge}</td>
+                  <td class="fw-bold">${escapeHtml(m.product_name)}</td>
+                  <td class="text-center fw-bold ${sign === '+' ? 'text-success' : 'text-danger'}">${sign}${m.qty}</td>
+                  <td>${escapeHtml(m.reason || '-')}</td>
+                  <td class="text-center fw-bold">${m.remaining_stock}</td>
+                </tr>
+              `;
+            }).join('');
+      }
+    }
+
+    /* ---------------- EXPENSES BY CATEGORY & ACCOUNT LEDGER (អែកកត្តា) ---------------- */
     function getAllExpenses() {
       try {
         const raw = localStorage.getItem(EXPENSES_STORAGE_KEY);
@@ -857,6 +1356,8 @@
 
     function addDailyExpense(e) {
       e.preventDefault();
+      const category = document.getElementById('expCategorySelect').value || 'ផ្សេងៗ / Other';
+      const account = document.getElementById('expAccountSelect').value || 'Cash';
       const title = document.getElementById('expTitleInput').value.trim();
       const amount = parseFloat(document.getElementById('expAmountInput').value);
       const currency = document.getElementById('expCurrencySelect').value || 'USD';
@@ -868,6 +1369,8 @@
       list.unshift({
         id: Date.now(),
         date: dateStr,
+        category,
+        account,
         title,
         amount,
         currency
@@ -881,6 +1384,74 @@
       const list = getAllExpenses().filter((item) => Number(item.id) !== Number(id));
       saveAllExpenses(list);
       renderDailyReport();
+    }
+
+    function renderAccountLedger() {
+      const tbody = document.getElementById('accountLedgerTableBody');
+      if (!tbody) return;
+
+      const rate = Math.max(1, Number(document.getElementById('reportRateInput')?.value) || 4100);
+      const accFilter = document.getElementById('ledgerAccountFilter')?.value || 'ALL';
+
+      const entries = [];
+
+      // 1) Inflows from non-cancelled Invoices / Orders
+      ordersCache.forEach((o) => {
+        if (String(o.status || '').toLowerCase() === 'cancelled') return;
+        const acc = o.account_name || 'Cash';
+        entries.push({
+          ts: o.created_at ? new Date(o.created_at).getTime() : 0,
+          dateText: o.created_at ? new Date(o.created_at).toLocaleString() : '-',
+          account: acc,
+          ref: `Invoice ${o.order_code || o.id}`,
+          desc: `លក់ទំនិញឱ្យ ${o.customer_name || ''}`,
+          inUsd: Number(o.total_usd || 0),
+          outUsd: 0
+        });
+      });
+
+      // 2) Outflows from Expenses by Category
+      getAllExpenses().forEach((exp) => {
+        const amt = Number(exp.amount || 0);
+        const usdVal = exp.currency === 'KHR' ? amt / rate : amt;
+        const expTime = exp.date ? new Date(`${exp.date}T12:00:00`).getTime() : Number(exp.id || 0);
+        entries.push({
+          ts: expTime,
+          dateText: exp.date || '-',
+          account: exp.account || 'Cash',
+          ref: `ចំណាយ • ${exp.category || 'ផ្សេងៗ'}`,
+          desc: exp.title || '',
+          inUsd: 0,
+          outUsd: usdVal
+        });
+      });
+
+      const filtered = entries
+        .filter((en) => accFilter === 'ALL' || en.account === accFilter)
+        .sort((a, b) => a.ts - b.ts);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">មិនទាន់មានប្រតិបត្តិការអែកកត្តាទេ</td></tr>';
+        return;
+      }
+
+      let runningBalance = 0;
+      const rowsWithBalance = filtered.map((en) => {
+        runningBalance += (en.inUsd - en.outUsd);
+        return { ...en, balanceUsd: runningBalance };
+      }).reverse(); // Show newest on top while keeping running balance accurate
+
+      tbody.innerHTML = rowsWithBalance.map((r) => `
+        <tr>
+          <td class="text-muted">${escapeHtml(r.dateText)}</td>
+          <td><span class="badge bg-light text-dark border">${escapeHtml(r.account)}</span></td>
+          <td class="fw-bold text-primary">${escapeHtml(r.ref)}</td>
+          <td>${escapeHtml(r.desc)}</td>
+          <td class="text-end text-success fw-bold">${r.inUsd > 0 ? `+$${r.inUsd.toFixed(2)}` : '-'}</td>
+          <td class="text-end text-danger fw-bold">${r.outUsd > 0 ? `-$${r.outUsd.toFixed(2)}` : '-'}</td>
+          <td class="text-end fw-bold ${r.balanceUsd >= 0 ? 'text-dark' : 'text-danger'}">$${r.balanceUsd.toFixed(2)}</td>
+        </tr>
+      `).join('');
     }
 
     function renderDailyReport() {
@@ -908,7 +1479,7 @@
 
       document.getElementById('dailyRevenueUsd').textContent = `$${revenueUsd.toFixed(2)}`;
       document.getElementById('dailyRevenueKhr').textContent = formatKhr(revenueKhr);
-      document.getElementById('dailyOrdersCountText').textContent = `${dayOrders.length} Orders`;
+      document.getElementById('dailyOrdersCountText').textContent = `${dayOrders.length} Invoices`;
 
       document.getElementById('dailyExpenseUsd').textContent = `$${expenseUsd.toFixed(2)}`;
       document.getElementById('dailyExpenseKhr').textContent = formatKhr(expenseKhr);
@@ -924,33 +1495,58 @@
       const colorClass = profitUsd >= 0 ? 'text-primary' : 'text-danger';
       profitUsdEl.className = `fs-4 fw-bold mt-1 ${colorClass}`;
       profitKhrEl.className = `small fw-bold ${colorClass}`;
-      profitHintEl.textContent = profitUsd >= 0 ? 'ចំណេញ (Profit)' : 'ខាត / ចំណាយលើសចំណូល';
+      profitHintEl.textContent = profitUsd >= 0 ? 'ចំណេញសុទ្ធ (Net Profit)' : 'ចំណាយលើសចំណូល';
+
+      // Summary by Category
+      const catTotals = {};
+      dayExpenses.forEach((exp) => {
+        const cat = exp.category || 'ផ្សេងៗ / Other';
+        const amt = Number(exp.amount) || 0;
+        const usdVal = exp.currency === 'KHR' ? amt / rate : amt;
+        catTotals[cat] = (catTotals[cat] || 0) + usdVal;
+      });
+
+      const catSummaryBox = document.getElementById('expenseByCategorySummary');
+      const catKeys = Object.keys(catTotals);
+      if (catSummaryBox) {
+        catSummaryBox.innerHTML = catKeys.length === 0
+          ? '<span class="text-muted small">មិនទាន់មានទិន្នន័យចំណាយសម្រាប់ថ្ងៃនេះទេ</span>'
+          : catKeys.map((k) =>
+              `<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 rounded-pill">${escapeHtml(k)}: <strong>$${catTotals[k].toFixed(2)}</strong></span>`
+            ).join('');
+      }
 
       const tbody = document.getElementById('dailyExpensesTableBody');
       if (dayExpenses.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">មិនទាន់មានចំណាយសម្រាប់ថ្ងៃនេះទេ</td></tr>';
-        return;
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">មិនទាន់មានចំណាយសម្រាប់ថ្ងៃនេះទេ</td></tr>';
+      } else {
+        tbody.innerHTML = dayExpenses.map((exp) => {
+          const amt = Number(exp.amount) || 0;
+          const usdVal = exp.currency === 'KHR' ? amt / rate : amt;
+          const rawDisplay = exp.currency === 'KHR' ? formatKhr(amt) : `$${amt.toFixed(2)}`;
+          return `
+            <tr>
+              <td><span class="badge bg-warning-subtle text-dark border">${escapeHtml(exp.category || 'ផ្សេងៗ')}</span></td>
+              <td>
+                <div class="fw-bold">${escapeHtml(exp.title)}</div>
+                <div class="text-muted" style="font-size: 0.72rem;">អែកកត្តា: ${escapeHtml(exp.account || 'Cash')}</div>
+              </td>
+              <td class="text-end text-danger fw-bold">${rawDisplay}</td>
+              <td class="text-end text-secondary">$${usdVal.toFixed(2)}</td>
+              <td class="text-end">
+                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1.5" onclick="deleteDailyExpense(${exp.id})" title="លុប">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
       }
 
-      tbody.innerHTML = dayExpenses.map((exp) => {
-        const amt = Number(exp.amount) || 0;
-        const usdVal = exp.currency === 'KHR' ? amt / rate : amt;
-        const rawDisplay = exp.currency === 'KHR' ? formatKhr(amt) : `$${amt.toFixed(2)}`;
-        return `
-          <tr>
-            <td class="fw-bold">${escapeHtml(exp.title)}</td>
-            <td class="text-end text-danger fw-bold">${rawDisplay}</td>
-            <td class="text-end text-secondary">$${usdVal.toFixed(2)}</td>
-            <td class="text-end">
-              <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1.5" onclick="deleteDailyExpense(${exp.id})" title="លុប">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+      renderAccountLedger();
     }
 
+    /* ---------------- PRINT & IMAGE HELPERS ---------------- */
     function printInvoice80mm() {
       document.body.classList.remove('printing-qr');
       document.body.classList.add('printing-invoice');
@@ -1007,13 +1603,12 @@
       });
     });
 
+    /* ---------------- CATEGORIES & PRODUCTS ---------------- */
     function getActiveCategories() {
       const set = new Set();
       productsCache.forEach((p) => {
         const cat = String(p.category || '').trim();
-        if (cat) {
-          set.add(cat);
-        }
+        if (cat) set.add(cat);
       });
       return Array.from(set);
     }
@@ -1052,9 +1647,11 @@
       try {
         const res = await fetch('/api/products');
         const data = await res.json();
-        productsCache = Array.isArray(data.data) ? data.data : [];
+        const rawList = Array.isArray(data.data) ? data.data : [];
+        productsCache = rawList.map(enrichProduct);
         renderCategoryTabs();
         renderProducts();
+        renderStockTab();
       } catch {
         document.getElementById('productsGrid').innerHTML =
           '<div class="col-12 text-center text-danger py-4">មិនអាចទាញបញ្ជីទំនិញពី Server បានទេ</div>';
@@ -1071,6 +1668,9 @@
       document.getElementById('editProdNameInput').value = prod.name || '';
       document.getElementById('editProdCategoryInput').value = prod.category || '';
       document.getElementById('editProdPriceInput').value = Number(prod.price || 0).toFixed(2);
+      document.getElementById('editProdWholesalePriceInput').value = Number(prod.wholesale_price ?? prod.price ?? 0).toFixed(2);
+      document.getElementById('editProdWholesaleMinQtyInput').value = Number(prod.wholesale_min_qty || 5);
+      document.getElementById('editProdStockQtyInput').value = Number(prod.stock_qty ?? 0);
       document.getElementById('editProdImageUrlInput').value = prod.image_url || '';
       document.getElementById('editProdImagePreview').src = String(prod.image_url || '').trim() || FALLBACK_IMG;
 
@@ -1100,6 +1700,9 @@
       const name = document.getElementById('editProdNameInput').value.trim();
       const category = document.getElementById('editProdCategoryInput').value.trim();
       const price = parseFloat(document.getElementById('editProdPriceInput').value);
+      const wholesalePrice = parseFloat(document.getElementById('editProdWholesalePriceInput').value);
+      const wholesaleMinQty = Math.max(1, parseInt(document.getElementById('editProdWholesaleMinQtyInput').value, 10) || 5);
+      const stockQty = Math.max(0, parseInt(document.getElementById('editProdStockQtyInput').value, 10) || 0);
       const imageUrl = document.getElementById('editProdImageUrlInput').value.trim();
 
       if (!name || !category || !Number.isFinite(price) || price < 0) {
@@ -1108,6 +1711,13 @@
         return;
       }
 
+      const finalWholesale = Number.isFinite(wholesalePrice) && wholesalePrice >= 0 ? wholesalePrice : price;
+      persistProductMeta(id, {
+        wholesale_price: finalWholesale,
+        wholesale_min_qty: wholesaleMinQty,
+        stock_qty: stockQty
+      });
+
       const btn = document.getElementById('btnUpdateProduct');
       btn.disabled = true;
 
@@ -1115,7 +1725,15 @@
         let res = await fetch(`/api/products/${id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, category, price, image_url: imageUrl })
+          body: JSON.stringify({
+            name,
+            category,
+            price,
+            wholesale_price: finalWholesale,
+            wholesale_min_qty: wholesaleMinQty,
+            stock_qty: stockQty,
+            image_url: imageUrl
+          })
         });
 
         if (res.status === 404) {
@@ -1130,7 +1748,17 @@
         if (data.success) {
           cart = cart.map((c) =>
             Number(c.id) === id
-              ? { ...c, name, category, price: Number(price), image_url: imageUrl || FALLBACK_IMG }
+              ? {
+                  ...c,
+                  name,
+                  category,
+                  price: Number(price),
+                  retail_price: Number(price),
+                  wholesale_price: finalWholesale,
+                  wholesale_min_qty: wholesaleMinQty,
+                  stock_qty: stockQty,
+                  image_url: imageUrl || FALLBACK_IMG
+                }
               : c
           );
           renderCart();
@@ -1141,17 +1769,22 @@
           fb.textContent = data.error || 'មិនអាចកែសម្រួលទំនិញបានទេ';
         }
       } catch {
-        fb.className = 'small fw-bold mb-2 text-center text-danger';
-        fb.textContent = 'មិនអាចតភ្ជាប់ទៅ Server បានទេ';
+        // Update locally even if offline/partial API
+        productsCache = productsCache.map((p) => Number(p.id) === id
+          ? enrichProduct({ ...p, name, category, price, wholesale_price: finalWholesale, wholesale_min_qty: wholesaleMinQty, stock_qty: stockQty, image_url: imageUrl || FALLBACK_IMG })
+          : p
+        );
+        renderCategoryTabs();
+        renderProducts();
+        renderStockTab();
+        editProductModalObj.hide();
       } finally {
         btn.disabled = false;
       }
     }
 
     async function deleteProductCard(productId) {
-      const res = await fetch(`/api/products/${productId}`, {
-        method: 'DELETE'
-      });
+      const res = await fetch(`/api/products/${productId}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.success) {
         cart = cart.filter((c) => Number(c.id) !== Number(productId));
@@ -1164,6 +1797,7 @@
       syncSelectedCategory();
       const grid = document.getElementById('productsGrid');
       const q = (document.getElementById('productSearchInput')?.value || '').trim().toLowerCase();
+      const displayMode = document.getElementById('defaultPriceModeSelect')?.value || 'AUTO';
 
       const filtered = productsCache.filter((p) => {
         const cat = String(p.category || '').trim();
@@ -1183,6 +1817,10 @@
       grid.innerHTML = filtered.map((p) => {
         const imgSrc = String(p.image_url || '').trim() || FALLBACK_IMG;
         const catLabel = String(p.category || '').trim();
+        const stock = Number(p.stock_qty ?? 0);
+        const isLow = stock <= Number(p.low_stock_alert ?? 5);
+        const shownPrice = displayMode === 'WHOLESALE' ? Number(p.wholesale_price) : Number(p.price);
+        const shownLabel = displayMode === 'WHOLESALE' ? 'តម្លៃដុំ' : 'តម្លៃរាយ';
 
         return `
           <div class="col-12 col-sm-6 col-md-4">
@@ -1194,9 +1832,12 @@
                 </div>
                 <div class="p-3 pb-1">
                   <div class="d-flex justify-content-between align-items-start gap-2 mb-1.5">
-                    ${catLabel
-                      ? `<span class="p-cat-badge mt-0.5" title="${escapeHtml(catLabel)}">${escapeHtml(catLabel)}</span>`
-                      : '<span></span>'}
+                    <div class="d-flex flex-column gap-1">
+                      ${catLabel ? `<span class="p-cat-badge" title="${escapeHtml(catLabel)}">${escapeHtml(catLabel)}</span>` : ''}
+                      <span class="badge ${stock <= 0 ? 'bg-danger' : (isLow ? 'bg-warning text-dark' : 'bg-success-subtle text-success border border-success-subtle')}" style="font-size: 0.68rem;">
+                        ស្តុក: ${stock}
+                      </span>
+                    </div>
                     <div class="card-action-stack">
                       <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1.5"
                         style="font-size: 0.7rem;" onclick="deleteProductCard(${p.id})" title="លុបកាតទំនិញនេះ">
@@ -1209,12 +1850,19 @@
                     </div>
                   </div>
                   <div class="fw-bold text-truncate" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
+                  <div class="small text-muted mt-0.5" style="font-size: 0.74rem;">
+                    រាយ: <strong class="text-success">$${Number(p.price).toFixed(2)}</strong> •
+                    ដុំ (≥${p.wholesale_min_qty}): <strong class="text-primary">$${Number(p.wholesale_price).toFixed(2)}</strong>
+                  </div>
                 </div>
               </div>
-              <div class="px-3 pb-3 pt-1 d-flex justify-content-between align-items-center gap-2">
-                <span class="text-success fw-bold fs-6">$${Number(p.price).toFixed(2)}</span>
-                <button type="button" class="btn btn-primary btn-sm fw-bold px-3" onclick="addToCart(${p.id})">
-                  <i class="fa-solid fa-plus me-1"></i> ដាក់កន្ត្រក
+              <div class="px-3 pb-3 pt-2 d-flex justify-content-between align-items-center gap-2">
+                <div>
+                  <div style="font-size: 0.68rem; color: #64748b;">${shownLabel}</div>
+                  <span class="text-success fw-bold fs-6">$${shownPrice.toFixed(2)}</span>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm fw-bold px-3" ${stock <= 0 ? 'disabled' : ''} onclick="addToCart(${p.id})">
+                  <i class="fa-solid fa-plus me-1"></i> ${stock <= 0 ? 'អស់ស្តុក' : 'ដាក់កន្ត្រក'}
                 </button>
               </div>
             </div>
@@ -1225,6 +1873,8 @@
 
     function openAddProductModal() {
       document.getElementById('addProductForm').reset();
+      document.getElementById('prodWholesaleMinQtyInput').value = '5';
+      document.getElementById('prodStockQtyInput').value = '20';
       document.getElementById('addProductFeedback').textContent = '';
       document.getElementById('customCategoryWrap').classList.add('hidden');
       document.getElementById('prodImagePreview').src = FALLBACK_IMG;
@@ -1250,9 +1900,7 @@
 
     function updateProdPreview() {
       const url = document.getElementById('prodImageUrlInput').value.trim();
-      if (url) {
-        document.getElementById('prodImagePreview').src = url;
-      }
+      if (url) document.getElementById('prodImagePreview').src = url;
     }
 
     document.getElementById('prodImageFileInput').addEventListener('change', (e) => {
@@ -1275,6 +1923,10 @@
         category = document.getElementById('prodCustomCategoryInput').value.trim();
       }
       const price = parseFloat(document.getElementById('prodPriceInput').value);
+      const wholesaleRaw = parseFloat(document.getElementById('prodWholesalePriceInput').value);
+      const wholesalePrice = Number.isFinite(wholesaleRaw) && wholesaleRaw >= 0 ? wholesaleRaw : price;
+      const wholesaleMinQty = Math.max(1, parseInt(document.getElementById('prodWholesaleMinQtyInput').value, 10) || 5);
+      const stockQty = Math.max(0, parseInt(document.getElementById('prodStockQtyInput').value, 10) || 0);
       const imageUrl = document.getElementById('prodImageUrlInput').value.trim();
 
       if (!name || !category || !Number.isFinite(price)) {
@@ -1290,10 +1942,36 @@
         const res = await fetch('/api/products', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, category, price, image_url: imageUrl })
+          body: JSON.stringify({
+            name,
+            category,
+            price,
+            wholesale_price: wholesalePrice,
+            wholesale_min_qty: wholesaleMinQty,
+            stock_qty: stockQty,
+            image_url: imageUrl
+          })
         });
         const data = await res.json();
         if (data.success) {
+          const createdId = data.data && data.data.id;
+          if (createdId) {
+            persistProductMeta(createdId, {
+              wholesale_price: wholesalePrice,
+              wholesale_min_qty: wholesaleMinQty,
+              stock_qty: stockQty
+            });
+            if (stockQty > 0) {
+              recordStockMovement({
+                productId: createdId,
+                productName: name,
+                type: 'IN',
+                qty: stockQty,
+                reason: 'ស្តុកដើមពេលបញ្ចូលទំនិញ',
+                remainingStock: stockQty
+              });
+            }
+          }
           selectedCategory = category;
           await loadProducts();
           addProductModalObj.hide();
@@ -1309,6 +1987,7 @@
       }
     }
 
+    /* ---------------- QR CODE ---------------- */
     function openQrModal() {
       const shareUrl = window.location.origin + '/mobile.html';
       document.getElementById('shopShareLinkInput').value = shareUrl;
@@ -1356,19 +2035,33 @@
       a.click();
     }
 
+    /* ---------------- CART (RETAIL + WHOLESALE + STOCK CAP) ---------------- */
     function addToCart(productId) {
       const prod = productsCache.find((x) => Number(x.id) === Number(productId));
       if (!prod) return;
+      const maxStock = Math.max(0, Number(prod.stock_qty ?? 0));
+      if (maxStock <= 0) return;
+
+      const modePref = document.getElementById('defaultPriceModeSelect')?.value || 'AUTO';
       const found = cart.find((c) => Number(c.id) === Number(prod.id));
       if (found) {
+        if (found.qty + 1 > maxStock) {
+          alert(`ស្តុកមានត្រឹមតែ ${maxStock} ឯកតាប៉ុណ្ណោះ!`);
+          return;
+        }
         found.qty += 1;
+        found.stock_qty = maxStock;
       } else {
         cart.push({
           id: prod.id,
           name: prod.name,
           category: prod.category,
           image_url: prod.image_url || FALLBACK_IMG,
-          price: Number(prod.price),
+          retail_price: Number(prod.price),
+          wholesale_price: Number(prod.wholesale_price ?? prod.price),
+          wholesale_min_qty: Math.max(1, Number(prod.wholesale_min_qty || 5)),
+          stock_qty: maxStock,
+          price_mode: modePref,
           qty: 1
         });
       }
@@ -1376,8 +2069,24 @@
     }
 
     function changeQty(idx, delta) {
-      cart[idx].qty += delta;
-      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      const item = cart[idx];
+      if (!item) return;
+      const nextQty = item.qty + delta;
+      if (nextQty <= 0) {
+        cart.splice(idx, 1);
+      } else {
+        if (nextQty > Number(item.stock_qty ?? 999999)) {
+          alert(`ស្តុកមានត្រឹមតែ ${item.stock_qty} ឯកតាប៉ុណ្ណោះ!`);
+          return;
+        }
+        item.qty = nextQty;
+      }
+      renderCart();
+    }
+
+    function setCartItemPriceMode(idx, mode) {
+      if (!cart[idx]) return;
+      cart[idx].price_mode = mode;
       renderCart();
     }
 
@@ -1395,18 +2104,29 @@
       let total = 0;
       let totalQty = 0;
       box.innerHTML = cart.map((item, idx) => {
-        const line = item.price * item.qty;
+        const { unitPrice, appliedType } = getUnitPriceForItem(item);
+        const line = unitPrice * item.qty;
         total += line;
         totalQty += item.qty;
         const imgSrc = item.image_url || FALLBACK_IMG;
+        const badgeText = appliedType === 'WHOLESALE' ? 'ដុំ' : 'រាយ';
+        const badgeCls = appliedType === 'WHOLESALE' ? 'bg-primary text-white' : 'bg-secondary-subtle text-dark';
+
         return `
           <div class="d-flex justify-content-between align-items-center border-bottom py-1.5 small gap-1">
             <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.name)}"
               style="width: 34px; height: 34px; border-radius: 8px; object-fit: cover; flex-shrink: 0;"
               onerror="this.src='${FALLBACK_IMG}'" />
-            <div class="text-truncate" style="max-width: 44%;">
-              <strong>${escapeHtml(item.name)}</strong><br/>
-              <span class="text-muted">$${item.price.toFixed(2)} x ${item.qty}</span>
+            <div class="text-truncate" style="max-width: 45%;">
+              <strong>${escapeHtml(item.name)}</strong>
+              <span class="badge ${badgeCls} ms-1" style="font-size: 0.65rem;">${badgeText}</span><br/>
+              <span class="text-muted">$${unitPrice.toFixed(2)} x ${item.qty}</span>
+              <select class="form-select form-select-sm py-0 px-1 mt-0.5" style="font-size: 0.68rem; width: auto; display: inline-block;"
+                onchange="setCartItemPriceMode(${idx}, this.value)">
+                <option value="AUTO" ${item.price_mode === 'AUTO' ? 'selected' : ''}>Auto</option>
+                <option value="RETAIL" ${item.price_mode === 'RETAIL' ? 'selected' : ''}>រាយ ($${Number(item.retail_price).toFixed(2)})</option>
+                <option value="WHOLESALE" ${item.price_mode === 'WHOLESALE' ? 'selected' : ''}>ដុំ ($${Number(item.wholesale_price).toFixed(2)})</option>
+              </select>
             </div>
             <div class="d-flex align-items-center gap-1">
               <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1.5" onclick="changeQty(${idx}, -1)">-</button>
@@ -1422,6 +2142,7 @@
       qtyPill.textContent = `${totalQty} មុខ`;
     }
 
+    /* ---------------- GPS LOCATION & SUBMIT ORDER ---------------- */
     function fetchCurrentLocation() {
       const box = document.getElementById('locationBox');
       const btn = document.getElementById('btnGetLocation');
@@ -1479,16 +2200,42 @@
         return;
       }
 
+      // Check stock before submitting
+      for (const item of cart) {
+        const prod = productsCache.find((p) => Number(p.id) === Number(item.id));
+        const avail = prod ? Number(prod.stock_qty ?? 0) : Number(item.stock_qty ?? 0);
+        if (item.qty > avail) {
+          fb.className = 'small fw-bold mt-2 text-center text-danger';
+          fb.textContent = `ទំនិញ "${item.name}" មានស្តុកត្រឹមតែ ${avail} ឯកតាប៉ុណ្ណោះ!`;
+          return;
+        }
+      }
+
+      const accountName = document.getElementById('orderAccountSelect')?.value || 'Cash';
+      const normalizedItems = cart.map((c) => {
+        const { unitPrice, appliedType } = getUnitPriceForItem(c);
+        return {
+          ...c,
+          price: unitPrice,
+          price_type: appliedType,
+          lineTotal: Number((unitPrice * c.qty).toFixed(2))
+        };
+      });
+
+      const computedTotal = normalizedItems.reduce((s, x) => s + x.lineTotal, 0);
+
       const payload = {
         customer_name: document.getElementById('custName').value.trim(),
         phone: document.getElementById('custPhone').value.trim(),
         address_text: document.getElementById('addressInput').value.trim(),
         notes: document.getElementById('notesInput').value.trim(),
+        account_name: accountName,
+        total_usd: Number(computedTotal.toFixed(2)),
         customer_photo_url: document.getElementById('customerPhotoData').value.trim(),
         latitude: document.getElementById('latInput').value,
         longitude: document.getElementById('lngInput').value,
         accuracy_m: document.getElementById('accInput').value,
-        items: cart
+        items: normalizedItems
       };
 
       const btn = document.getElementById('btnSubmitOrder');
@@ -1503,8 +2250,9 @@
         const data = await res.json();
 
         if (data.success) {
+          applyOrderStockDelta(normalizedItems, 'DEDUCT');
           fb.className = 'small fw-bold mt-2 text-center text-success';
-          fb.textContent = `✅ ផ្ញើ Order ${data.data.order_code} រួចរាល់!`;
+          fb.textContent = `✅ ផ្ញើ Invoice ${data.data.order_code} • កាត់ស្តុក & កត់អែកកត្តារួចរាល់!`;
           cart = [];
           renderCart();
           clearCustomerPhoto();
@@ -1530,13 +2278,19 @@
     function switchTab(tab) {
       document.getElementById('shopSection').classList.toggle('hidden', tab !== 'shop');
       document.getElementById('ordersSection').classList.toggle('hidden', tab !== 'orders');
+      document.getElementById('stockSection').classList.toggle('hidden', tab !== 'stock');
       document.getElementById('reportSection').classList.toggle('hidden', tab !== 'report');
 
-      document.getElementById('tabShopBtn').className = tab === 'shop' ? 'btn btn-light btn-sm fw-bold text-primary rounded-pill px-3' : 'btn btn-outline-light btn-sm fw-bold rounded-pill px-3';
-      document.getElementById('tabOrdersBtn').className = tab === 'orders' ? 'btn btn-light btn-sm fw-bold text-primary rounded-pill px-3' : 'btn btn-outline-light btn-sm fw-bold rounded-pill px-3';
-      document.getElementById('tabReportBtn').className = tab === 'report' ? 'btn btn-light btn-sm fw-bold text-primary rounded-pill px-3' : 'btn btn-outline-light btn-sm fw-bold rounded-pill px-3';
+      const activeCls = 'btn btn-light btn-sm fw-bold text-primary rounded-pill px-3';
+      const idleCls = 'btn btn-outline-light btn-sm fw-bold rounded-pill px-3';
+
+      document.getElementById('tabShopBtn').className = tab === 'shop' ? activeCls : idleCls;
+      document.getElementById('tabOrdersBtn').className = tab === 'orders' ? activeCls : idleCls;
+      document.getElementById('tabStockBtn').className = tab === 'stock' ? activeCls : idleCls;
+      document.getElementById('tabReportBtn').className = tab === 'report' ? activeCls : idleCls;
 
       if (tab === 'orders') loadOrders();
+      if (tab === 'stock') renderStockTab();
       if (tab === 'report') {
         if (!document.getElementById('reportDateInput').value) {
           setTodayReportDate();
@@ -1546,6 +2300,7 @@
       }
     }
 
+    /* ---------------- 80mm INVOICE ---------------- */
     function openInvoiceModal(orderId) {
       const o = ordersCache.find((x) => Number(x.id) === Number(orderId));
       if (!o) return;
@@ -1573,6 +2328,7 @@
         const line = Number(it.lineTotal !== undefined ? it.lineTotal : qty * price);
         subtotalUsd += line;
         const imgSrc = String(it.image_url || '').trim() || FALLBACK_IMG;
+        const pTag = it.price_type === 'WHOLESALE' ? ' [ដុំ]' : '';
 
         return `
           <div class="inv-row">
@@ -1581,7 +2337,7 @@
                 style="width: 26px; height: 26px; border-radius: 5px; object-fit: cover; flex-shrink: 0;"
                 onerror="this.src='${FALLBACK_IMG}'" />
               <div>
-                <div class="fw-bold">${escapeHtml(it.name)}</div>
+                <div class="fw-bold">${escapeHtml(it.name)}${escapeHtml(pTag)}</div>
                 <div style="font-size: 10.5px; color: #475569;">${qty} x $${price.toFixed(2)}</div>
               </div>
             </div>
@@ -1606,7 +2362,7 @@
         <div class="invoice-80mm">
           <div class="text-center">
             <div class="fw-bold fs-6">INVOICE / វិក្កយបត្រ</div>
-            <div style="font-size: 11px;">Order: <strong>${escapeHtml(o.order_code)}</strong> • ${escapeHtml(o.status || 'New')}</div>
+            <div style="font-size: 11px;">Invoice: <strong>${escapeHtml(o.order_code)}</strong> • ${escapeHtml(o.status || 'New')}</div>
             <div style="font-size: 10.5px; color: #475569;">${escapeHtml(createdAtStr)}</div>
           </div>
 
@@ -1614,6 +2370,7 @@
 
           <div class="inv-row"><span>ភ្ញៀវ:</span><strong>${escapeHtml(o.customer_name)}</strong></div>
           <div class="inv-row"><span>ទូរស័ព្ទ:</span><strong>${escapeHtml(o.phone)}</strong></div>
+          <div class="inv-row"><span>អែកកត្តា:</span><strong>${escapeHtml(o.account_name || 'Cash')}</strong></div>
           ${o.address_text ? `<div class="inv-row"><span>អាសយដ្ឋាន:</span><span class="text-end">${escapeHtml(o.address_text)}</span></div>` : ''}
           ${o.notes ? `<div class="inv-row"><span>កំណត់សម្គាល់:</span><span class="text-end">${escapeHtml(o.notes)}</span></div>` : ''}
 
@@ -1652,11 +2409,13 @@
     }
 
     async function deleteOrder(orderId) {
-      const res = await fetch(`/api/orders/${orderId}`, {
-        method: 'DELETE'
-      });
+      const target = ordersCache.find((x) => Number(x.id) === Number(orderId));
+      const res = await fetch(`/api/orders/${orderId}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.success) {
+        if (target && String(target.status || '').toLowerCase() !== 'cancelled') {
+          applyOrderStockDelta(target.items_json, 'RESTORE');
+        }
         await loadOrders();
       }
     }
@@ -1684,12 +2443,15 @@
             const imgSrc = String(i.image_url || '').trim() || FALLBACK_IMG;
             const safeImg = encodeURIComponent(imgSrc);
             const safeTitle = encodeURIComponent(`${i.name} (${o.order_code})`);
+            const priceTag = i.price_type === 'WHOLESALE'
+              ? '<span class="badge bg-primary text-white" style="font-size:0.65rem;">ដុំ</span>'
+              : '<span class="badge bg-light text-dark border" style="font-size:0.65rem;">រាយ</span>';
             return `
               <div class="order-item-row">
                 <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(i.name)}" class="order-thumb"
                   onclick="openPhotoViewer('${safeImg}', decodeURIComponent('${safeTitle}'))"
                   onerror="this.src='${FALLBACK_IMG}'" />
-                <span>${escapeHtml(i.name)} <strong>(${i.qty})</strong></span>
+                <span>${escapeHtml(i.name)} <strong>(${i.qty})</strong> ${priceTag}</span>
               </div>
             `;
           })
@@ -1728,7 +2490,10 @@
             <td>${custPhotoHtml}</td>
             <td>${itemsHtml}</td>
             <td class="text-end fw-bold text-success">$${Number(o.total_usd).toFixed(2)}</td>
-            <td>${locHtml}</td>
+            <td>
+              <div class="badge bg-light text-dark border mb-1">${escapeHtml(o.account_name || 'Cash')}</div><br/>
+              ${locHtml}
+            </td>
             <td>${selectHtml}</td>
             <td class="text-muted">${escapeHtml(timeText)}</td>
             <td class="text-end">
@@ -1747,11 +2512,23 @@
     }
 
     async function updateStatus(id, status) {
+      const prevOrder = ordersCache.find((x) => Number(x.id) === Number(id));
+      const prevStatus = String(prevOrder?.status || '').toLowerCase();
+      const nextStatus = String(status || '').toLowerCase();
+
       await fetch(`/api/orders/${id}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status })
       });
+
+      if (prevOrder) {
+        if (prevStatus !== 'cancelled' && nextStatus === 'cancelled') {
+          applyOrderStockDelta(prevOrder.items_json, 'RESTORE');
+        } else if (prevStatus === 'cancelled' && nextStatus !== 'cancelled') {
+          applyOrderStockDelta(prevOrder.items_json, 'DEDUCT');
+        }
+      }
       loadOrders();
     }
 
@@ -1761,6 +2538,8 @@
       qrOrderModalObj = new bootstrap.Modal(document.getElementById('qrOrderModal'));
       photoPreviewModalObj = new bootstrap.Modal(document.getElementById('photoPreviewModal'));
       invoiceModalObj = new bootstrap.Modal(document.getElementById('invoiceModal'));
+      stockMovementModalObj = new bootstrap.Modal(document.getElementById('stockMovementModal'));
+
       setTodayReportDate();
       renderCategoryTabs();
       renderCart();
