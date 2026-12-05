@@ -1,9 +1,9 @@
 {
-  "id": "/mobile",
+  "id": "/mobile.html",
   "name": "Online Shop — Mobile Order",
   "short_name": "Online Shop",
-  "start_url": "/mobile",
-  "scope": "/",
+  "start_url": "/mobile.html",
+  "scope": "/mobile.html",
   "display": "standalone",
   "background_color": "#f4f7fb",
   "theme_color": "#0f172a",
