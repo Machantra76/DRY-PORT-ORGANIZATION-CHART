@@ -198,6 +198,31 @@
       object-fit: cover;
       display: block;
     }
+    .p-stock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .p-price-box {
+      background: #f8fafc;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 13px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .p-price-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      line-height: 1.25;
+    }
     .p-add-btn {
       width: 36px;
       height: 36px;
@@ -352,7 +377,7 @@
       <span class="brand-mark"><i class="fa-solid fa-store"></i></span>
       <div class="min-w-0">
         <div class="fw-bold text-truncate" style="font-size: 0.95rem; line-height: 1.2;">LOLA Online Shop</div>
-        <div class="text-white-50 text-truncate" style="font-size: 0.72rem;">បញ្ជាទិញតាមទូរស័ព្ទ • រាយ/ដុំ & GPS</div>
+        <div class="text-white-50 text-truncate" style="font-size: 0.72rem;">បញ្ជាទិញតាមទូរស័ព្ទ • GPS Location</div>
       </div>
     </div>
 
@@ -372,7 +397,7 @@
       <span class="badge bg-info text-dark fw-bold mb-2" style="border-radius: 999px; font-size: 0.7rem;">
         <i class="fa-solid fa-mobile-screen-button me-1"></i> Mobile Order
       </span>
-      <h5 class="fw-bold mb-1" style="font-size: 1.06rem;">ជ្រើសទំនិញ (រាយ / ដុំ) & ផ្ញើ Location</h5>
+      <h5 class="fw-bold mb-1" style="font-size: 1.06rem;">ជ្រើសទំនិញ & ផ្ញើ Location ដឹកជញ្ជូន</h5>
       <p class="mb-0 text-white-50" style="font-size: 0.78rem;">
         ចុចដាក់កន្ត្រក រួចបើកផ្ទាំង Order ដើម្បីវាយលេខទូរស័ព្ទ និងទាញ Location ភ្លាមៗ
       </p>
@@ -586,13 +611,18 @@
         p.stock_qty !== undefined && p.stock_qty !== null
           ? Math.max(0, Number(p.stock_qty))
           : 20;
+      const lowStockAlert =
+        p.low_stock_alert !== undefined && p.low_stock_alert !== null
+          ? Math.max(0, Number(p.low_stock_alert))
+          : 5;
 
       return {
         ...p,
         price: retail,
         wholesale_price: wholesale,
         wholesale_min_qty: minQty,
-        stock_qty: stockQty
+        stock_qty: stockQty,
+        low_stock_alert: lowStockAlert
       };
     }
 
@@ -688,6 +718,14 @@
 
       grid.innerHTML = filtered.map((p) => {
         const stock = Number(p.stock_qty ?? 0);
+        const isLow = stock <= Number(p.low_stock_alert ?? 5);
+        const stockClass = stock <= 0
+          ? 'bg-danger text-white'
+          : (isLow
+              ? 'bg-warning-subtle text-dark border border-warning-subtle'
+              : 'bg-success-subtle text-success border border-success-subtle');
+        const stockLabel = stock <= 0 ? 'អស់ស្តុក' : `ស្តុក: ${stock}`;
+
         return `
           <div class="col-6">
             <div class="p-card">
@@ -696,20 +734,29 @@
                   <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
                     onerror="this.src='${FALLBACK_IMG}'" />
                 </div>
-                <div class="p-2.5 pb-1">
-                  <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
-                    <span class="badge ${stock <= 0 ? 'bg-danger' : 'bg-success-subtle text-success border border-success-subtle'}" style="font-size: 0.66rem;">
-                      ស្តុក: ${stock}
-                    </span>
-                    <span class="text-primary fw-bold" style="font-size: 0.68rem;">
-                      ដុំ: $${Number(p.wholesale_price).toFixed(2)} (≥${p.wholesale_min_qty})
+                <div class="p-2.5 pb-1.5">
+                  <div class="mb-1">
+                    <span class="p-stock-pill ${stockClass}">
+                      <i class="fa-solid fa-cubes" style="font-size: 0.62rem;"></i> ${stockLabel}
                     </span>
                   </div>
-                  <div class="fw-bold text-truncate" style="font-size: 0.88rem;" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
+                  <div class="fw-bold text-truncate mb-1.5" style="font-size: 0.88rem;" title="${escapeHtml(p.name)}">
+                    ${escapeHtml(p.name)}
+                  </div>
+                  <div class="p-price-box">
+                    <div class="p-price-line">
+                      <span class="text-muted fw-semibold">រាយ</span>
+                      <span class="text-success fw-bold">$${Number(p.price).toFixed(2)}</span>
+                    </div>
+                    <div class="p-price-line">
+                      <span class="text-muted fw-semibold">ដុំ <span style="font-size:0.66rem;">(≥${p.wholesale_min_qty})</span></span>
+                      <span class="text-primary fw-bold">$${Number(p.wholesale_price).toFixed(2)}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
               <div class="px-2.5 pb-2.5 pt-1 d-flex justify-content-between align-items-center gap-1">
-                <span class="text-success fw-bold" style="font-size: 0.95rem;">$${Number(p.price).toFixed(2)}</span>
+                <span class="text-success fw-bold" style="font-size: 0.92rem;">$${Number(p.price).toFixed(2)}</span>
                 <button type="button" class="p-add-btn" ${stock <= 0 ? 'disabled style="opacity:0.45;"' : ''} onclick="addToCart(${p.id})" title="ដាក់កន្ត្រក">
                   <i class="fa-solid fa-plus" style="font-size: 0.82rem;"></i>
                 </button>
