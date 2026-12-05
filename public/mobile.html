@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Online Shop" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon-180.png" />
   <title>Online Shop — Mobile Order</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -73,6 +79,17 @@
       border-radius: 999px;
       padding: 6px 12px;
       font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .top-install-btn {
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(14, 165, 233, 0.2);
+      color: #e0f2fe;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.74rem;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -339,10 +356,15 @@
       </div>
     </div>
 
-    <button type="button" class="top-cart-btn" onclick="openOrderDrawer()">
-      <i class="fa-solid fa-cart-shopping text-info me-1"></i>
-      <span id="topCartCount">0</span> • <span id="topCartTotal">$0.00</span>
-    </button>
+    <div class="d-flex align-items-center gap-1.5 flex-shrink-0">
+      <button type="button" id="btnInstallApp" class="top-install-btn hidden" onclick="triggerInstallApp()">
+        <i class="fa-solid fa-download me-1"></i> Install
+      </button>
+      <button type="button" class="top-cart-btn" onclick="openOrderDrawer()">
+        <i class="fa-solid fa-cart-shopping text-info me-1"></i>
+        <span id="topCartCount">0</span> • <span id="topCartTotal">$0.00</span>
+      </button>
+    </div>
   </header>
 
   <main class="container py-3 px-3">
@@ -354,6 +376,9 @@
       <p class="mb-0 text-white-50" style="font-size: 0.78rem;">
         ចុចដាក់កន្ត្រក រួចបើកផ្ទាំង Order ដើម្បីវាយលេខទូរស័ព្ទ និងទាញ Location ភ្លាមៗ
       </p>
+      <div id="iosInstallHint" class="mt-2 small text-info hidden" style="font-size: 0.74rem;">
+        <i class="fa-solid fa-share-from-square me-1"></i> លើ iPhone/iPad (Safari): ចុច <strong>Share</strong> រួចជ្រើស <strong>Add to Home Screen</strong>
+      </div>
     </div>
 
     <div class="search-pill-wrap mb-2.5">
@@ -482,6 +507,7 @@
     let productsCache = [];
     let selectedCategory = 'ALL';
     let cart = [];
+    let deferredInstallPrompt = null;
 
     function escapeHtml(str) {
       return String(str || '')
@@ -816,6 +842,42 @@
       } finally {
         btn.disabled = false;
       }
+    }
+
+    function isIosSafariStandaloneEligible() {
+      const ua = window.navigator.userAgent || '';
+      const isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+      return isIos && !isStandalone;
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('btnInstallApp').classList.remove('hidden');
+    });
+
+    async function triggerInstallApp() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('btnInstallApp').classList.add('hidden');
+    }
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      document.getElementById('btnInstallApp').classList.add('hidden');
+    });
+
+    if (isIosSafariStandaloneEligible()) {
+      document.getElementById('iosInstallHint').classList.remove('hidden');
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
     }
 
     renderCategoryTabs();
