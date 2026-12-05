@@ -70,6 +70,16 @@ pool.on('error', (err) => {
 
 app.use(express.json({ limit: '12mb' }));
 
+app.get('/sw.js', (req, res) => {
+  res.setHeader('Service-Worker-Allowed', '/');
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+  return res.sendFile(path.join(__dirname, 'public', 'sw.js'));
+});
+
+app.get('/mobile', (req, res) => {
+  return res.sendFile(path.join(__dirname, 'public', 'mobile.html'));
+});
+
 app.get('/', (req, res) => {
   const ua = String(req.headers['user-agent'] || '').toLowerCase();
   const isMobile = /android|iphone|ipad|ipod|mobile|opera mini|iemobile/i.test(ua);
