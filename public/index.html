@@ -539,7 +539,8 @@
           <div class="stat-card border-start border-4 border-success">
             <div class="small text-muted fw-bold">តម្លៃស្តុកប៉ាន់ស្មាន (លក់រាយ)</div>
             <div id="stockRetailValueText" class="fs-4 fw-bold text-success mt-1">$0.00</div>
-            <div id="stockWholesaleValueText" class="small text-secondary mt-1">ដុំ: $0.00</div>
+            <div id="stockCostValueText" class="small fw-bold text-warning mt-1">តម្លៃដើមស្តុក: $0.00</div>
+            <div id="stockWholesaleValueText" class="small text-secondary mt-0.5">តម្លៃដុំ: $0.00</div>
           </div>
         </div>
       </div>
@@ -1317,13 +1318,15 @@
       const totalUnits = productsCache.reduce((s, p) => s + Number(p.stock_qty || 0), 0);
       const lowItems = productsCache.filter((p) => Number(p.stock_qty || 0) <= Number(p.low_stock_alert ?? 5));
       const retailVal = productsCache.reduce((s, p) => s + Number(p.stock_qty || 0) * Number(p.price || 0), 0);
+      const costVal = productsCache.reduce((s, p) => s + Number(p.stock_qty || 0) * Number(p.cost_price || 0), 0);
       const wholesaleVal = productsCache.reduce((s, p) => s + Number(p.stock_qty || 0) * Number(p.wholesale_price ?? p.price ?? 0), 0);
 
       document.getElementById('totalStockUnitsText').textContent = totalUnits.toLocaleString('en-US');
       document.getElementById('totalStockProductsText').textContent = `${productsCache.length} មុខទំនិញ`;
       document.getElementById('lowStockCountText').textContent = `${lowItems.length} មុខ`;
       document.getElementById('stockRetailValueText').textContent = `$${retailVal.toFixed(2)}`;
-      document.getElementById('stockWholesaleValueText').textContent = `ដុំ: $${wholesaleVal.toFixed(2)}`;
+      document.getElementById('stockCostValueText').textContent = `តម្លៃដើមស្តុក: $${costVal.toFixed(2)}`;
+      document.getElementById('stockWholesaleValueText').textContent = `តម្លៃដុំ: $${wholesaleVal.toFixed(2)}`;
 
       const overviewBody = document.getElementById('stockOverviewTableBody');
       if (overviewBody) {
@@ -1506,7 +1509,6 @@
       profitKhrEl.className = `small fw-bold ${colorClass}`;
       profitHintEl.textContent = `លក់ $${revenueUsd.toFixed(2)} - ដើម $${totalCostUsd.toFixed(2)}`;
 
-      // Render Profit Breakdown Table
       const breakdownBody = document.getElementById('profitBreakdownTableBody');
       if (breakdownBody) {
         if (dayOrders.length === 0) {
