@@ -279,7 +279,7 @@
         <span class="brand-mark"><i class="fa-solid fa-store"></i></span>
         <div>
           <div class="fw-bold" style="font-size: 1rem; line-height: 1.2;">Online Shop Order, Stock & Ledger</div>
-          <div class="text-white" style="font-size: 0.75rem; opacity: 0.9;">Retail & Wholesale • Stock In/Out • Expense • Account Ledger</div>
+          <div class="text-white" style="font-size: 0.75rem; opacity: 0.9;">Retail & Wholesale • Stock In/Out • Account Ledger</div>
         </div>
       </div>
 
@@ -294,7 +294,7 @@
           <i class="fa-solid fa-warehouse me-1"></i> ស្តុកចេញចូល
         </button>
         <button type="button" id="tabReportBtn" class="btn btn-outline-light btn-sm fw-bold rounded-pill px-3" onclick="switchTab('report')">
-          <i class="fa-solid fa-chart-line me-1"></i> ចំណាយ & អែកកត្តា
+          <i class="fa-solid fa-chart-line me-1"></i> អែកកត្តា & របាយការណ៍
         </button>
         <button type="button" class="btn btn-warning btn-sm fw-bold text-dark rounded-pill px-3" onclick="openAddProductModal()">
           <i class="fa-solid fa-plus me-1"></i> បញ្ចូលទំនិញ
@@ -576,7 +576,7 @@
       </div>
     </div>
 
-    <!-- TAB 4: DAILY EXPENSE & ACCOUNT LEDGER (អែកកត្តា) -->
+    <!-- TAB 4: DAILY SUMMARY & ACCOUNT LEDGER (អែកកត្តា) -->
     <div id="reportSection" class="hidden">
       <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
         <div class="row g-2 align-items-end">
@@ -628,74 +628,6 @@
             <div id="dailyProfitUsd" class="fs-4 fw-bold text-primary mt-1">$0.00</div>
             <div id="dailyProfitKhr" class="small fw-bold text-primary">0 ៛</div>
             <div id="dailyProfitHint" class="small text-muted mt-1">ចំណូល Invoice - ចំណាយប្រចាំថ្ងៃ</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="row g-4 mb-4">
-        <div class="col-12 col-lg-5">
-          <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
-            <h6 class="fw-bold mb-3">
-              <i class="fa-solid fa-wallet text-danger me-1.5"></i> បញ្ចូលចំណាយប្រចាំថ្ងៃ
-            </h6>
-            <form id="expenseForm" onsubmit="addDailyExpense(event)">
-              <div class="mb-2.5">
-                <label class="form-label small fw-bold mb-1">អែកកត្តា / Account *</label>
-                <select id="expAccountSelect" class="form-select form-select-sm rounded-3 fw-bold">
-                  <option value="Cash">សាច់ប្រាក់ (Cash)</option>
-                  <option value="ABA Bank">ធនាគារ / ABA Bank</option>
-                  <option value="ACLEDA">ACLEDA / Wing</option>
-                </select>
-              </div>
-
-              <div class="mb-2.5">
-                <label class="form-label small fw-bold mb-1">មូលហេតុចំណាយ *</label>
-                <input type="text" id="expTitleInput" class="form-control form-control-sm rounded-3"
-                  required placeholder="ឧ. ថ្លៃដឹក / ថ្លៃកញ្ចប់ / ថ្លៃទិញទំនិញ" />
-              </div>
-
-              <div class="row g-2 mb-3">
-                <div class="col-6">
-                  <label class="form-label small fw-bold mb-1">ចំនួនទឹកប្រាក់ *</label>
-                  <input type="number" id="expAmountInput" class="form-control form-control-sm rounded-3 fw-bold"
-                    required min="0.01" step="0.01" placeholder="5.00" />
-                </div>
-                <div class="col-6">
-                  <label class="form-label small fw-bold mb-1">រូបិយប័ណ្ណ</label>
-                  <select id="expCurrencySelect" class="form-select form-select-sm rounded-3 fw-bold">
-                    <option value="USD">USD ($)</option>
-                    <option value="KHR">KHR (៛)</option>
-                  </select>
-                </div>
-              </div>
-
-              <button type="submit" class="btn btn-danger btn-sm w-100 fw-bold py-2 rounded-3">
-                <i class="fa-solid fa-plus me-1"></i> រក្សាទុកចំណាយ & កត់អែកកត្តា
-              </button>
-            </form>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-7">
-          <div class="card border-0 shadow-sm rounded-4 p-3 bg-white mb-3">
-            <h6 class="fw-bold mb-2">
-              <i class="fa-solid fa-list-check text-primary me-1.5"></i> បញ្ជីចំណាយប្រចាំថ្ងៃ
-            </h6>
-            <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0 small">
-                <thead class="table-light">
-                  <tr>
-                    <th>មូលហេតុ & Account</th>
-                    <th class="text-end">ទឹកប្រាក់</th>
-                    <th class="text-end">ស្មើ (USD)</th>
-                    <th class="text-end">លុប</th>
-                  </tr>
-                </thead>
-                <tbody id="dailyExpensesTableBody">
-                  <tr><td colspan="4" class="text-center text-muted py-3">មិនទាន់មានចំណាយសម្រាប់ថ្ងៃនេះទេ</td></tr>
-                </tbody>
-              </table>
-            </div>
           </div>
         </div>
       </div>
@@ -1388,7 +1320,7 @@
       }
     }
 
-    /* ---------------- EXPENSES & ACCOUNT LEDGER (អែកកត្តា) ---------------- */
+    /* ---------------- ACCOUNT LEDGER (អែកកត្តា) ---------------- */
     function getAllExpenses() {
       try {
         const raw = localStorage.getItem(EXPENSES_STORAGE_KEY);
@@ -1397,40 +1329,6 @@
       } catch {
         return [];
       }
-    }
-
-    function saveAllExpenses(list) {
-      localStorage.setItem(EXPENSES_STORAGE_KEY, JSON.stringify(list));
-    }
-
-    function addDailyExpense(e) {
-      e.preventDefault();
-      const account = document.getElementById('expAccountSelect').value || 'Cash';
-      const title = document.getElementById('expTitleInput').value.trim();
-      const amount = parseFloat(document.getElementById('expAmountInput').value);
-      const currency = document.getElementById('expCurrencySelect').value || 'USD';
-      const dateStr = document.getElementById('reportDateInput').value || toLocalDateInputValue(new Date());
-
-      if (!title || !Number.isFinite(amount) || amount <= 0) return;
-
-      const list = getAllExpenses();
-      list.unshift({
-        id: Date.now(),
-        date: dateStr,
-        account,
-        title,
-        amount,
-        currency
-      });
-      saveAllExpenses(list);
-      document.getElementById('expenseForm').reset();
-      renderDailyReport();
-    }
-
-    function deleteDailyExpense(id) {
-      const list = getAllExpenses().filter((item) => Number(item.id) !== Number(id));
-      saveAllExpenses(list);
-      renderDailyReport();
     }
 
     function renderAccountLedger() {
@@ -1464,7 +1362,7 @@
           ts: expTime,
           dateText: exp.date || '-',
           account: exp.account || 'Cash',
-          ref: 'ចំណាយប្រចាំថ្ងៃ',
+          ref: 'ចំណាយ',
           desc: exp.title || '',
           inUsd: 0,
           outUsd: usdVal
@@ -1541,32 +1439,6 @@
       profitUsdEl.className = `fs-4 fw-bold mt-1 ${colorClass}`;
       profitKhrEl.className = `small fw-bold ${colorClass}`;
       profitHintEl.textContent = profitUsd >= 0 ? 'ចំណេញសុទ្ធ (Net Profit)' : 'ចំណាយលើសចំណូល';
-
-      const tbody = document.getElementById('dailyExpensesTableBody');
-      if (dayExpenses.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">មិនទាន់មានចំណាយសម្រាប់ថ្ងៃនេះទេ</td></tr>';
-      } else {
-        tbody.innerHTML = dayExpenses.map((exp) => {
-          const amt = Number(exp.amount) || 0;
-          const usdVal = exp.currency === 'KHR' ? amt / rate : amt;
-          const rawDisplay = exp.currency === 'KHR' ? formatKhr(amt) : `$${amt.toFixed(2)}`;
-          return `
-            <tr>
-              <td>
-                <div class="fw-bold">${escapeHtml(exp.title)}</div>
-                <div class="text-muted" style="font-size: 0.72rem;">អែកកត្តា: ${escapeHtml(exp.account || 'Cash')}</div>
-              </td>
-              <td class="text-end text-danger fw-bold">${rawDisplay}</td>
-              <td class="text-end text-secondary">$${usdVal.toFixed(2)}</td>
-              <td class="text-end">
-                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1.5" onclick="deleteDailyExpense(${exp.id})" title="លុប">
-                  <i class="fa-solid fa-trash-can"></i>
-                </button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
 
       renderAccountLedger();
     }
