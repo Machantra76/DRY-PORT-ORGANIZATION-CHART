@@ -565,24 +565,62 @@
         </div>
       </div>
 
+      <!-- STOCK MOVEMENT LOG WITH OPEN/CLOSE BUTTON & FROM DATE - TO DATE -->
       <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
-        <h6 class="fw-bold mb-3"><i class="fa-solid fa-clock-rotate-left text-info me-1.5"></i> ប្រវត្តិចេញចូលស្តុក (Stock Movement Log)</h6>
-        <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0 small">
-            <thead class="table-light">
-              <tr>
-                <th>កាលបរិច្ឆេទ</th>
-                <th>ប្រភេទ</th>
-                <th>ទំនិញ</th>
-                <th class="text-center">ចំនួន</th>
-                <th>យោង / មូលហេតុ</th>
-                <th class="text-center">ស្តុកនៅសល់</th>
-              </tr>
-            </thead>
-            <tbody id="stockMovementsTableBody">
-              <tr><td colspan="6" class="text-center text-muted py-3">មិនទាន់មានប្រវត្តិចលនាស្តុកទេ</td></tr>
-            </tbody>
-          </table>
+        <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+          <div>
+            <h6 class="fw-bold mb-0">
+              <i class="fa-solid fa-clock-rotate-left text-info me-1.5"></i> ប្រវត្តិចេញចូលស្តុក (Stock Movement Log)
+            </h6>
+            <div class="small text-muted">ចុចប៊ូតុងដើម្បីបើក/បិទ ប្រវត្តិ និងជ្រើស From Date – To Date</div>
+          </div>
+          <button type="button" id="toggleStockLogBtn" class="btn btn-primary btn-sm fw-bold rounded-pill px-3" onclick="toggleStockLogPanel()">
+            <i class="fa-solid fa-folder-open me-1"></i> បើកមើលប្រវត្តិចេញចូលស្តុក
+          </button>
+        </div>
+
+        <div id="stockMovementLogPanel" class="hidden mt-3 pt-3 border-top">
+          <div class="row g-2 align-items-end mb-3 bg-light p-2.5 rounded-3 border">
+            <div class="col-12 col-sm-4 col-md-3">
+              <label class="form-label small fw-bold mb-1">From Date (ចាប់ពីថ្ងៃ)</label>
+              <input type="date" id="stockLogFromDate" class="form-control form-control-sm rounded-3" onchange="renderStockMovements()" />
+            </div>
+            <div class="col-12 col-sm-4 col-md-3">
+              <label class="form-label small fw-bold mb-1">To Date (ដល់ថ្ងៃ)</label>
+              <input type="date" id="stockLogToDate" class="form-control form-control-sm rounded-3" onchange="renderStockMovements()" />
+            </div>
+            <div class="col-6 col-sm-2 col-md-2">
+              <button type="button" class="btn btn-outline-primary btn-sm w-100 fw-bold rounded-3" onclick="setTodayStockLogRange()">
+                ថ្ងៃនេះ
+              </button>
+            </div>
+            <div class="col-6 col-sm-2 col-md-2">
+              <button type="button" class="btn btn-outline-secondary btn-sm w-100 fw-bold rounded-3" onclick="clearStockLogRange()">
+                ទាំងអស់
+              </button>
+            </div>
+            <div class="col-12 col-md-2 text-md-end">
+              <span id="stockLogFilteredCount" class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1.5">0 កំណត់ត្រា</span>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+              <thead class="table-light">
+                <tr>
+                  <th>កាលបរិច្ឆេទ</th>
+                  <th>ប្រភេទ</th>
+                  <th>ទំនិញ</th>
+                  <th class="text-center">ចំនួន</th>
+                  <th>យោង / មូលហេតុ</th>
+                  <th class="text-center">ស្តុកនៅសល់</th>
+                </tr>
+              </thead>
+              <tbody id="stockMovementsTableBody">
+                <tr><td colspan="6" class="text-center text-muted py-3">មិនទាន់មានប្រវត្តិចលនាស្តុកទេ</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -1027,6 +1065,7 @@
     let activeInvoiceOrder = null;
     let selectedCategory = 'ALL';
     let cart = [];
+    let isStockLogOpen = false;
 
     let addProductModalObj = null;
     let editProductModalObj = null;
@@ -1218,6 +1257,83 @@
       saveStockMovements(list.slice(0, 300));
     }
 
+    function toggleStockLogPanel() {
+      isStockLogOpen = !isStockLogOpen;
+      const panel = document.getElementById('stockMovementLogPanel');
+      const btn = document.getElementById('toggleStockLogBtn');
+      if (panel) panel.classList.toggle('hidden', !isStockLogOpen);
+      if (btn) {
+        if (isStockLogOpen) {
+          btn.className = 'btn btn-outline-secondary btn-sm fw-bold rounded-pill px-3';
+          btn.innerHTML = '<i class="fa-solid fa-eye-slash me-1"></i> លាក់ប្រវត្តិចេញចូលស្តុក';
+          renderStockMovements();
+        } else {
+          btn.className = 'btn btn-primary btn-sm fw-bold rounded-pill px-3';
+          btn.innerHTML = '<i class="fa-solid fa-folder-open me-1"></i> បើកមើលប្រវត្តិចេញចូលស្តុក';
+        }
+      }
+    }
+
+    function setTodayStockLogRange() {
+      const today = toLocalDateInputValue(new Date());
+      const fromEl = document.getElementById('stockLogFromDate');
+      const toEl = document.getElementById('stockLogToDate');
+      if (fromEl) fromEl.value = today;
+      if (toEl) toEl.value = today;
+      renderStockMovements();
+    }
+
+    function clearStockLogRange() {
+      const fromEl = document.getElementById('stockLogFromDate');
+      const toEl = document.getElementById('stockLogToDate');
+      if (fromEl) fromEl.value = '';
+      if (toEl) toEl.value = '';
+      renderStockMovements();
+    }
+
+    function renderStockMovements() {
+      const movBody = document.getElementById('stockMovementsTableBody');
+      const countBadge = document.getElementById('stockLogFilteredCount');
+      if (!movBody) return;
+
+      const fromDate = document.getElementById('stockLogFromDate')?.value || '';
+      const toDate = document.getElementById('stockLogToDate')?.value || '';
+
+      const moves = getStockMovements().filter((m) => {
+        if (!m.created_at) return false;
+        const mDate = toLocalDateInputValue(m.created_at);
+        if (!mDate) return false;
+        if (fromDate && mDate < fromDate) return false;
+        if (toDate && mDate > toDate) return false;
+        return true;
+      });
+
+      if (countBadge) {
+        countBadge.textContent = `${moves.length} កំណត់ត្រា`;
+      }
+
+      movBody.innerHTML = moves.length === 0
+        ? '<tr><td colspan="6" class="text-center text-muted py-3">មិនមានប្រវត្តិចលនាស្តុកតាមថ្ងៃដែលបានជ្រើសទេ</td></tr>'
+        : moves.map((m) => {
+            const badge = m.type === 'IN'
+              ? '<span class="badge bg-success">Stock In (+)</span>'
+              : m.type === 'RETURN'
+                ? '<span class="badge bg-info text-dark">Return (+)</span>'
+                : '<span class="badge bg-danger">Stock Out (-)</span>';
+            const sign = (m.type === 'IN' || m.type === 'RETURN') ? '+' : '-';
+            return `
+              <tr>
+                <td class="text-muted">${escapeHtml(m.created_at ? new Date(m.created_at).toLocaleString() : '')}</td>
+                <td>${badge}</td>
+                <td class="fw-bold">${escapeHtml(m.product_name)}</td>
+                <td class="text-center fw-bold ${sign === '+' ? 'text-success' : 'text-danger'}">${sign}${m.qty}</td>
+                <td>${escapeHtml(m.reason || '-')}</td>
+                <td class="text-center fw-bold">${m.remaining_stock}</td>
+              </tr>
+            `;
+          }).join('');
+    }
+
     function openStockMovementModal(productId = null, defaultType = 'IN') {
       const sel = document.getElementById('stockProdSelect');
       sel.innerHTML = productsCache.map((p) =>
@@ -1355,29 +1471,8 @@
             }).join('');
       }
 
-      const movBody = document.getElementById('stockMovementsTableBody');
-      const moves = getStockMovements();
-      if (movBody) {
-        movBody.innerHTML = moves.length === 0
-          ? '<tr><td colspan="6" class="text-center text-muted py-3">មិនទាន់មានប្រវត្តិចលនាស្តុកទេ</td></tr>'
-          : moves.map((m) => {
-              const badge = m.type === 'IN'
-                ? '<span class="badge bg-success">Stock In (+)</span>'
-                : m.type === 'RETURN'
-                  ? '<span class="badge bg-info text-dark">Return (+)</span>'
-                  : '<span class="badge bg-danger">Stock Out (-)</span>';
-              const sign = (m.type === 'IN' || m.type === 'RETURN') ? '+' : '-';
-              return `
-                <tr>
-                  <td class="text-muted">${escapeHtml(m.created_at ? new Date(m.created_at).toLocaleString() : '')}</td>
-                  <td>${badge}</td>
-                  <td class="fw-bold">${escapeHtml(m.product_name)}</td>
-                  <td class="text-center fw-bold ${sign === '+' ? 'text-success' : 'text-danger'}">${sign}${m.qty}</td>
-                  <td>${escapeHtml(m.reason || '-')}</td>
-                  <td class="text-center fw-bold">${m.remaining_stock}</td>
-                </tr>
-              `;
-            }).join('');
+      if (isStockLogOpen) {
+        renderStockMovements();
       }
     }
 
