@@ -1,8 +1,7 @@
-const CACHE_NAME = 'online-shop-mobile-v2';
+const CACHE_NAME = 'online-shop-mobile-v3';
 
-// ត្រូវប្រាកដថា path ទាំងអស់នេះមានពិតលើ server និងឆ្លើយតប 200 OK
 const APP_SHELL = [
-  '/mobile',
+  '/mobile.html',
   '/manifest.json',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
