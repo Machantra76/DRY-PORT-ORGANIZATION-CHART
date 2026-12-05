@@ -352,7 +352,7 @@
       <span class="brand-mark"><i class="fa-solid fa-store"></i></span>
       <div class="min-w-0">
         <div class="fw-bold text-truncate" style="font-size: 0.95rem; line-height: 1.2;">LOLA Online Shop</div>
-        <div class="text-white-50 text-truncate" style="font-size: 0.72rem;">បញ្ជាទិញតាមទូរស័ព្ទ • GPS Location</div>
+        <div class="text-white-50 text-truncate" style="font-size: 0.72rem;">បញ្ជាទិញតាមទូរស័ព្ទ • រាយ/ដុំ & GPS</div>
       </div>
     </div>
 
@@ -372,7 +372,7 @@
       <span class="badge bg-info text-dark fw-bold mb-2" style="border-radius: 999px; font-size: 0.7rem;">
         <i class="fa-solid fa-mobile-screen-button me-1"></i> Mobile Order
       </span>
-      <h5 class="fw-bold mb-1" style="font-size: 1.06rem;">ជ្រើសទំនិញ & ផ្ញើ Location ដឹកជញ្ជូន</h5>
+      <h5 class="fw-bold mb-1" style="font-size: 1.06rem;">ជ្រើសទំនិញ (រាយ / ដុំ) & ផ្ញើ Location</h5>
       <p class="mb-0 text-white-50" style="font-size: 0.78rem;">
         ចុចដាក់កន្ត្រក រួចបើកផ្ទាំង Order ដើម្បីវាយលេខទូរស័ព្ទ និងទាញ Location ភ្លាមៗ
       </p>
@@ -701,6 +701,9 @@
                     <span class="badge ${stock <= 0 ? 'bg-danger' : 'bg-success-subtle text-success border border-success-subtle'}" style="font-size: 0.66rem;">
                       ស្តុក: ${stock}
                     </span>
+                    <span class="text-primary fw-bold" style="font-size: 0.68rem;">
+                      ដុំ: $${Number(p.wholesale_price).toFixed(2)} (≥${p.wholesale_min_qty})
+                    </span>
                   </div>
                   <div class="fw-bold text-truncate" style="font-size: 0.88rem;" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
                 </div>
@@ -764,6 +767,12 @@
       renderCart();
     }
 
+    function setCartItemPriceMode(idx, mode) {
+      if (!cart[idx]) return;
+      cart[idx].price_mode = mode;
+      renderCart();
+    }
+
     function renderCart() {
       const box = document.getElementById('cartList');
       const qtyPill = document.getElementById('cartQtyPill');
@@ -790,10 +799,12 @@
       let total = 0;
       let totalQty = 0;
       box.innerHTML = cart.map((item, idx) => {
-        const { unitPrice } = getUnitPriceForItem(item);
+        const { unitPrice, appliedType } = getUnitPriceForItem(item);
         const line = unitPrice * item.qty;
         total += line;
         totalQty += item.qty;
+        const badgeText = appliedType === 'WHOLESALE' ? 'ដុំ' : 'រាយ';
+        const badgeCls = appliedType === 'WHOLESALE' ? 'bg-primary text-white' : 'bg-secondary-subtle text-dark';
 
         return `
           <div class="cart-item-card">
@@ -801,8 +812,17 @@
               <img src="${escapeHtml(item.image_url || FALLBACK_IMG)}" alt="${escapeHtml(item.name)}"
                 class="cart-item-img" onerror="this.src='${FALLBACK_IMG}'" />
               <div class="min-w-0">
-                <div class="fw-bold text-truncate small">${escapeHtml(item.name)}</div>
-                <div class="text-muted" style="font-size: 0.75rem;">$${unitPrice.toFixed(2)} • សរុប <strong class="text-dark">$${line.toFixed(2)}</strong></div>
+                <div class="fw-bold text-truncate small">
+                  ${escapeHtml(item.name)}
+                  <span class="badge ${badgeCls} ms-1" style="font-size: 0.65rem;">${badgeText}</span>
+                </div>
+                <div class="text-muted" style="font-size: 0.74rem;">$${unitPrice.toFixed(2)} • សរុប <strong class="text-dark">$${line.toFixed(2)}</strong></div>
+                <select class="form-select form-select-sm py-0 px-1.5 mt-1" style="font-size: 0.7rem; width: auto;"
+                  onchange="setCartItemPriceMode(${idx}, this.value)">
+                  <option value="AUTO" ${item.price_mode === 'AUTO' ? 'selected' : ''}>Auto (≥${item.wholesale_min_qty} ដុំ)</option>
+                  <option value="RETAIL" ${item.price_mode === 'RETAIL' ? 'selected' : ''}>រាយ ($${Number(item.retail_price).toFixed(2)})</option>
+                  <option value="WHOLESALE" ${item.price_mode === 'WHOLESALE' ? 'selected' : ''}>ដុំ ($${Number(item.wholesale_price).toFixed(2)})</option>
+                </select>
               </div>
             </div>
             <div class="qty-stepper flex-shrink-0">
