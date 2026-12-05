@@ -317,9 +317,9 @@
           <span class="badge bg-info text-dark fw-bold mb-2">
             <i class="fa-solid fa-layer-group me-1"></i> Connected POS + Stock + Wholesale/Retail + Invoice
           </span>
-          <h4 class="fw-bold mb-1">ហាងលក់ទំនិញ — តម្លៃរាយ & ដុំ • កាត់ស្តុកស្វ័យប្រវត្តិ • វិក្កយបត្រ 80mm</h4>
+          <h4 class="fw-bold mb-1">ហាងលក់ទំនិញ — តម្លៃដើម • តម្លៃរាយ & ដុំ • កាត់ស្តុកស្វ័យប្រវត្តិ • វិក្កយបត្រ 80mm</h4>
           <p class="mb-0 small text-white-50">
-            ជ្រើសប្រភេទលក់ (រាយ / ដុំ) ដាក់កន្ត្រក ផ្ញើ Order ដើម្បីកាត់ស្តុក & ចេញ Invoice ភ្ជាប់ទៅ Ledger
+            កំណត់តម្លៃដើម តម្លៃលក់ (រាយ / ដុំ) ផ្ញើ Order ដើម្បីគណនាប្រាក់ចំណេញ & កាត់ស្តុកស្វ័យប្រវត្តិ
           </p>
         </div>
         <div class="d-flex gap-2 flex-wrap">
@@ -378,9 +378,17 @@
               <div id="cartList" class="small text-muted text-center py-2">មិនទាន់មានទំនិញក្នុងកន្ត្រក</div>
             </div>
 
-            <div class="d-flex justify-content-between align-items-center mb-3 px-1">
-              <span class="fw-bold small text-secondary">ទឹកប្រាក់សរុប:</span>
+            <div class="d-flex justify-content-between align-items-center mb-1 px-1">
+              <span class="fw-bold small text-secondary">តម្លៃដើមទំនិញក្នុងកន្ត្រក:</span>
+              <span id="cartCostUsd" class="small fw-bold text-secondary">$0.00</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-1 px-1">
+              <span class="fw-bold small text-secondary">តម្លៃលក់សរុប (Total):</span>
               <span id="cartTotalUsd" class="fs-5 fw-bold text-success">$0.00</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-3 px-1 border-top pt-1">
+              <span class="fw-bold small text-primary">ប្រាក់ចំណេញប៉ាន់ស្មាន:</span>
+              <span id="cartProfitUsd" class="fw-bold text-primary">$0.00</span>
             </div>
 
             <form id="orderForm" onsubmit="submitOrder(event)">
@@ -478,7 +486,9 @@
                 <th>ភ្ញៀវ & ទូរស័ព្ទ</th>
                 <th>រូបភ្ញៀវ</th>
                 <th>ទំនិញ & ប្រភេទតម្លៃ</th>
-                <th class="text-end">សរុប</th>
+                <th class="text-end">តម្លៃដើម</th>
+                <th class="text-end">តម្លៃលក់</th>
+                <th class="text-end">ចំណេញ</th>
                 <th>Account / GPS</th>
                 <th>ស្ថានភាព</th>
                 <th>ម៉ោង</th>
@@ -486,7 +496,7 @@
               </tr>
             </thead>
             <tbody id="ordersTableBody">
-              <tr><td colspan="9" class="text-center text-muted py-4">កំពុងទាញទិន្នន័យ...</td></tr>
+              <tr><td colspan="11" class="text-center text-muted py-4">កំពុងទាញទិន្នន័យ...</td></tr>
             </tbody>
           </table>
         </div>
@@ -576,7 +586,7 @@
       </div>
     </div>
 
-    <!-- TAB 4: DAILY SUMMARY & ACCOUNT LEDGER (អែកកត្តា) -->
+    <!-- TAB 4: COST VS SELLING PRICE PROFIT & ACCOUNT LEDGER (អែកកត្តា) -->
     <div id="reportSection" class="hidden">
       <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
         <div class="row g-2 align-items-end">
@@ -603,10 +613,11 @@
         </div>
       </div>
 
+      <!-- 3 MAIN CARDS: តម្លៃលក់ • តម្លៃដើម • ប្រាក់ចំណេញ -->
       <div class="row g-3 mb-4">
         <div class="col-12 col-md-4">
           <div class="stat-card border-start border-4 border-success">
-            <div class="small text-muted fw-bold">ចំណូលពី Invoice ប្រចាំថ្ងៃ (Revenue)</div>
+            <div class="small text-muted fw-bold">តម្លៃលក់សរុប (Selling / Revenue)</div>
             <div id="dailyRevenueUsd" class="fs-4 fw-bold text-success mt-1">$0.00</div>
             <div id="dailyRevenueKhr" class="small fw-bold text-secondary">0 ៛</div>
             <div id="dailyOrdersCountText" class="small text-muted mt-1">0 Invoices</div>
@@ -614,21 +625,45 @@
         </div>
 
         <div class="col-12 col-md-4">
-          <div class="stat-card border-start border-4 border-danger">
-            <div class="small text-muted fw-bold">ចំណាយប្រចាំថ្ងៃ (Expense)</div>
-            <div id="dailyExpenseUsd" class="fs-4 fw-bold text-danger mt-1">$0.00</div>
-            <div id="dailyExpenseKhr" class="small fw-bold text-secondary">0 ៛</div>
-            <div id="dailyExpenseCountText" class="small text-muted mt-1">0 ចំណាយ</div>
+          <div class="stat-card border-start border-4 border-warning">
+            <div class="small text-muted fw-bold">តម្លៃដើមទំនិញលក់ (Cost Price)</div>
+            <div id="dailyCostUsd" class="fs-4 fw-bold text-warning mt-1">$0.00</div>
+            <div id="dailyCostKhr" class="small fw-bold text-secondary">0 ៛</div>
+            <div id="dailyCostHint" class="small text-muted mt-1">គណនាតាមតម្លៃដើម x ចំនួនលក់</div>
           </div>
         </div>
 
         <div class="col-12 col-md-4">
           <div class="stat-card border-start border-4 border-primary">
-            <div class="small text-muted fw-bold">ប្រាក់ចំណេញសុទ្ធប្រចាំថ្ងៃ (Net Profit)</div>
+            <div class="small text-muted fw-bold">ប្រាក់ចំណេញ (តម្លៃលក់ - តម្លៃដើម)</div>
             <div id="dailyProfitUsd" class="fs-4 fw-bold text-primary mt-1">$0.00</div>
             <div id="dailyProfitKhr" class="small fw-bold text-primary">0 ៛</div>
-            <div id="dailyProfitHint" class="small text-muted mt-1">ចំណូល Invoice - ចំណាយប្រចាំថ្ងៃ</div>
+            <div id="dailyProfitHint" class="small text-muted mt-1">តម្លៃលក់សរុប - តម្លៃដើមសរុប</div>
           </div>
+        </div>
+      </div>
+
+      <!-- PROFIT BREAKDOWN PER INVOICE -->
+      <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+        <h6 class="fw-bold mb-2">
+          <i class="fa-solid fa-calculator text-success me-1.5"></i> តារាងគណនា តម្លៃដើម និងតម្លៃលក់ តាម Invoice
+        </h6>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>Invoice</th>
+                <th>ភ្ញៀវ</th>
+                <th>មុខទំនិញ (ដើម → លក់)</th>
+                <th class="text-end">តម្លៃដើម</th>
+                <th class="text-end">តម្លៃលក់</th>
+                <th class="text-end">ប្រាក់ចំណេញ</th>
+              </tr>
+            </thead>
+            <tbody id="profitBreakdownTableBody">
+              <tr><td colspan="6" class="text-center text-muted py-3">មិនទាន់មានទិន្នន័យ Invoice នៅថ្ងៃនេះទេ</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
@@ -639,7 +674,7 @@
             <h6 class="fw-bold mb-0">
               <i class="fa-solid fa-book-open text-primary me-1.5"></i> អែកកត្តា / បញ្ជីគណនីភ្ជាប់ Invoice & ចំណាយ (Account Ledger)
             </h6>
-            <div class="small text-muted">បង្ហាញប្រតិបត្តិការចូល (Invoice) និងចេញ (Expense) ព្រមទាំងសមតុល្យបន្ត</div>
+            <div class="small text-muted">បង្ហាញប្រតិបត្តិការចូល (Invoice) និងចេញ ព្រមទាំងសមតុល្យបន្ត</div>
           </div>
           <select id="ledgerAccountFilter" class="form-select form-select-sm rounded-3 fw-bold" style="width: 190px;" onchange="renderAccountLedger()">
             <option value="ALL">អែកកត្តាទាំងអស់ (All)</option>
@@ -800,7 +835,7 @@
               <input type="text" id="editProdCategoryInput" class="form-control rounded-3" required />
             </div>
             <div class="col-6">
-              <label class="form-label small fw-bold">តម្លៃដើម ($ USD)</label>
+              <label class="form-label small fw-bold">តម្លៃដើម ($ USD) *</label>
               <input type="number" id="editProdCostPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-secondary" />
             </div>
           </div>
@@ -899,11 +934,11 @@
 
           <div class="profit-calc-box mb-2.5" id="newProductProfitCalc">
             <div class="d-flex justify-content-between">
-              <span>ចំណេញរាយ / ឯកតា:</span>
+              <span>ចំណេញរាយ / ឯកតា (រាយ - ដើម):</span>
               <strong id="calcRetailProfitUnit" class="text-success">$0.00</strong>
             </div>
             <div class="d-flex justify-content-between">
-              <span>ចំណេញដុំ / ឯកតា:</span>
+              <span>ចំណេញដុំ / ឯកតា (ដុំ - ដើម):</span>
               <strong id="calcWholesaleProfitUnit" class="text-primary">$0.00</strong>
             </div>
             <div class="d-flex justify-content-between border-top pt-1 mt-1">
@@ -1129,6 +1164,29 @@
       return { unitPrice: retail, appliedType: 'RETAIL' };
     }
 
+    /* ---------------- ORDER COST & PROFIT HELPER ---------------- */
+    function resolveOrderCostUsd(order) {
+      const items = Array.isArray(order.items_json) ? order.items_json : [];
+      let sumCost = 0;
+      items.forEach((it) => {
+        const qty = Math.max(1, Number(it.qty || 1));
+        let unitCost = Number(it.cost_price);
+        if (!Number.isFinite(unitCost) || unitCost === 0) {
+          const matchedProd = productsCache.find((p) =>
+            Number(p.id) === Number(it.id) ||
+            String(p.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase()
+          );
+          if (matchedProd && Number(matchedProd.cost_price) > 0) {
+            unitCost = Number(matchedProd.cost_price);
+          } else {
+            unitCost = 0;
+          }
+        }
+        sumCost += unitCost * qty;
+      });
+      return sumCost;
+    }
+
     /* ---------------- STOCK IN / OUT & MOVEMENTS ---------------- */
     function getStockMovements() {
       try {
@@ -1343,13 +1401,16 @@
       ordersCache.forEach((o) => {
         if (String(o.status || '').toLowerCase() === 'cancelled') return;
         const acc = o.account_name || 'Cash';
+        const sellUsd = Number(o.total_usd || 0);
+        const costUsd = resolveOrderCostUsd(o);
+        const profitUsd = sellUsd - costUsd;
         entries.push({
           ts: o.created_at ? new Date(o.created_at).getTime() : 0,
           dateText: o.created_at ? new Date(o.created_at).toLocaleString() : '-',
           account: acc,
           ref: `Invoice ${o.order_code || o.id}`,
-          desc: `លក់ទំនិញឱ្យ ${o.customer_name || ''}`,
-          inUsd: Number(o.total_usd || 0),
+          desc: `លក់ $${sellUsd.toFixed(2)} • ដើម $${costUsd.toFixed(2)} • ចំណេញ $${profitUsd.toFixed(2)}`,
+          inUsd: sellUsd,
           outUsd: 0
         });
       });
@@ -1410,23 +1471,28 @@
       const revenueUsd = dayOrders.reduce((sum, o) => sum + (Number(o.total_usd) || 0), 0);
       const revenueKhr = revenueUsd * rate;
 
+      let totalCostUsd = 0;
+      dayOrders.forEach((o) => {
+        totalCostUsd += resolveOrderCostUsd(o);
+      });
+      const totalCostKhr = totalCostUsd * rate;
+
       const dayExpenses = getAllExpenses().filter((item) => item.date === dateStr);
       const expenseUsd = dayExpenses.reduce((sum, item) => {
         const amt = Number(item.amount) || 0;
         return sum + (item.currency === 'KHR' ? amt / rate : amt);
       }, 0);
-      const expenseKhr = expenseUsd * rate;
 
-      const profitUsd = revenueUsd - expenseUsd;
+      const profitUsd = revenueUsd - totalCostUsd - expenseUsd;
       const profitKhr = profitUsd * rate;
 
       document.getElementById('dailyRevenueUsd').textContent = `$${revenueUsd.toFixed(2)}`;
       document.getElementById('dailyRevenueKhr').textContent = formatKhr(revenueKhr);
       document.getElementById('dailyOrdersCountText').textContent = `${dayOrders.length} Invoices`;
 
-      document.getElementById('dailyExpenseUsd').textContent = `$${expenseUsd.toFixed(2)}`;
-      document.getElementById('dailyExpenseKhr').textContent = formatKhr(expenseKhr);
-      document.getElementById('dailyExpenseCountText').textContent = `${dayExpenses.length} ចំណាយ`;
+      document.getElementById('dailyCostUsd').textContent = `$${totalCostUsd.toFixed(2)}`;
+      document.getElementById('dailyCostKhr').textContent = formatKhr(totalCostKhr);
+      document.getElementById('dailyCostHint').textContent = `តម្លៃដើមទំនិញក្នុង ${dayOrders.length} Invoice`;
 
       const profitUsdEl = document.getElementById('dailyProfitUsd');
       const profitKhrEl = document.getElementById('dailyProfitKhr');
@@ -1438,7 +1504,42 @@
       const colorClass = profitUsd >= 0 ? 'text-primary' : 'text-danger';
       profitUsdEl.className = `fs-4 fw-bold mt-1 ${colorClass}`;
       profitKhrEl.className = `small fw-bold ${colorClass}`;
-      profitHintEl.textContent = profitUsd >= 0 ? 'ចំណេញសុទ្ធ (Net Profit)' : 'ចំណាយលើសចំណូល';
+      profitHintEl.textContent = `លក់ $${revenueUsd.toFixed(2)} - ដើម $${totalCostUsd.toFixed(2)}`;
+
+      // Render Profit Breakdown Table
+      const breakdownBody = document.getElementById('profitBreakdownTableBody');
+      if (breakdownBody) {
+        if (dayOrders.length === 0) {
+          breakdownBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">មិនទាន់មានទិន្នន័យ Invoice នៅថ្ងៃនេះទេ</td></tr>';
+        } else {
+          breakdownBody.innerHTML = dayOrders.map((o) => {
+            const sellVal = Number(o.total_usd || 0);
+            const costVal = resolveOrderCostUsd(o);
+            const profVal = sellVal - costVal;
+            const items = Array.isArray(o.items_json) ? o.items_json : [];
+            const itemsText = items.map((it) => {
+              const q = Number(it.qty || 1);
+              const uSell = Number(it.price || 0);
+              const matchedProd = productsCache.find((p) => Number(p.id) === Number(it.id));
+              const uCost = Number.isFinite(Number(it.cost_price)) && Number(it.cost_price) > 0
+                ? Number(it.cost_price)
+                : Number(matchedProd?.cost_price || 0);
+              return `<div>${escapeHtml(it.name)} (x${q}): ដើម $${uCost.toFixed(2)} → លក់ $${uSell.toFixed(2)}</div>`;
+            }).join('');
+
+            return `
+              <tr>
+                <td class="fw-bold text-primary">${escapeHtml(o.order_code)}</td>
+                <td>${escapeHtml(o.customer_name)}</td>
+                <td>${itemsText || '-'}</td>
+                <td class="text-end fw-bold text-warning">$${costVal.toFixed(2)}</td>
+                <td class="text-end fw-bold text-success">$${sellVal.toFixed(2)}</td>
+                <td class="text-end fw-bold ${profVal >= 0 ? 'text-primary' : 'text-danger'}">${profVal < 0 ? '-' : ''}$${Math.abs(profVal).toFixed(2)}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
 
       renderAccountLedger();
     }
@@ -1549,6 +1650,7 @@
         renderCategoryTabs();
         renderProducts();
         renderStockTab();
+        renderDailyReport();
       } catch {
         document.getElementById('productsGrid').innerHTML =
           '<div class="col-12 text-center text-danger py-4">មិនអាចទាញបញ្ជីទំនិញពី Server បានទេ</div>';
@@ -1753,8 +1855,9 @@
                   </div>
                   <div class="fw-bold text-truncate" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
                   <div class="small text-muted mt-0.5" style="font-size: 0.74rem;">
+                    ដើម: <strong class="text-warning">$${Number(p.cost_price || 0).toFixed(2)}</strong> •
                     រាយ: <strong class="text-success">$${Number(p.price).toFixed(2)}</strong> •
-                    ដុំ (≥${p.wholesale_min_qty}): <strong class="text-primary">$${Number(p.wholesale_price).toFixed(2)}</strong>
+                    ដុំ: <strong class="text-primary">$${Number(p.wholesale_price).toFixed(2)}</strong>
                   </div>
                 </div>
               </div>
@@ -1943,7 +2046,7 @@
       a.click();
     }
 
-    /* ---------------- CART (RETAIL + WHOLESALE + STOCK CAP) ---------------- */
+    /* ---------------- CART (RETAIL + WHOLESALE + COST + STOCK CAP) ---------------- */
     function addToCart(productId) {
       const prod = productsCache.find((x) => Number(x.id) === Number(productId));
       if (!prod) return;
@@ -2005,18 +2108,26 @@
 
       if (cart.length === 0) {
         box.innerHTML = '<div class="small text-muted text-center py-2">មិនទាន់មានទំនិញក្នុងកន្ត្រក</div>';
+        document.getElementById('cartCostUsd').textContent = '$0.00';
         document.getElementById('cartTotalUsd').textContent = '$0.00';
+        document.getElementById('cartProfitUsd').textContent = '$0.00';
         qtyPill.textContent = '0 មុខ';
         return;
       }
 
-      let total = 0;
+      let totalCost = 0;
+      let totalSell = 0;
       let totalQty = 0;
+
       box.innerHTML = cart.map((item, idx) => {
         const { unitPrice, appliedType } = getUnitPriceForItem(item);
-        const line = unitPrice * item.qty;
-        total += line;
+        const unitCost = Number(item.cost_price || 0);
+        const lineSell = unitPrice * item.qty;
+        const lineCost = unitCost * item.qty;
+        totalSell += lineSell;
+        totalCost += lineCost;
         totalQty += item.qty;
+
         const imgSrc = item.image_url || FALLBACK_IMG;
         const badgeText = appliedType === 'WHOLESALE' ? 'ដុំ' : 'រាយ';
         const badgeCls = appliedType === 'WHOLESALE' ? 'bg-primary text-white' : 'bg-secondary-subtle text-dark';
@@ -2031,7 +2142,7 @@
                 <strong>${escapeHtml(item.name)}</strong>
                 <span class="badge ${badgeCls} ms-1" style="font-size: 0.65rem;">${badgeText}</span>
               </div>
-              <div class="text-muted" style="font-size: 0.73rem;">$${unitPrice.toFixed(2)} x ${item.qty}</div>
+              <div class="text-muted" style="font-size: 0.72rem;">ដើម $${unitCost.toFixed(2)} • លក់ $${unitPrice.toFixed(2)} x ${item.qty}</div>
               <select class="form-select form-select-sm py-0.5 px-2 mt-1" style="font-size: 0.72rem; width: 100%; max-width: 165px;"
                 onchange="setCartItemPriceMode(${idx}, this.value)">
                 <option value="AUTO" ${item.price_mode === 'AUTO' ? 'selected' : ''}>Auto (≥${item.wholesale_min_qty} ដុំ)</option>
@@ -2045,13 +2156,16 @@
                 <span class="fw-bold px-0.5">${item.qty}</span>
                 <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1.5" onclick="changeQty(${idx}, 1)">+</button>
               </div>
-              <span class="fw-bold text-success">$${line.toFixed(2)}</span>
+              <span class="fw-bold text-success">$${lineSell.toFixed(2)}</span>
             </div>
           </div>
         `;
       }).join('');
 
-      document.getElementById('cartTotalUsd').textContent = `$${total.toFixed(2)}`;
+      const estProfit = totalSell - totalCost;
+      document.getElementById('cartCostUsd').textContent = `$${totalCost.toFixed(2)}`;
+      document.getElementById('cartTotalUsd').textContent = `$${totalSell.toFixed(2)}`;
+      document.getElementById('cartProfitUsd').textContent = `${estProfit < 0 ? '-' : ''}$${Math.abs(estProfit).toFixed(2)}`;
       qtyPill.textContent = `${totalQty} មុខ`;
     }
 
@@ -2128,6 +2242,7 @@
         const { unitPrice, appliedType } = getUnitPriceForItem(c);
         return {
           ...c,
+          cost_price: Number(c.cost_price || 0),
           price: unitPrice,
           price_type: appliedType,
           lineTotal: Number((unitPrice * c.qty).toFixed(2))
@@ -2164,7 +2279,7 @@
         if (data.success) {
           applyOrderStockDelta(normalizedItems, 'DEDUCT');
           fb.className = 'small fw-bold mt-2 text-center text-success';
-          fb.textContent = `✅ ផ្ញើ Invoice ${data.data.order_code} • កាត់ស្តុក & កត់អែកកត្តារួចរាល់!`;
+          fb.textContent = `✅ ផ្ញើ Invoice ${data.data.order_code} • កាត់ស្តុក & គណនាប្រាក់ចំណេញរួចរាល់!`;
           cart = [];
           renderCart();
           clearCustomerPhoto();
@@ -2345,11 +2460,15 @@
 
       const tbody = document.getElementById('ordersTableBody');
       if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">មិនមាន Order ទេ</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" class="text-center text-muted py-4">មិនមាន Order ទេ</td></tr>';
         return;
       }
 
       tbody.innerHTML = rows.map((o) => {
+        const sellVal = Number(o.total_usd || 0);
+        const costVal = resolveOrderCostUsd(o);
+        const profitVal = sellVal - costVal;
+
         const itemsHtml = (Array.isArray(o.items_json) ? o.items_json : [])
           .map((i) => {
             const imgSrc = String(i.image_url || '').trim() || FALLBACK_IMG;
@@ -2401,7 +2520,9 @@
             </td>
             <td>${custPhotoHtml}</td>
             <td>${itemsHtml}</td>
-            <td class="text-end fw-bold text-success">$${Number(o.total_usd).toFixed(2)}</td>
+            <td class="text-end fw-bold text-warning">$${costVal.toFixed(2)}</td>
+            <td class="text-end fw-bold text-success">$${sellVal.toFixed(2)}</td>
+            <td class="text-end fw-bold ${profitVal >= 0 ? 'text-primary' : 'text-danger'}">${profitVal < 0 ? '-' : ''}$${Math.abs(profitVal).toFixed(2)}</td>
             <td>
               <div class="badge bg-light text-dark border mb-1">${escapeHtml(o.account_name || 'Cash')}</div><br/>
               ${locHtml}
