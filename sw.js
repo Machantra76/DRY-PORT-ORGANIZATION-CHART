@@ -1,8 +1,8 @@
-const CACHE_NAME = 'online-shop-mobile-v1';
+const CACHE_NAME = 'online-shop-mobile-v2';
 
-// កែប្រែ path នេះឱ្យត្រូវនឹង route ពិតរបស់ទំព័រ mobile (ឧ. '/mobile' ឬ '/mobile.html')
+// ត្រូវប្រាកដថា path ទាំងអស់នេះមានពិតលើ server និងឆ្លើយតប 200 OK
 const APP_SHELL = [
-  '/',
+  '/mobile',
   '/manifest.json',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
@@ -11,8 +11,14 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(APP_SHELL).catch(() => {});
+    caches.open(CACHE_NAME).then(async (cache) => {
+      for (const asset of APP_SHELL) {
+        try {
+          await cache.add(asset);
+        } catch (err) {
+          console.warn('SW cache skip:', asset, err);
+        }
+      }
     })
   );
   self.skipWaiting();
