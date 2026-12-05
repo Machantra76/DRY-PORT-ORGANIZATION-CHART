@@ -5,49 +5,54 @@ const { Pool } = require('pg');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
 async function processPendingSchedules() {
-    try {
-        const result = await pool.query(
-            `SELECT * FROM scheduled_messages WHERE status = 'Pending' AND schedule_time <= NOW()`
-        );
+  try {
+    const result = await pool.query(
+      `SELECT * FROM scheduled_messages WHERE status = 'Pending' AND schedule_time <= NOW()`
+    );
 
-        const pendingTasks = result.rows;
-        if (pendingTasks.length === 0) return { count: 0, success: 0 };
+    const pendingTasks = result.rows;
+    if (pendingTasks.length === 0) return { count: 0, success: 0 };
 
-        let successCount = 0;
-        for (const item of pendingTasks) {
-            try {
-                await pool.query("UPDATE scheduled_messages SET status = 'Sent' WHERE id = $1", [item.id]);
-                successCount++;
-            } catch (err) {
-                console.error(`❌ [Schedule Error ID ${item.id}]:`, err.message);
-                await pool.query("UPDATE scheduled_messages SET status = $1 WHERE id = $2", [`Failed: ${err.message}`, item.id]);
-            }
-        }
-        return { count: pendingTasks.length, success: successCount };
-    } catch (err) {
-        console.error('❌ [processPendingSchedules Error]:', err.message);
-        return { count: 0, success: 0, error: err.message };
+    let successCount = 0;
+    for (const item of pendingTasks) {
+      try {
+        await pool.query("UPDATE scheduled_messages SET status = 'Sent' WHERE id = $1", [item.id]);
+        successCount++;
+      } catch (err) {
+        console.error(`❌ [Schedule Error ID ${item.id}]:`, err.message);
+        await pool.query("UPDATE scheduled_messages SET status = $1 WHERE id = $2", [
+          `Failed: ${err.message}`,
+          item.id
+        ]);
+      }
     }
+    return { count: pendingTasks.length, success: successCount };
+  } catch (err) {
+    console.error('❌ [processPendingSchedules Error]:', err.message);
+    return { count: 0, success: 0, error: err.message };
+  }
 }
-app.get('/api/run-cron', async (req, res) => {
-    try {
-        const nowUTC = new Date();
-        const localTimeStr = nowUTC.toLocaleString('en-GB', { timeZone: 'Asia/Phnom_Penh' });
-        
-        console.log(`⏰ [Cron Triggered] Server UTC Time: ${nowUTC.toISOString()}`);
-        console.log(`🇰🇭 [Cron Triggered] Local (Phnom Penh) Time: ${localTimeStr}`);
 
-        const result = await processPendingSchedules();
-        
-        res.json({ 
-            success: true, 
-            processedCount: result ? result.count : 0,
-            successCount: result ? result.success : 0
-        });
-    } catch (err) {
-        res.status(500).json({ success: false, error: err.message });
-    }
+app.get('/api/run-cron', async (req, res) => {
+  try {
+    const nowUTC = new Date();
+    const localTimeStr = nowUTC.toLocaleString('en-GB', { timeZone: 'Asia/Phnom_Penh' });
+
+    console.log(`⏰ [Cron Triggered] Server UTC Time: ${nowUTC.toISOString()}`);
+    console.log(`🇰🇭 [Cron Triggered] Local (Phnom Penh) Time: ${localTimeStr}`);
+
+    const result = await processPendingSchedules();
+
+    res.json({
+      success: true,
+      processedCount: result ? result.count : 0,
+      successCount: result ? result.success : 0
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
 });
 
 if (!process.env.DATABASE_URL) {
@@ -96,27 +101,72 @@ const SEED_PRODUCTS = [
     name: 'កាសស្តាប់ត្រចៀក Bluetooth',
     category: 'អេឡិចត្រូនិក (Electronics)',
     price: 18.00,
+    wholesale_price: 15.00,
+    wholesale_min_qty: 5,
+    stock_qty: 25,
+    low_stock_alert: 5,
     image_url: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80'
   },
   {
     name: 'នាឡិកាដៃ Smart Watch',
     category: 'អេឡិចត្រូនិក (Electronics)',
     price: 32.00,
+    wholesale_price: 27.00,
+    wholesale_min_qty: 5,
+    stock_qty: 20,
+    low_stock_alert: 5,
     image_url: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&q=80'
   },
   {
     name: 'កាបូបស្ពាយ Travel Bag',
     category: 'សម្លៀកបំពាក់ & កាបូប (Fashion & Bags)',
     price: 24.50,
+    wholesale_price: 20.00,
+    wholesale_min_qty: 5,
+    stock_qty: 18,
+    low_stock_alert: 5,
     image_url: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500&q=80'
   },
   {
     name: 'កែវទឹករក្សាកម្ដៅ Tumbler',
     category: 'ប្រើប្រាស់ប្រចាំថ្ងៃ (Lifestyle)',
     price: 12.00,
+    wholesale_price: 9.50,
+    wholesale_min_qty: 6,
+    stock_qty: 30,
+    low_stock_alert: 6,
     image_url: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=500&q=80'
   }
 ];
+
+function normalizeProductRow(r) {
+  const retail = Number(r.price || 0);
+  const wholesale =
+    r.wholesale_price !== null && r.wholesale_price !== undefined
+      ? Number(r.wholesale_price)
+      : Number((retail * 0.85).toFixed(2));
+  const wholesaleMinQty =
+    r.wholesale_min_qty !== null && r.wholesale_min_qty !== undefined
+      ? Math.max(1, parseInt(r.wholesale_min_qty, 10) || 5)
+      : 5;
+  const stockQty =
+    r.stock_qty !== null && r.stock_qty !== undefined
+      ? Math.max(0, parseInt(r.stock_qty, 10) || 0)
+      : 20;
+  const lowStockAlert =
+    r.low_stock_alert !== null && r.low_stock_alert !== undefined
+      ? Math.max(0, parseInt(r.low_stock_alert, 10) || 5)
+      : 5;
+
+  return {
+    ...r,
+    price: retail,
+    wholesale_price: wholesale,
+    wholesale_min_qty: wholesaleMinQty,
+    stock_qty: stockQty,
+    low_stock_alert: lowStockAlert
+  };
+}
 
 async function initDatabase() {
   await pool.query(`
@@ -125,9 +175,21 @@ async function initDatabase() {
       name VARCHAR(160) NOT NULL,
       category VARCHAR(120) NOT NULL DEFAULT 'ប្រើប្រាស់ប្រចាំថ្ងៃ (Lifestyle)',
       price NUMERIC(10, 2) NOT NULL DEFAULT 0,
+      wholesale_price NUMERIC(10, 2) NOT NULL DEFAULT 0,
+      wholesale_min_qty INTEGER NOT NULL DEFAULT 5,
+      stock_qty INTEGER NOT NULL DEFAULT 20,
+      low_stock_alert INTEGER NOT NULL DEFAULT 5,
       image_url TEXT DEFAULT '',
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+  `);
+
+  await pool.query(`
+    ALTER TABLE shop_products
+      ADD COLUMN IF NOT EXISTS wholesale_price NUMERIC(10, 2) NOT NULL DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS wholesale_min_qty INTEGER NOT NULL DEFAULT 5,
+      ADD COLUMN IF NOT EXISTS stock_qty INTEGER NOT NULL DEFAULT 20,
+      ADD COLUMN IF NOT EXISTS low_stock_alert INTEGER NOT NULL DEFAULT 5;
   `);
 
   await pool.query(`
@@ -142,6 +204,7 @@ async function initDatabase() {
       accuracy_m DOUBLE PRECISION,
       google_maps_url TEXT DEFAULT '',
       customer_photo_url TEXT DEFAULT '',
+      account_name VARCHAR(60) NOT NULL DEFAULT 'Cash',
       items_json JSONB NOT NULL,
       total_usd NUMERIC(10, 2) NOT NULL DEFAULT 0,
       status VARCHAR(30) NOT NULL DEFAULT 'New',
@@ -152,16 +215,38 @@ async function initDatabase() {
 
   await pool.query(`
     ALTER TABLE shop_orders
-    ADD COLUMN IF NOT EXISTS customer_photo_url TEXT DEFAULT '';
+      ADD COLUMN IF NOT EXISTS customer_photo_url TEXT DEFAULT '',
+      ADD COLUMN IF NOT EXISTS account_name VARCHAR(60) NOT NULL DEFAULT 'Cash';
   `);
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS shop_expenses (
       id SERIAL PRIMARY KEY,
       expense_date VARCHAR(20) NOT NULL,
+      category VARCHAR(100) NOT NULL DEFAULT 'ផ្សេងៗ / Other',
+      account_name VARCHAR(60) NOT NULL DEFAULT 'Cash',
       title VARCHAR(180) NOT NULL,
       amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
       currency VARCHAR(10) NOT NULL DEFAULT 'USD',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+
+  await pool.query(`
+    ALTER TABLE shop_expenses
+      ADD COLUMN IF NOT EXISTS category VARCHAR(100) NOT NULL DEFAULT 'ផ្សេងៗ / Other',
+      ADD COLUMN IF NOT EXISTS account_name VARCHAR(60) NOT NULL DEFAULT 'Cash';
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS shop_stock_movements (
+      id SERIAL PRIMARY KEY,
+      product_id INTEGER,
+      product_name VARCHAR(160) NOT NULL,
+      movement_type VARCHAR(20) NOT NULL DEFAULT 'IN',
+      qty INTEGER NOT NULL DEFAULT 0,
+      reason TEXT DEFAULT '',
+      remaining_stock INTEGER NOT NULL DEFAULT 0,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `);
@@ -170,8 +255,19 @@ async function initDatabase() {
   if (countRes.rows[0].cnt === 0) {
     for (const p of SEED_PRODUCTS) {
       await pool.query(
-        'INSERT INTO shop_products (name, category, price, image_url) VALUES ($1, $2, $3, $4)',
-        [p.name, p.category, p.price, p.image_url]
+        `INSERT INTO shop_products
+          (name, category, price, wholesale_price, wholesale_min_qty, stock_qty, low_stock_alert, image_url)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [
+          p.name,
+          p.category,
+          p.price,
+          p.wholesale_price,
+          p.wholesale_min_qty,
+          p.stock_qty,
+          p.low_stock_alert,
+          p.image_url
+        ]
       );
     }
   }
@@ -181,6 +277,46 @@ async function initDatabase() {
 
 function formatOrderCode(id) {
   return `ORD-${String(id).padStart(5, '0')}`;
+}
+
+async function applyStockChangeInDb({ productId, productName, movementType, qty, reason }) {
+  const cleanQty = Math.max(0, parseInt(qty, 10) || 0);
+  if (cleanQty <= 0) return null;
+
+  let prodRow = null;
+  if (productId) {
+    const res = await pool.query('SELECT * FROM shop_products WHERE id = $1', [parseInt(productId, 10)]);
+    if (res.rowCount > 0) prodRow = res.rows[0];
+  }
+  if (!prodRow && productName) {
+    const resByName = await pool.query('SELECT * FROM shop_products WHERE name = $1 LIMIT 1', [productName]);
+    if (resByName.rowCount > 0) prodRow = resByName.rows[0];
+  }
+
+  const currentStock = prodRow ? Math.max(0, parseInt(prodRow.stock_qty, 10) || 0) : 0;
+  const isAdd = movementType === 'IN' || movementType === 'RETURN';
+  const nextStock = isAdd ? currentStock + cleanQty : Math.max(0, currentStock - cleanQty);
+
+  if (prodRow) {
+    await pool.query('UPDATE shop_products SET stock_qty = $1 WHERE id = $2', [nextStock, prodRow.id]);
+  }
+
+  const movRes = await pool.query(
+    `INSERT INTO shop_stock_movements
+      (product_id, product_name, movement_type, qty, reason, remaining_stock)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING *`,
+    [
+      prodRow ? prodRow.id : (productId ? parseInt(productId, 10) : null),
+      prodRow ? prodRow.name : (productName || 'ទំនិញ'),
+      movementType,
+      cleanQty,
+      reason || '',
+      nextStock
+    ]
+  );
+
+  return movRes.rows[0];
 }
 
 app.get('/api/health', async (req, res) => {
@@ -198,14 +334,8 @@ app.get('/api/products', async (req, res) => {
     const category = String(req.query.category || 'ALL').trim();
     const search = String(req.query.search || '').trim().toLowerCase();
 
-    const result = await pool.query(
-      'SELECT * FROM shop_products ORDER BY id DESC'
-    );
-
-    let rows = result.rows.map((r) => ({
-      ...r,
-      price: Number(r.price)
-    }));
+    const result = await pool.query('SELECT * FROM shop_products ORDER BY id DESC');
+    let rows = result.rows.map(normalizeProductRow);
 
     if (category && category !== 'ALL') {
       rows = rows.filter((r) => String(r.category) === category);
@@ -230,6 +360,22 @@ app.post('/api/products', async (req, res) => {
     const name = String(req.body.name || '').trim();
     const category = String(req.body.category || '').trim() || 'ប្រើប្រាស់ប្រចាំថ្ងៃ (Lifestyle)';
     const price = Number(req.body.price);
+    const wholesalePrice =
+      req.body.wholesale_price !== undefined && req.body.wholesale_price !== ''
+        ? Number(req.body.wholesale_price)
+        : Number((price * 0.85).toFixed(2));
+    const wholesaleMinQty =
+      req.body.wholesale_min_qty !== undefined
+        ? Math.max(1, parseInt(req.body.wholesale_min_qty, 10) || 5)
+        : 5;
+    const stockQty =
+      req.body.stock_qty !== undefined
+        ? Math.max(0, parseInt(req.body.stock_qty, 10) || 0)
+        : 20;
+    const lowStockAlert =
+      req.body.low_stock_alert !== undefined
+        ? Math.max(0, parseInt(req.body.low_stock_alert, 10) || 5)
+        : 5;
     const imageUrl = String(req.body.image_url || '').trim();
 
     if (!name) {
@@ -238,16 +384,38 @@ app.post('/api/products', async (req, res) => {
     if (!Number.isFinite(price) || price < 0) {
       return res.status(400).json({ success: false, error: 'តម្លៃទំនិញមិនត្រឹមត្រូវ' });
     }
+    if (!Number.isFinite(wholesalePrice) || wholesalePrice < 0) {
+      return res.status(400).json({ success: false, error: 'តម្លៃលក់ដុំមិនត្រឹមត្រូវ' });
+    }
 
     const inserted = await pool.query(
-      `INSERT INTO shop_products (name, category, price, image_url)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO shop_products
+        (name, category, price, wholesale_price, wholesale_min_qty, stock_qty, low_stock_alert, image_url)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING *`,
-      [name, category, Number(price.toFixed(2)), imageUrl]
+      [
+        name,
+        category,
+        Number(price.toFixed(2)),
+        Number(wholesalePrice.toFixed(2)),
+        wholesaleMinQty,
+        stockQty,
+        lowStockAlert,
+        imageUrl
+      ]
     );
 
-    const row = { ...inserted.rows[0], price: Number(inserted.rows[0].price) };
-    res.status(201).json({ success: true, data: row });
+    const created = normalizeProductRow(inserted.rows[0]);
+    if (stockQty > 0) {
+      await pool.query(
+        `INSERT INTO shop_stock_movements
+          (product_id, product_name, movement_type, qty, reason, remaining_stock)
+         VALUES ($1, $2, 'IN', $3, $4, $5)`,
+        [created.id, created.name, stockQty, 'ស្តុកដើមពេលបញ្ចូលទំនិញ', stockQty]
+      );
+    }
+
+    res.status(201).json({ success: true, data: created });
   } catch (err) {
     console.error('POST /api/products error:', err);
     res.status(500).json({ success: false, error: 'មិនអាចបញ្ចូលទំនិញទៅ Neon បានទេ' });
@@ -275,6 +443,22 @@ app.patch('/api/products/:id', async (req, res) => {
         : String(existing.category || '');
     const price =
       req.body.price !== undefined ? Number(req.body.price) : Number(existing.price);
+    const wholesalePrice =
+      req.body.wholesale_price !== undefined
+        ? Number(req.body.wholesale_price)
+        : Number(existing.wholesale_price ?? existing.price);
+    const wholesaleMinQty =
+      req.body.wholesale_min_qty !== undefined
+        ? Math.max(1, parseInt(req.body.wholesale_min_qty, 10) || 5)
+        : Math.max(1, parseInt(existing.wholesale_min_qty, 10) || 5);
+    const stockQty =
+      req.body.stock_qty !== undefined
+        ? Math.max(0, parseInt(req.body.stock_qty, 10) || 0)
+        : Math.max(0, parseInt(existing.stock_qty, 10) || 0);
+    const lowStockAlert =
+      req.body.low_stock_alert !== undefined
+        ? Math.max(0, parseInt(req.body.low_stock_alert, 10) || 5)
+        : Math.max(0, parseInt(existing.low_stock_alert, 10) || 5);
     const imageUrl =
       req.body.image_url !== undefined
         ? String(req.body.image_url || '').trim()
@@ -286,20 +470,104 @@ app.patch('/api/products/:id', async (req, res) => {
     if (!Number.isFinite(price) || price < 0) {
       return res.status(400).json({ success: false, error: 'តម្លៃទំនិញមិនត្រឹមត្រូវ' });
     }
+    if (!Number.isFinite(wholesalePrice) || wholesalePrice < 0) {
+      return res.status(400).json({ success: false, error: 'តម្លៃលក់ដុំមិនត្រឹមត្រូវ' });
+    }
 
     const updated = await pool.query(
       `UPDATE shop_products
-       SET name = $1, category = $2, price = $3, image_url = $4
-       WHERE id = $5
+       SET name = $1,
+           category = $2,
+           price = $3,
+           wholesale_price = $4,
+           wholesale_min_qty = $5,
+           stock_qty = $6,
+           low_stock_alert = $7,
+           image_url = $8
+       WHERE id = $9
        RETURNING *`,
-      [name, category, Number(price.toFixed(2)), imageUrl, id]
+      [
+        name,
+        category,
+        Number(price.toFixed(2)),
+        Number(wholesalePrice.toFixed(2)),
+        wholesaleMinQty,
+        stockQty,
+        lowStockAlert,
+        imageUrl,
+        id
+      ]
     );
 
-    const row = { ...updated.rows[0], price: Number(updated.rows[0].price) };
-    res.json({ success: true, data: row });
+    res.json({ success: true, data: normalizeProductRow(updated.rows[0]) });
   } catch (err) {
     console.error('PATCH /api/products/:id error:', err);
     res.status(500).json({ success: false, error: 'មិនអាចកែសម្រួលទំនិញបានទេ' });
+  }
+});
+
+app.patch('/api/products/:id/stock', async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ success: false, error: 'ID មិនត្រឹមត្រូវ' });
+    }
+
+    const existingRes = await pool.query('SELECT * FROM shop_products WHERE id = $1', [id]);
+    if (existingRes.rowCount === 0) {
+      return res.status(404).json({ success: false, error: 'រកមិនឃើញទំនិញ' });
+    }
+    const existing = existingRes.rows[0];
+    const prevStock = Math.max(0, parseInt(existing.stock_qty, 10) || 0);
+
+    const type = String(req.body.movement_type || 'IN').trim().toUpperCase();
+    const deltaQty = Math.abs(parseInt(req.body.qty, 10) || 0);
+    const reason = String(req.body.reason || '').trim();
+
+    let nextStock;
+    let movType = type;
+    let movQty = deltaQty;
+
+    if (req.body.stock_qty !== undefined && req.body.qty === undefined) {
+      nextStock = Math.max(0, parseInt(req.body.stock_qty, 10) || 0);
+      movQty = Math.abs(nextStock - prevStock);
+      movType = nextStock >= prevStock ? 'IN' : 'OUT';
+    } else {
+      if (deltaQty <= 0) {
+        return res.status(400).json({ success: false, error: 'ចំនួនស្តុកមិនត្រឹមត្រូវ' });
+      }
+      const isAdd = type === 'IN' || type === 'RETURN';
+      if (!isAdd && prevStock < deltaQty) {
+        return res.status(400).json({ success: false, error: `ស្តុកមានត្រឹមតែ ${prevStock} ឯកតា` });
+      }
+      nextStock = isAdd ? prevStock + deltaQty : Math.max(0, prevStock - deltaQty);
+    }
+
+    const updated = await pool.query(
+      'UPDATE shop_products SET stock_qty = $1 WHERE id = $2 RETURNING *',
+      [nextStock, id]
+    );
+
+    if (movQty > 0) {
+      await pool.query(
+        `INSERT INTO shop_stock_movements
+          (product_id, product_name, movement_type, qty, reason, remaining_stock)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [
+          id,
+          existing.name,
+          movType,
+          movQty,
+          reason || (movType === 'IN' ? 'បញ្ចូលស្តុកចូល' : 'កាត់ស្តុកចេញ'),
+          nextStock
+        ]
+      );
+    }
+
+    res.json({ success: true, data: normalizeProductRow(updated.rows[0]) });
+  } catch (err) {
+    console.error('PATCH /api/products/:id/stock error:', err);
+    res.status(500).json({ success: false, error: 'មិនអាចកែប្រែស្តុកទំនិញបានទេ' });
   }
 });
 
@@ -317,8 +585,7 @@ app.patch('/api/products/:id/image', async (req, res) => {
     if (updated.rowCount === 0) {
       return res.status(404).json({ success: false, error: 'រកមិនឃើញទំនិញ' });
     }
-    const row = { ...updated.rows[0], price: Number(updated.rows[0].price) };
-    res.json({ success: true, data: row });
+    res.json({ success: true, data: normalizeProductRow(updated.rows[0]) });
   } catch (err) {
     console.error('PATCH /api/products/:id/image error:', err);
     res.status(500).json({ success: false, error: 'មិនអាចកែរូបភាពទំនិញបានទេ' });
@@ -339,7 +606,46 @@ app.delete('/api/products/:id', async (req, res) => {
   }
 });
 
-// --- ORDERS API ---
+// --- STOCK MOVEMENTS API ---
+app.get('/api/stock-movements', async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT * FROM shop_stock_movements ORDER BY created_at DESC, id DESC LIMIT 300'
+    );
+    res.json({ success: true, data: result.rows });
+  } catch (err) {
+    console.error('GET /api/stock-movements error:', err);
+    res.status(500).json({ success: false, error: 'មិនអាចទាញប្រវត្តិចលនាស្តុកបានទេ' });
+  }
+});
+
+app.post('/api/stock-movements', async (req, res) => {
+  try {
+    const productId = req.body.product_id ? parseInt(req.body.product_id, 10) : null;
+    const productName = String(req.body.product_name || '').trim();
+    const movementType = String(req.body.movement_type || 'IN').trim().toUpperCase();
+    const qty = Math.abs(parseInt(req.body.qty, 10) || 0);
+    const reason = String(req.body.reason || '').trim();
+
+    if (qty <= 0 || !['IN', 'OUT', 'RETURN'].includes(movementType)) {
+      return res.status(400).json({ success: false, error: 'ទិន្នន័យចលនាស្តុកមិនត្រឹមត្រូវ' });
+    }
+
+    const row = await applyStockChangeInDb({
+      productId,
+      productName,
+      movementType,
+      qty,
+      reason
+    });
+    res.status(201).json({ success: true, data: row });
+  } catch (err) {
+    console.error('POST /api/stock-movements error:', err);
+    res.status(500).json({ success: false, error: 'មិនអាចរក្សាទុកចលនាស្តុកបានទេ' });
+  }
+});
+
+// --- ORDERS & LINKED INVOICE API ---
 app.get('/api/orders', async (req, res) => {
   try {
     const search = String(req.query.search || '').trim().toLowerCase();
@@ -358,11 +664,16 @@ app.get('/api/orders', async (req, res) => {
       const items = Array.isArray(r.items_json)
         ? r.items_json.map((it) => ({
             ...it,
-            image_url: it.image_url !== undefined ? it.image_url : (prodImageById.get(Number(it.id)) || '')
+            image_url:
+              it.image_url !== undefined
+                ? it.image_url
+                : (prodImageById.get(Number(it.id)) || '')
           }))
         : [];
       return {
         ...r,
+        account_name: r.account_name || 'Cash',
+        total_usd: Number(r.total_usd || 0),
         items_json: items
       };
     });
@@ -372,7 +683,7 @@ app.get('/api/orders', async (req, res) => {
     }
     if (search) {
       rows = rows.filter((r) => {
-        const hay = `${r.order_code} ${r.customer_name} ${r.phone} ${r.address_text} ${r.notes}`.toLowerCase();
+        const hay = `${r.order_code} ${r.customer_name} ${r.phone} ${r.address_text} ${r.notes} ${r.account_name}`.toLowerCase();
         return hay.includes(search);
       });
     }
@@ -390,6 +701,7 @@ app.post('/api/orders', async (req, res) => {
     const phone = String(req.body.phone || '').trim();
     const addressText = String(req.body.address_text || '').trim();
     const notes = String(req.body.notes || '').trim();
+    const accountName = String(req.body.account_name || 'Cash').trim() || 'Cash';
     const customerPhotoUrl = String(req.body.customer_photo_url || '').trim();
     const items = Array.isArray(req.body.items) ? req.body.items : [];
 
@@ -413,26 +725,39 @@ app.post('/api/orders', async (req, res) => {
       return res.status(400).json({ success: false, error: 'សូមជ្រើសរើសទំនិញយ៉ាងហោចណាស់ ១ មុខ' });
     }
 
-    const prodRes = await pool.query('SELECT id, image_url FROM shop_products');
-    const prodImageById = new Map(
-      prodRes.rows.map((p) => [Number(p.id), String(p.image_url || '')])
-    );
+    const prodRes = await pool.query('SELECT * FROM shop_products');
+    const prodById = new Map(prodRes.rows.map((p) => [Number(p.id), p]));
 
     const cleanItems = items.map((it) => {
       const qty = Math.max(1, parseInt(it.qty, 10) || 1);
-      const price = Math.max(0, Number(it.price) || 0);
+      const dbProd = prodById.get(Number(it.id));
+      const retail = dbProd ? Number(dbProd.price) : Math.max(0, Number(it.price) || 0);
+      const wholesale = dbProd && Number(dbProd.wholesale_price) > 0
+        ? Number(dbProd.wholesale_price)
+        : Number(it.wholesale_price || retail);
+      const minQty = dbProd ? Math.max(1, parseInt(dbProd.wholesale_min_qty, 10) || 5) : 5;
+
+      let unitPrice = Math.max(0, Number(it.price) || retail);
+      let priceType = it.price_type || 'RETAIL';
+      if (!it.price && qty >= minQty && wholesale < retail) {
+        unitPrice = wholesale;
+        priceType = 'WHOLESALE';
+      }
+
       const imageUrl =
         it.image_url !== undefined
           ? String(it.image_url || '').trim()
-          : (prodImageById.get(Number(it.id)) || '');
+          : (dbProd ? String(dbProd.image_url || '') : '');
+
       return {
         id: it.id,
-        name: String(it.name || 'ទំនិញ'),
-        category: String(it.category || ''),
+        name: String(it.name || (dbProd ? dbProd.name : 'ទំនិញ')),
+        category: String(it.category || (dbProd ? dbProd.category : '')),
         image_url: imageUrl,
-        price,
+        price: Number(unitPrice.toFixed(2)),
+        price_type: priceType,
         qty,
-        lineTotal: Number((qty * price).toFixed(2))
+        lineTotal: Number((qty * unitPrice).toFixed(2))
       };
     });
 
@@ -451,8 +776,8 @@ app.post('/api/orders', async (req, res) => {
       `INSERT INTO shop_orders (
         order_code, customer_name, phone, address_text,
         latitude, longitude, accuracy_m, google_maps_url,
-        customer_photo_url, items_json, total_usd, status, notes
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, 'New', $12)
+        customer_photo_url, account_name, items_json, total_usd, status, notes
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12, 'New', $13)
       RETURNING *`,
       [
         tempCode,
@@ -464,6 +789,7 @@ app.post('/api/orders', async (req, res) => {
         hasCoords && Number.isFinite(accuracyM) ? accuracyM : null,
         googleMapsUrl,
         customerPhotoUrl,
+        accountName,
         JSON.stringify(cleanItems),
         totalUsd,
         notes
@@ -477,6 +803,17 @@ app.post('/api/orders', async (req, res) => {
       'UPDATE shop_orders SET order_code = $1 WHERE id = $2 RETURNING *',
       [finalCode, createdRow.id]
     );
+
+    // Deduct stock automatically upon Invoice/Order creation
+    for (const item of cleanItems) {
+      await applyStockChangeInDb({
+        productId: item.id,
+        productName: item.name,
+        movementType: 'OUT',
+        qty: item.qty,
+        reason: `Invoice ${finalCode} (${customerName})`
+      });
+    }
 
     res.status(201).json({ success: true, data: updated.rows[0] });
   } catch (err) {
@@ -494,13 +831,42 @@ app.patch('/api/orders/:id/status', async (req, res) => {
       return res.status(400).json({ success: false, error: 'ទិន្នន័យមិនត្រឹមត្រូវ' });
     }
 
+    const existingRes = await pool.query('SELECT * FROM shop_orders WHERE id = $1', [id]);
+    if (existingRes.rowCount === 0) {
+      return res.status(404).json({ success: false, error: 'រកមិនឃើញ Order' });
+    }
+    const prevOrder = existingRes.rows[0];
+    const prevStatus = String(prevOrder.status || '').toLowerCase();
+    const nextStatus = status.toLowerCase();
+
     const updated = await pool.query(
       'UPDATE shop_orders SET status = $1 WHERE id = $2 RETURNING *',
       [status, id]
     );
-    if (updated.rowCount === 0) {
-      return res.status(404).json({ success: false, error: 'រកមិនឃើញ Order' });
+
+    const items = Array.isArray(prevOrder.items_json) ? prevOrder.items_json : [];
+    if (prevStatus !== 'cancelled' && nextStatus === 'cancelled') {
+      for (const it of items) {
+        await applyStockChangeInDb({
+          productId: it.id,
+          productName: it.name,
+          movementType: 'RETURN',
+          qty: it.qty,
+          reason: `បង្វិលស្តុក (Cancelled ${prevOrder.order_code})`
+        });
+      }
+    } else if (prevStatus === 'cancelled' && nextStatus !== 'cancelled') {
+      for (const it of items) {
+        await applyStockChangeInDb({
+          productId: it.id,
+          productName: it.name,
+          movementType: 'OUT',
+          qty: it.qty,
+          reason: `កាត់ស្តុកឡើងវិញ (${prevOrder.order_code})`
+        });
+      }
     }
+
     res.json({ success: true, data: updated.rows[0] });
   } catch (err) {
     console.error('PATCH /api/orders/:id/status error:', err);
@@ -514,10 +880,27 @@ app.delete('/api/orders/:id', async (req, res) => {
     if (!Number.isInteger(id)) {
       return res.status(400).json({ success: false, error: 'ID មិនត្រឹមត្រូវ' });
     }
-    const deleted = await pool.query('DELETE FROM shop_orders WHERE id = $1 RETURNING id', [id]);
-    if (deleted.rowCount === 0) {
+    const existingRes = await pool.query('SELECT * FROM shop_orders WHERE id = $1', [id]);
+    if (existingRes.rowCount === 0) {
       return res.status(404).json({ success: false, error: 'រកមិនឃើញ Order' });
     }
+    const targetOrder = existingRes.rows[0];
+
+    await pool.query('DELETE FROM shop_orders WHERE id = $1', [id]);
+
+    if (String(targetOrder.status || '').toLowerCase() !== 'cancelled') {
+      const items = Array.isArray(targetOrder.items_json) ? targetOrder.items_json : [];
+      for (const it of items) {
+        await applyStockChangeInDb({
+          productId: it.id,
+          productName: it.name,
+          movementType: 'RETURN',
+          qty: it.qty,
+          reason: `បង្វិលស្តុក (Deleted ${targetOrder.order_code})`
+        });
+      }
+    }
+
     res.json({ success: true });
   } catch (err) {
     console.error('DELETE /api/orders/:id error:', err);
@@ -525,10 +908,12 @@ app.delete('/api/orders/:id', async (req, res) => {
   }
 });
 
-// --- EXPENSES API ---
+// --- EXPENSES BY CATEGORY & ACCOUNT LEDGER API ---
 app.get('/api/expenses', async (req, res) => {
   try {
     const dateStr = String(req.query.date || '').trim();
+    const category = String(req.query.category || 'ALL').trim();
+
     const result = dateStr
       ? await pool.query(
           'SELECT * FROM shop_expenses WHERE expense_date = $1 ORDER BY id DESC',
@@ -538,14 +923,20 @@ app.get('/api/expenses', async (req, res) => {
           'SELECT * FROM shop_expenses ORDER BY expense_date DESC, id DESC LIMIT 300'
         );
 
-    const rows = result.rows.map((r) => ({
+    let rows = result.rows.map((r) => ({
       id: r.id,
       date: r.expense_date,
+      category: r.category || 'ផ្សេងៗ / Other',
+      account: r.account_name || 'Cash',
       title: r.title,
       amount: Number(r.amount),
       currency: r.currency || 'USD',
       created_at: r.created_at
     }));
+
+    if (category && category !== 'ALL') {
+      rows = rows.filter((r) => String(r.category) === category);
+    }
 
     res.json({ success: true, data: rows });
   } catch (err) {
@@ -557,8 +948,11 @@ app.get('/api/expenses', async (req, res) => {
 app.post('/api/expenses', async (req, res) => {
   try {
     const title = String(req.body.title || '').trim();
+    const category = String(req.body.category || 'ផ្សេងៗ / Other').trim() || 'ផ្សេងៗ / Other';
+    const accountName = String(req.body.account || req.body.account_name || 'Cash').trim() || 'Cash';
     const amount = Number(req.body.amount);
-    const currency = String(req.body.currency || 'USD').trim().toUpperCase() === 'KHR' ? 'KHR' : 'USD';
+    const currency =
+      String(req.body.currency || 'USD').trim().toUpperCase() === 'KHR' ? 'KHR' : 'USD';
     const expenseDate = String(req.body.date || '').trim();
 
     if (!title) {
@@ -572,10 +966,10 @@ app.post('/api/expenses', async (req, res) => {
     }
 
     const inserted = await pool.query(
-      `INSERT INTO shop_expenses (expense_date, title, amount, currency)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO shop_expenses (expense_date, category, account_name, title, amount, currency)
+       VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING *`,
-      [expenseDate, title, Number(amount.toFixed(2)), currency]
+      [expenseDate, category, accountName, title, Number(amount.toFixed(2)), currency]
     );
 
     const r = inserted.rows[0];
@@ -584,6 +978,8 @@ app.post('/api/expenses', async (req, res) => {
       data: {
         id: r.id,
         date: r.expense_date,
+        category: r.category,
+        account: r.account_name,
         title: r.title,
         amount: Number(r.amount),
         currency: r.currency,
@@ -610,6 +1006,62 @@ app.delete('/api/expenses/:id', async (req, res) => {
   } catch (err) {
     console.error('DELETE /api/expenses/:id error:', err);
     res.status(500).json({ success: false, error: 'មិនអាចលុបធាតុចំណាយបានទេ' });
+  }
+});
+
+app.get('/api/ledger', async (req, res) => {
+  try {
+    const rate = Math.max(1, Number(req.query.rate) || 4100);
+    const accountFilter = String(req.query.account || 'ALL').trim();
+
+    const ordersRes = await pool.query(
+      "SELECT id, order_code, customer_name, account_name, total_usd, status, created_at FROM shop_orders WHERE LOWER(status) <> 'cancelled'"
+    );
+    const expRes = await pool.query('SELECT * FROM shop_expenses');
+
+    const entries = [];
+
+    for (const o of ordersRes.rows) {
+      entries.push({
+        ts: o.created_at ? new Date(o.created_at).getTime() : 0,
+        dateText: o.created_at ? new Date(o.created_at).toISOString() : '',
+        account: o.account_name || 'Cash',
+        ref: `Invoice ${o.order_code}`,
+        desc: `លក់ទំនិញឱ្យ ${o.customer_name || ''}`,
+        inUsd: Number(o.total_usd || 0),
+        outUsd: 0
+      });
+    }
+
+    for (const e of expRes.rows) {
+      const amt = Number(e.amount || 0);
+      const usdVal = e.currency === 'KHR' ? amt / rate : amt;
+      const ts = e.expense_date ? new Date(`${e.expense_date}T12:00:00Z`).getTime() : 0;
+      entries.push({
+        ts,
+        dateText: e.expense_date,
+        account: e.account_name || 'Cash',
+        ref: `ចំណាយ • ${e.category || 'ផ្សេងៗ'}`,
+        desc: e.title || '',
+        inUsd: 0,
+        outUsd: Number(usdVal.toFixed(2))
+      });
+    }
+
+    const filtered = entries
+      .filter((en) => accountFilter === 'ALL' || en.account === accountFilter)
+      .sort((a, b) => a.ts - b.ts);
+
+    let balanceUsd = 0;
+    const rows = filtered.map((en) => {
+      balanceUsd = Number((balanceUsd + en.inUsd - en.outUsd).toFixed(2));
+      return { ...en, balanceUsd };
+    });
+
+    res.json({ success: true, data: rows });
+  } catch (err) {
+    console.error('GET /api/ledger error:', err);
+    res.status(500).json({ success: false, error: 'មិនអាចទាញបញ្ជីអែកកត្តាបានទេ' });
   }
 });
 
