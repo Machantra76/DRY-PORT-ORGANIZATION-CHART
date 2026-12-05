@@ -194,6 +194,14 @@
       height: 100%;
     }
 
+    .profit-calc-box {
+      background: #f8fafc;
+      border: 1px dashed #93c5fd;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+    }
+
     /* 80mm Thermal Receipt Styling */
     .invoice-80mm {
       width: 100%;
@@ -271,7 +279,7 @@
         <span class="brand-mark"><i class="fa-solid fa-store"></i></span>
         <div>
           <div class="fw-bold" style="font-size: 1rem; line-height: 1.2;">Online Shop Order, Stock & Ledger</div>
-          <div class="text-white" style="font-size: 0.75rem; opacity: 0.9;">Retail & Wholesale • Stock In/Out • Expense Category • Account Ledger</div>
+          <div class="text-white" style="font-size: 0.75rem; opacity: 0.9;">Retail & Wholesale • Stock In/Out • Expense • Account Ledger</div>
         </div>
       </div>
 
@@ -286,7 +294,7 @@
           <i class="fa-solid fa-warehouse me-1"></i> ស្តុកចេញចូល
         </button>
         <button type="button" id="tabReportBtn" class="btn btn-outline-light btn-sm fw-bold rounded-pill px-3" onclick="switchTab('report')">
-          <i class="fa-solid fa-chart-line me-1"></i> ចំណាយ Category & អែកកត្តា
+          <i class="fa-solid fa-chart-line me-1"></i> ចំណាយ & អែកកត្តា
         </button>
         <button type="button" class="btn btn-warning btn-sm fw-bold text-dark rounded-pill px-3" onclick="openAddProductModal()">
           <i class="fa-solid fa-plus me-1"></i> បញ្ចូលទំនិញ
@@ -366,7 +374,7 @@
               </select>
             </div>
 
-            <div class="border rounded-4 p-2.5 bg-light mb-3" style="max-height: 230px; overflow-y: auto;">
+            <div class="border rounded-4 p-2.5 bg-light mb-3" style="max-height: 250px; overflow-y: auto;">
               <div id="cartList" class="small text-muted text-center py-2">មិនទាន់មានទំនិញក្នុងកន្ត្រក</div>
             </div>
 
@@ -534,6 +542,7 @@
               <tr>
                 <th>ទំនិញ</th>
                 <th>Category</th>
+                <th class="text-end">តម្លៃដើម</th>
                 <th class="text-end">តម្លៃរាយ</th>
                 <th class="text-end">តម្លៃដុំ (≥Qty)</th>
                 <th class="text-center">ស្តុកបច្ចុប្បន្ន</th>
@@ -567,7 +576,7 @@
       </div>
     </div>
 
-    <!-- TAB 4: EXPENSE BY CATEGORY & ACCOUNT LEDGER (អែកកត្តា) -->
+    <!-- TAB 4: DAILY EXPENSE & ACCOUNT LEDGER (អែកកត្តា) -->
     <div id="reportSection" class="hidden">
       <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
         <div class="row g-2 align-items-end">
@@ -606,7 +615,7 @@
 
         <div class="col-12 col-md-4">
           <div class="stat-card border-start border-4 border-danger">
-            <div class="small text-muted fw-bold">ចំណាយតាម Category ប្រចាំថ្ងៃ (Expense)</div>
+            <div class="small text-muted fw-bold">ចំណាយប្រចាំថ្ងៃ (Expense)</div>
             <div id="dailyExpenseUsd" class="fs-4 fw-bold text-danger mt-1">$0.00</div>
             <div id="dailyExpenseKhr" class="small fw-bold text-secondary">0 ៛</div>
             <div id="dailyExpenseCountText" class="small text-muted mt-1">0 ចំណាយ</div>
@@ -618,7 +627,7 @@
             <div class="small text-muted fw-bold">ប្រាក់ចំណេញសុទ្ធប្រចាំថ្ងៃ (Net Profit)</div>
             <div id="dailyProfitUsd" class="fs-4 fw-bold text-primary mt-1">$0.00</div>
             <div id="dailyProfitKhr" class="small fw-bold text-primary">0 ៛</div>
-            <div id="dailyProfitHint" class="small text-muted mt-1">ចំណូល Invoice - ចំណាយ Category</div>
+            <div id="dailyProfitHint" class="small text-muted mt-1">ចំណូល Invoice - ចំណាយប្រចាំថ្ងៃ</div>
           </div>
         </div>
       </div>
@@ -627,28 +636,16 @@
         <div class="col-12 col-lg-5">
           <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
             <h6 class="fw-bold mb-3">
-              <i class="fa-solid fa-wallet text-danger me-1.5"></i> បញ្ចូលចំណាយតាម Category & អែកកត្តា
+              <i class="fa-solid fa-wallet text-danger me-1.5"></i> បញ្ចូលចំណាយប្រចាំថ្ងៃ
             </h6>
             <form id="expenseForm" onsubmit="addDailyExpense(event)">
-              <div class="row g-2 mb-2.5">
-                <div class="col-6">
-                  <label class="form-label small fw-bold mb-1">Category ចំណាយ *</label>
-                  <select id="expCategorySelect" class="form-select form-select-sm rounded-3 fw-bold">
-                    <option value="ទិញទំនិញ / Stock">ទិញទំនិញ / Stock</option>
-                    <option value="ដឹកជញ្ជូន / Delivery">ដឹកជញ្ជូន / Delivery</option>
-                    <option value="កញ្ចប់ / Packaging">កញ្ចប់ / Packaging</option>
-                    <option value="ជួល / ភ្លើង / Utilities">ជួល / ភ្លើង / Utilities</option>
-                    <option value="ផ្សេងៗ / Other">ផ្សេងៗ / Other</option>
-                  </select>
-                </div>
-                <div class="col-6">
-                  <label class="form-label small fw-bold mb-1">អែកកត្តា / Account *</label>
-                  <select id="expAccountSelect" class="form-select form-select-sm rounded-3 fw-bold">
-                    <option value="Cash">សាច់ប្រាក់ (Cash)</option>
-                    <option value="ABA Bank">ធនាគារ / ABA Bank</option>
-                    <option value="ACLEDA">ACLEDA / Wing</option>
-                  </select>
-                </div>
+              <div class="mb-2.5">
+                <label class="form-label small fw-bold mb-1">អែកកត្តា / Account *</label>
+                <select id="expAccountSelect" class="form-select form-select-sm rounded-3 fw-bold">
+                  <option value="Cash">សាច់ប្រាក់ (Cash)</option>
+                  <option value="ABA Bank">ធនាគារ / ABA Bank</option>
+                  <option value="ACLEDA">ACLEDA / Wing</option>
+                </select>
               </div>
 
               <div class="mb-2.5">
@@ -682,20 +679,12 @@
         <div class="col-12 col-lg-7">
           <div class="card border-0 shadow-sm rounded-4 p-3 bg-white mb-3">
             <h6 class="fw-bold mb-2">
-              <i class="fa-solid fa-tags text-warning me-1.5"></i> សង្ខេបចំណាយតាម Category (ថ្ងៃដែលបានជ្រើស)
-            </h6>
-            <div id="expenseByCategorySummary" class="d-flex flex-wrap gap-2 mb-3">
-              <span class="text-muted small">មិនទាន់មានទិន្នន័យចំណាយទេ</span>
-            </div>
-
-            <h6 class="fw-bold mb-2">
               <i class="fa-solid fa-list-check text-primary me-1.5"></i> បញ្ជីចំណាយប្រចាំថ្ងៃ
             </h6>
             <div class="table-responsive">
               <table class="table table-hover align-middle mb-0 small">
                 <thead class="table-light">
                   <tr>
-                    <th>Category</th>
                     <th>មូលហេតុ & Account</th>
                     <th class="text-end">ទឹកប្រាក់</th>
                     <th class="text-end">ស្មើ (USD)</th>
@@ -703,7 +692,7 @@
                   </tr>
                 </thead>
                 <tbody id="dailyExpensesTableBody">
-                  <tr><td colspan="5" class="text-center text-muted py-3">មិនទាន់មានចំណាយសម្រាប់ថ្ងៃនេះទេ</td></tr>
+                  <tr><td colspan="4" class="text-center text-muted py-3">មិនទាន់មានចំណាយសម្រាប់ថ្ងៃនេះទេ</td></tr>
                 </tbody>
               </table>
             </div>
@@ -855,13 +844,13 @@
     </div>
   </div>
 
-  <!-- MODAL: EDIT PRODUCT (RETAIL + WHOLESALE + STOCK) -->
+  <!-- MODAL: EDIT PRODUCT (COST + RETAIL + WHOLESALE + STOCK) -->
   <div class="modal fade" id="editProductModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow rounded-4">
         <div class="modal-header bg-info text-dark">
           <h6 class="modal-title fw-bold mb-0">
-            <i class="fa-solid fa-pen-to-square me-1"></i> កែសម្រួលទំនិញ • តម្លៃរាយ/ដុំ & ស្តុក
+            <i class="fa-solid fa-pen-to-square me-1"></i> កែសម្រួលទំនិញ • តម្លៃដើម/រាយ/ដុំ & ស្តុក
           </h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
@@ -879,21 +868,25 @@
               <input type="text" id="editProdCategoryInput" class="form-control rounded-3" required />
             </div>
             <div class="col-6">
-              <label class="form-label small fw-bold">តម្លៃលក់រាយ ($ USD) *</label>
-              <input type="number" id="editProdPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-success" required />
+              <label class="form-label small fw-bold">តម្លៃដើម ($ USD)</label>
+              <input type="number" id="editProdCostPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-secondary" />
             </div>
           </div>
 
           <div class="row g-2 mb-2.5">
-            <div class="col-6">
-              <label class="form-label small fw-bold">តម្លៃលក់ដុំ ($ USD)</label>
+            <div class="col-4">
+              <label class="form-label small fw-bold">តម្លៃរាយ ($)</label>
+              <input type="number" id="editProdPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-success" required />
+            </div>
+            <div class="col-4">
+              <label class="form-label small fw-bold">តម្លៃដុំ ($)</label>
               <input type="number" id="editProdWholesalePriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-primary" />
             </div>
-            <div class="col-3">
-              <label class="form-label small fw-bold">ដុំចាប់ពី</label>
+            <div class="col-2">
+              <label class="form-label small fw-bold">≥Qty</label>
               <input type="number" id="editProdWholesaleMinQtyInput" min="1" step="1" class="form-control rounded-3 fw-bold" />
             </div>
-            <div class="col-3">
+            <div class="col-2">
               <label class="form-label small fw-bold">ស្តុក</label>
               <input type="number" id="editProdStockQtyInput" min="0" step="1" class="form-control rounded-3 fw-bold" />
             </div>
@@ -922,13 +915,13 @@
     </div>
   </div>
 
-  <!-- MODAL: ADD PRODUCT BY CATEGORY (RETAIL + WHOLESALE + STOCK) -->
+  <!-- MODAL: ADD PRODUCT BY CATEGORY (COST + RETAIL + WHOLESALE + STOCK + PROFIT CALC) -->
   <div class="modal fade" id="addProductModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow rounded-4">
         <div class="modal-header bg-primary text-white">
           <h6 class="modal-title fw-bold mb-0">
-            <i class="fa-solid fa-plus-circle me-1"></i> បញ្ចូលទំនិញថ្មី • តម្លៃរាយ/ដុំ & ស្តុកដើម
+            <i class="fa-solid fa-plus-circle me-1"></i> បញ្ចូលទំនិញថ្មី • តម្លៃដើម/រាយ/ដុំ & ស្តុកដើម
           </h6>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
@@ -944,23 +937,46 @@
               <select id="prodCategorySelect" class="form-select rounded-3" onchange="toggleCustomCategoryInput()"></select>
             </div>
             <div class="col-6">
-              <label class="form-label small fw-bold">តម្លៃលក់រាយ ($ USD) *</label>
-              <input type="number" id="prodPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-success" required placeholder="15.00" />
+              <label class="form-label small fw-bold">តម្លៃដើម ($ USD) *</label>
+              <input type="number" id="prodCostPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-secondary"
+                placeholder="8.00" oninput="updateNewProductProfitCalc()" />
             </div>
           </div>
 
           <div class="row g-2 mb-2.5">
-            <div class="col-6">
-              <label class="form-label small fw-bold">តម្លៃលក់ដុំ ($ USD)</label>
-              <input type="number" id="prodWholesalePriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-primary" placeholder="12.00" />
+            <div class="col-4">
+              <label class="form-label small fw-bold">តម្លៃរាយ ($ USD) *</label>
+              <input type="number" id="prodPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-success"
+                required placeholder="15.00" oninput="updateNewProductProfitCalc()" />
             </div>
-            <div class="col-3">
-              <label class="form-label small fw-bold">ដុំចាប់ពី</label>
+            <div class="col-4">
+              <label class="form-label small fw-bold">តម្លៃដុំ ($ USD)</label>
+              <input type="number" id="prodWholesalePriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-primary"
+                placeholder="12.00" oninput="updateNewProductProfitCalc()" />
+            </div>
+            <div class="col-2">
+              <label class="form-label small fw-bold">≥Qty</label>
               <input type="number" id="prodWholesaleMinQtyInput" min="1" step="1" class="form-control rounded-3 fw-bold" value="5" />
             </div>
-            <div class="col-3">
-              <label class="form-label small fw-bold">ស្តុកដើម</label>
-              <input type="number" id="prodStockQtyInput" min="0" step="1" class="form-control rounded-3 fw-bold" value="20" />
+            <div class="col-2">
+              <label class="form-label small fw-bold">ស្តុក</label>
+              <input type="number" id="prodStockQtyInput" min="0" step="1" class="form-control rounded-3 fw-bold"
+                value="20" oninput="updateNewProductProfitCalc()" />
+            </div>
+          </div>
+
+          <div class="profit-calc-box mb-2.5" id="newProductProfitCalc">
+            <div class="d-flex justify-content-between">
+              <span>ចំណេញរាយ / ឯកតា:</span>
+              <strong id="calcRetailProfitUnit" class="text-success">$0.00</strong>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span>ចំណេញដុំ / ឯកតា:</span>
+              <strong id="calcWholesaleProfitUnit" class="text-primary">$0.00</strong>
+            </div>
+            <div class="d-flex justify-content-between border-top pt-1 mt-1">
+              <span>ចំណេញប៉ាន់ស្មានសរុប (តាមស្តុកដើម & រាយ):</span>
+              <strong id="calcTotalStockProfit" class="text-dark">$0.00</strong>
             </div>
           </div>
 
@@ -1081,7 +1097,36 @@
       }
     }
 
-    /* ---------------- PRODUCT META (WHOLESALE & STOCK FALLBACK) ---------------- */
+    function updateNewProductProfitCalc() {
+      const cost = Math.max(0, parseFloat(document.getElementById('prodCostPriceInput')?.value) || 0);
+      const retail = Math.max(0, parseFloat(document.getElementById('prodPriceInput')?.value) || 0);
+      const wholesaleInput = parseFloat(document.getElementById('prodWholesalePriceInput')?.value);
+      const wholesale = Number.isFinite(wholesaleInput) && wholesaleInput >= 0 ? wholesaleInput : retail;
+      const stock = Math.max(0, parseInt(document.getElementById('prodStockQtyInput')?.value, 10) || 0);
+
+      const retailProfitUnit = retail - cost;
+      const wholesaleProfitUnit = wholesale - cost;
+      const totalStockProfit = retailProfitUnit * stock;
+
+      const rEl = document.getElementById('calcRetailProfitUnit');
+      const wEl = document.getElementById('calcWholesaleProfitUnit');
+      const tEl = document.getElementById('calcTotalStockProfit');
+
+      if (rEl) {
+        rEl.textContent = `${retailProfitUnit < 0 ? '-' : ''}$${Math.abs(retailProfitUnit).toFixed(2)}`;
+        rEl.className = retailProfitUnit >= 0 ? 'text-success' : 'text-danger';
+      }
+      if (wEl) {
+        wEl.textContent = `${wholesaleProfitUnit < 0 ? '-' : ''}$${Math.abs(wholesaleProfitUnit).toFixed(2)}`;
+        wEl.className = wholesaleProfitUnit >= 0 ? 'text-primary' : 'text-danger';
+      }
+      if (tEl) {
+        tEl.textContent = `${totalStockProfit < 0 ? '-' : ''}$${Math.abs(totalStockProfit).toFixed(2)}`;
+        tEl.className = totalStockProfit >= 0 ? 'text-dark' : 'text-danger';
+      }
+    }
+
+    /* ---------------- PRODUCT META (COST, WHOLESALE & STOCK FALLBACK) ---------------- */
     function getProductMetaMap() {
       try {
         const raw = localStorage.getItem(PRODUCT_META_STORAGE_KEY);
@@ -1099,6 +1144,9 @@
       const map = getProductMetaMap();
       const meta = map[String(p.id)] || {};
       const retailPrice = Number(p.price || 0);
+      const costPrice = p.cost_price !== undefined && p.cost_price !== null
+        ? Number(p.cost_price)
+        : (meta.cost_price !== undefined ? Number(meta.cost_price) : 0);
       const wholesalePrice = p.wholesale_price !== undefined && p.wholesale_price !== null
         ? Number(p.wholesale_price)
         : (meta.wholesale_price !== undefined ? Number(meta.wholesale_price) : Number((retailPrice * 0.85).toFixed(2)));
@@ -1114,6 +1162,7 @@
 
       return {
         ...p,
+        cost_price: costPrice,
         price: retailPrice,
         wholesale_price: wholesalePrice,
         wholesale_min_qty: wholesaleMinQty,
@@ -1170,7 +1219,7 @@
         created_at: new Date().toISOString(),
         product_id: Number(productId),
         product_name: productName,
-        type, // 'IN' | 'OUT' | 'RETURN'
+        type,
         qty: Math.abs(Number(qty) || 0),
         reason: reason || '',
         remaining_stock: Number(remainingStock ?? 0)
@@ -1240,7 +1289,6 @@
     }
 
     function applyOrderStockDelta(items, mode) {
-      // mode: 'DEDUCT' on order creation, 'RESTORE' on order cancel/delete
       const list = Array.isArray(items) ? items : [];
       list.forEach((it) => {
         const prod = productsCache.find((p) => Number(p.id) === Number(it.id));
@@ -1290,13 +1338,14 @@
       const overviewBody = document.getElementById('stockOverviewTableBody');
       if (overviewBody) {
         overviewBody.innerHTML = productsCache.length === 0
-          ? '<tr><td colspan="6" class="text-center text-muted py-3">មិនមានទំនិញទេ</td></tr>'
+          ? '<tr><td colspan="7" class="text-center text-muted py-3">មិនមានទំនិញទេ</td></tr>'
           : productsCache.map((p) => {
               const isLow = Number(p.stock_qty) <= Number(p.low_stock_alert ?? 5);
               return `
                 <tr>
                   <td class="fw-bold">${escapeHtml(p.name)}</td>
                   <td><span class="p-cat-badge">${escapeHtml(p.category || '-')}</span></td>
+                  <td class="text-end text-secondary fw-bold">$${Number(p.cost_price || 0).toFixed(2)}</td>
                   <td class="text-end text-success fw-bold">$${Number(p.price).toFixed(2)}</td>
                   <td class="text-end text-primary fw-bold">$${Number(p.wholesale_price).toFixed(2)} <span class="text-muted fw-normal">(≥${p.wholesale_min_qty})</span></td>
                   <td class="text-center">
@@ -1339,7 +1388,7 @@
       }
     }
 
-    /* ---------------- EXPENSES BY CATEGORY & ACCOUNT LEDGER (អែកកត្តា) ---------------- */
+    /* ---------------- EXPENSES & ACCOUNT LEDGER (អែកកត្តា) ---------------- */
     function getAllExpenses() {
       try {
         const raw = localStorage.getItem(EXPENSES_STORAGE_KEY);
@@ -1356,7 +1405,6 @@
 
     function addDailyExpense(e) {
       e.preventDefault();
-      const category = document.getElementById('expCategorySelect').value || 'ផ្សេងៗ / Other';
       const account = document.getElementById('expAccountSelect').value || 'Cash';
       const title = document.getElementById('expTitleInput').value.trim();
       const amount = parseFloat(document.getElementById('expAmountInput').value);
@@ -1369,7 +1417,6 @@
       list.unshift({
         id: Date.now(),
         date: dateStr,
-        category,
         account,
         title,
         amount,
@@ -1395,7 +1442,6 @@
 
       const entries = [];
 
-      // 1) Inflows from non-cancelled Invoices / Orders
       ordersCache.forEach((o) => {
         if (String(o.status || '').toLowerCase() === 'cancelled') return;
         const acc = o.account_name || 'Cash';
@@ -1410,7 +1456,6 @@
         });
       });
 
-      // 2) Outflows from Expenses by Category
       getAllExpenses().forEach((exp) => {
         const amt = Number(exp.amount || 0);
         const usdVal = exp.currency === 'KHR' ? amt / rate : amt;
@@ -1419,7 +1464,7 @@
           ts: expTime,
           dateText: exp.date || '-',
           account: exp.account || 'Cash',
-          ref: `ចំណាយ • ${exp.category || 'ផ្សេងៗ'}`,
+          ref: 'ចំណាយប្រចាំថ្ងៃ',
           desc: exp.title || '',
           inUsd: 0,
           outUsd: usdVal
@@ -1439,7 +1484,7 @@
       const rowsWithBalance = filtered.map((en) => {
         runningBalance += (en.inUsd - en.outUsd);
         return { ...en, balanceUsd: runningBalance };
-      }).reverse(); // Show newest on top while keeping running balance accurate
+      }).reverse();
 
       tbody.innerHTML = rowsWithBalance.map((r) => `
         <tr>
@@ -1497,28 +1542,9 @@
       profitKhrEl.className = `small fw-bold ${colorClass}`;
       profitHintEl.textContent = profitUsd >= 0 ? 'ចំណេញសុទ្ធ (Net Profit)' : 'ចំណាយលើសចំណូល';
 
-      // Summary by Category
-      const catTotals = {};
-      dayExpenses.forEach((exp) => {
-        const cat = exp.category || 'ផ្សេងៗ / Other';
-        const amt = Number(exp.amount) || 0;
-        const usdVal = exp.currency === 'KHR' ? amt / rate : amt;
-        catTotals[cat] = (catTotals[cat] || 0) + usdVal;
-      });
-
-      const catSummaryBox = document.getElementById('expenseByCategorySummary');
-      const catKeys = Object.keys(catTotals);
-      if (catSummaryBox) {
-        catSummaryBox.innerHTML = catKeys.length === 0
-          ? '<span class="text-muted small">មិនទាន់មានទិន្នន័យចំណាយសម្រាប់ថ្ងៃនេះទេ</span>'
-          : catKeys.map((k) =>
-              `<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 rounded-pill">${escapeHtml(k)}: <strong>$${catTotals[k].toFixed(2)}</strong></span>`
-            ).join('');
-      }
-
       const tbody = document.getElementById('dailyExpensesTableBody');
       if (dayExpenses.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">មិនទាន់មានចំណាយសម្រាប់ថ្ងៃនេះទេ</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">មិនទាន់មានចំណាយសម្រាប់ថ្ងៃនេះទេ</td></tr>';
       } else {
         tbody.innerHTML = dayExpenses.map((exp) => {
           const amt = Number(exp.amount) || 0;
@@ -1526,7 +1552,6 @@
           const rawDisplay = exp.currency === 'KHR' ? formatKhr(amt) : `$${amt.toFixed(2)}`;
           return `
             <tr>
-              <td><span class="badge bg-warning-subtle text-dark border">${escapeHtml(exp.category || 'ផ្សេងៗ')}</span></td>
               <td>
                 <div class="fw-bold">${escapeHtml(exp.title)}</div>
                 <div class="text-muted" style="font-size: 0.72rem;">អែកកត្តា: ${escapeHtml(exp.account || 'Cash')}</div>
@@ -1667,6 +1692,7 @@
       document.getElementById('editProdIdInput').value = prod.id;
       document.getElementById('editProdNameInput').value = prod.name || '';
       document.getElementById('editProdCategoryInput').value = prod.category || '';
+      document.getElementById('editProdCostPriceInput').value = Number(prod.cost_price || 0).toFixed(2);
       document.getElementById('editProdPriceInput').value = Number(prod.price || 0).toFixed(2);
       document.getElementById('editProdWholesalePriceInput').value = Number(prod.wholesale_price ?? prod.price ?? 0).toFixed(2);
       document.getElementById('editProdWholesaleMinQtyInput').value = Number(prod.wholesale_min_qty || 5);
@@ -1699,6 +1725,8 @@
       const id = Number(document.getElementById('editProdIdInput').value);
       const name = document.getElementById('editProdNameInput').value.trim();
       const category = document.getElementById('editProdCategoryInput').value.trim();
+      const costRaw = parseFloat(document.getElementById('editProdCostPriceInput').value);
+      const costPrice = Number.isFinite(costRaw) && costRaw >= 0 ? costRaw : 0;
       const price = parseFloat(document.getElementById('editProdPriceInput').value);
       const wholesalePrice = parseFloat(document.getElementById('editProdWholesalePriceInput').value);
       const wholesaleMinQty = Math.max(1, parseInt(document.getElementById('editProdWholesaleMinQtyInput').value, 10) || 5);
@@ -1713,6 +1741,7 @@
 
       const finalWholesale = Number.isFinite(wholesalePrice) && wholesalePrice >= 0 ? wholesalePrice : price;
       persistProductMeta(id, {
+        cost_price: costPrice,
         wholesale_price: finalWholesale,
         wholesale_min_qty: wholesaleMinQty,
         stock_qty: stockQty
@@ -1728,6 +1757,7 @@
           body: JSON.stringify({
             name,
             category,
+            cost_price: costPrice,
             price,
             wholesale_price: finalWholesale,
             wholesale_min_qty: wholesaleMinQty,
@@ -1752,6 +1782,7 @@
                   ...c,
                   name,
                   category,
+                  cost_price: costPrice,
                   price: Number(price),
                   retail_price: Number(price),
                   wholesale_price: finalWholesale,
@@ -1769,9 +1800,8 @@
           fb.textContent = data.error || 'មិនអាចកែសម្រួលទំនិញបានទេ';
         }
       } catch {
-        // Update locally even if offline/partial API
         productsCache = productsCache.map((p) => Number(p.id) === id
-          ? enrichProduct({ ...p, name, category, price, wholesale_price: finalWholesale, wholesale_min_qty: wholesaleMinQty, stock_qty: stockQty, image_url: imageUrl || FALLBACK_IMG })
+          ? enrichProduct({ ...p, name, category, cost_price: costPrice, price, wholesale_price: finalWholesale, wholesale_min_qty: wholesaleMinQty, stock_qty: stockQty, image_url: imageUrl || FALLBACK_IMG })
           : p
         );
         renderCategoryTabs();
@@ -1873,6 +1903,7 @@
 
     function openAddProductModal() {
       document.getElementById('addProductForm').reset();
+      document.getElementById('prodCostPriceInput').value = '0.00';
       document.getElementById('prodWholesaleMinQtyInput').value = '5';
       document.getElementById('prodStockQtyInput').value = '20';
       document.getElementById('addProductFeedback').textContent = '';
@@ -1887,6 +1918,7 @@
         `<option value="__NEW__" ${defaultSelected === '__NEW__' ? 'selected' : ''}>+ បង្កើត Category ថ្មី...</option>`;
 
       toggleCustomCategoryInput();
+      updateNewProductProfitCalc();
       addProductModalObj.show();
     }
 
@@ -1922,6 +1954,8 @@
       if (category === '__NEW__') {
         category = document.getElementById('prodCustomCategoryInput').value.trim();
       }
+      const costRaw = parseFloat(document.getElementById('prodCostPriceInput').value);
+      const costPrice = Number.isFinite(costRaw) && costRaw >= 0 ? costRaw : 0;
       const price = parseFloat(document.getElementById('prodPriceInput').value);
       const wholesaleRaw = parseFloat(document.getElementById('prodWholesalePriceInput').value);
       const wholesalePrice = Number.isFinite(wholesaleRaw) && wholesaleRaw >= 0 ? wholesaleRaw : price;
@@ -1945,6 +1979,7 @@
           body: JSON.stringify({
             name,
             category,
+            cost_price: costPrice,
             price,
             wholesale_price: wholesalePrice,
             wholesale_min_qty: wholesaleMinQty,
@@ -1957,6 +1992,7 @@
           const createdId = data.data && data.data.id;
           if (createdId) {
             persistProductMeta(createdId, {
+              cost_price: costPrice,
               wholesale_price: wholesalePrice,
               wholesale_min_qty: wholesaleMinQty,
               stock_qty: stockQty
@@ -2057,6 +2093,7 @@
           name: prod.name,
           category: prod.category,
           image_url: prod.image_url || FALLBACK_IMG,
+          cost_price: Number(prod.cost_price || 0),
           retail_price: Number(prod.price),
           wholesale_price: Number(prod.wholesale_price ?? prod.price),
           wholesale_min_qty: Math.max(1, Number(prod.wholesale_min_qty || 5)),
@@ -2113,26 +2150,30 @@
         const badgeCls = appliedType === 'WHOLESALE' ? 'bg-primary text-white' : 'bg-secondary-subtle text-dark';
 
         return `
-          <div class="d-flex justify-content-between align-items-center border-bottom py-1.5 small gap-1">
+          <div class="d-flex justify-content-between align-items-center border-bottom py-2 small gap-1.5">
             <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.name)}"
-              style="width: 34px; height: 34px; border-radius: 8px; object-fit: cover; flex-shrink: 0;"
+              style="width: 36px; height: 36px; border-radius: 8px; object-fit: cover; flex-shrink: 0;"
               onerror="this.src='${FALLBACK_IMG}'" />
-            <div class="text-truncate" style="max-width: 45%;">
-              <strong>${escapeHtml(item.name)}</strong>
-              <span class="badge ${badgeCls} ms-1" style="font-size: 0.65rem;">${badgeText}</span><br/>
-              <span class="text-muted">$${unitPrice.toFixed(2)} x ${item.qty}</span>
-              <select class="form-select form-select-sm py-0 px-1 mt-0.5" style="font-size: 0.68rem; width: auto; display: inline-block;"
+            <div class="flex-grow-1 min-w-0">
+              <div class="text-truncate">
+                <strong>${escapeHtml(item.name)}</strong>
+                <span class="badge ${badgeCls} ms-1" style="font-size: 0.65rem;">${badgeText}</span>
+              </div>
+              <div class="text-muted" style="font-size: 0.73rem;">$${unitPrice.toFixed(2)} x ${item.qty}</div>
+              <select class="form-select form-select-sm py-0.5 px-2 mt-1" style="font-size: 0.72rem; width: 100%; max-width: 165px;"
                 onchange="setCartItemPriceMode(${idx}, this.value)">
-                <option value="AUTO" ${item.price_mode === 'AUTO' ? 'selected' : ''}>Auto</option>
+                <option value="AUTO" ${item.price_mode === 'AUTO' ? 'selected' : ''}>Auto (≥${item.wholesale_min_qty} ដុំ)</option>
                 <option value="RETAIL" ${item.price_mode === 'RETAIL' ? 'selected' : ''}>រាយ ($${Number(item.retail_price).toFixed(2)})</option>
                 <option value="WHOLESALE" ${item.price_mode === 'WHOLESALE' ? 'selected' : ''}>ដុំ ($${Number(item.wholesale_price).toFixed(2)})</option>
               </select>
             </div>
-            <div class="d-flex align-items-center gap-1">
-              <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1.5" onclick="changeQty(${idx}, -1)">-</button>
-              <span class="fw-bold">${item.qty}</span>
-              <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1.5" onclick="changeQty(${idx}, 1)">+</button>
-              <span class="fw-bold ms-1">$${line.toFixed(2)}</span>
+            <div class="d-flex flex-column align-items-end gap-1 flex-shrink-0">
+              <div class="d-flex align-items-center gap-1">
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1.5" onclick="changeQty(${idx}, -1)">-</button>
+                <span class="fw-bold px-0.5">${item.qty}</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1.5" onclick="changeQty(${idx}, 1)">+</button>
+              </div>
+              <span class="fw-bold text-success">$${line.toFixed(2)}</span>
             </div>
           </div>
         `;
@@ -2200,7 +2241,6 @@
         return;
       }
 
-      // Check stock before submitting
       for (const item of cart) {
         const prod = productsCache.find((p) => Number(p.id) === Number(item.id));
         const avail = prod ? Number(prod.stock_qty ?? 0) : Number(item.stock_qty ?? 0);
