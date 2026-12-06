@@ -315,7 +315,7 @@
       <div class="hero-banner mb-4 d-flex justify-content-between align-items-center gap-3 flex-wrap">
         <div>
           <span class="badge bg-info text-dark fw-bold mb-2">
-            <i class="fa-solid fa-layer-group me-1"></i> 
+            <i class="fa-solid fa-layer-group me-1"></i>
           </span>
           <h4 class="fw-bold mb-1">ហាងលក់ទំនិញ Online Shop</h4>
           <p class="mb-0 small text-white-50">
@@ -1058,7 +1058,6 @@
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
     const EXPENSES_STORAGE_KEY = 'online_shop_daily_expenses_v2';
     const STOCK_MOVEMENTS_STORAGE_KEY = 'online_shop_stock_movements_v1';
-    const PRODUCT_META_STORAGE_KEY = 'online_shop_product_meta_v1';
 
     let productsCache = [];
     let ordersCache = [];
@@ -1133,39 +1132,29 @@
       }
     }
 
-    /* ---------------- PRODUCT META (COST, WHOLESALE & STOCK FALLBACK) ---------------- */
-    function getProductMetaMap() {
-      try {
-        const raw = localStorage.getItem(PRODUCT_META_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch {
-        return {};
-      }
-    }
-
-    function saveProductMetaMap(map) {
-      localStorage.setItem(PRODUCT_META_STORAGE_KEY, JSON.stringify(map));
-    }
-
-    function enrichProduct(p) {
-      const map = getProductMetaMap();
-      const meta = map[String(p.id)] || {};
+    /* ---------------- PRODUCT NORMALIZATION (FROM SERVER.JS / POSTGRESQL) ---------------- */
+    function normalizeProductFromServer(p) {
       const retailPrice = Number(p.price || 0);
-      const costPrice = p.cost_price !== undefined && p.cost_price !== null
-        ? Number(p.cost_price)
-        : (meta.cost_price !== undefined ? Number(meta.cost_price) : 0);
-      const wholesalePrice = p.wholesale_price !== undefined && p.wholesale_price !== null
-        ? Number(p.wholesale_price)
-        : (meta.wholesale_price !== undefined ? Number(meta.wholesale_price) : Number((retailPrice * 0.85).toFixed(2)));
-      const wholesaleMinQty = p.wholesale_min_qty !== undefined && p.wholesale_min_qty !== null
-        ? Math.max(1, Number(p.wholesale_min_qty))
-        : Math.max(1, Number(meta.wholesale_min_qty || 5));
-      const stockQty = p.stock_qty !== undefined && p.stock_qty !== null
-        ? Math.max(0, Number(p.stock_qty))
-        : Math.max(0, Number(meta.stock_qty !== undefined ? meta.stock_qty : 20));
-      const lowStockAlert = p.low_stock_alert !== undefined && p.low_stock_alert !== null
-        ? Math.max(0, Number(p.low_stock_alert))
-        : Math.max(0, Number(meta.low_stock_alert !== undefined ? meta.low_stock_alert : 5));
+      const costPrice =
+        p.cost_price !== undefined && p.cost_price !== null && Number.isFinite(Number(p.cost_price))
+          ? Number(p.cost_price)
+          : 0;
+      const wholesalePrice =
+        p.wholesale_price !== undefined && p.wholesale_price !== null
+          ? Number(p.wholesale_price)
+          : Number((retailPrice * 0.85).toFixed(2));
+      const wholesaleMinQty =
+        p.wholesale_min_qty !== undefined && p.wholesale_min_qty !== null
+          ? Math.max(1, parseInt(p.wholesale_min_qty, 10) || 5)
+          : 5;
+      const stockQty =
+        p.stock_qty !== undefined && p.stock_qty !== null
+          ? Math.max(0, parseInt(p.stock_qty, 10) || 0)
+          : 0;
+      const lowStockAlert =
+        p.low_stock_alert !== undefined && p.low_stock_alert !== null
+          ? Math.max(0, parseInt(p.low_stock_alert, 10) || 5)
+          : 5;
 
       return {
         ...p,
@@ -1176,13 +1165,6 @@
         stock_qty: stockQty,
         low_stock_alert: lowStockAlert
       };
-    }
-
-    function persistProductMeta(productId, fields) {
-      const map = getProductMetaMap();
-      const prev = map[String(productId)] || {};
-      map[String(productId)] = { ...prev, ...fields };
-      saveProductMetaMap(map);
     }
 
     function getUnitPriceForItem(item) {
@@ -1204,8 +1186,12 @@
       return { unitPrice: retail, appliedType: 'RETAIL' };
     }
 
-    /* ---------------- ORDER COST & PROFIT HELPER ---------------- */
+    /* ---------------- ORDER COST & PROFIT HELPER (FROM SERVER.JS / POSTGRESQL) ---------------- */
     function resolveOrderCostUsd(order) {
+      if (order.total_cost_usd !== undefined && order.total_cost_usd !== null && Number.isFinite(Number(order.total_cost_usd))) {
+        const dbCost = Number(order.total_cost_usd);
+        if (dbCost > 0) return dbCost;
+      }
       const items = Array.isArray(order.items_json) ? order.items_json : [];
       let sumCost = 0;
       items.forEach((it) => {
@@ -1216,11 +1202,7 @@
             Number(p.id) === Number(it.id) ||
             String(p.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase()
           );
-          if (matchedProd && Number(matchedProd.cost_price) > 0) {
-            unitCost = Number(matchedProd.cost_price);
-          } else {
-            unitCost = 0;
-          }
+          unitCost = matchedProd && Number.isFinite(Number(matchedProd.cost_price)) ? Number(matchedProd.cost_price) : 0;
         }
         sumCost += unitCost * qty;
       });
@@ -1368,8 +1350,6 @@
       }
 
       const newStock = type === 'IN' ? prod.stock_qty + qty : Math.max(0, prod.stock_qty - qty);
-      prod.stock_qty = newStock;
-      persistProductMeta(productId, { stock_qty: newStock });
 
       try {
         await fetch(`/api/products/${productId}/stock`, {
@@ -1381,6 +1361,7 @@
         // Fallback to local state
       }
 
+      prod.stock_qty = newStock;
       recordStockMovement({
         productId,
         productName: prod.name,
@@ -1391,8 +1372,7 @@
       });
 
       stockMovementModalObj.hide();
-      renderProducts();
-      renderStockTab();
+      await loadProducts();
     }
 
     function applyOrderStockDelta(items, mode) {
@@ -1404,7 +1384,6 @@
 
         if (mode === 'DEDUCT') {
           prod.stock_qty = Math.max(0, Number(prod.stock_qty || 0) - qty);
-          persistProductMeta(prod.id, { stock_qty: prod.stock_qty });
           recordStockMovement({
             productId: prod.id,
             productName: prod.name,
@@ -1415,7 +1394,6 @@
           });
         } else if (mode === 'RESTORE') {
           prod.stock_qty = Number(prod.stock_qty || 0) + qty;
-          persistProductMeta(prod.id, { stock_qty: prod.stock_qty });
           recordStockMovement({
             productId: prod.id,
             productName: prod.name,
@@ -1618,7 +1596,7 @@
               const q = Number(it.qty || 1);
               const uSell = Number(it.price || 0);
               const matchedProd = productsCache.find((p) => Number(p.id) === Number(it.id));
-              const uCost = Number.isFinite(Number(it.cost_price)) && Number(it.cost_price) > 0
+              const uCost = Number.isFinite(Number(it.cost_price))
                 ? Number(it.cost_price)
                 : Number(matchedProd?.cost_price || 0);
               return `<div>${escapeHtml(it.name)} (x${q}): ដើម $${uCost.toFixed(2)} → លក់ $${uSell.toFixed(2)}</div>`;
@@ -1743,7 +1721,7 @@
         const res = await fetch('/api/products');
         const data = await res.json();
         const rawList = Array.isArray(data.data) ? data.data : [];
-        productsCache = rawList.map(enrichProduct);
+        productsCache = rawList.map(normalizeProductFromServer);
         renderCategoryTabs();
         renderProducts();
         renderStockTab();
@@ -1811,13 +1789,6 @@
       }
 
       const finalWholesale = Number.isFinite(wholesalePrice) && wholesalePrice >= 0 ? wholesalePrice : price;
-      persistProductMeta(id, {
-        cost_price: costPrice,
-        wholesale_price: finalWholesale,
-        wholesale_min_qty: wholesaleMinQty,
-        stock_qty: stockQty
-      });
-
       const btn = document.getElementById('btnUpdateProduct');
       btn.disabled = true;
 
@@ -1871,14 +1842,8 @@
           fb.textContent = data.error || 'មិនអាចកែសម្រួលទំនិញបានទេ';
         }
       } catch {
-        productsCache = productsCache.map((p) => Number(p.id) === id
-          ? enrichProduct({ ...p, name, category, cost_price: costPrice, price, wholesale_price: finalWholesale, wholesale_min_qty: wholesaleMinQty, stock_qty: stockQty, image_url: imageUrl || FALLBACK_IMG })
-          : p
-        );
-        renderCategoryTabs();
-        renderProducts();
-        renderStockTab();
-        editProductModalObj.hide();
+        fb.className = 'small fw-bold mb-2 text-center text-danger';
+        fb.textContent = 'មិនអាចតភ្ជាប់ទៅ Server បានទេ';
       } finally {
         btn.disabled = false;
       }
@@ -2062,23 +2027,15 @@
         const data = await res.json();
         if (data.success) {
           const createdId = data.data && data.data.id;
-          if (createdId) {
-            persistProductMeta(createdId, {
-              cost_price: costPrice,
-              wholesale_price: wholesalePrice,
-              wholesale_min_qty: wholesaleMinQty,
-              stock_qty: stockQty
+          if (createdId && stockQty > 0) {
+            recordStockMovement({
+              productId: createdId,
+              productName: name,
+              type: 'IN',
+              qty: stockQty,
+              reason: 'ស្តុកដើមពេលបញ្ចូលទំនិញ',
+              remainingStock: stockQty
             });
-            if (stockQty > 0) {
-              recordStockMovement({
-                productId: createdId,
-                productName: name,
-                type: 'IN',
-                qty: stockQty,
-                reason: 'ស្តុកដើមពេលបញ្ចូលទំនិញ',
-                remainingStock: stockQty
-              });
-            }
           }
           selectedCategory = category;
           await loadProducts();
