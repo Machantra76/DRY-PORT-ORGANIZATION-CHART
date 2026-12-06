@@ -646,7 +646,7 @@
           </div>
           <div class="col-12 col-md-3">
             <button type="button" class="btn btn-outline-secondary btn-sm w-100 fw-bold rounded-3" onclick="loadOrders().then(renderDailyReport)">
-              <i class="fa-solid fa-rotate me-1"></i> ធ្វើបច្ចុប្បន្នភាព
+              <i class="fa-solid fa-rotate"></i> ធ្វើបច្ចុប្បន្នភាព
             </button>
           </div>
         </div>
@@ -1209,7 +1209,7 @@
       return sumCost;
     }
 
-    /* ---------------- STOCK IN / OUT & MOVEMENTS ---------------- */
+    /* ---------------- STOCK IN / OUT & MOVEMENTS (SERVER + LOCAL CACHE) ---------------- */
     function getStockMovements() {
       try {
         const raw = localStorage.getItem(STOCK_MOVEMENTS_STORAGE_KEY);
@@ -1224,9 +1224,31 @@
       localStorage.setItem(STOCK_MOVEMENTS_STORAGE_KEY, JSON.stringify(arr));
     }
 
-    function recordStockMovement({ productId, productName, type, qty, reason, remainingStock }) {
-      const list = getStockMovements();
-      list.unshift({
+    function filterLocalMovementsByDate(list, fromDate, toDate) {
+      return (Array.isArray(list) ? list : []).filter((m) => {
+        if (!m.created_at) return false;
+        const mDate = toLocalDateInputValue(m.created_at);
+        if (!mDate) return false;
+        if (fromDate && mDate < fromDate) return false;
+        if (toDate && mDate > toDate) return false;
+        return true;
+      });
+    }
+
+    async function fetchStockMovementsFromServer(fromDate = '', toDate = '') {
+      const params = new URLSearchParams();
+      if (fromDate) params.set('from', fromDate);
+      if (toDate) params.set('to', toDate);
+      const query = params.toString() ? `?${params.toString()}` : '';
+      const res = await fetch(`/api/stock-movements${query}`);
+      if (!res.ok) throw new Error('Failed to fetch stock movements');
+      const data = await res.json();
+      const rows = Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []);
+      return rows;
+    }
+
+    async function recordStockMovement({ productId, productName, type, qty, reason, remainingStock }) {
+      const entry = {
         id: Date.now() + Math.random(),
         created_at: new Date().toISOString(),
         product_id: Number(productId),
@@ -1235,11 +1257,36 @@
         qty: Math.abs(Number(qty) || 0),
         reason: reason || '',
         remaining_stock: Number(remainingStock ?? 0)
-      });
+      };
+
+      const list = getStockMovements();
+      list.unshift(entry);
       saveStockMovements(list.slice(0, 300));
+
+      try {
+        await fetch('/api/stock-movements', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            product_id: entry.product_id,
+            product_name: entry.product_name,
+            type: entry.type,
+            qty: entry.qty,
+            reason: entry.reason,
+            remaining_stock: entry.remaining_stock,
+            created_at: entry.created_at
+          })
+        });
+      } catch {
+        // Fallback to local cache if API is offline
+      }
+
+      if (isStockLogOpen) {
+        await renderStockMovements();
+      }
     }
 
-    function toggleStockLogPanel() {
+    async function toggleStockLogPanel() {
       isStockLogOpen = !isStockLogOpen;
       const panel = document.getElementById('stockMovementLogPanel');
       const btn = document.getElementById('toggleStockLogBtn');
@@ -1248,7 +1295,7 @@
         if (isStockLogOpen) {
           btn.className = 'btn btn-outline-secondary btn-sm fw-bold rounded-pill px-3';
           btn.innerHTML = '<i class="fa-solid fa-eye-slash me-1"></i> លាក់ប្រវត្តិចេញចូលស្តុក';
-          renderStockMovements();
+          await renderStockMovements();
         } else {
           btn.className = 'btn btn-primary btn-sm fw-bold rounded-pill px-3';
           btn.innerHTML = '<i class="fa-solid fa-folder-open me-1"></i> បើកមើលប្រវត្តិចេញចូលស្តុក';
@@ -1273,7 +1320,7 @@
       renderStockMovements();
     }
 
-    function renderStockMovements() {
+    async function renderStockMovements() {
       const movBody = document.getElementById('stockMovementsTableBody');
       const countBadge = document.getElementById('stockLogFilteredCount');
       if (!movBody) return;
@@ -1281,14 +1328,16 @@
       const fromDate = document.getElementById('stockLogFromDate')?.value || '';
       const toDate = document.getElementById('stockLogToDate')?.value || '';
 
-      const moves = getStockMovements().filter((m) => {
-        if (!m.created_at) return false;
-        const mDate = toLocalDateInputValue(m.created_at);
-        if (!mDate) return false;
-        if (fromDate && mDate < fromDate) return false;
-        if (toDate && mDate > toDate) return false;
-        return true;
-      });
+      let moves = [];
+      try {
+        const serverRows = await fetchStockMovementsFromServer(fromDate, toDate);
+        moves = filterLocalMovementsByDate(serverRows, fromDate, toDate);
+        if (!fromDate && !toDate && serverRows.length > 0) {
+          saveStockMovements(serverRows.slice(0, 300));
+        }
+      } catch {
+        moves = filterLocalMovementsByDate(getStockMovements(), fromDate, toDate);
+      }
 
       if (countBadge) {
         countBadge.textContent = `${moves.length} កំណត់ត្រា`;
@@ -1362,7 +1411,7 @@
       }
 
       prod.stock_qty = newStock;
-      recordStockMovement({
+      await recordStockMovement({
         productId,
         productName: prod.name,
         type,
@@ -1375,16 +1424,16 @@
       await loadProducts();
     }
 
-    function applyOrderStockDelta(items, mode) {
+    async function applyOrderStockDelta(items, mode) {
       const list = Array.isArray(items) ? items : [];
-      list.forEach((it) => {
+      for (const it of list) {
         const prod = productsCache.find((p) => Number(p.id) === Number(it.id));
         const qty = Math.max(0, Number(it.qty || 0));
-        if (!prod || qty <= 0) return;
+        if (!prod || qty <= 0) continue;
 
         if (mode === 'DEDUCT') {
           prod.stock_qty = Math.max(0, Number(prod.stock_qty || 0) - qty);
-          recordStockMovement({
+          await recordStockMovement({
             productId: prod.id,
             productName: prod.name,
             type: 'OUT',
@@ -1394,7 +1443,7 @@
           });
         } else if (mode === 'RESTORE') {
           prod.stock_qty = Number(prod.stock_qty || 0) + qty;
-          recordStockMovement({
+          await recordStockMovement({
             productId: prod.id,
             productName: prod.name,
             type: 'RETURN',
@@ -1403,7 +1452,7 @@
             remainingStock: prod.stock_qty
           });
         }
-      });
+      }
       renderProducts();
       renderStockTab();
     }
@@ -2028,7 +2077,7 @@
         if (data.success) {
           const createdId = data.data && data.data.id;
           if (createdId && stockQty > 0) {
-            recordStockMovement({
+            await recordStockMovement({
               productId: createdId,
               productName: name,
               type: 'IN',
@@ -2331,7 +2380,7 @@
         const data = await res.json();
 
         if (data.success) {
-          applyOrderStockDelta(normalizedItems, 'DEDUCT');
+          await applyOrderStockDelta(normalizedItems, 'DEDUCT');
           fb.className = 'small fw-bold mt-2 text-center text-success';
           fb.textContent = `✅ ផ្ញើ Invoice ${data.data.order_code} • កាត់ស្តុក & គណនាប្រាក់ចំណេញរួចរាល់!`;
           cart = [];
@@ -2495,7 +2544,7 @@
       const data = await res.json();
       if (data.success) {
         if (target && String(target.status || '').toLowerCase() !== 'cancelled') {
-          applyOrderStockDelta(target.items_json, 'RESTORE');
+          await applyOrderStockDelta(target.items_json, 'RESTORE');
         }
         await loadOrders();
       }
@@ -2611,9 +2660,9 @@
 
       if (prevOrder) {
         if (prevStatus !== 'cancelled' && nextStatus === 'cancelled') {
-          applyOrderStockDelta(prevOrder.items_json, 'RESTORE');
+          await applyOrderStockDelta(prevOrder.items_json, 'RESTORE');
         } else if (prevStatus === 'cancelled' && nextStatus !== 'cancelled') {
-          applyOrderStockDelta(prevOrder.items_json, 'DEDUCT');
+          await applyOrderStockDelta(prevOrder.items_json, 'DEDUCT');
         }
       }
       loadOrders();
