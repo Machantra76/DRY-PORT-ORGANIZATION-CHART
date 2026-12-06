@@ -6,6 +6,24 @@ const { Pool } = require('pg');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+if (!process.env.DATABASE_URL) {
+  console.error('❌ Missing DATABASE_URL environment variable (Neon PostgreSQL).');
+  process.exit(1);
+}
+
+const isLocalDb =
+  process.env.DATABASE_URL.includes('localhost') ||
+  process.env.DATABASE_URL.includes('127.0.0.1');
+
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: isLocalDb ? false : { rejectUnauthorized: false }
+});
+
+pool.on('error', (err) => {
+  console.error('Unexpected Neon PG pool error:', err);
+});
+
 async function processPendingSchedules() {
   try {
     const result = await pool.query(
@@ -53,24 +71,6 @@ app.get('/api/run-cron', async (req, res) => {
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
-});
-
-if (!process.env.DATABASE_URL) {
-  console.error('❌ Missing DATABASE_URL environment variable (Neon PostgreSQL).');
-  process.exit(1);
-}
-
-const isLocalDb =
-  process.env.DATABASE_URL.includes('localhost') ||
-  process.env.DATABASE_URL.includes('127.0.0.1');
-
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: isLocalDb ? false : { rejectUnauthorized: false }
-});
-
-pool.on('error', (err) => {
-  console.error('Unexpected Neon PG pool error:', err);
 });
 
 app.use(express.json({ limit: '12mb' }));
@@ -637,13 +637,35 @@ app.delete('/api/products/:id', async (req, res) => {
   }
 });
 
-// --- STOCK MOVEMENTS API ---
+// --- STOCK MOVEMENTS API (WITH FROM DATE - TO DATE FILTER) ---
 app.get('/api/stock-movements', async (req, res) => {
   try {
-    const result = await pool.query(
-      'SELECT * FROM shop_stock_movements ORDER BY created_at DESC, id DESC LIMIT 300'
-    );
-    res.json({ success: true, data: result.rows });
+    const fromDate = String(req.query.from || req.query.fromDate || '').trim();
+    const toDate = String(req.query.to || req.query.toDate || '').trim();
+    const isDateValid = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
+
+    const conditions = [];
+    const params = [];
+
+    if (isDateValid(fromDate)) {
+      params.push(`${fromDate}T00:00:00+07:00`);
+      conditions.push(`created_at >= $${params.length}::timestamptz`);
+    }
+    if (isDateValid(toDate)) {
+      params.push(`${toDate}T23:59:59.999+07:00`);
+      conditions.push(`created_at <= $${params.length}::timestamptz`);
+    }
+
+    const whereSql = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const sql = `SELECT * FROM shop_stock_movements ${whereSql} ORDER BY created_at DESC, id DESC LIMIT 300`;
+    const result = await pool.query(sql, params);
+
+    const rows = result.rows.map((r) => ({
+      ...r,
+      type: r.movement_type || r.type || 'IN'
+    }));
+
+    res.json({ success: true, data: rows });
   } catch (err) {
     console.error('GET /api/stock-movements error:', err);
     res.status(500).json({ success: false, error: 'មិនអាចទាញប្រវត្តិចលនាស្តុកបានទេ' });
@@ -654,7 +676,7 @@ app.post('/api/stock-movements', async (req, res) => {
   try {
     const productId = req.body.product_id ? parseInt(req.body.product_id, 10) : null;
     const productName = String(req.body.product_name || '').trim();
-    const movementType = String(req.body.movement_type || 'IN').trim().toUpperCase();
+    const movementType = String(req.body.movement_type || req.body.type || 'IN').trim().toUpperCase();
     const qty = Math.abs(parseInt(req.body.qty, 10) || 0);
     const reason = String(req.body.reason || '').trim();
 
@@ -669,7 +691,11 @@ app.post('/api/stock-movements', async (req, res) => {
       qty,
       reason
     });
-    res.status(201).json({ success: true, data: row });
+
+    res.status(201).json({
+      success: true,
+      data: row ? { ...row, type: row.movement_type } : null
+    });
   } catch (err) {
     console.error('POST /api/stock-movements error:', err);
     res.status(500).json({ success: false, error: 'មិនអាចរក្សាទុកចលនាស្តុកបានទេ' });
