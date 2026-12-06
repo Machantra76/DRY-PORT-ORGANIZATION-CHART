@@ -100,6 +100,7 @@ const SEED_PRODUCTS = [
   {
     name: 'កាសស្តាប់ត្រចៀក Bluetooth',
     category: 'អេឡិចត្រូនិក (Electronics)',
+    cost_price: 11.00,
     price: 18.00,
     wholesale_price: 15.00,
     wholesale_min_qty: 5,
@@ -110,6 +111,7 @@ const SEED_PRODUCTS = [
   {
     name: 'នាឡិកាដៃ Smart Watch',
     category: 'អេឡិចត្រូនិក (Electronics)',
+    cost_price: 20.00,
     price: 32.00,
     wholesale_price: 27.00,
     wholesale_min_qty: 5,
@@ -120,6 +122,7 @@ const SEED_PRODUCTS = [
   {
     name: 'កាបូបស្ពាយ Travel Bag',
     category: 'សម្លៀកបំពាក់ & កាបូប (Fashion & Bags)',
+    cost_price: 15.00,
     price: 24.50,
     wholesale_price: 20.00,
     wholesale_min_qty: 5,
@@ -130,6 +133,7 @@ const SEED_PRODUCTS = [
   {
     name: 'កែវទឹករក្សាកម្ដៅ Tumbler',
     category: 'ប្រើប្រាស់ប្រចាំថ្ងៃ (Lifestyle)',
+    cost_price: 7.00,
     price: 12.00,
     wholesale_price: 9.50,
     wholesale_min_qty: 6,
@@ -141,6 +145,10 @@ const SEED_PRODUCTS = [
 
 function normalizeProductRow(r) {
   const retail = Number(r.price || 0);
+  const cost =
+    r.cost_price !== null && r.cost_price !== undefined && Number.isFinite(Number(r.cost_price))
+      ? Number(r.cost_price)
+      : 0;
   const wholesale =
     r.wholesale_price !== null && r.wholesale_price !== undefined
       ? Number(r.wholesale_price)
@@ -160,6 +168,7 @@ function normalizeProductRow(r) {
 
   return {
     ...r,
+    cost_price: cost,
     price: retail,
     wholesale_price: wholesale,
     wholesale_min_qty: wholesaleMinQty,
@@ -174,6 +183,7 @@ async function initDatabase() {
       id SERIAL PRIMARY KEY,
       name VARCHAR(160) NOT NULL,
       category VARCHAR(120) NOT NULL DEFAULT 'ប្រើប្រាស់ប្រចាំថ្ងៃ (Lifestyle)',
+      cost_price NUMERIC(10, 2) NOT NULL DEFAULT 0,
       price NUMERIC(10, 2) NOT NULL DEFAULT 0,
       wholesale_price NUMERIC(10, 2) NOT NULL DEFAULT 0,
       wholesale_min_qty INTEGER NOT NULL DEFAULT 5,
@@ -186,6 +196,7 @@ async function initDatabase() {
 
   await pool.query(`
     ALTER TABLE shop_products
+      ADD COLUMN IF NOT EXISTS cost_price NUMERIC(10, 2) NOT NULL DEFAULT 0,
       ADD COLUMN IF NOT EXISTS wholesale_price NUMERIC(10, 2) NOT NULL DEFAULT 0,
       ADD COLUMN IF NOT EXISTS wholesale_min_qty INTEGER NOT NULL DEFAULT 5,
       ADD COLUMN IF NOT EXISTS stock_qty INTEGER NOT NULL DEFAULT 20,
@@ -206,6 +217,7 @@ async function initDatabase() {
       customer_photo_url TEXT DEFAULT '',
       account_name VARCHAR(60) NOT NULL DEFAULT 'Cash',
       items_json JSONB NOT NULL,
+      total_cost_usd NUMERIC(10, 2) NOT NULL DEFAULT 0,
       total_usd NUMERIC(10, 2) NOT NULL DEFAULT 0,
       status VARCHAR(30) NOT NULL DEFAULT 'New',
       notes TEXT DEFAULT '',
@@ -216,7 +228,8 @@ async function initDatabase() {
   await pool.query(`
     ALTER TABLE shop_orders
       ADD COLUMN IF NOT EXISTS customer_photo_url TEXT DEFAULT '',
-      ADD COLUMN IF NOT EXISTS account_name VARCHAR(60) NOT NULL DEFAULT 'Cash';
+      ADD COLUMN IF NOT EXISTS account_name VARCHAR(60) NOT NULL DEFAULT 'Cash',
+      ADD COLUMN IF NOT EXISTS total_cost_usd NUMERIC(10, 2) NOT NULL DEFAULT 0;
   `);
 
   await pool.query(`
@@ -256,11 +269,12 @@ async function initDatabase() {
     for (const p of SEED_PRODUCTS) {
       await pool.query(
         `INSERT INTO shop_products
-          (name, category, price, wholesale_price, wholesale_min_qty, stock_qty, low_stock_alert, image_url)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+          (name, category, cost_price, price, wholesale_price, wholesale_min_qty, stock_qty, low_stock_alert, image_url)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
         [
           p.name,
           p.category,
+          p.cost_price,
           p.price,
           p.wholesale_price,
           p.wholesale_min_qty,
@@ -359,6 +373,10 @@ app.post('/api/products', async (req, res) => {
   try {
     const name = String(req.body.name || '').trim();
     const category = String(req.body.category || '').trim() || 'ប្រើប្រាស់ប្រចាំថ្ងៃ (Lifestyle)';
+    const costPrice =
+      req.body.cost_price !== undefined && req.body.cost_price !== ''
+        ? Number(req.body.cost_price)
+        : 0;
     const price = Number(req.body.price);
     const wholesalePrice =
       req.body.wholesale_price !== undefined && req.body.wholesale_price !== ''
@@ -381,6 +399,9 @@ app.post('/api/products', async (req, res) => {
     if (!name) {
       return res.status(400).json({ success: false, error: 'សូមបញ្ចូលឈ្មោះទំនិញ' });
     }
+    if (!Number.isFinite(costPrice) || costPrice < 0) {
+      return res.status(400).json({ success: false, error: 'តម្លៃដើមមិនត្រឹមត្រូវ' });
+    }
     if (!Number.isFinite(price) || price < 0) {
       return res.status(400).json({ success: false, error: 'តម្លៃទំនិញមិនត្រឹមត្រូវ' });
     }
@@ -390,12 +411,13 @@ app.post('/api/products', async (req, res) => {
 
     const inserted = await pool.query(
       `INSERT INTO shop_products
-        (name, category, price, wholesale_price, wholesale_min_qty, stock_qty, low_stock_alert, image_url)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+        (name, category, cost_price, price, wholesale_price, wholesale_min_qty, stock_qty, low_stock_alert, image_url)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
        RETURNING *`,
       [
         name,
         category,
+        Number(costPrice.toFixed(2)),
         Number(price.toFixed(2)),
         Number(wholesalePrice.toFixed(2)),
         wholesaleMinQty,
@@ -441,6 +463,10 @@ app.patch('/api/products/:id', async (req, res) => {
       req.body.category !== undefined
         ? (String(req.body.category || '').trim() || String(existing.category || ''))
         : String(existing.category || '');
+    const costPrice =
+      req.body.cost_price !== undefined && req.body.cost_price !== ''
+        ? Number(req.body.cost_price)
+        : Number(existing.cost_price ?? 0);
     const price =
       req.body.price !== undefined ? Number(req.body.price) : Number(existing.price);
     const wholesalePrice =
@@ -467,6 +493,9 @@ app.patch('/api/products/:id', async (req, res) => {
     if (!name) {
       return res.status(400).json({ success: false, error: 'សូមបញ្ចូលឈ្មោះទំនិញ' });
     }
+    if (!Number.isFinite(costPrice) || costPrice < 0) {
+      return res.status(400).json({ success: false, error: 'តម្លៃដើមមិនត្រឹមត្រូវ' });
+    }
     if (!Number.isFinite(price) || price < 0) {
       return res.status(400).json({ success: false, error: 'តម្លៃទំនិញមិនត្រឹមត្រូវ' });
     }
@@ -478,17 +507,19 @@ app.patch('/api/products/:id', async (req, res) => {
       `UPDATE shop_products
        SET name = $1,
            category = $2,
-           price = $3,
-           wholesale_price = $4,
-           wholesale_min_qty = $5,
-           stock_qty = $6,
-           low_stock_alert = $7,
-           image_url = $8
-       WHERE id = $9
+           cost_price = $3,
+           price = $4,
+           wholesale_price = $5,
+           wholesale_min_qty = $6,
+           stock_qty = $7,
+           low_stock_alert = $8,
+           image_url = $9
+       WHERE id = $10
        RETURNING *`,
       [
         name,
         category,
+        Number(costPrice.toFixed(2)),
         Number(price.toFixed(2)),
         Number(wholesalePrice.toFixed(2)),
         wholesaleMinQty,
@@ -655,24 +686,40 @@ app.get('/api/orders', async (req, res) => {
       'SELECT * FROM shop_orders ORDER BY created_at DESC, id DESC LIMIT 200'
     );
 
-    const prodRes = await pool.query('SELECT id, image_url FROM shop_products');
-    const prodImageById = new Map(
-      prodRes.rows.map((p) => [Number(p.id), String(p.image_url || '')])
+    const prodRes = await pool.query('SELECT id, image_url, cost_price FROM shop_products');
+    const prodById = new Map(
+      prodRes.rows.map((p) => [
+        Number(p.id),
+        { image_url: String(p.image_url || ''), cost_price: Number(p.cost_price || 0) }
+      ])
     );
 
     let rows = result.rows.map((r) => {
       const items = Array.isArray(r.items_json)
-        ? r.items_json.map((it) => ({
-            ...it,
-            image_url:
-              it.image_url !== undefined
-                ? it.image_url
-                : (prodImageById.get(Number(it.id)) || '')
-          }))
+        ? r.items_json.map((it) => {
+            const dbInfo = prodById.get(Number(it.id));
+            const resolvedCost =
+              it.cost_price !== undefined && it.cost_price !== null && Number.isFinite(Number(it.cost_price))
+                ? Number(it.cost_price)
+                : (dbInfo ? Number(dbInfo.cost_price || 0) : 0);
+            return {
+              ...it,
+              cost_price: resolvedCost,
+              image_url:
+                it.image_url !== undefined
+                  ? it.image_url
+                  : (dbInfo ? dbInfo.image_url : '')
+            };
+          })
         : [];
+      const computedCost = items.reduce(
+        (s, it) => s + Number(it.cost_price || 0) * Math.max(1, parseInt(it.qty, 10) || 1),
+        0
+      );
       return {
         ...r,
         account_name: r.account_name || 'Cash',
+        total_cost_usd: Number((r.total_cost_usd || computedCost).toFixed(2)),
         total_usd: Number(r.total_usd || 0),
         items_json: items
       };
@@ -731,6 +778,10 @@ app.post('/api/orders', async (req, res) => {
     const cleanItems = items.map((it) => {
       const qty = Math.max(1, parseInt(it.qty, 10) || 1);
       const dbProd = prodById.get(Number(it.id));
+      const costPrice =
+        dbProd && dbProd.cost_price !== undefined && dbProd.cost_price !== null
+          ? Number(dbProd.cost_price)
+          : Math.max(0, Number(it.cost_price) || 0);
       const retail = dbProd ? Number(dbProd.price) : Math.max(0, Number(it.price) || 0);
       const wholesale = dbProd && Number(dbProd.wholesale_price) > 0
         ? Number(dbProd.wholesale_price)
@@ -754,6 +805,7 @@ app.post('/api/orders', async (req, res) => {
         name: String(it.name || (dbProd ? dbProd.name : 'ទំនិញ')),
         category: String(it.category || (dbProd ? dbProd.category : '')),
         image_url: imageUrl,
+        cost_price: Number(costPrice.toFixed(2)),
         price: Number(unitPrice.toFixed(2)),
         price_type: priceType,
         qty,
@@ -761,6 +813,9 @@ app.post('/api/orders', async (req, res) => {
       };
     });
 
+    const totalCostUsd = Number(
+      cleanItems.reduce((sum, it) => sum + Number(it.cost_price || 0) * it.qty, 0).toFixed(2)
+    );
     const totalUsd = Number(
       cleanItems.reduce((sum, it) => sum + it.lineTotal, 0).toFixed(2)
     );
@@ -776,8 +831,8 @@ app.post('/api/orders', async (req, res) => {
       `INSERT INTO shop_orders (
         order_code, customer_name, phone, address_text,
         latitude, longitude, accuracy_m, google_maps_url,
-        customer_photo_url, account_name, items_json, total_usd, status, notes
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12, 'New', $13)
+        customer_photo_url, account_name, items_json, total_cost_usd, total_usd, status, notes
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12, $13, 'New', $14)
       RETURNING *`,
       [
         tempCode,
@@ -791,6 +846,7 @@ app.post('/api/orders', async (req, res) => {
         customerPhotoUrl,
         accountName,
         JSON.stringify(cleanItems),
+        totalCostUsd,
         totalUsd,
         notes
       ]
@@ -1015,20 +1071,23 @@ app.get('/api/ledger', async (req, res) => {
     const accountFilter = String(req.query.account || 'ALL').trim();
 
     const ordersRes = await pool.query(
-      "SELECT id, order_code, customer_name, account_name, total_usd, status, created_at FROM shop_orders WHERE LOWER(status) <> 'cancelled'"
+      "SELECT id, order_code, customer_name, account_name, total_cost_usd, total_usd, status, created_at FROM shop_orders WHERE LOWER(status) <> 'cancelled'"
     );
     const expRes = await pool.query('SELECT * FROM shop_expenses');
 
     const entries = [];
 
     for (const o of ordersRes.rows) {
+      const sellUsd = Number(o.total_usd || 0);
+      const costUsd = Number(o.total_cost_usd || 0);
+      const profitUsd = sellUsd - costUsd;
       entries.push({
         ts: o.created_at ? new Date(o.created_at).getTime() : 0,
         dateText: o.created_at ? new Date(o.created_at).toISOString() : '',
         account: o.account_name || 'Cash',
         ref: `Invoice ${o.order_code}`,
-        desc: `លក់ទំនិញឱ្យ ${o.customer_name || ''}`,
-        inUsd: Number(o.total_usd || 0),
+        desc: `លក់ $${sellUsd.toFixed(2)} • ដើម $${costUsd.toFixed(2)} • ចំណេញ $${profitUsd.toFixed(2)} (${o.customer_name || ''})`,
+        inUsd: sellUsd,
         outUsd: 0
       });
     }
