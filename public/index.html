@@ -186,7 +186,7 @@
     .order-thumb {
       width: 38px;
       height: 38px;
-      border-radius: 9px;
+      border-radius: 99px;
       object-fit: contain;
       background: #ffffff;
       padding: 2px;
@@ -357,6 +357,9 @@
           </p>
         </div>
         <div class="d-flex gap-2 flex-wrap">
+          <button type="button" id="toggleCartCardBtn" class="btn btn-warning btn-sm fw-bold text-dark px-3 py-2 rounded-3" onclick="toggleCartCard()">
+            <i class="fa-solid fa-cart-shopping me-1"></i> លាក់កន្ត្រក
+          </button>
           <button type="button" class="btn btn-light btn-sm fw-bold text-dark px-3 py-2 rounded-3" onclick="openStockMovementModal(null, 'IN')">
             <i class="fa-solid fa-arrow-down-to-bracket me-1 text-success"></i> បញ្ចូលស្តុកចូល (Stock In)
           </button>
@@ -367,7 +370,8 @@
       </div>
 
       <div class="row g-4">
-        <div class="col-12 col-lg-8">
+        <!-- PRODUCT LIST COLUMN (Expandable to col-12 when Cart is hidden) -->
+        <div class="col-12 col-lg-8" id="productGridCol">
           <div class="d-flex justify-content-between align-items-center mb-2 gap-2 flex-wrap">
             <h5 class="fw-bold mb-0">
               <i class="fa-solid fa-boxes-stacked text-primary me-2"></i> ទំនិញមានលក់ (Retail & Wholesale)
@@ -390,7 +394,8 @@
           </div>
         </div>
 
-        <div class="col-12 col-lg-4">
+        <!-- CHECKOUT & CART PANEL COLUMN -->
+        <div class="col-12 col-lg-4" id="cartCardCol">
           <div class="checkout-panel">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <h5 class="fw-bold mb-0">
@@ -1105,6 +1110,25 @@
     let photoPreviewModalObj = null;
     let invoiceModalObj = null;
     let stockMovementModalObj = null;
+
+    function toggleCartCard() {
+      const cartCol = document.getElementById('cartCardCol');
+      const prodCol = document.getElementById('productGridCol');
+      const btn = document.getElementById('toggleCartCardBtn');
+
+      const isHidden = cartCol.classList.contains('hidden');
+      if (isHidden) {
+        cartCol.classList.remove('hidden');
+        prodCol.className = 'col-12 col-lg-8';
+        btn.innerHTML = '<i class="fa-solid fa-cart-shopping me-1"></i> លាក់កន្ត្រក';
+        btn.className = 'btn btn-warning btn-sm fw-bold text-dark px-3 py-2 rounded-3';
+      } else {
+        cartCol.classList.add('hidden');
+        prodCol.className = 'col-12';
+        btn.innerHTML = '<i class="fa-solid fa-cart-shopping me-1"></i> បង្ហាញកន្ត្រក';
+        btn.className = 'btn btn-outline-light btn-sm fw-bold px-3 py-2 rounded-3';
+      }
+    }
 
     function escapeHtml(str) {
       return String(str || '')
@@ -1959,6 +1983,9 @@
         return;
       }
 
+      const cartHidden = document.getElementById('cartCardCol')?.classList.contains('hidden');
+      const colClass = cartHidden ? 'col-6 col-sm-4 col-md-3 col-lg-2' : 'col-6 col-sm-4 col-md-3';
+
       grid.innerHTML = filtered.map((p) => {
         const imgSrc = String(p.image_url || '').trim() || FALLBACK_IMG;
         const catLabel = String(p.category || '').trim();
@@ -1970,7 +1997,7 @@
         const imgClickAttr = isOut ? '' : `onclick="addToCart(${p.id})" title="ចុចលើរូបដើម្បីដាក់កន្ត្រក"`;
 
         return `
-          <div class="col-6 col-sm-4 col-md-3">
+          <div class="${colClass}">
             <div class="p-card">
               <div>
                 <div class="p-img-box ${isOut ? 'out-of-stock' : ''}" ${imgClickAttr}>
@@ -2183,6 +2210,11 @@
       if (!prod) return;
       const maxStock = Math.max(0, Number(prod.stock_qty ?? 0));
       if (maxStock <= 0) return;
+
+      const cartCol = document.getElementById('cartCardCol');
+      if (cartCol && cartCol.classList.contains('hidden')) {
+        toggleCartCard();
+      }
 
       const modePref = document.getElementById('defaultPriceModeSelect')?.value || 'AUTO';
       const found = cart.find((c) => Number(c.id) === Number(prod.id));
