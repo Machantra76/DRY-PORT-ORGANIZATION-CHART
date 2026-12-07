@@ -82,8 +82,8 @@
       background: linear-gradient(135deg, rgba(37, 99, 235, 0.45), rgba(6, 182, 212, 0.35));
       color: #ffffff;
       border-radius: 999px;
-      padding: 8px 15px;
-      font-size: 0.86rem;
+      padding: 8px 14px;
+      font-size: 0.84rem;
       font-weight: 700;
       white-space: nowrap;
       box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28);
@@ -91,6 +91,17 @@
     }
     .top-cart-btn:active {
       transform: scale(0.96);
+    }
+
+    .top-track-btn {
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      background: rgba(14, 165, 233, 0.22);
+      color: #e0f2fe;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
     }
 
     .top-install-btn {
@@ -408,6 +419,14 @@
       margin-top: 12px;
     }
 
+    .track-order-card {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
     .mobile-floating-bar {
       position: fixed;
       left: 12px;
@@ -429,17 +448,20 @@
 </head>
 <body>
   <header class="mobile-topbar">
-    <div class="d-flex align-items-center gap-2.5 min-w-0">
+    <div class="d-flex align-items-center gap-2 min-w-0">
       <span class="brand-mark"><i class="fa-solid fa-store"></i></span>
       <div class="min-w-0">
         <div class="fw-bold text-truncate" style="font-size: 0.95rem; line-height: 1.2;">LOLA Online Shop</div>
-        <div class="text-white-50 text-truncate" style="font-size: 0.72rem;">បញ្ជាទិញតាមទូរស័ព្ទ • GPS Location</div>
+        <div class="text-white-50 text-truncate" style="font-size: 0.72rem;">បញ្ជាទិញតាមទូរស័ព្ទ • ស្ថានភាព Order</div>
       </div>
     </div>
 
     <div class="d-flex align-items-center gap-1.5 flex-shrink-0">
       <button type="button" id="btnInstallApp" class="top-install-btn hidden" onclick="triggerInstallApp()">
         <i class="fa-solid fa-download me-1"></i> Install
+      </button>
+      <button type="button" class="top-track-btn" onclick="openTrackDrawer()">
+        <i class="fa-solid fa-truck-fast me-1"></i> ស្ថានភាព
       </button>
       <button type="button" class="top-cart-btn" onclick="openOrderDrawer()">
         <i class="fa-solid fa-cart-shopping text-info me-1"></i>
@@ -480,17 +502,60 @@
   </main>
 
   <!-- FLOATING CART BAR -->
-  <div class="mobile-floating-bar" onclick="openOrderDrawer()">
-    <div>
+  <div class="mobile-floating-bar">
+    <div onclick="openOrderDrawer()" style="cursor: pointer;" class="flex-grow-1">
       <div class="small text-white-50" style="font-size: 0.7rem;">
         កន្ត្រក: <strong class="text-info" id="mobileCartItemsText">0 មុខ</strong>
       </div>
       <div class="fw-bold fs-6 text-success" id="mobileCartTotalText">$0.00</div>
     </div>
-    <button type="button" class="btn btn-primary btn-sm fw-bold rounded-pill px-3 py-2">
+    <button type="button" class="btn btn-outline-info btn-sm fw-bold rounded-pill px-2.5 py-2" onclick="openTrackDrawer()">
+      <i class="fa-solid fa-clock-rotate-left me-1"></i> ស្ថានភាព
+    </button>
+    <button type="button" class="btn btn-primary btn-sm fw-bold rounded-pill px-3 py-2" onclick="openOrderDrawer()">
       <i class="fa-solid fa-cart-shopping me-1"></i> កន្ត្រក & Order
     </button>
   </div>
+
+  <!-- SLIDE-UP DRAWER: TRACK ORDER STATUS (FROM DATABASE) -->
+  <div class="order-drawer-backdrop" id="trackDrawerBackdrop" onclick="closeTrackDrawer()"></div>
+  <section class="order-drawer" id="trackDrawer" aria-label="តាមដានស្ថានភាព Order">
+    <div class="drawer-handle-wrap" onclick="closeTrackDrawer()">
+      <div class="drawer-handle"></div>
+    </div>
+
+    <div class="drawer-header">
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-info-subtle text-dark rounded-pill px-2.5 py-1.5">
+          <i class="fa-solid fa-truck-fast"></i>
+        </span>
+        <div>
+          <h6 class="fw-bold mb-0" style="font-size: 0.98rem;">តាមដានស្ថានភាព Order</h6>
+          <small class="text-muted" id="trackSyncTimeLabel">ទាញផ្ទាល់ពី Server</small>
+        </div>
+      </div>
+      <button type="button" class="btn btn-light btn-sm rounded-circle" style="width: 34px; height: 34px;"
+        onclick="closeTrackDrawer()" aria-label="បិទ">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <form class="d-flex gap-2 mb-3" onsubmit="handleTrackSearch(event)">
+        <input type="text" id="trackQueryInput" class="form-control form-control-sm rounded-3 fw-bold"
+          placeholder="វាយលេខទូរស័ព្ទ ឬ កូដ Invoice (ឧ. ORD-...)..." />
+        <button type="submit" class="btn btn-primary btn-sm fw-bold rounded-3 px-3 flex-shrink-0">
+          <i class="fa-solid fa-magnifying-glass me-1"></i> ពិនិត្យ
+        </button>
+      </form>
+
+      <div id="trackResultsList">
+        <div class="small text-muted text-center py-3 bg-light rounded-4 border">
+          បញ្ចូលលេខទូរស័ព្ទ ឬកូដ Invoice ដើម្បីមើលស្ថានភាព Order បច្ចុប្បន្ន
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- SLIDE-UP DRAWER: CART & ORDER INFO -->
   <div class="order-drawer-backdrop" id="orderDrawerBackdrop" onclick="closeOrderDrawer()"></div>
@@ -602,6 +667,8 @@
     let selectedCategory = 'ALL';
     let cart = [];
     let deferredInstallPrompt = null;
+    let activeTrackQuery = '';
+    let trackPollTimer = null;
 
     function escapeHtml(str) {
       return String(str || '')
@@ -611,12 +678,29 @@
         .replace(/"/g, '"');
     }
 
+    function getStatusInfo(status) {
+      const s = String(status || 'New').trim();
+      switch (s.toLowerCase()) {
+        case 'confirmed':
+          return { text: 'បានបញ្ជាក់ (Confirmed)', badge: 'bg-primary text-white', step: 2 };
+        case 'delivering':
+          return { text: 'កំពុងដឹកជញ្ជូន (Delivering)', badge: 'bg-info text-dark', step: 3 };
+        case 'completed':
+          return { text: 'ដឹកជញ្ជូនរួចរាល់ (Completed)', badge: 'bg-success text-white', step: 4 };
+        case 'cancelled':
+          return { text: 'បានបោះបង់ (Cancelled)', badge: 'bg-danger text-white', step: 0 };
+        default:
+          return { text: 'រង់ចាំបញ្ជាក់ (New)', badge: 'bg-warning text-dark', step: 1 };
+      }
+    }
+
     function toggleCardImageZoom(boxEl) {
       if (!boxEl) return;
       boxEl.classList.toggle('zoomed-frame');
     }
 
     function openOrderDrawer() {
+      closeTrackDrawer();
       document.getElementById('orderDrawerBackdrop').classList.add('open');
       document.getElementById('orderDrawer').classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -626,6 +710,110 @@
       document.getElementById('orderDrawerBackdrop').classList.remove('open');
       document.getElementById('orderDrawer').classList.remove('open');
       document.body.style.overflow = '';
+    }
+
+    function openTrackDrawer() {
+      closeOrderDrawer();
+      document.getElementById('trackDrawerBackdrop').classList.add('open');
+      document.getElementById('trackDrawer').classList.add('open');
+      document.body.style.overflow = 'hidden';
+
+      if (activeTrackQuery) {
+        fetchOrderStatuses(activeTrackQuery);
+      }
+
+      if (!trackPollTimer) {
+        trackPollTimer = setInterval(() => {
+          const isOpen = document.getElementById('trackDrawer')?.classList.contains('open');
+          if (isOpen && activeTrackQuery) {
+            fetchOrderStatuses(activeTrackQuery, true);
+          }
+        }, 6000);
+      }
+    }
+
+    function closeTrackDrawer() {
+      document.getElementById('trackDrawerBackdrop').classList.remove('open');
+      document.getElementById('trackDrawer').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function handleTrackSearch(e) {
+      e.preventDefault();
+      const q = (document.getElementById('trackQueryInput')?.value || '').trim();
+      activeTrackQuery = q;
+      fetchOrderStatuses(q);
+    }
+
+    async function fetchOrderStatuses(queryStr, isSilent = false) {
+      const box = document.getElementById('trackResultsList');
+      const syncLbl = document.getElementById('trackSyncTimeLabel');
+      const q = String(queryStr || '').trim();
+
+      if (!q) {
+        if (box) {
+          box.innerHTML = `
+            <div class="small text-muted text-center py-3 bg-light rounded-4 border">
+              សូមវាយលេខទូរស័ព្ទ ឬកូដ Invoice ដើម្បីពិនិត្យស្ថានភាព
+            </div>
+          `;
+        }
+        return;
+      }
+
+      if (!isSilent && box) {
+        box.innerHTML = '<div class="small text-muted text-center py-3">កំពុងទាញស្ថានភាពពី Server...</div>';
+      }
+
+      try {
+        const res = await fetch(`/api/orders/track?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        const rows = Array.isArray(data.data) ? data.data : [];
+
+        if (syncLbl) {
+          syncLbl.textContent = `Sync: ${new Date().toLocaleTimeString()}`;
+        }
+
+        if (!box) return;
+        if (rows.length === 0) {
+          box.innerHTML = `
+            <div class="small text-muted text-center py-3 bg-light rounded-4 border">
+              រកមិនឃើញ Order សម្រាប់ «<strong>${escapeHtml(q)}</strong>» ទេ
+            </div>
+          `;
+          return;
+        }
+
+        box.innerHTML = rows.map((o) => {
+          const st = getStatusInfo(o.status);
+          const items = Array.isArray(o.items_json) ? o.items_json : [];
+          const itemsLine = items
+            .map((it) => `${escapeHtml(it.name)} (x${Number(it.qty || 1)})`)
+            .join(', ');
+          const timeStr = o.created_at ? new Date(o.created_at).toLocaleString() : '';
+
+          return `
+            <div class="track-order-card">
+              <div class="d-flex justify-content-between align-items-center gap-2 mb-1.5">
+                <div>
+                  <span class="fw-bold text-primary small">${escapeHtml(o.order_code)}</span>
+                  <span class="text-muted ms-1" style="font-size: 0.72rem;">• ${escapeHtml(o.customer_name || '')}</span>
+                </div>
+                <span class="badge ${st.badge}" style="font-size: 0.72rem;">${escapeHtml(st.text)}</span>
+              </div>
+              <div class="small text-dark mb-1">${itemsLine || '-'}</div>
+              <div class="d-flex justify-content-between align-items-center small text-muted" style="font-size: 0.72rem;">
+                <span>សរុប: <strong class="text-success">$${Number(o.total_usd || 0).toFixed(2)}</strong></span>
+                <span>${escapeHtml(timeStr)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch {
+        if (!isSilent && box) {
+          box.innerHTML = '<div class="small text-danger text-center py-3">មិនអាចទាញស្ថានភាព Order បានទេ</div>';
+        }
+      }
     }
 
     function compressImageFile(file, maxW, quality, cb) {
@@ -1032,10 +1220,11 @@
         };
       });
       const computedTotal = normalizedItems.reduce((s, x) => s + x.lineTotal, 0);
+      const phoneVal = document.getElementById('custPhone').value.trim();
 
       const payload = {
         customer_name: document.getElementById('custName').value.trim(),
-        phone: document.getElementById('custPhone').value.trim(),
+        phone: phoneVal,
         notes: document.getElementById('notesInput').value.trim(),
         account_name: accountName,
         total_usd: Number(computedTotal.toFixed(2)),
@@ -1058,8 +1247,13 @@
         const data = await res.json();
 
         if (data.success) {
+          const createdCode = data.data?.order_code || '';
+          activeTrackQuery = createdCode || phoneVal;
+          const trackInput = document.getElementById('trackQueryInput');
+          if (trackInput) trackInput.value = activeTrackQuery;
+
           fb.className = 'small fw-bold mt-2 text-center text-success';
-          fb.textContent = `✅ ផ្ញើ Order ${data.data.order_code} រួចរាល់!`;
+          fb.innerHTML = `✅ ផ្ញើ Order <strong>${escapeHtml(createdCode)}</strong> រួចរាល់! <button type="button" class="btn btn-link btn-sm p-0 fw-bold" onclick="openTrackDrawer()">មើលស្ថានភាព</button>`;
           cart = [];
           renderCart();
           clearCustomerPhoto();
@@ -1070,6 +1264,7 @@
           document.getElementById('locationBox').className = 'p-2.5 rounded-3 border bg-white small text-muted';
           document.getElementById('locationBox').textContent = 'ចុច «ទាញ Location» ដើម្បីផ្ញើទីតាំង GPS ពិតប្រាកដ';
           await loadProducts();
+          await fetchOrderStatuses(activeTrackQuery, true);
         } else {
           fb.className = 'small fw-bold mt-2 text-center text-danger';
           fb.textContent = data.error || 'បរាជ័យក្នុងការផ្ញើ Order';
