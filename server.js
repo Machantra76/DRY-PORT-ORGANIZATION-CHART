@@ -770,13 +770,15 @@ app.get('/api/orders', async (req, res) => {
 
 app.post('/api/orders', async (req, res) => {
   try {
-    const customerName = String(req.body.customer_name || '').trim();
-    const phone = String(req.body.phone || '').trim();
-    const addressText = String(req.body.address_text || '').trim();
+    const customerName = String(req.body.customer_name || req.body.customerName || '').trim();
+    const phone = String(req.body.phone || req.body.customer_phone || '').trim();
+    const addressText = String(req.body.address_text || req.body.address || '').trim();
     const notes = String(req.body.notes || '').trim();
-    const accountName = String(req.body.account_name || 'Cash').trim() || 'Cash';
+    const accountName = String(req.body.account_name || req.body.account || 'Cash').trim() || 'Cash';
     const customerPhotoUrl = String(req.body.customer_photo_url || '').trim();
-    const items = Array.isArray(req.body.items) ? req.body.items : [];
+    const rawItems = Array.isArray(req.body.items)
+      ? req.body.items
+      : (Array.isArray(req.body.items_json) ? req.body.items_json : []);
 
     const lat =
       req.body.latitude !== null && req.body.latitude !== undefined && req.body.latitude !== ''
@@ -794,14 +796,14 @@ app.post('/api/orders', async (req, res) => {
     if (!customerName || !phone) {
       return res.status(400).json({ success: false, error: 'សូមបញ្ចូលឈ្មោះ និងលេខទូរស័ព្ទ' });
     }
-    if (items.length === 0) {
+    if (rawItems.length === 0) {
       return res.status(400).json({ success: false, error: 'សូមជ្រើសរើសទំនិញយ៉ាងហោចណាស់ ១ មុខ' });
     }
 
     const prodRes = await pool.query('SELECT * FROM shop_products');
     const prodById = new Map(prodRes.rows.map((p) => [Number(p.id), p]));
 
-    const cleanItems = items.map((it) => {
+    const cleanItems = rawItems.map((it) => {
       const qty = Math.max(1, parseInt(it.qty, 10) || 1);
       const dbProd = prodById.get(Number(it.id));
       const costPrice =
