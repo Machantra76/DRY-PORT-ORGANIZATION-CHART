@@ -53,6 +53,7 @@
     }
 
     .hero-banner {
+      position: static;
       background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%);
       color: #ffffff;
       border-radius: 20px;
@@ -108,7 +109,7 @@
 
     .p-img-box {
       position: relative;
-      height: 156px;
+      height: 185px;
       width: 100%;
       background: #ffffff;
       border-bottom: 1.5px solid #e2e8f0;
@@ -144,9 +145,9 @@
       background: #eff6ff;
       color: #1d4ed8;
       border: 1px solid #bfdbfe;
-      font-size: 0.66rem;
+      font-size: 0.68rem;
       font-weight: 600;
-      padding: 1px 7px;
+      padding: 1px 8px;
       border-radius: 999px;
       max-width: 100%;
       white-space: nowrap;
@@ -378,7 +379,7 @@
 
           <div class="category-wrap mb-3" id="categoryTabsBar"></div>
 
-          <div class="row g-2" id="productsGrid">
+          <div class="row g-3" id="productsGrid">
             <div class="col-12 text-center text-muted py-4">កំពុងទាញបញ្ជីទំនិញ...</div>
           </div>
         </div>
@@ -1943,49 +1944,47 @@
         const shownPrice = displayMode === 'WHOLESALE' ? Number(p.wholesale_price) : Number(p.price);
         const shownLabel = displayMode === 'WHOLESALE' ? 'ដុំ' : 'រាយ';
         const isOut = stock <= 0;
-        const imgClickAttr = isOut ? '' : `onclick="addToCart(${p.id})" title="ចុចលើរូបដើម្បីដាក់កន្ត្រក"`;
+        const imgClickAttr = isOut ? '' : `onclick="addToCart(${p.id})"`;
 
         return `
-          <div class="col-6 col-sm-4 col-md-3">
+          <div class="col-6 col-sm-6 col-md-4">
             <div class="p-card">
               <div>
                 <div class="p-img-box ${isOut ? 'out-of-stock' : ''}" ${imgClickAttr}>
                   <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.name)}"
                     onerror="this.src='${FALLBACK_IMG}'" />
                 </div>
-                <div class="p-2 pb-1">
+                <div class="p-2.5 pb-1">
                   <div class="d-flex justify-content-between align-items-start gap-1 mb-1">
                     <div class="d-flex flex-column gap-1 min-w-0">
                       ${catLabel ? `<span class="p-cat-badge" title="${escapeHtml(catLabel)}">${escapeHtml(catLabel)}</span>` : ''}
-                      <span class="badge ${isOut ? 'bg-danger' : (isLow ? 'bg-warning text-dark' : 'bg-success-subtle text-success border border-success-subtle')}" style="font-size: 0.62rem; width: fit-content;">
+                      <span class="badge ${isOut ? 'bg-danger' : (isLow ? 'bg-warning text-dark' : 'bg-success-subtle text-success border border-success-subtle')}" style="font-size: 0.65rem; width: fit-content;">
                         ស្តុក: ${stock}
                       </span>
                     </div>
                     <div class="card-action-stack">
-                      <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1"
-                        style="font-size: 0.63rem; line-height: 1.25;" onclick="deleteProductCard(${p.id})" title="លុបកាតទំនិញនេះ">
+                      <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1.5"
+                        style="font-size: 0.66rem; line-height: 1.3;" onclick="deleteProductCard(${p.id})" title="លុបកាតទំនិញនេះ">
                         <i class="fa-solid fa-trash-can"></i>
                       </button>
-                      <button type="button" class="btn btn-outline-primary btn-sm py-0 px-1"
-                        style="font-size: 0.63rem; line-height: 1.25;" onclick="openEditProductModal(${p.id})" title="កែសម្រួលទំនិញនេះ">
+                      <button type="button" class="btn btn-outline-primary btn-sm py-0 px-1.5"
+                        style="font-size: 0.66rem; line-height: 1.3;" onclick="openEditProductModal(${p.id})" title="កែសម្រួលទំនិញនេះ">
                         <i class="fa-solid fa-pen-to-square"></i>
                       </button>
                     </div>
                   </div>
-                  <div class="fw-bold text-truncate" style="font-size: 0.8rem;" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
-                  <div class="text-muted mt-0.5 text-truncate" style="font-size: 0.65rem;">
+                  <div class="fw-bold text-truncate" style="font-size: 0.85rem;" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
+                  <div class="text-muted mt-0.5 text-truncate" style="font-size: 0.68rem;">
                     ដើម $${Number(p.cost_price || 0).toFixed(2)} • ដុំ $${Number(p.wholesale_price).toFixed(2)}
                   </div>
                 </div>
               </div>
-              <div class="px-2 pb-2 pt-1 d-flex justify-content-between align-items-center gap-1">
+              <div class="px-2.5 pb-2.5 pt-1 d-flex justify-content-between align-items-center gap-1">
                 <div>
-                  <div style="font-size: 0.62rem; color: #64748b; line-height: 1;">${shownLabel}</div>
-                  <span class="text-success fw-bold" style="font-size: 0.88rem;">$${shownPrice.toFixed(2)}</span>
+                  <div style="font-size: 0.65rem; color: #64748b; line-height: 1;">${shownLabel}</div>
+                  <span class="text-success fw-bold" style="font-size: 0.94rem;">$${shownPrice.toFixed(2)}</span>
                 </div>
-                <span class="badge ${isOut ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-primary-subtle text-primary border border-primary-subtle'}" style="font-size: 0.62rem;">
-                  ${isOut ? 'អស់ស្តុក' : 'ចុចលើរូប'}
-                </span>
+                ${isOut ? '<span class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size: 0.65rem;">អស់ស្តុក</span>' : ''}
               </div>
             </div>
           </div>
