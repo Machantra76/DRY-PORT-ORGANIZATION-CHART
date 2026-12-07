@@ -775,6 +775,51 @@ async function handleGetOrdersList(req, res) {
 app.get('/api/orders', handleGetOrdersList);
 app.get('/api/orders/search', handleGetOrdersList);
 
+// GET /api/orders/track?q=ORD-123 ឬ 012345678 (ទាញស្ថានភាព Order ផ្ទាល់ពី shop_orders)
+app.get('/api/orders/track', async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim();
+    if (!q) {
+      return res.json({ success: true, data: [] });
+    }
+
+    const cleanQ = q.replace(/\s+/g, '');
+    const likePattern = `%${q}%`;
+    const cleanLikePattern = `%${cleanQ}%`;
+
+    const result = await pool.query(
+      `SELECT id, order_code, customer_name, phone, status, total_usd, account_name, items_json, created_at
+       FROM shop_orders
+       WHERE LOWER(order_code) = LOWER($1)
+          OR LOWER(order_code) LIKE LOWER($2)
+          OR REPLACE(phone, ' ', '') LIKE $3
+       ORDER BY id DESC
+       LIMIT 10`,
+      [q, likePattern, cleanLikePattern]
+    );
+
+    const rows = result.rows.map((r) => {
+      let parsedItems = r.items_json;
+      if (typeof parsedItems === 'string') {
+        try {
+          parsedItems = JSON.parse(parsedItems);
+        } catch {
+          parsedItems = [];
+        }
+      }
+      return {
+        ...r,
+        items_json: Array.isArray(parsedItems) ? parsedItems : []
+      };
+    });
+
+    return res.json({ success: true, data: rows });
+  } catch (err) {
+    console.error('GET /api/orders/track error:', err);
+    return res.status(500).json({ success: false, error: 'Database error' });
+  }
+});
+
 app.post('/api/orders', async (req, res) => {
   try {
     const customerName = String(req.body.customer_name || '').trim();
@@ -1097,47 +1142,6 @@ app.delete('/api/expenses/:id', async (req, res) => {
     res.status(500).json({ success: false, error: 'មិនអាចលុបធាតុចំណាយបានទេ' });
   }
 });
-// GET /api/orders/track?q=ORD-123 ឬ 012345678 (មិនប្រើ localStorage ទាញផ្ទាល់ពី PostgreSQL)
-app.get('/api/orders/track', async (req, res) => {
-  try {
-    const q = String(req.query.q || '').trim();
-    if (!q) {
-      return res.json({ success: true, data: [] });
-    }
-
-    const likePattern = `%${q}%`;
-    const result = await pool.query(
-      `SELECT id, order_code, customer_name, phone, status, total_usd, account_name, items_json, created_at
-       FROM orders
-       WHERE LOWER(order_code) = LOWER($1)
-          OR REPLACE(phone, ' ', '') LIKE REPLACE($2, ' ', '')
-          OR LOWER(order_code) LIKE LOWER($2)
-       ORDER BY id DESC
-       LIMIT 10`,
-      [q, likePattern]
-    );
-
-    const rows = result.rows.map((r) => {
-      let parsedItems = r.items_json;
-      if (typeof parsedItems === 'string') {
-        try {
-          parsedItems = JSON.parse(parsedItems);
-        } catch {
-          parsedItems = [];
-        }
-      }
-      return {
-        ...r,
-        items_json: Array.isArray(parsedItems) ? parsedItems : []
-      };
-    });
-
-    return res.json({ success: true, data: rows });
-  } catch (err) {
-    console.error('GET /api/orders/track error:', err);
-    return res.status(500).json({ success: false, error: 'Database error' });
-  }
-});
 
 app.get('/api/ledger', async (req, res) => {
   try {
@@ -1208,5 +1212,3 @@ initDatabase()
     console.error('❌ Database initialization failed:', err);
     process.exit(1);
   });
-
-
