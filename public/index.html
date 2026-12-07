@@ -503,6 +503,7 @@
             </button>
           </div>
         </div>
+        <div id="orderStatusFeedback" class="small fw-bold mt-2 text-success"></div>
       </div>
 
       <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
@@ -518,7 +519,7 @@
                 <th class="text-end">តម្លៃលក់</th>
                 <th class="text-end">ចំណេញ</th>
                 <th>Account / GPS</th>
-                <th>ស្ថានភាព</th>
+                <th>ស្ថានភាព (ផ្ញើទៅទូរស័ព្ទភ្ញៀវ)</th>
                 <th>ម៉ោង</th>
                 <th class="text-end">Invoice & លុប</th>
               </tr>
@@ -1104,6 +1105,22 @@
         .replace(/</g, '<')
         .replace(/>/g, '>')
         .replace(/"/g, '"');
+    }
+
+    function getStatusKhmerMeta(status) {
+      const s = String(status || 'New').trim();
+      switch (s.toLowerCase()) {
+        case 'confirmed':
+          return { label: 'បានបញ្ជាក់ (Confirmed)', badgeClass: 'bg-primary text-white' };
+        case 'delivering':
+          return { label: 'កំពុងដឹកជញ្ជូន (Delivering)', badgeClass: 'bg-info text-dark' };
+        case 'completed':
+          return { label: 'ដឹកជញ្ជូនរួចរាល់ (Completed)', badgeClass: 'bg-success text-white' };
+        case 'cancelled':
+          return { label: 'បានបោះបង់ (Cancelled)', badgeClass: 'bg-danger text-white' };
+        default:
+          return { label: 'រង់ចាំបញ្ជាក់ (New)', badgeClass: 'bg-warning text-dark' };
+      }
     }
 
     function formatKhr(val) {
@@ -2619,11 +2636,15 @@
                ${o.address_text ? `<div class="text-muted mt-1">${escapeHtml(o.address_text)}</div>` : ''}`
             : (o.address_text ? escapeHtml(o.address_text) : '<span class="text-muted">គ្មាន GPS</span>');
 
+          const stMeta = getStatusKhmerMeta(o.status);
           const statuses = ['New', 'Confirmed', 'Delivering', 'Completed', 'Cancelled'];
           const selectHtml = `
-            <select class="form-select form-select-sm" style="width: 120px;" onchange="updateStatus(${o.id}, this.value)">
-              ${statuses.map((st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
-            </select>
+            <div class="d-flex flex-column gap-1">
+              <span class="badge ${stMeta.badgeClass}" style="font-size: 0.68rem; width: fit-content;">${escapeHtml(stMeta.label)}</span>
+              <select class="form-select form-select-sm fw-bold" style="width: 132px;" onchange="updateStatus(${o.id}, this.value)">
+                ${statuses.map((st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </div>
           `;
 
           const timeText = o.created_at ? new Date(o.created_at).toLocaleString() : '';
@@ -2670,8 +2691,9 @@
       const prevOrder = ordersCache.find((x) => Number(x.id) === Number(id));
       const prevStatus = String(prevOrder?.status || '').toLowerCase();
       const nextStatus = String(status || '').toLowerCase();
+      const stFb = document.getElementById('orderStatusFeedback');
 
-      await fetch(`/api/orders/${id}/status`, {
+      const res = await fetch(`/api/orders/${id}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status })
@@ -2684,7 +2706,16 @@
           await applyOrderStockDelta(prevOrder.items_json, 'DEDUCT');
         }
       }
-      loadOrders();
+
+      if (stFb) {
+        const meta = getStatusKhmerMeta(status);
+        stFb.className = 'small fw-bold mt-2 text-success';
+        stFb.textContent = `✅ បានធ្វើបច្ចុប្បន្នភាពស្ថានភាព Order ${prevOrder?.order_code || '#' + id} ទៅ «${meta.label}» — ភ្ញៀវលើទូរស័ព្ទនឹងឃើញភ្លាមៗ!`;
+      }
+
+      if (res.ok) {
+        await loadOrders();
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
