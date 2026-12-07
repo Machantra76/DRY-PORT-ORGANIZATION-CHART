@@ -37,6 +37,10 @@
       color: var(--ink-main);
       margin: 0;
       padding-bottom: 98px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
     .hidden { display: none !important; }
@@ -55,6 +59,7 @@
       justify-content: space-between;
       gap: 10px;
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
     }
 
     .brand-mark {
@@ -94,10 +99,36 @@
       white-space: nowrap;
     }
 
+    .mobile-main-shell {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .fixed-top-controls {
+      flex-shrink: 0;
+      background: var(--bg-app);
+      z-index: 1010;
+      padding-top: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+    }
+
+    .cards-scroll-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-top: 8px;
+      padding-bottom: 86px;
+    }
+
     .mobile-hero {
       background: linear-gradient(135deg, #0f172a 0%, #1e40af 58%, #0284c7 100%);
       border-radius: 22px;
-      padding: 18px;
+      padding: 14px 16px;
       color: #ffffff;
       box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16);
       position: relative;
@@ -145,7 +176,7 @@
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 6px;
+      padding-bottom: 4px;
       scrollbar-width: none;
     }
     .category-strip::-webkit-scrollbar {
@@ -392,30 +423,34 @@
     </div>
   </header>
 
-  <main class="container py-3 px-3">
-    <div class="mobile-hero mb-3">
-      <span class="badge bg-info text-dark fw-bold mb-2" style="border-radius: 999px; font-size: 0.7rem;">
-        <i class="fa-solid fa-mobile-screen-button me-1"></i> Mobile Order
-      </span>
-      <h5 class="fw-bold mb-1" style="font-size: 1.06rem;">ជ្រើសទំនិញ & ផ្ញើ Location ដឹកជញ្ជូន</h5>
-      <p class="mb-0 text-white-50" style="font-size: 0.78rem;">
-        ចុចដាក់កន្ត្រក រួចបើកផ្ទាំង Order ដើម្បីវាយលេខទូរស័ព្ទ និងទាញ Location ភ្លាមៗ
-      </p>
-      <div id="iosInstallHint" class="mt-2 small text-info hidden" style="font-size: 0.74rem;">
-        <i class="fa-solid fa-share-from-square me-1"></i> លើ iPhone/iPad (Safari): ចុច <strong>Share</strong> រួចជ្រើស <strong>Add to Home Screen</strong>
+  <main class="mobile-main-shell">
+    <div class="fixed-top-controls container px-3">
+      <div class="mobile-hero mb-2.5">
+        <span class="badge bg-info text-dark fw-bold mb-1.5" style="border-radius: 999px; font-size: 0.7rem;">
+          <i class="fa-solid fa-mobile-screen-button me-1"></i> Mobile Order
+        </span>
+        <h5 class="fw-bold mb-1" style="font-size: 1.02rem;">ជ្រើសទំនិញ & ផ្ញើ Location ដឹកជញ្ជូន</h5>
+        <p class="mb-0 text-white-50" style="font-size: 0.76rem;">
+          ចុចដាក់កន្ត្រក រួចបើកផ្ទាំង Order ដើម្បីវាយលេខទូរស័ព្ទ និងទាញ Location ភ្លាមៗ
+        </p>
+        <div id="iosInstallHint" class="mt-2 small text-info hidden" style="font-size: 0.74rem;">
+          <i class="fa-solid fa-share-from-square me-1"></i> លើ iPhone/iPad (Safari): ចុច <strong>Share</strong> រួចជ្រើស <strong>Add to Home Screen</strong>
+        </div>
       </div>
+
+      <div class="search-pill-wrap mb-2">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="productSearchInput" class="search-pill-input"
+          placeholder="ស្វែងរកឈ្មោះទំនិញ..." oninput="renderProducts()" />
+      </div>
+
+      <div class="category-strip" id="categoryTabsBar"></div>
     </div>
 
-    <div class="search-pill-wrap mb-2.5">
-      <i class="fa-solid fa-magnifying-glass"></i>
-      <input type="text" id="productSearchInput" class="search-pill-input"
-        placeholder="ស្វែងរកឈ្មោះទំនិញ..." oninput="renderProducts()" />
-    </div>
-
-    <div class="category-strip mb-3" id="categoryTabsBar"></div>
-
-    <div class="row g-2.5" id="productsGrid">
-      <div class="col-12 text-center text-muted py-4">កំពុងទាញបញ្ជីទំនិញ...</div>
+    <div class="cards-scroll-area container px-3" id="cardsScrollArea">
+      <div class="row g-2.5" id="productsGrid">
+        <div class="col-12 text-center text-muted py-4">កំពុងទាញបញ្ជីទំនិញ...</div>
+      </div>
     </div>
   </main>
 
