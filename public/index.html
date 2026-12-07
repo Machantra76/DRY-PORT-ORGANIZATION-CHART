@@ -91,9 +91,9 @@
     .p-card {
       background: var(--surface);
       border: 1px solid var(--border-soft);
-      border-radius: 18px;
+      border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -101,24 +101,26 @@
       transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
     .p-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.09);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.09);
     }
 
     .p-img-box {
       position: relative;
-      height: 155px;
+      height: 118px;
       width: 100%;
-      background: #f1f5f9;
+      background: #ffffff;
+      border-bottom: 1px solid #f1f5f9;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 4px;
     }
     .p-img-box img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
     }
     .p-cat-badge {
@@ -126,9 +128,9 @@
       background: #eff6ff;
       color: #1d4ed8;
       border: 1px solid #bfdbfe;
-      font-size: 0.7rem;
+      font-size: 0.66rem;
       font-weight: 600;
-      padding: 2px 9px;
+      padding: 1px 7px;
       border-radius: 999px;
       max-width: 100%;
       white-space: nowrap;
@@ -138,7 +140,7 @@
     .card-action-stack {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       flex-shrink: 0;
     }
 
@@ -162,7 +164,9 @@
       width: 38px;
       height: 38px;
       border-radius: 9px;
-      object-fit: cover;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 2px;
       border: 1px solid #e2e8f0;
       flex-shrink: 0;
       cursor: pointer;
@@ -171,7 +175,9 @@
       width: 48px;
       height: 48px;
       border-radius: 11px;
-      object-fit: cover;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 2px;
       border: 2px solid #0ea5e9;
       cursor: pointer;
       flex-shrink: 0;
@@ -356,7 +362,7 @@
 
           <div class="category-wrap mb-3" id="categoryTabsBar"></div>
 
-          <div class="row g-3" id="productsGrid">
+          <div class="row g-2" id="productsGrid">
             <div class="col-12 text-center text-muted py-4">កំពុងទាញបញ្ជីទំនិញ...</div>
           </div>
         </div>
@@ -429,7 +435,7 @@
                 <input type="hidden" id="customerPhotoData" />
                 <div id="customerPhotoPreviewWrap" class="mt-2 hidden d-flex align-items-center gap-2">
                   <img id="customerPhotoPreview" src="" alt="Customer Photo"
-                    style="width: 44px; height: 44px; object-fit: cover; border-radius: 10px; border: 1px solid #cbd5e1;" />
+                    style="width: 44px; height: 44px; object-fit: contain; background: #ffffff; border-radius: 10px; border: 1px solid #cbd5e1;" />
                   <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 rounded-pill" onclick="clearCustomerPhoto()">
                     លុបរូប
                   </button>
@@ -908,7 +914,7 @@
 
           <div class="text-center border rounded-3 p-2 bg-light mb-3">
             <img id="editProdImagePreview" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80"
-              alt="Edit Preview" style="max-height: 110px; border-radius: 10px; object-fit: cover;" />
+              alt="Edit Preview" style="max-height: 110px; border-radius: 10px; object-fit: contain;" />
           </div>
 
           <div id="editProductFeedback" class="small fw-bold mb-2 text-center"></div>
@@ -1001,7 +1007,7 @@
 
           <div class="text-center border rounded-3 p-2 bg-light mb-3">
             <img id="prodImagePreview" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80"
-              alt="Preview" style="max-height: 110px; border-radius: 10px; object-fit: cover;" />
+              alt="Preview" style="max-height: 110px; border-radius: 10px; object-fit: contain;" />
           </div>
 
           <div id="addProductFeedback" class="small fw-bold mb-2 text-center"></div>
@@ -1919,50 +1925,48 @@
         const stock = Number(p.stock_qty ?? 0);
         const isLow = stock <= Number(p.low_stock_alert ?? 5);
         const shownPrice = displayMode === 'WHOLESALE' ? Number(p.wholesale_price) : Number(p.price);
-        const shownLabel = displayMode === 'WHOLESALE' ? 'តម្លៃដុំ' : 'តម្លៃរាយ';
+        const shownLabel = displayMode === 'WHOLESALE' ? 'ដុំ' : 'រាយ';
 
         return `
-          <div class="col-12 col-sm-6 col-md-4">
+          <div class="col-6 col-sm-4 col-md-3">
             <div class="p-card">
               <div>
                 <div class="p-img-box">
                   <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.name)}"
                     onerror="this.src='${FALLBACK_IMG}'" />
                 </div>
-                <div class="p-3 pb-1">
-                  <div class="d-flex justify-content-between align-items-start gap-2 mb-1.5">
-                    <div class="d-flex flex-column gap-1">
+                <div class="p-2 pb-1">
+                  <div class="d-flex justify-content-between align-items-start gap-1 mb-1">
+                    <div class="d-flex flex-column gap-1 min-w-0">
                       ${catLabel ? `<span class="p-cat-badge" title="${escapeHtml(catLabel)}">${escapeHtml(catLabel)}</span>` : ''}
-                      <span class="badge ${stock <= 0 ? 'bg-danger' : (isLow ? 'bg-warning text-dark' : 'bg-success-subtle text-success border border-success-subtle')}" style="font-size: 0.68rem;">
+                      <span class="badge ${stock <= 0 ? 'bg-danger' : (isLow ? 'bg-warning text-dark' : 'bg-success-subtle text-success border border-success-subtle')}" style="font-size: 0.62rem; width: fit-content;">
                         ស្តុក: ${stock}
                       </span>
                     </div>
                     <div class="card-action-stack">
-                      <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1.5"
-                        style="font-size: 0.7rem;" onclick="deleteProductCard(${p.id})" title="លុបកាតទំនិញនេះ">
-                        <i class="fa-solid fa-trash-can me-0.5"></i> លុប
+                      <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1"
+                        style="font-size: 0.63rem; line-height: 1.25;" onclick="deleteProductCard(${p.id})" title="លុបកាតទំនិញនេះ">
+                        <i class="fa-solid fa-trash-can"></i>
                       </button>
-                      <button type="button" class="btn btn-outline-primary btn-sm py-0 px-1.5"
-                        style="font-size: 0.7rem;" onclick="openEditProductModal(${p.id})" title="កែសម្រួលទំនិញនេះ">
-                        <i class="fa-solid fa-pen-to-square me-0.5"></i> Edit
+                      <button type="button" class="btn btn-outline-primary btn-sm py-0 px-1"
+                        style="font-size: 0.63rem; line-height: 1.25;" onclick="openEditProductModal(${p.id})" title="កែសម្រួលទំនិញនេះ">
+                        <i class="fa-solid fa-pen-to-square"></i>
                       </button>
                     </div>
                   </div>
-                  <div class="fw-bold text-truncate" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
-                  <div class="small text-muted mt-0.5" style="font-size: 0.74rem;">
-                    ដើម: <strong class="text-warning">$${Number(p.cost_price || 0).toFixed(2)}</strong> •
-                    រាយ: <strong class="text-success">$${Number(p.price).toFixed(2)}</strong> •
-                    ដុំ: <strong class="text-primary">$${Number(p.wholesale_price).toFixed(2)}</strong>
+                  <div class="fw-bold text-truncate" style="font-size: 0.8rem;" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
+                  <div class="text-muted mt-0.5 text-truncate" style="font-size: 0.65rem;">
+                    ដើម $${Number(p.cost_price || 0).toFixed(2)} • ដុំ $${Number(p.wholesale_price).toFixed(2)}
                   </div>
                 </div>
               </div>
-              <div class="px-3 pb-3 pt-2 d-flex justify-content-between align-items-center gap-2">
+              <div class="px-2 pb-2 pt-1 d-flex justify-content-between align-items-center gap-1">
                 <div>
-                  <div style="font-size: 0.68rem; color: #64748b;">${shownLabel}</div>
-                  <span class="text-success fw-bold fs-6">$${shownPrice.toFixed(2)}</span>
+                  <div style="font-size: 0.62rem; color: #64748b; line-height: 1;">${shownLabel}</div>
+                  <span class="text-success fw-bold" style="font-size: 0.86rem;">$${shownPrice.toFixed(2)}</span>
                 </div>
-                <button type="button" class="btn btn-primary btn-sm fw-bold px-3" ${stock <= 0 ? 'disabled' : ''} onclick="addToCart(${p.id})">
-                  <i class="fa-solid fa-plus me-1"></i> ${stock <= 0 ? 'អស់ស្តុក' : 'ដាក់កន្ត្រក'}
+                <button type="button" class="btn btn-primary btn-sm fw-bold py-1 px-2" style="font-size: 0.7rem;" ${stock <= 0 ? 'disabled' : ''} onclick="addToCart(${p.id})">
+                  <i class="fa-solid fa-plus"></i> ${stock <= 0 ? 'អស់' : 'ដាក់'}
                 </button>
               </div>
             </div>
@@ -2220,7 +2224,7 @@
         return `
           <div class="d-flex justify-content-between align-items-center border-bottom py-2 small gap-1.5">
             <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.name)}"
-              style="width: 36px; height: 36px; border-radius: 8px; object-fit: cover; flex-shrink: 0;"
+              style="width: 36px; height: 36px; border-radius: 8px; object-fit: contain; background: #ffffff; padding: 2px; border: 1px solid #e2e8f0; flex-shrink: 0;"
               onerror="this.src='${FALLBACK_IMG}'" />
             <div class="flex-grow-1 min-w-0">
               <div class="text-truncate">
@@ -2447,7 +2451,7 @@
           <div class="inv-row">
             <div class="d-flex align-items-center gap-1.5" style="max-width: 68%;">
               <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(it.name)}" class="inv-no-print-img"
-                style="width: 26px; height: 26px; border-radius: 5px; object-fit: cover; flex-shrink: 0;"
+                style="width: 26px; height: 26px; border-radius: 5px; object-fit: contain; background: #ffffff; flex-shrink: 0;"
                 onerror="this.src='${FALLBACK_IMG}'" />
               <div>
                 <div class="fw-bold">${escapeHtml(it.name)}${escapeHtml(pTag)}</div>
