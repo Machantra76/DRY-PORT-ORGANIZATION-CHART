@@ -742,11 +742,15 @@ async function handleGetOrdersList(req, res) {
         (s, it) => s + Number(it.cost_price || 0) * Math.max(1, parseInt(it.qty, 10) || 1),
         0
       );
+      const rawCost = Number(r.total_cost_usd);
+      const baseCost = Number.isFinite(rawCost) && rawCost > 0 ? rawCost : computedCost;
+      const baseSell = Number(r.total_usd || 0);
+
       return {
         ...r,
         account_name: r.account_name || 'Cash',
-        total_cost_usd: Number((r.total_cost_usd || computedCost).toFixed(2)),
-        total_usd: Number(r.total_usd || 0),
+        total_cost_usd: Number(baseCost.toFixed(2)),
+        total_usd: Number(baseSell.toFixed(2)),
         items_json: items
       };
     });
@@ -1163,3 +1167,5 @@ initDatabase()
     console.error('❌ Database initialization failed:', err);
     process.exit(1);
   });
+
+
