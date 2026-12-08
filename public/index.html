@@ -650,7 +650,7 @@
             <h6 class="fw-bold mb-0">
               <i class="fa-solid fa-clock-rotate-left text-info me-1.5"></i> ប្រវត្តិចេញចូលស្តុក (Stock Movement Log)
             </h6>
-            <div class="small text-muted">ចុចប៊ូតុងដើម្បីបើក/បិទ ប្រវត្តិ និងជ្រើស From Date – To Date រួមជាមួយមុខទំនិញ</div>
+            <div class="small text-muted">ចុចប៊ូតុងដើម្បីបើក/បិទ ប្រវត្តិ និងជ្រើស From Date – To Date</div>
           </div>
           <button type="button" id="toggleStockLogBtn" class="btn btn-primary btn-sm fw-bold rounded-pill px-3" onclick="toggleStockLogPanel()">
             <i class="fa-solid fa-folder-open me-1"></i> បើកមើលប្រវត្តិចេញចូលស្តុក
@@ -659,53 +659,43 @@
 
         <div id="stockMovementLogPanel" class="hidden mt-3 pt-3 border-top">
           <div class="row g-2 align-items-end mb-3 bg-light p-2.5 rounded-3 border">
-            <div class="col-12 col-sm-6 col-md-3">
-              <label class="form-label small fw-bold mb-1">មុខទំនិញ (Product)</label>
-              <select id="stockLogProductFilter" class="form-select form-select-sm rounded-3 fw-bold" onchange="renderStockMovements()">
-                <option value="ALL">គ្រប់មុខទំនិញ (All)</option>
-              </select>
-            </div>
-            <div class="col-6 col-sm-3 col-md-2">
-              <label class="form-label small fw-bold mb-1">From Date</label>
+            <div class="col-12 col-sm-4 col-md-3">
+              <label class="form-label small fw-bold mb-1">From Date (ចាប់ពីថ្ងៃ)</label>
               <input type="date" id="stockLogFromDate" class="form-control form-control-sm rounded-3" onchange="renderStockMovements()" />
             </div>
-            <div class="col-6 col-sm-3 col-md-2">
-              <label class="form-label small fw-bold mb-1">To Date</label>
+            <div class="col-12 col-sm-4 col-md-3">
+              <label class="form-label small fw-bold mb-1">To Date (ដល់ថ្ងៃ)</label>
               <input type="date" id="stockLogToDate" class="form-control form-control-sm rounded-3" onchange="renderStockMovements()" />
             </div>
-            <div class="col-12 col-md-2">
-              <label class="form-label small fw-bold mb-1">ទម្រង់</label>
-              <select id="stockLogGroupMode" class="form-select form-select-sm rounded-3 fw-bold text-primary" onchange="renderStockMovements()">
-                <option value="GROUPED">សរុប ១ ជួរ / មុខ</option>
-                <option value="DETAIL">លម្អិតគ្រប់ជួរ</option>
-              </select>
-            </div>
-            <div class="col-12 col-md-3 d-flex align-items-center gap-1.5">
-              <button type="button" class="btn btn-outline-primary btn-sm flex-fill fw-bold rounded-3" onclick="setTodayStockLogRange()">
+            <div class="col-6 col-sm-2 col-md-2">
+              <button type="button" class="btn btn-outline-primary btn-sm w-100 fw-bold rounded-3" onclick="setTodayStockLogRange()">
                 ថ្ងៃនេះ
               </button>
-              <button type="button" class="btn btn-outline-secondary btn-sm flex-fill fw-bold rounded-3" onclick="clearStockLogRange()">
+            </div>
+            <div class="col-6 col-sm-2 col-md-2">
+              <button type="button" class="btn btn-outline-secondary btn-sm w-100 fw-bold rounded-3" onclick="clearStockLogRange()">
                 ទាំងអស់
               </button>
-              <span id="stockLogFilteredCount" class="badge bg-primary-subtle text-primary rounded-pill px-2 py-1.5 text-nowrap">0</span>
+            </div>
+            <div class="col-12 col-md-2 text-md-end">
+              <span id="stockLogFilteredCount" class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1.5">0 កំណត់ត្រា</span>
             </div>
           </div>
 
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0 small">
-              <thead class="table-light" id="stockMovementsTableHead">
+              <thead class="table-light">
                 <tr>
-                  <th>កាលបរិច្ឆេទចុងក្រោយ</th>
+                  <th>កាលបរិច្ឆេទ</th>
+                  <th>ប្រភេទ</th>
                   <th>ទំនិញ</th>
-                  <th class="text-center">ចូល (+)</th>
-                  <th class="text-center">ចេញ (-)</th>
-                  <th class="text-center">សរុបចេញ/ចូល</th>
+                  <th class="text-center">ចំនួន</th>
                   <th>យោង / មូលហេតុ</th>
                   <th class="text-center">ស្តុកនៅសល់</th>
                 </tr>
               </thead>
               <tbody id="stockMovementsTableBody">
-                <tr><td colspan="7" class="text-center text-muted py-3">មិនទាន់មានប្រវត្តិចលនាស្តុកទេ</td></tr>
+                <tr><td colspan="6" class="text-center text-muted py-3">មិនទាន់មានប្រវត្តិចលនាស្តុកទេ</td></tr>
               </tbody>
             </table>
           </div>
@@ -1330,53 +1320,8 @@
       localStorage.setItem(STOCK_MOVEMENTS_STORAGE_KEY, JSON.stringify(arr));
     }
 
-    function deduplicateStockMovements(list) {
-      const seen = new Set();
+    function filterLocalMovementsByDate(list, fromDate, toDate) {
       return (Array.isArray(list) ? list : []).filter((m) => {
-        const tsSec = m.created_at ? Math.floor(new Date(m.created_at).getTime() / 1000) : 0;
-        const key = [
-          String(m.product_name || '').trim().toLowerCase(),
-          String(m.type || '').trim().toUpperCase(),
-          Number(m.qty || 0),
-          String(m.reason || '').trim(),
-          tsSec
-        ].join('|');
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
-    }
-
-    function syncStockLogProductFilterOptions() {
-      const sel = document.getElementById('stockLogProductFilter');
-      if (!sel) return;
-      const prevVal = sel.value || 'ALL';
-
-      const nameSet = new Set();
-      productsCache.forEach((p) => {
-        const n = String(p.name || '').trim();
-        if (n) nameSet.add(n);
-      });
-      deduplicateStockMovements(getStockMovements()).forEach((m) => {
-        const n = String(m.product_name || '').trim();
-        if (n) nameSet.add(n);
-      });
-
-      const names = Array.from(nameSet);
-      sel.innerHTML =
-        '<option value="ALL">គ្រប់មុខទំនិញ (All)</option>' +
-        names.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-
-      sel.value = (prevVal === 'ALL' || names.includes(prevVal)) ? prevVal : 'ALL';
-    }
-
-    function filterMovementsMixed(list, productFilter, fromDate, toDate) {
-      const cleanList = deduplicateStockMovements(list);
-      return cleanList.filter((m) => {
-        const prodName = String(m.product_name || '').trim();
-        if (productFilter && productFilter !== 'ALL' && prodName !== productFilter) {
-          return false;
-        }
         if (!m.created_at) return false;
         const mDate = toLocalDateInputValue(m.created_at);
         if (!mDate) return false;
@@ -1386,55 +1331,10 @@
       });
     }
 
-    function groupMovementsByProduct(moves) {
-      const map = new Map();
-      const sortedAsc = [...moves].sort(
-        (a, b) => new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime()
-      );
-
-      sortedAsc.forEach((m) => {
-        const name = String(m.product_name || '-').trim();
-        if (!map.has(name)) {
-          const liveProd = productsCache.find((p) => String(p.name || '').trim() === name);
-          map.set(name, {
-            product_name: name,
-            in_qty: 0,
-            out_qty: 0,
-            net_qty: 0,
-            count: 0,
-            last_date: m.created_at || '',
-            remaining_stock: liveProd ? Number(liveProd.stock_qty ?? 0) : Number(m.remaining_stock ?? 0),
-            reasons: new Set()
-          });
-        }
-        const entry = map.get(name);
-        const q = Math.abs(Number(m.qty || 0));
-        const type = String(m.type || '').toUpperCase();
-        if (type === 'IN' || type === 'RETURN') {
-          entry.in_qty += q;
-          entry.net_qty += q;
-        } else {
-          entry.out_qty += q;
-          entry.net_qty -= q;
-        }
-        entry.count += 1;
-        if (m.created_at) entry.last_date = m.created_at;
-        if (m.remaining_stock !== undefined && m.remaining_stock !== null) {
-          entry.remaining_stock = Number(m.remaining_stock);
-        }
-        if (m.reason) entry.reasons.add(String(m.reason).trim());
-      });
-
-      return Array.from(map.values()).sort(
-        (a, b) => new Date(b.last_date || 0).getTime() - new Date(a.last_date || 0).getTime()
-      );
-    }
-
-    async function fetchStockMovementsFromServer(fromDate = '', toDate = '', productFilter = 'ALL') {
+    async function fetchStockMovementsFromServer(fromDate = '', toDate = '') {
       const params = new URLSearchParams();
       if (fromDate) params.set('from', fromDate);
       if (toDate) params.set('to', toDate);
-      if (productFilter && productFilter !== 'ALL') params.set('product', productFilter);
       const query = params.toString() ? `?${params.toString()}` : '';
       const res = await fetch(`/api/stock-movements${query}`);
       if (!res.ok) throw new Error('Failed to fetch stock movements');
@@ -1454,9 +1354,9 @@
         remaining_stock: Number(remainingStock ?? 0)
       };
 
-      const list = deduplicateStockMovements([entry, ...getStockMovements()]);
+      const list = getStockMovements();
+      list.unshift(entry);
       saveStockMovements(list.slice(0, 300));
-      syncStockLogProductFilterOptions();
 
       try {
         await fetch('/api/stock-movements', {
@@ -1478,7 +1378,6 @@
       if (panel) panel.classList.toggle('hidden', !isStockLogOpen);
       if (btn) {
         if (isStockLogOpen) {
-          syncStockLogProductFilterOptions();
           btn.className = 'btn btn-outline-secondary btn-sm fw-bold rounded-pill px-3';
           btn.innerHTML = '<i class="fa-solid fa-eye-slash me-1"></i> លាក់ប្រវត្តិចេញចូលស្តុក';
           await renderStockMovements();
@@ -1499,90 +1398,38 @@
     }
 
     function clearStockLogRange() {
-      const prodEl = document.getElementById('stockLogProductFilter');
       const fromEl = document.getElementById('stockLogFromDate');
       const toEl = document.getElementById('stockLogToDate');
-      if (prodEl) prodEl.value = 'ALL';
       if (fromEl) fromEl.value = '';
       if (toEl) toEl.value = '';
       renderStockMovements();
     }
 
     async function renderStockMovements() {
-      syncStockLogProductFilterOptions();
-      const thead = document.getElementById('stockMovementsTableHead');
       const movBody = document.getElementById('stockMovementsTableBody');
       const countBadge = document.getElementById('stockLogFilteredCount');
       if (!movBody) return;
 
-      const productFilter = document.getElementById('stockLogProductFilter')?.value || 'ALL';
       const fromDate = document.getElementById('stockLogFromDate')?.value || '';
       const toDate = document.getElementById('stockLogToDate')?.value || '';
-      const groupMode = document.getElementById('stockLogGroupMode')?.value || 'GROUPED';
 
       let moves = [];
       try {
-        const serverRows = await fetchStockMovementsFromServer(fromDate, toDate, productFilter);
-        moves = filterMovementsMixed(serverRows, productFilter, fromDate, toDate);
-        if (!fromDate && !toDate && productFilter === 'ALL' && serverRows.length > 0) {
-          saveStockMovements(deduplicateStockMovements(serverRows).slice(0, 300));
+        const serverRows = await fetchStockMovementsFromServer(fromDate, toDate);
+        moves = filterLocalMovementsByDate(serverRows, fromDate, toDate);
+        if (!fromDate && !toDate && serverRows.length > 0) {
+          saveStockMovements(serverRows.slice(0, 300));
         }
       } catch {
-        moves = filterMovementsMixed(getStockMovements(), productFilter, fromDate, toDate);
+        moves = filterLocalMovementsByDate(getStockMovements(), fromDate, toDate);
       }
 
-      if (groupMode === 'GROUPED') {
-        const grouped = groupMovementsByProduct(moves);
-        if (countBadge) countBadge.textContent = `${grouped.length} មុខ`;
-        if (thead) {
-          thead.innerHTML = `
-            <tr>
-              <th>កាលបរិច្ឆេទចុងក្រោយ</th>
-              <th>ទំនិញ</th>
-              <th class="text-center">ចូល (+)</th>
-              <th class="text-center">ចេញ (-)</th>
-              <th class="text-center">សរុបចេញ/ចូល</th>
-              <th>យោង / មូលហេតុ</th>
-              <th class="text-center">ស្តុកនៅសល់</th>
-            </tr>
-          `;
-        }
-        movBody.innerHTML = grouped.length === 0
-          ? '<tr><td colspan="7" class="text-center text-muted py-3">មិនមានទិន្នន័យតាមមុខទំនិញ និងកាលបរិច្ឆេទដែលបានជ្រើសទេ</td></tr>'
-          : grouped.map((g) => {
-              const netSign = g.net_qty > 0 ? `+${g.net_qty}` : `${g.net_qty}`;
-              const netCls = g.net_qty > 0 ? 'text-success' : (g.net_qty < 0 ? 'text-danger' : 'text-secondary');
-              const reasonsText = Array.from(g.reasons).join(' • ') || '-';
-              return `
-                <tr>
-                  <td class="text-muted">${escapeHtml(g.last_date ? new Date(g.last_date).toLocaleString() : '-')}</td>
-                  <td class="fw-bold">${escapeHtml(g.product_name)} <span class="badge bg-light text-dark border ms-1">${g.count} ដង</span></td>
-                  <td class="text-center fw-bold text-success">+${g.in_qty}</td>
-                  <td class="text-center fw-bold text-danger">-${g.out_qty}</td>
-                  <td class="text-center fw-bold ${netCls}">${netSign}</td>
-                  <td class="text-muted">${escapeHtml(reasonsText)}</td>
-                  <td class="text-center fw-bold">${g.remaining_stock}</td>
-                </tr>
-              `;
-            }).join('');
-        return;
+      if (countBadge) {
+        countBadge.textContent = `${moves.length} កំណត់ត្រា`;
       }
 
-      if (countBadge) countBadge.textContent = `${moves.length}`;
-      if (thead) {
-        thead.innerHTML = `
-          <tr>
-            <th>កាលបរិច្ឆេទ</th>
-            <th>ប្រភេទ</th>
-            <th>ទំនិញ</th>
-            <th class="text-center">ចំនួន</th>
-            <th>យោង / មូលហេតុ</th>
-            <th class="text-center">ស្តុកនៅសល់</th>
-          </tr>
-        `;
-      }
       movBody.innerHTML = moves.length === 0
-        ? '<tr><td colspan="6" class="text-center text-muted py-3">មិនមានប្រវត្តិចលនាស្តុកតាមមុខទំនិញ និងកាលបរិច្ឆេទដែលបានជ្រើសទេ</td></tr>'
+        ? '<tr><td colspan="6" class="text-center text-muted py-3">មិនមានប្រវត្តិចលនាស្តុកតាមថ្ងៃដែលបានជ្រើសទេ</td></tr>'
         : moves.map((m) => {
             const badge = m.type === 'IN'
               ? '<span class="badge bg-success">Stock In (+)</span>'
@@ -1694,7 +1541,6 @@
     }
 
     function renderStockTab() {
-      syncStockLogProductFilterOptions();
       const totalUnits = productsCache.reduce((s, p) => s + Number(p.stock_qty || 0), 0);
       const lowItems = productsCache.filter((p) => Number(p.stock_qty || 0) <= Number(p.low_stock_alert ?? 5));
       const retailVal = productsCache.reduce((s, p) => s + Number(p.stock_qty || 0) * Number(p.price || 0), 0);
@@ -2006,7 +1852,6 @@
         const data = await res.json();
         const rawList = Array.isArray(data.data) ? data.data : [];
         productsCache = rawList.map(normalizeProductFromServer);
-        syncStockLogProductFilterOptions();
         renderCategoryTabs();
         renderProducts();
         renderStockTab();
