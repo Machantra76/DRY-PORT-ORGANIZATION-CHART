@@ -130,27 +130,6 @@
       padding-bottom: 86px;
     }
 
-    .mobile-hero {
-      background: linear-gradient(135deg, #0f172a 0%, #1e40af 58%, #0284c7 100%);
-      border-radius: 22px;
-      padding: 14px 16px;
-      color: #ffffff;
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16);
-      position: relative;
-      overflow: hidden;
-    }
-    .mobile-hero::after {
-      content: '';
-      position: absolute;
-      right: -30px;
-      top: -30px;
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
-      pointer-events: none;
-    }
-
     .search-pill-wrap {
       position: relative;
     }
@@ -458,17 +437,8 @@
 
   <main class="mobile-main-shell">
     <div class="fixed-top-controls container px-3">
-      <div class="mobile-hero mb-2.5">
-        <span class="badge bg-info text-dark fw-bold mb-1.5" style="border-radius: 999px; font-size: 0.7rem;">
-          <i class="fa-solid fa-mobile-screen-button me-1"></i> Mobile Order
-        </span>
-        <h5 class="fw-bold mb-1" style="font-size: 1.02rem;">ជ្រើសទំនិញ & ផ្ញើ Location ដឹកជញ្ជូន</h5>
-        <p class="mb-0 text-white-50" style="font-size: 0.76rem;">
-          ចុចដាក់កន្ត្រក រួចបើកផ្ទាំង Order ដើម្បីវាយលេខទូរស័ព្ទ និងផ្ញើ Order ជាមួយ Location ស្វ័យប្រវត្តិ
-        </p>
-        <div id="iosInstallHint" class="mt-2 small text-info hidden" style="font-size: 0.74rem;">
-          <i class="fa-solid fa-share-from-square me-1"></i> លើ iPhone/iPad (Safari): ចុច <strong>Share</strong> រួចជ្រើស <strong>Add to Home Screen</strong>
-        </div>
+      <div id="iosInstallHint" class="mb-2 px-3 py-1.5 rounded-3 bg-info-subtle text-dark small hidden" style="font-size: 0.74rem;">
+        <i class="fa-solid fa-share-from-square me-1"></i> លើ iPhone/iPad (Safari): ចុច <strong>Share</strong> រួចជ្រើស <strong>Add to Home Screen</strong>
       </div>
 
       <div class="search-pill-wrap mb-2">
@@ -605,7 +575,7 @@
           </div>
 
           <div class="mb-2.5">
-            <label class="form-label small fw-bold mb-1">រូបភាពទីតាំង(បើមាន)</label>
+            <label class="form-label small fw-bold mb-1">រូបភាពបន្ថែម (បើមាន)</label>
             <input type="file" id="customerPhotoFile" class="form-control form-control-sm rounded-3 bg-white" accept="image/*" />
             <input type="hidden" id="customerPhotoData" />
             <div id="customerPhotoPreviewWrap" class="mt-2 hidden d-flex align-items-center gap-2">
