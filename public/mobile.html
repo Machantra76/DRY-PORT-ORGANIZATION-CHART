@@ -464,7 +464,7 @@
         </span>
         <h5 class="fw-bold mb-1" style="font-size: 1.02rem;">ជ្រើសទំនិញ & ផ្ញើ Location ដឹកជញ្ជូន</h5>
         <p class="mb-0 text-white-50" style="font-size: 0.76rem;">
-          ចុចដាក់កន្ត្រក រួចបើកផ្ទាំង Order ដើម្បីវាយលេខទូរស័ព្ទ និងទាញ Location ភ្លាមៗ
+          ចុចដាក់កន្ត្រក រួចបើកផ្ទាំង Order ដើម្បីវាយលេខទូរស័ព្ទ និងផ្ញើ Order ជាមួយ Location ស្វ័យប្រវត្តិ
         </p>
         <div id="iosInstallHint" class="mt-2 small text-info hidden" style="font-size: 0.74rem;">
           <i class="fa-solid fa-share-from-square me-1"></i> លើ iPhone/iPad (Safari): ចុច <strong>Share</strong> រួចជ្រើស <strong>Add to Home Screen</strong>
@@ -595,24 +595,9 @@
           </div>
 
           <div class="mb-2.5">
-            <label class="form-label small fw-bold mb-1">អែកកត្តា / វិធីទូទាត់ (Account)</label>
-            <select id="orderAccountSelect" class="form-select form-select-sm rounded-3 bg-white fw-bold">
-              <option value="Cash">សាច់ប្រាក់ (Cash)</option>
-              <option value="ABA Bank">ធនាគារ / ABA Bank</option>
-              <option value="ACLEDA">ACLEDA / Wing</option>
-            </select>
-          </div>
-
-          <div class="mb-2.5">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <label class="form-label small fw-bold mb-0">ទីតាំងដឹកជញ្ជូន (GPS)</label>
-              <button type="button" id="btnGetLocation" class="btn btn-primary btn-sm rounded-pill px-2.5 py-1 fw-bold"
-                style="font-size: 0.74rem;" onclick="fetchCurrentLocation()">
-                <i class="fa-solid fa-location-crosshairs me-1"></i> ទាញ Location
-              </button>
-            </div>
+            <label class="form-label small fw-bold mb-1">ទីតាំងដឹកជញ្ជូន (GPS)</label>
             <div id="locationBox" class="p-2.5 rounded-3 border bg-white small text-muted">
-              ចុច «ទាញ Location» ដើម្បីផ្ញើទីតាំង GPS ពិតប្រាកដ
+              ប្រព័ន្ធនឹងទាញ Location ស្វ័យប្រវត្តិពេលចុច «ផ្ញើ Order ឥឡូវនេះ»
             </div>
             <input type="hidden" id="latInput" />
             <input type="hidden" id="lngInput" />
@@ -1128,50 +1113,56 @@
       topCartTotal.textContent = `$${total.toFixed(2)}`;
     }
 
-    function fetchCurrentLocation() {
+    function acquireLocationForOrder() {
       const box = document.getElementById('locationBox');
-      const btn = document.getElementById('btnGetLocation');
+      const existingLat = document.getElementById('latInput').value;
+      const existingLng = document.getElementById('lngInput').value;
 
-      if (!navigator.geolocation) {
-        box.className = 'p-2.5 rounded-3 border bg-danger-subtle text-danger small';
-        box.textContent = 'Browser នេះមិនគាំទ្រ GPS Geolocation ទេ។';
-        return;
+      if (existingLat && existingLng) {
+        return Promise.resolve({
+          lat: existingLat,
+          lng: existingLng,
+          acc: document.getElementById('accInput').value
+        });
       }
 
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> កំពុងទាញ...';
+      if (!navigator.geolocation) {
+        box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
+        box.textContent = 'Browser នេះមិនគាំទ្រ GPS ទេ — កំពុងផ្ញើ Order ដោយគ្មាន GPS។';
+        return Promise.resolve(null);
+      }
+
       box.className = 'p-2.5 rounded-3 border bg-info-subtle text-dark small';
-      box.textContent = 'សូមចុច Allow នៅលើទូរស័ព្ទដើម្បីផ្ញើទីតាំង...';
+      box.textContent = 'កំពុងទាញ Location ស្វ័យប្រវត្តិ...';
 
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = pos.coords.latitude;
-          const lng = pos.coords.longitude;
-          const acc = Math.round(pos.coords.accuracy || 0);
-          const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+      return new Promise((resolve) => {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            const acc = Math.round(pos.coords.accuracy || 0);
+            const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
 
-          document.getElementById('latInput').value = lat;
-          document.getElementById('lngInput').value = lng;
-          document.getElementById('accInput').value = acc;
+            document.getElementById('latInput').value = lat;
+            document.getElementById('lngInput').value = lng;
+            document.getElementById('accInput').value = acc;
 
-          box.className = 'p-2.5 rounded-3 border bg-success-subtle text-success small fw-bold';
-          box.innerHTML = `
-            <div><i class="fa-solid fa-location-dot me-1"></i> បានទាញ Location រួចរាល់ (±${acc}m)</div>
-            <div class="text-dark fw-normal mt-0.5">${lat.toFixed(6)}, ${lng.toFixed(6)}</div>
-            <a href="${mapsUrl}" target="_blank" rel="noopener" class="small text-primary">មើលលើ Google Maps</a>
-          `;
-
-          btn.disabled = false;
-          btn.innerHTML = '<i class="fa-solid fa-location-crosshairs me-1"></i> ទាញម្តងទៀត';
-        },
-        (err) => {
-          box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
-          box.textContent = `មិនអាចទាញ GPS បាន (${err.message}) — បំពេញកំណត់សម្គាល់ខាងក្រោមបាន។`;
-          btn.disabled = false;
-          btn.innerHTML = '<i class="fa-solid fa-location-crosshairs me-1"></i> ទាញ Location';
-        },
-        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
-      );
+            box.className = 'p-2.5 rounded-3 border bg-success-subtle text-success small fw-bold';
+            box.innerHTML = `
+              <div><i class="fa-solid fa-location-dot me-1"></i> បានទាញ Location រួចរាល់ (±${acc}m)</div>
+              <div class="text-dark fw-normal mt-0.5">${lat.toFixed(6)}, ${lng.toFixed(6)}</div>
+              <a href="${mapsUrl}" target="_blank" rel="noopener" class="small text-primary">មើលលើ Google Maps</a>
+            `;
+            resolve({ lat, lng, acc });
+          },
+          (err) => {
+            box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
+            box.textContent = `មិនអាចទាញ GPS បាន (${err.message}) — កំពុងផ្ញើ Order...`;
+            resolve(null);
+          },
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+        );
+      });
     }
 
     async function submitOrder(e) {
@@ -1195,7 +1186,12 @@
         }
       }
 
-      const accountName = document.getElementById('orderAccountSelect')?.value || 'Cash';
+      const btn = document.getElementById('btnSubmitOrder');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1.5"></i> កំពុងទាញ Location & ផ្ញើ Order...';
+
+      await acquireLocationForOrder();
+
       const normalizedItems = cart.map((c) => {
         const { unitPrice, appliedType } = getUnitPriceForItem(c);
         return {
@@ -1212,7 +1208,6 @@
         customer_name: document.getElementById('custName').value.trim(),
         phone: phoneVal,
         notes: document.getElementById('notesInput').value.trim(),
-        account_name: accountName,
         total_usd: Number(computedTotal.toFixed(2)),
         customer_photo_url: document.getElementById('customerPhotoData').value.trim(),
         latitude: document.getElementById('latInput').value,
@@ -1220,9 +1215,6 @@
         accuracy_m: document.getElementById('accInput').value,
         items: normalizedItems
       };
-
-      const btn = document.getElementById('btnSubmitOrder');
-      btn.disabled = true;
 
       try {
         const res = await fetch('/api/orders', {
@@ -1248,7 +1240,7 @@
           document.getElementById('lngInput').value = '';
           document.getElementById('accInput').value = '';
           document.getElementById('locationBox').className = 'p-2.5 rounded-3 border bg-white small text-muted';
-          document.getElementById('locationBox').textContent = 'ចុច «ទាញ Location» ដើម្បីផ្ញើទីតាំង GPS ពិតប្រាកដ';
+          document.getElementById('locationBox').textContent = 'ប្រព័ន្ធនឹងទាញ Location ស្វ័យប្រវត្តិពេលចុច «ផ្ញើ Order ឥឡូវនេះ»';
           await loadProducts();
           await fetchOrderStatuses(activeTrackQuery, true);
         } else {
@@ -1260,6 +1252,7 @@
         fb.textContent = 'មិនអាចតភ្ជាប់ទៅ Server បានទេ';
       } finally {
         btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane me-1.5"></i> ផ្ញើ Order ឥឡូវនេះ';
       }
     }
 
