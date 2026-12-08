@@ -60,6 +60,25 @@
       box-shadow: 0 12px 26px rgba(15, 23, 42, 0.12);
     }
 
+    .shop-sticky-header {
+      position: sticky;
+      top: 62px;
+      z-index: 1005;
+      background-color: var(--bg-app);
+      padding-top: 6px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    .products-scroll-box {
+      max-height: calc(100vh - 255px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-top: 6px;
+      padding-right: 4px;
+      padding-bottom: 12px;
+    }
+
     .category-wrap {
       display: flex;
       flex-wrap: wrap;
@@ -368,25 +387,29 @@
 
       <div class="row g-4">
         <div class="col-12 col-lg-8">
-          <div class="d-flex justify-content-between align-items-center mb-2 gap-2 flex-wrap">
-            <h5 class="fw-bold mb-0">
-              <i class="fa-solid fa-boxes-stacked text-primary me-2"></i> ទំនិញមានលក់ (Retail & Wholesale)
-            </h5>
-            <div class="d-flex gap-2 align-items-center flex-wrap">
-              <select id="defaultPriceModeSelect" class="form-select form-select-sm rounded-pill fw-bold" style="width: auto;" onchange="renderProducts()">
-                <option value="AUTO">តម្លៃស្វ័យប្រវត្តិ (Auto)</option>
-                <option value="RETAIL">បង្ហាញតម្លៃរាយ (Retail)</option>
-                <option value="WHOLESALE">បង្ហាញតម្លៃដុំ (Wholesale)</option>
-              </select>
-              <input type="text" id="productSearchInput" class="form-control form-control-sm rounded-pill px-3"
-                style="max-width: 240px;" placeholder="ស្វែងរកឈ្មោះទំនិញ..." oninput="renderProducts()" />
+          <div class="shop-sticky-header mb-2">
+            <div class="d-flex justify-content-between align-items-center mb-2 gap-2 flex-wrap">
+              <h5 class="fw-bold mb-0">
+                <i class="fa-solid fa-boxes-stacked text-primary me-2"></i> ទំនិញមានលក់ (Retail & Wholesale)
+              </h5>
+              <div class="d-flex gap-2 align-items-center flex-wrap">
+                <select id="defaultPriceModeSelect" class="form-select form-select-sm rounded-pill fw-bold" style="width: auto;" onchange="renderProducts()">
+                  <option value="AUTO">តម្លៃស្វ័យប្រវត្តិ (Auto)</option>
+                  <option value="RETAIL">បង្ហាញតម្លៃរាយ (Retail)</option>
+                  <option value="WHOLESALE">បង្ហាញតម្លៃដុំ (Wholesale)</option>
+                </select>
+                <input type="text" id="productSearchInput" class="form-control form-control-sm rounded-pill px-3"
+                  style="max-width: 240px;" placeholder="ស្វែងរកឈ្មោះទំនិញ..." oninput="renderProducts()" />
+              </div>
             </div>
+
+            <div class="category-wrap" id="categoryTabsBar"></div>
           </div>
 
-          <div class="category-wrap mb-3" id="categoryTabsBar"></div>
-
-          <div class="row g-2" id="productsGrid">
-            <div class="col-12 text-center text-muted py-4">កំពុងទាញបញ្ជីទំនិញ...</div>
+          <div class="products-scroll-box" id="productsScrollBox">
+            <div class="row g-2" id="productsGrid">
+              <div class="col-12 text-center text-muted py-4">កំពុងទាញបញ្ជីទំនិញ...</div>
+            </div>
           </div>
         </div>
 
