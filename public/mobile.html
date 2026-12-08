@@ -216,6 +216,10 @@
       cursor: pointer;
       transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .p-img-box.disabled-img {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
     .p-img-box img {
       width: 100%;
       height: 100%;
@@ -223,15 +227,11 @@
       display: block;
       transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), padding 0.26s ease;
     }
-    .p-img-box.zoomed-frame {
-      box-shadow:
-        0 0 0 3px #0284c7,
-        0 0 0 6px rgba(56, 189, 248, 0.38),
-        0 14px 28px rgba(15, 23, 42, 0.26);
+    .p-img-box:not(.disabled-img):active {
+      transform: scale(0.97);
     }
-    .p-img-box.zoomed-frame img {
-      transform: scale(1.18);
-      filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.14));
+    .p-img-box:not(.disabled-img):active img {
+      transform: scale(1.08);
     }
     .p-stock-pill {
       display: inline-flex;
@@ -257,19 +257,6 @@
       align-items: center;
       font-size: 0.74rem;
       line-height: 1.25;
-    }
-    .p-add-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(135deg, #2563eb, #0ea5e9);
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 0 6px 12px rgba(37, 99, 235, 0.25);
     }
 
     /* Modern Slide-Up Cart & Order Drawer */
@@ -539,7 +526,7 @@
     <div class="drawer-body">
       <div id="cartList">
         <div class="small text-muted text-center py-3 bg-light rounded-4 border">
-          មិនទាន់មានទំនិញក្នុងកន្ត្រក — ចុច <strong>+</strong> លើទំនិញដើម្បីដាក់កន្ត្រក
+          មិនទាន់មានទំនិញក្នុងកន្ត្រក — ចុចលើរូបភាពទំនិញដើម្បីដាក់កន្ត្រក
         </div>
       </div>
 
@@ -635,9 +622,11 @@
       }
     }
 
-    function toggleCardImageZoom(boxEl) {
-      if (!boxEl) return;
-      boxEl.classList.toggle('zoomed-frame');
+    function selectProductImageToOrder(productId) {
+      const added = addToCart(productId, true);
+      if (added) {
+        openOrderDrawer();
+      }
     }
 
     function openOrderDrawer() {
@@ -913,18 +902,20 @@
       grid.innerHTML = filtered.map((p) => {
         const stock = Number(p.stock_qty ?? 0);
         const isLow = stock <= Number(p.low_stock_alert ?? 5);
-        const stockClass = stock <= 0
+        const isOut = stock <= 0;
+        const stockClass = isOut
           ? 'bg-danger text-white'
           : (isLow
               ? 'bg-warning-subtle text-dark border border-warning-subtle'
               : 'bg-success-subtle text-success border border-success-subtle');
-        const stockLabel = stock <= 0 ? 'អស់ស្តុក' : `ស្តុក: ${stock}`;
+        const stockLabel = isOut ? 'អស់ស្តុក' : `ស្តុក: ${stock}`;
+        const imgClickAttr = isOut ? '' : `onclick="selectProductImageToOrder(${p.id})" title="ចុចលើរូបភាពដើម្បីដាក់កន្ត្រក & បើកផ្ទាំង Order"`;
 
         return `
           <div class="col-6">
             <div class="p-card">
               <div>
-                <div class="p-img-box" onclick="toggleCardImageZoom(this)">
+                <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
                   <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
                     onerror="this.src='${FALLBACK_IMG}'" />
                 </div>
@@ -949,11 +940,9 @@
                   </div>
                 </div>
               </div>
-              <div class="px-2.5 pb-2.5 pt-1 d-flex justify-content-between align-items-center gap-1">
+              <div class="px-2.5 pb-2.5 pt-1 d-flex justify-content-between align-items-center">
+                <span class="text-muted" style="font-size: 0.7rem;">ចុចរូបដើម្បី Order</span>
                 <span class="text-success fw-bold" style="font-size: 0.92rem;">$${Number(p.price).toFixed(2)}</span>
-                <button type="button" class="p-add-btn" ${stock <= 0 ? 'disabled style="opacity:0.45;"' : ''} onclick="addToCart(${p.id})" title="ដាក់កន្ត្រក">
-                  <i class="fa-solid fa-plus" style="font-size: 0.82rem;"></i>
-                </button>
               </div>
             </div>
           </div>
@@ -961,19 +950,21 @@
       }).join('');
     }
 
-    function addToCart(productId) {
+    function addToCart(productId, keepExistingQtyIfPresent = false) {
       const prod = productsCache.find((x) => Number(x.id) === Number(productId));
-      if (!prod) return;
+      if (!prod) return false;
       const maxStock = Math.max(0, Number(prod.stock_qty ?? 0));
-      if (maxStock <= 0) return;
+      if (maxStock <= 0) return false;
 
       const found = cart.find((c) => Number(c.id) === Number(prod.id));
       if (found) {
-        if (found.qty + 1 > maxStock) {
-          alert(`ស្តុកមានត្រឹមតែ ${maxStock} ឯកតាប៉ុណ្ណោះ!`);
-          return;
+        if (!keepExistingQtyIfPresent) {
+          if (found.qty + 1 > maxStock) {
+            alert(`ស្តុកមានត្រឹមតែ ${maxStock} ឯកតាប៉ុណ្ណោះ!`);
+            return false;
+          }
+          found.qty += 1;
         }
-        found.qty += 1;
         found.stock_qty = maxStock;
       } else {
         cart.push({
@@ -990,6 +981,7 @@
         });
       }
       renderCart();
+      return true;
     }
 
     function changeQty(idx, delta) {
@@ -1025,7 +1017,7 @@
       if (cart.length === 0) {
         box.innerHTML = `
           <div class="small text-muted text-center py-3 bg-light rounded-4 border">
-            មិនទាន់មានទំនិញក្នុងកន្ត្រក — ចុច <strong>+</strong> លើទំនិញដើម្បីដាក់កន្ត្រក
+            មិនទាន់មានទំនិញក្នុងកន្ត្រក — ចុចលើរូបភាពទំនិញដើម្បីដាក់កន្ត្រក
           </div>
         `;
         document.getElementById('cartTotalUsd').textContent = '$0.00';
