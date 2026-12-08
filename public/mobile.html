@@ -253,8 +253,9 @@
     }
     .p-price-line {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-start;
       align-items: center;
+      gap: 6px;
       font-size: 0.74rem;
       line-height: 1.25;
     }
@@ -925,7 +926,7 @@
                   <div class="fw-bold text-truncate mb-1.5" style="font-size: 0.88rem;" title="${escapeHtml(p.name)}">
                     ${escapeHtml(p.name)}
                   </div>
-                  <div class="p-price-box text-end">
+                  <div class="p-price-box text-start">
                     <div class="p-price-line">
                       <span class="text-muted fw-semibold">រាយ</span>
                       <span class="text-success fw-bold">$${Number(p.price).toFixed(2)}</span>
@@ -937,7 +938,7 @@
                   </div>
                 </div>
               </div>
-              <div class="px-2.5 pb-2.5 pt-1 text-end">
+              <div class="px-2.5 pb-2.5 pt-1 text-start">
                 <span class="text-success fw-bold" style="font-size: 0.94rem;">$${Number(p.price).toFixed(2)}</span>
               </div>
             </div>
