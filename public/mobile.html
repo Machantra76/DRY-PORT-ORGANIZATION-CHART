@@ -444,7 +444,7 @@
     </div>
   </main>
 
-  <!-- FLOATING CART BAR -->
+  <!-- FLOATING STATUS BAR -->
   <div class="mobile-floating-bar">
     <div onclick="openOrderDrawer()" style="cursor: pointer;" class="flex-grow-1">
       <div class="small text-white-50" style="font-size: 0.7rem;">
@@ -452,11 +452,8 @@
       </div>
       <div class="fw-bold fs-6 text-success" id="mobileCartTotalText">$0.00</div>
     </div>
-    <button type="button" class="btn btn-outline-info btn-sm fw-bold rounded-pill px-2.5 py-2" onclick="openTrackDrawer()">
+    <button type="button" class="btn btn-outline-info btn-sm fw-bold rounded-pill px-3 py-2" onclick="openTrackDrawer()">
       <i class="fa-solid fa-clock-rotate-left me-1"></i> ស្ថានភាព
-    </button>
-    <button type="button" class="btn btn-primary btn-sm fw-bold rounded-pill px-3 py-2" onclick="openOrderDrawer()">
-      <i class="fa-solid fa-cart-shopping me-1"></i> កន្ត្រក & Order
     </button>
   </div>
 
@@ -940,8 +937,7 @@
                   </div>
                 </div>
               </div>
-              <div class="px-2.5 pb-2.5 pt-1 d-flex justify-content-between align-items-center">
-                <span class="text-muted" style="font-size: 0.7rem;">ចុចរូបដើម្បី Order</span>
+              <div class="px-2.5 pb-2.5 pt-1 d-flex justify-content-end align-items-center">
                 <span class="text-success fw-bold" style="font-size: 0.92rem;">$${Number(p.price).toFixed(2)}</span>
               </div>
             </div>
