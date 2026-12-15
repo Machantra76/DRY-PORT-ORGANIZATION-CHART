@@ -6,6 +6,15 @@ const { Pool } = require('pg');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+const MINUTE_STATUSES = [
+  '10 min', '15 min', '20 min', '25 min', '30 min',
+  '35 min', '40 min', '45 min', '50 min', '55 min', '60 min'
+];
+const ALLOWED_ORDER_STATUSES = [
+  'New', 'Confirmed', 'Delivering', 'Completed', 'Cancelled',
+  ...MINUTE_STATUSES
+];
+
 if (!process.env.DATABASE_URL) {
   console.error('❌ Missing DATABASE_URL environment variable (Neon PostgreSQL).');
   process.exit(1);
@@ -220,6 +229,7 @@ async function initDatabase() {
       total_cost_usd NUMERIC(10, 2) NOT NULL DEFAULT 0,
       total_usd NUMERIC(10, 2) NOT NULL DEFAULT 0,
       status VARCHAR(30) NOT NULL DEFAULT 'New',
+      status_updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       notes TEXT DEFAULT '',
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
@@ -229,7 +239,8 @@ async function initDatabase() {
     ALTER TABLE shop_orders
       ADD COLUMN IF NOT EXISTS customer_photo_url TEXT DEFAULT '',
       ADD COLUMN IF NOT EXISTS account_name VARCHAR(60) NOT NULL DEFAULT 'Cash',
-      ADD COLUMN IF NOT EXISTS total_cost_usd NUMERIC(10, 2) NOT NULL DEFAULT 0;
+      ADD COLUMN IF NOT EXISTS total_cost_usd NUMERIC(10, 2) NOT NULL DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS status_updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
   `);
 
   await pool.query(`
@@ -749,6 +760,8 @@ async function handleGetOrdersList(req, res) {
       return {
         ...r,
         account_name: r.account_name || 'Cash',
+        status_updated_at: r.status_updated_at || r.created_at,
+        server_now: new Date().toISOString(),
         total_cost_usd: Number(baseCost.toFixed(2)),
         total_usd: Number(baseSell.toFixed(2)),
         items_json: items
@@ -786,9 +799,10 @@ app.get('/api/orders/track', async (req, res) => {
     const cleanQ = q.replace(/\s+/g, '');
     const likePattern = `%${q}%`;
     const cleanLikePattern = `%${cleanQ}%`;
+    const serverNowIso = new Date().toISOString();
 
     const result = await pool.query(
-      `SELECT id, order_code, customer_name, phone, status, total_usd, account_name, items_json, created_at
+      `SELECT id, order_code, customer_name, phone, status, status_updated_at, total_usd, account_name, items_json, created_at
        FROM shop_orders
        WHERE LOWER(order_code) = LOWER($1)
           OR LOWER(order_code) LIKE LOWER($2)
@@ -809,11 +823,13 @@ app.get('/api/orders/track', async (req, res) => {
       }
       return {
         ...r,
+        status_updated_at: r.status_updated_at || r.created_at,
+        server_now: serverNowIso,
         items_json: Array.isArray(parsedItems) ? parsedItems : []
       };
     });
 
-    return res.json({ success: true, data: rows });
+    return res.json({ success: true, server_now: serverNowIso, data: rows });
   } catch (err) {
     console.error('GET /api/orders/track error:', err);
     return res.status(500).json({ success: false, error: 'Database error' });
@@ -909,8 +925,8 @@ app.post('/api/orders', async (req, res) => {
       `INSERT INTO shop_orders (
         order_code, customer_name, phone, address_text,
         latitude, longitude, accuracy_m, google_maps_url,
-        customer_photo_url, account_name, items_json, total_cost_usd, total_usd, status, notes
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12, $13, 'New', $14)
+        customer_photo_url, account_name, items_json, total_cost_usd, total_usd, status, status_updated_at, notes
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12, $13, 'New', NOW(), $14)
       RETURNING *`,
       [
         tempCode,
@@ -960,8 +976,10 @@ app.patch('/api/orders/:id/status', async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     const status = String(req.body.status || '').trim();
-    const allowed = ['New', 'Confirmed', 'Delivering', 'Completed', 'Cancelled'];
-    if (!Number.isInteger(id) || !allowed.includes(status)) {
+    const isAllowed = ALLOWED_ORDER_STATUSES.some(
+      (st) => st.toLowerCase() === status.toLowerCase()
+    );
+    if (!Number.isInteger(id) || !status || !isAllowed) {
       return res.status(400).json({ success: false, error: 'ទិន្នន័យមិនត្រឹមត្រូវ' });
     }
 
@@ -974,7 +992,7 @@ app.patch('/api/orders/:id/status', async (req, res) => {
     const nextStatus = status.toLowerCase();
 
     const updated = await pool.query(
-      'UPDATE shop_orders SET status = $1 WHERE id = $2 RETURNING *',
+      'UPDATE shop_orders SET status = $1, status_updated_at = NOW() WHERE id = $2 RETURNING *',
       [status, id]
     );
 
