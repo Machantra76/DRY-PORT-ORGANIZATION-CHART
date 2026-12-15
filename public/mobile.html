@@ -121,30 +121,6 @@
       border-bottom: 1px solid rgba(15, 23, 42, 0.05);
     }
 
-    /* Eye-Catching Promotion Strip */
-    .promo-banner-card {
-      background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 55%, #0ea5e9 100%);
-      color: #ffffff;
-      border-radius: 16px;
-      padding: 9px 12px;
-      margin-bottom: 8px;
-      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.22);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .promo-tag-pill {
-      background: #facc15;
-      color: #0f172a;
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
     .cards-scroll-area {
       flex: 1 1 auto;
       min-height: 0;
@@ -284,103 +260,6 @@
       line-height: 1.25;
     }
 
-    /* Nice Center Notice Popup when clicking a product image */
-    .notice-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 1080;
-      background: rgba(15, 23, 42, 0.62);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease;
-    }
-    .notice-modal-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .notice-modal-card {
-      width: 100%;
-      max-width: 390px;
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      border-radius: 26px;
-      padding: 24px 20px 20px;
-      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.35);
-      border: 1px solid rgba(37, 99, 235, 0.14);
-      text-align: center;
-      transform: scale(0.9) translateY(14px);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .notice-modal-backdrop.open .notice-modal-card {
-      transform: scale(1) translateY(0);
-    }
-    .notice-icon-ring {
-      width: 62px;
-      height: 62px;
-      margin: 0 auto 14px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, #2563eb, #06b6d4);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.65rem;
-      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.28);
-    }
-    .notice-km-text {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #0f172a;
-      line-height: 1.65;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-    }
-    .notice-en-text {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #334155;
-      line-height: 1.5;
-      background: #f1f5f9;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 11px 14px;
-      margin-bottom: 12px;
-    }
-    .notice-promo-box {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #065f46;
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
-      border-radius: 14px;
-      padding: 9px 12px;
-      margin-bottom: 16px;
-      line-height: 1.45;
-    }
-    .notice-ok-btn {
-      width: 100%;
-      border: none;
-      border-radius: 15px;
-      padding: 11px 16px;
-      font-weight: 700;
-      font-size: 0.92rem;
-      color: #ffffff;
-      background: linear-gradient(135deg, #1d4ed8, #0284c7);
-      box-shadow: 0 8px 18px rgba(29, 78, 216, 0.28);
-      transition: transform 0.15s ease;
-    }
-    .notice-ok-btn:active {
-      transform: scale(0.97);
-    }
-
     /* Modern Slide-Up Cart & Order Drawer */
     .order-drawer-backdrop {
       position: fixed;
@@ -504,6 +383,22 @@
       margin-bottom: 10px;
     }
 
+    .countdown-box {
+      background: linear-gradient(135deg, #eff6ff, #e0f2fe);
+      border: 1px solid rgba(2, 132, 199, 0.25);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin: 8px 0;
+    }
+    .countdown-box.expired {
+      background: #fef2f2;
+      border-color: rgba(239, 68, 68, 0.28);
+    }
+    .countdown-digits {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+    }
+
     .mobile-floating-bar {
       position: fixed;
       left: 12px;
@@ -550,18 +445,6 @@
         <i class="fa-solid fa-share-from-square me-1"></i> លើ iPhone/iPad (Safari): ចុច <strong>Share</strong> រួចជ្រើស <strong>Add to Home Screen</strong>
       </div>
 
-      <div class="promo-banner-card">
-        <div class="min-w-0">
-          <div class="fw-bold text-truncate" style="font-size: 0.8rem; line-height: 1.3;">
-            ប្រូម៉ូសិនថ្ងៃទី 30-12-2026: បញ្ចុះ 15% + Free Delivery!
-          </div>
-          <div class="text-white-50 text-truncate" style="font-size: 0.7rem;">
-            15% Off + Free Delivery on 30-12-2026
-          </div>
-        </div>
-        <span class="promo-tag-pill">PROMO</span>
-      </div>
-
       <div class="search-pill-wrap mb-2">
         <i class="fa-solid fa-magnifying-glass"></i>
         <input type="text" id="productSearchInput" class="search-pill-input"
@@ -577,31 +460,6 @@
       </div>
     </div>
   </main>
-
-  <!-- IMAGE CLICK NOTICE POPUP MODAL (KHMER + ENGLISH + PROMO) -->
-  <div class="notice-modal-backdrop" id="imageNoticeModal" onclick="handleNoticeBackdropClick(event)">
-    <div class="notice-modal-card" role="dialog" aria-modal="true" aria-labelledby="noticeModalTitle">
-      <div class="notice-icon-ring">
-        <i class="fa-solid fa-calendar-check"></i>
-      </div>
-      <h6 id="noticeModalTitle" class="fw-bold mb-3" style="font-size: 1rem; color: #0f172a;">
-        សេចក្តីជូនដំណឹង • Notice
-      </h6>
-      <div class="notice-km-text">
-        សូមអជាស្រ័យយើងខ្ញុំនិងទទួល Order គ្រប់មុខម្ហូបនិងផភសជ្ជះទាំងអស់នៅថ្ងៃទី 30-12-2026
-      </div>
-      <div class="notice-en-text">
-        Apologies, we will accept orders for all food and beverages on 30-12-2026.
-      </div>
-      <div class="notice-promo-box">
-        🎉 ប្រូម៉ូសិនពិសេសថ្ងៃ 30-12-2026: បញ្ចុះតម្លៃ 15% + Free Delivery!<br />
-        <span style="font-weight: 600;">Special Offer on 30-12-2026: 15% Off + Free Delivery!</span>
-      </div>
-      <button type="button" class="notice-ok-btn" onclick="closeImageNoticeModal()">
-        យល់ព្រម • OK
-      </button>
-    </div>
-  </div>
 
   <!-- FLOATING STATUS BAR -->
   <div class="mobile-floating-bar">
@@ -753,6 +611,8 @@
     let deferredInstallPrompt = null;
     let activeTrackQuery = '';
     let trackPollTimer = null;
+    let trackCountdownTimer = null;
+    let serverClockOffsetMs = 0;
 
     function escapeHtml(str) {
       return String(str || '')
@@ -762,8 +622,46 @@
         .replace(/"/g, '"');
     }
 
-    function getStatusInfo(status) {
+    function parseMinuteStatus(status) {
+      const match = String(status || '').trim().match(/^(\d+)\s*min$/i);
+      if (!match) return null;
+      const mins = parseInt(match[1], 10);
+      return Number.isFinite(mins) && mins > 0 ? mins : null;
+    }
+
+    function formatCountdownSeconds(totalSec) {
+      const safe = Math.max(0, Math.floor(totalSec));
+      const mm = String(Math.floor(safe / 60)).padStart(2, '0');
+      const ss = String(safe % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+    function computeRemainingSeconds(totalMinutes, statusUpdatedAt) {
+      const startMs = statusUpdatedAt ? new Date(statusUpdatedAt).getTime() : NaN;
+      const totalSec = totalMinutes * 60;
+      if (!Number.isFinite(startMs)) return totalSec;
+      const estimatedServerNowMs = Date.now() + serverClockOffsetMs;
+      const elapsedSec = Math.max(0, Math.floor((estimatedServerNowMs - startMs) / 1000));
+      return Math.max(0, totalSec - elapsedSec);
+    }
+
+    function getStatusInfo(status, statusUpdatedAt) {
       const s = String(status || 'New').trim();
+      const mins = parseMinuteStatus(s);
+      if (mins !== null) {
+        const remSec = computeRemainingSeconds(mins, statusUpdatedAt);
+        const formatted = formatCountdownSeconds(remSec);
+        return {
+          text: remSec > 0 ? `រយៈពេលរង់ចាំ (${formatted})` : `ដល់ម៉ោងកំណត់ (${s})`,
+          badge: remSec > 0 ? 'bg-primary text-white' : 'bg-danger text-white',
+          step: 2,
+          isCountdown: true,
+          totalMinutes: mins,
+          remainingSeconds: remSec,
+          formattedCountdown: formatted
+        };
+      }
+
       switch (s.toLowerCase()) {
         case 'confirmed':
           return { text: 'បានបញ្ជាក់ (Confirmed)', badge: 'bg-primary text-white', step: 2 };
@@ -778,33 +676,81 @@
       }
     }
 
-    function showImageNoticeModal() {
-      const modal = document.getElementById('imageNoticeModal');
-      if (!modal) return;
-      modal.classList.add('open');
-      document.body.style.overflow = 'hidden';
+    function tickTrackCountdowns() {
+      const nodes = document.querySelectorAll('[data-countdown-total-mins]');
+      nodes.forEach((el) => {
+        const mins = parseInt(el.getAttribute('data-countdown-total-mins') || '0', 10);
+        const updatedAt = el.getAttribute('data-status-updated-at') || '';
+        const orderId = el.getAttribute('data-order-id') || '';
+        if (!mins || !updatedAt) return;
+
+        const remSec = computeRemainingSeconds(mins, updatedAt);
+        const formatted = formatCountdownSeconds(remSec);
+        const totalSec = mins * 60;
+        const pct = totalSec > 0 ? Math.max(0, Math.min(100, Math.round((remSec / totalSec) * 100))) : 0;
+
+        const timeTextEl = el.querySelector('.js-countdown-time');
+        const labelTextEl = el.querySelector('.js-countdown-label');
+        const barEl = el.querySelector('.js-countdown-bar');
+        const badgeEl = orderId ? document.getElementById(`track-badge-${orderId}`) : null;
+
+        if (timeTextEl) timeTextEl.textContent = formatted;
+        if (barEl) barEl.style.width = `${pct}%`;
+
+        if (remSec <= 0) {
+          el.classList.add('expired');
+          if (labelTextEl) labelTextEl.textContent = 'ដល់ម៉ោងកំណត់ហើយ';
+          if (timeTextEl) {
+            timeTextEl.classList.remove('text-primary');
+            timeTextEl.classList.add('text-danger');
+          }
+          if (barEl) {
+            barEl.classList.remove('bg-primary');
+            barEl.classList.add('bg-danger');
+          }
+          if (badgeEl) {
+            badgeEl.className = 'badge bg-danger text-white countdown-digits';
+            badgeEl.textContent = `ដល់ម៉ោងកំណត់ (${mins} min)`;
+          }
+        } else {
+          el.classList.remove('expired');
+          if (labelTextEl) labelTextEl.textContent = `កំពុងរាប់ថយក្រោយ (ពី ${mins} នាទី)`;
+          if (badgeEl) {
+            badgeEl.className = 'badge bg-primary text-white countdown-digits';
+            badgeEl.textContent = `រយៈពេលរង់ចាំ (${formatted})`;
+          }
+        }
+      });
     }
 
-    function closeImageNoticeModal() {
-      const modal = document.getElementById('imageNoticeModal');
-      if (!modal) return;
-      modal.classList.remove('open');
-      document.body.style.overflow = '';
-    }
-
-    function handleNoticeBackdropClick(e) {
-      if (e.target && e.target.id === 'imageNoticeModal') {
-        closeImageNoticeModal();
+    function ensureTrackTimersRunning() {
+      if (!trackCountdownTimer) {
+        trackCountdownTimer = setInterval(() => {
+          const isOpen = document.getElementById('trackDrawer')?.classList.contains('open');
+          if (isOpen) {
+            tickTrackCountdowns();
+          }
+        }, 1000);
+      }
+      if (!trackPollTimer) {
+        trackPollTimer = setInterval(() => {
+          const isOpen = document.getElementById('trackDrawer')?.classList.contains('open');
+          if (isOpen && activeTrackQuery) {
+            fetchOrderStatuses(activeTrackQuery, true);
+          }
+        }, 6000);
       }
     }
 
     function selectProductImageToOrder(productId) {
-      showImageNoticeModal();
+      const added = addToCart(productId, true);
+      if (added) {
+        openOrderDrawer();
+      }
     }
 
     function openOrderDrawer() {
       closeTrackDrawer();
-      closeImageNoticeModal();
       document.getElementById('orderDrawerBackdrop').classList.add('open');
       document.getElementById('orderDrawer').classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -818,7 +764,6 @@
 
     function openTrackDrawer() {
       closeOrderDrawer();
-      closeImageNoticeModal();
       document.getElementById('trackDrawerBackdrop').classList.add('open');
       document.getElementById('trackDrawer').classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -827,14 +772,7 @@
         fetchOrderStatuses(activeTrackQuery);
       }
 
-      if (!trackPollTimer) {
-        trackPollTimer = setInterval(() => {
-          const isOpen = document.getElementById('trackDrawer')?.classList.contains('open');
-          if (isOpen && activeTrackQuery) {
-            fetchOrderStatuses(activeTrackQuery, true);
-          }
-        }, 6000);
-      }
+      ensureTrackTimersRunning();
     }
 
     function closeTrackDrawer() {
@@ -875,6 +813,13 @@
         const data = await res.json();
         const rows = Array.isArray(data.data) ? data.data : [];
 
+        if (data.server_now) {
+          const srvMs = new Date(data.server_now).getTime();
+          if (Number.isFinite(srvMs)) {
+            serverClockOffsetMs = srvMs - Date.now();
+          }
+        }
+
         if (syncLbl) {
           syncLbl.textContent = `Sync: ${new Date().toLocaleTimeString()}`;
         }
@@ -890,12 +835,40 @@
         }
 
         box.innerHTML = rows.map((o) => {
-          const st = getStatusInfo(o.status);
+          const statusUpdatedAt = o.status_updated_at || o.created_at || '';
+          const st = getStatusInfo(o.status, statusUpdatedAt);
           const items = Array.isArray(o.items_json) ? o.items_json : [];
           const itemsLine = items
             .map((it) => `${escapeHtml(it.name)} (x${Number(it.qty || 1)})`)
             .join(', ');
           const timeStr = o.created_at ? new Date(o.created_at).toLocaleString() : '';
+
+          let countdownBlock = '';
+          if (st.isCountdown) {
+            const totalSec = st.totalMinutes * 60;
+            const pct = totalSec > 0 ? Math.max(0, Math.min(100, Math.round((st.remainingSeconds / totalSec) * 100))) : 0;
+            const isExpired = st.remainingSeconds <= 0;
+            countdownBlock = `
+              <div class="countdown-box ${isExpired ? 'expired' : ''}"
+                   data-order-id="${escapeHtml(o.id)}"
+                   data-countdown-total-mins="${st.totalMinutes}"
+                   data-status-updated-at="${escapeHtml(statusUpdatedAt)}">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="small fw-semibold text-dark js-countdown-label" style="font-size: 0.74rem;">
+                    <i class="fa-solid fa-hourglass-half text-primary me-1"></i>
+                    ${isExpired ? 'ដល់ម៉ោងកំណត់ហើយ' : `កំពុងរាប់ថយក្រោយ (ពី ${st.totalMinutes} នាទី)`}
+                  </span>
+                  <span class="fw-bold ${isExpired ? 'text-danger' : 'text-primary'} countdown-digits js-countdown-time" style="font-size: 0.95rem;">
+                    ${escapeHtml(st.formattedCountdown)}
+                  </span>
+                </div>
+                <div class="progress" style="height: 6px; border-radius: 999px; background: rgba(15,23,42,0.08);">
+                  <div class="progress-bar ${isExpired ? 'bg-danger' : 'bg-primary'} js-countdown-bar"
+                       role="progressbar" style="width: ${pct}%; transition: width 0.4s linear;"></div>
+                </div>
+              </div>
+            `;
+          }
 
           return `
             <div class="track-order-card">
@@ -904,8 +877,9 @@
                   <span class="fw-bold text-primary small">${escapeHtml(o.order_code)}</span>
                   <span class="text-muted ms-1" style="font-size: 0.72rem;">• ${escapeHtml(o.customer_name || '')}</span>
                 </div>
-                <span class="badge ${st.badge}" style="font-size: 0.72rem;">${escapeHtml(st.text)}</span>
+                <span id="track-badge-${escapeHtml(o.id)}" class="badge ${st.badge} countdown-digits" style="font-size: 0.72rem;">${escapeHtml(st.text)}</span>
               </div>
+              ${countdownBlock}
               <div class="small text-dark mb-1">${itemsLine || '-'}</div>
               <div class="d-flex justify-content-between align-items-center small text-muted" style="font-size: 0.72rem;">
                 <span>សរុប: <strong class="text-success">$${Number(o.total_usd || 0).toFixed(2)}</strong></span>
@@ -914,6 +888,8 @@
             </div>
           `;
         }).join('');
+
+        ensureTrackTimersRunning();
       } catch {
         if (!isSilent && box) {
           box.innerHTML = '<div class="small text-danger text-center py-3">មិនអាចទាញស្ថានភាព Order បានទេ</div>';
@@ -1084,7 +1060,7 @@
               ? 'bg-warning-subtle text-dark border border-warning-subtle'
               : 'bg-success-subtle text-success border border-success-subtle');
         const stockLabel = isOut ? 'អស់ស្តុក' : `ស្តុក: ${stock}`;
-        const imgClickAttr = isOut ? '' : `onclick="selectProductImageToOrder(${p.id})" title="ចុចលើរូបភាពដើម្បីមើលសារជូនដំណឹង"`;
+        const imgClickAttr = isOut ? '' : `onclick="selectProductImageToOrder(${p.id})" title="ចុចលើរូបភាពដើម្បីដាក់កន្ត្រក & បើកផ្ទាំង Order"`;
 
         return `
           <div class="col-6">
