@@ -544,6 +544,17 @@
               <option value="Delivering">Delivering</option>
               <option value="Completed">Completed</option>
               <option value="Cancelled">Cancelled (បង្វិលស្តុកចូល)</option>
+              <option value="10 min">10 min (10 នាទី)</option>
+              <option value="15 min">15 min (15 នាទី)</option>
+              <option value="20 min">20 min (20 នាទី)</option>
+              <option value="25 min">25 min (25 នាទី)</option>
+              <option value="30 min">30 min (30 នាទី)</option>
+              <option value="35 min">35 min (35 នាទី)</option>
+              <option value="40 min">40 min (40 នាទី)</option>
+              <option value="45 min">45 min (45 នាទី)</option>
+              <option value="50 min">50 min (50 នាទី)</option>
+              <option value="55 min">55 min (55 នាទី)</option>
+              <option value="60 min">60 min (60 នាទី)</option>
             </select>
           </div>
           <div class="col-4 col-md-3 text-end">
@@ -1133,6 +1144,10 @@
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
     const EXPENSES_STORAGE_KEY = 'online_shop_daily_expenses_v2';
     const STOCK_MOVEMENTS_STORAGE_KEY = 'online_shop_stock_movements_v1';
+    const MINUTE_STATUS_OPTIONS = [
+      '10 min', '15 min', '20 min', '25 min', '30 min',
+      '35 min', '40 min', '45 min', '50 min', '55 min', '60 min'
+    ];
 
     let productsCache = [];
     let ordersCache = [];
@@ -1164,8 +1179,21 @@
         .replace(/"/g, '"');
     }
 
+    function parseMinuteValue(status) {
+      const raw = String(status || '').trim();
+      const match = raw.match(/^(10|15|20|25|30|35|40|45|50|55|60)(?:\s*(?:min|mins|minute|minutes|នាទី))?$/i);
+      return match ? Number(match[1]) : null;
+    }
+
     function getStatusKhmerMeta(status) {
       const s = String(status || 'New').trim();
+      const mins = parseMinuteValue(s);
+      if (mins !== null) {
+        return {
+          label: `រង់ចាំ / ប្រមាណ ${mins} នាទី (${mins} min)`,
+          badgeClass: 'bg-secondary text-white'
+        };
+      }
       switch (s.toLowerCase()) {
         case 'confirmed':
           return { label: 'បានបញ្ជាក់ (Confirmed)', badgeClass: 'bg-primary text-white' };
@@ -2697,12 +2725,22 @@
             : (o.address_text ? escapeHtml(o.address_text) : '<span class="text-muted">គ្មាន GPS</span>');
 
           const stMeta = getStatusKhmerMeta(o.status);
-          const statuses = ['New', 'Confirmed', 'Delivering', 'Completed', 'Cancelled'];
+          const baseStatuses = ['New', 'Confirmed', 'Delivering', 'Completed', 'Cancelled'];
+          const statuses = [...baseStatuses, ...MINUTE_STATUS_OPTIONS];
+          const currentStatus = String(o.status || 'New').trim();
+          const hasCurrentOption = statuses.some((st) => st.toLowerCase() === currentStatus.toLowerCase());
+          const renderedStatuses = hasCurrentOption ? statuses : [currentStatus, ...statuses];
+
           const selectHtml = `
             <div class="d-flex flex-column gap-1">
               <span class="badge ${stMeta.badgeClass}" style="font-size: 0.68rem; width: fit-content;">${escapeHtml(stMeta.label)}</span>
-              <select class="form-select form-select-sm fw-bold" style="width: 132px;" onchange="updateStatus(${o.id}, this.value)">
-                ${statuses.map((st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              <select class="form-select form-select-sm fw-bold" style="width: 142px;" onchange="updateStatus(${o.id}, this.value)">
+                ${renderedStatuses.map((st) => {
+                  const isSel = st.toLowerCase() === currentStatus.toLowerCase();
+                  const mins = parseMinuteValue(st);
+                  const optLabel = mins !== null ? `${mins} min (${mins} នាទី)` : st;
+                  return `<option value="${escapeHtml(st)}" ${isSel ? 'selected' : ''}>${escapeHtml(optLabel)}</option>`;
+                }).join('')}
               </select>
             </div>
           `;
