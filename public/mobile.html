@@ -260,6 +260,92 @@
       line-height: 1.25;
     }
 
+    /* Nice Center Notice Popup when clicking a product image */
+    .notice-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1080;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .notice-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .notice-modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-radius: 26px;
+      padding: 24px 20px 20px;
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(37, 99, 235, 0.14);
+      text-align: center;
+      transform: scale(0.9) translateY(14px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .notice-modal-backdrop.open .notice-modal-card {
+      transform: scale(1) translateY(0);
+    }
+    .notice-icon-ring {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 14px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.28);
+    }
+    .notice-km-text {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.65;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .notice-en-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #334155;
+      line-height: 1.5;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 16px;
+    }
+    .notice-ok-btn {
+      width: 100%;
+      border: none;
+      border-radius: 15px;
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #ffffff;
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      box-shadow: 0 8px 18px rgba(29, 78, 216, 0.28);
+      transition: transform 0.15s ease;
+    }
+    .notice-ok-btn:active {
+      transform: scale(0.97);
+    }
+
     /* Modern Slide-Up Cart & Order Drawer */
     .order-drawer-backdrop {
       position: fixed;
@@ -445,6 +531,27 @@
     </div>
   </main>
 
+  <!-- IMAGE CLICK NOTICE POPUP MODAL (KHMER + ENGLISH) -->
+  <div class="notice-modal-backdrop" id="imageNoticeModal" onclick="handleNoticeBackdropClick(event)">
+    <div class="notice-modal-card" role="dialog" aria-modal="true" aria-labelledby="noticeModalTitle">
+      <div class="notice-icon-ring">
+        <i class="fa-solid fa-calendar-check"></i>
+      </div>
+      <h6 id="noticeModalTitle" class="fw-bold mb-3" style="font-size: 1rem; color: #0f172a;">
+        សេចក្តីជូនដំណឹង • Notice
+      </h6>
+      <div class="notice-km-text">
+        សូមអជាស្រ័យយើងខ្ញុំនិងទទួល Order គ្រប់មុខម្ហូបនិងផភសជ្ជះទាំងអស់នៅថ្ងៃទី 30-12-2026
+      </div>
+      <div class="notice-en-text">
+        Apologies, we will accept orders for all food and beverages on 30-12-2026.
+      </div>
+      <button type="button" class="notice-ok-btn" onclick="closeImageNoticeModal()">
+        យល់ព្រម • OK
+      </button>
+    </div>
+  </div>
+
   <!-- FLOATING STATUS BAR -->
   <div class="mobile-floating-bar">
     <div onclick="openOrderDrawer()" style="cursor: pointer;" class="flex-grow-1">
@@ -620,15 +727,33 @@
       }
     }
 
-    function selectProductImageToOrder(productId) {
-      const added = addToCart(productId, true);
-      if (added) {
-        openOrderDrawer();
+    function showImageNoticeModal() {
+      const modal = document.getElementById('imageNoticeModal');
+      if (!modal) return;
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeImageNoticeModal() {
+      const modal = document.getElementById('imageNoticeModal');
+      if (!modal) return;
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function handleNoticeBackdropClick(e) {
+      if (e.target && e.target.id === 'imageNoticeModal') {
+        closeImageNoticeModal();
       }
+    }
+
+    function selectProductImageToOrder(productId) {
+      showImageNoticeModal();
     }
 
     function openOrderDrawer() {
       closeTrackDrawer();
+      closeImageNoticeModal();
       document.getElementById('orderDrawerBackdrop').classList.add('open');
       document.getElementById('orderDrawer').classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -642,6 +767,7 @@
 
     function openTrackDrawer() {
       closeOrderDrawer();
+      closeImageNoticeModal();
       document.getElementById('trackDrawerBackdrop').classList.add('open');
       document.getElementById('trackDrawer').classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -907,7 +1033,7 @@
               ? 'bg-warning-subtle text-dark border border-warning-subtle'
               : 'bg-success-subtle text-success border border-success-subtle');
         const stockLabel = isOut ? 'អស់ស្តុក' : `ស្តុក: ${stock}`;
-        const imgClickAttr = isOut ? '' : `onclick="selectProductImageToOrder(${p.id})" title="ចុចលើរូបភាពដើម្បីដាក់កន្ត្រក & បើកផ្ទាំង Order"`;
+        const imgClickAttr = isOut ? '' : `onclick="selectProductImageToOrder(${p.id})" title="ចុចលើរូបភាពដើម្បីមើលសារជូនដំណឹង"`;
 
         return `
           <div class="col-6">
