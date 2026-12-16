@@ -1052,7 +1052,7 @@
       <div class="modal-content border-0 shadow rounded-4">
         <div class="modal-header bg-primary text-white">
           <h6 class="modal-title fw-bold mb-0">
-            <i class="fa-solid fa-plus-circle me-1"></i> បញ្ចូលទំនិញថ្មី • តម្លៃដើម/រាយ/ដុំ & ស្តុកដើម
+            <i class="fa-solid fa-plus-circle me-1"></i> បញ្ចូលទំនិញថ្មី • តម្លៃដើម / រាយ / ដុំ
           </h6>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
@@ -1075,7 +1075,7 @@
           </div>
 
           <div class="row g-2 mb-2.5">
-            <div class="col-4">
+            <div class="col-5">
               <label class="form-label small fw-bold">តម្លៃរាយ ($ USD) *</label>
               <input type="number" id="prodPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-success"
                 required placeholder="15.00" oninput="updateNewProductProfitCalc()" />
@@ -1085,14 +1085,9 @@
               <input type="number" id="prodWholesalePriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-primary"
                 placeholder="12.00" oninput="updateNewProductProfitCalc()" />
             </div>
-            <div class="col-2">
+            <div class="col-3">
               <label class="form-label small fw-bold">≥Qty</label>
               <input type="number" id="prodWholesaleMinQtyInput" min="1" step="1" class="form-control rounded-3 fw-bold" value="5" />
-            </div>
-            <div class="col-2">
-              <label class="form-label small fw-bold">ស្តុក</label>
-              <input type="number" id="prodStockQtyInput" min="0" step="1" class="form-control rounded-3 fw-bold"
-                value="20" oninput="updateNewProductProfitCalc()" />
             </div>
           </div>
 
@@ -1105,9 +1100,8 @@
               <span>ចំណេញដុំ / ឯកតា (ដុំ - ដើម):</span>
               <strong id="calcWholesaleProfitUnit" class="text-primary">$0.00</strong>
             </div>
-            <div class="d-flex justify-content-between border-top pt-1 mt-1">
-              <span>ចំណេញប៉ាន់ស្មានសរុប (តាមស្តុកដើម & រាយ):</span>
-              <strong id="calcTotalStockProfit" class="text-dark">$0.00</strong>
+            <div class="small text-muted border-top pt-1 mt-1">
+              * ស្តុកចាប់ផ្តើម 0 — អាចបញ្ចូលស្តុកបន្ថែមតាមប៊ូតុង <strong>+ ចូល</strong> ក្នុងតារាងស្តុក
             </div>
           </div>
 
@@ -1357,15 +1351,12 @@
       const retail = Math.max(0, parseFloat(document.getElementById('prodPriceInput')?.value) || 0);
       const wholesaleInput = parseFloat(document.getElementById('prodWholesalePriceInput')?.value);
       const wholesale = Number.isFinite(wholesaleInput) && wholesaleInput >= 0 ? wholesaleInput : retail;
-      const stock = Math.max(0, parseInt(document.getElementById('prodStockQtyInput')?.value, 10) || 0);
 
       const retailProfitUnit = retail - cost;
       const wholesaleProfitUnit = wholesale - cost;
-      const totalStockProfit = retailProfitUnit * stock;
 
       const rEl = document.getElementById('calcRetailProfitUnit');
       const wEl = document.getElementById('calcWholesaleProfitUnit');
-      const tEl = document.getElementById('calcTotalStockProfit');
 
       if (rEl) {
         rEl.textContent = `${retailProfitUnit < 0 ? '-' : ''}$${Math.abs(retailProfitUnit).toFixed(2)}`;
@@ -1374,10 +1365,6 @@
       if (wEl) {
         wEl.textContent = `${wholesaleProfitUnit < 0 ? '-' : ''}$${Math.abs(wholesaleProfitUnit).toFixed(2)}`;
         wEl.className = wholesaleProfitUnit >= 0 ? 'text-primary' : 'text-danger';
-      }
-      if (tEl) {
-        tEl.textContent = `${totalStockProfit < 0 ? '-' : ''}$${Math.abs(totalStockProfit).toFixed(2)}`;
-        tEl.className = totalStockProfit >= 0 ? 'text-dark' : 'text-danger';
       }
     }
 
@@ -1732,29 +1719,36 @@
         const startIdx = (stockOverviewPage - 1) * STOCK_TABLE_PAGE_SIZE;
         const pageItems = productsCache.slice(startIdx, startIdx + STOCK_TABLE_PAGE_SIZE);
 
-        overviewBody.innerHTML = productsCache.length === 0
-          ? '<tr><td colspan="7" class="text-center text-muted py-3">មិនមានទំនិញទេ</td></tr>'
-          : pageItems.map((p) => {
-              const isLow = Number(p.stock_qty) <= Number(p.low_stock_alert ?? 5);
-              return `
-                <tr>
-                  <td class="fw-bold">${escapeHtml(p.name)}</td>
-                  <td><span class="p-cat-badge">${escapeHtml(p.category || '-')}</span></td>
-                  <td class="text-end text-secondary fw-bold">$${Number(p.cost_price || 0).toFixed(2)}</td>
-                  <td class="text-end text-success fw-bold">$${Number(p.price).toFixed(2)}</td>
-                  <td class="text-end text-primary fw-bold">$${Number(p.wholesale_price).toFixed(2)} <span class="text-muted fw-normal">(≥${p.wholesale_min_qty})</span></td>
-                  <td class="text-center">
-                    <span class="badge ${isLow ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-success-subtle text-success border border-success-subtle'} px-2.5 py-1">
-                      ${p.stock_qty} ឯកតា
-                    </span>
-                  </td>
-                  <td class="text-end">
-                    <button type="button" class="btn btn-success btn-sm py-0 px-2 fw-bold me-1" onclick="openStockMovementModal(${p.id}, 'IN')">+ ចូល</button>
-                    <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 fw-bold" onclick="openStockMovementModal(${p.id}, 'OUT')">- កាត់</button>
-                  </td>
-                </tr>
-              `;
-            }).join('');
+        overviewBody.innerHTML = '';
+
+        if (productsCache.length === 0) {
+          overviewBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">មិនមានទំនិញទេ</td></tr>';
+        } else {
+          pageItems.forEach((p) => {
+            const isLow = Number(p.stock_qty) <= Number(p.low_stock_alert ?? 5);
+            const tr = document.createElement('tr');
+            tr.setAttribute('data-stock-product-id', String(p.id));
+            tr.innerHTML = `
+              <td class="fw-bold">${escapeHtml(p.name)}</td>
+              <td><span class="p-cat-badge">${escapeHtml(p.category || '-')}</span></td>
+              <td class="text-end text-secondary fw-bold">$${Number(p.cost_price || 0).toFixed(2)}</td>
+              <td class="text-end text-success fw-bold">$${Number(p.price).toFixed(2)}</td>
+              <td class="text-end text-primary fw-bold">$${Number(p.wholesale_price).toFixed(2)} <span class="text-muted fw-normal">(≥${p.wholesale_min_qty})</span></td>
+              <td class="text-center">
+                <span class="badge ${isLow ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-success-subtle text-success border border-success-subtle'} px-2.5 py-1">
+                  ${p.stock_qty} ឯកតា
+                </span>
+              </td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-1" data-stock-actions="${p.id}">
+                  <button type="button" class="btn btn-success btn-sm py-0 px-2 fw-bold" data-stock-btn="IN" onclick="openStockMovementModal(${p.id}, 'IN')">+ ចូល</button>
+                  <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 fw-bold" data-stock-btn="OUT" onclick="openStockMovementModal(${p.id}, 'OUT')">- កាត់</button>
+                </div>
+              </td>
+            `;
+            overviewBody.appendChild(tr);
+          });
+        }
 
         renderPaginationBar(
           'stockOverviewPagination',
@@ -2256,7 +2250,6 @@
       document.getElementById('addProductForm').reset();
       document.getElementById('prodCostPriceInput').value = '0.00';
       document.getElementById('prodWholesaleMinQtyInput').value = '5';
-      document.getElementById('prodStockQtyInput').value = '20';
       document.getElementById('addProductFeedback').textContent = '';
       document.getElementById('customCategoryWrap').classList.add('hidden');
       document.getElementById('prodImagePreview').src = FALLBACK_IMG;
@@ -2311,7 +2304,7 @@
       const wholesaleRaw = parseFloat(document.getElementById('prodWholesalePriceInput').value);
       const wholesalePrice = Number.isFinite(wholesaleRaw) && wholesaleRaw >= 0 ? wholesaleRaw : price;
       const wholesaleMinQty = Math.max(1, parseInt(document.getElementById('prodWholesaleMinQtyInput').value, 10) || 5);
-      const stockQty = Math.max(0, parseInt(document.getElementById('prodStockQtyInput').value, 10) || 0);
+      const stockQty = 0;
       const imageUrl = document.getElementById('prodImageUrlInput').value.trim();
 
       if (!name || !category || !Number.isFinite(price)) {
@@ -2340,17 +2333,6 @@
         });
         const data = await res.json();
         if (data.success) {
-          const createdId = data.data && data.data.id;
-          if (createdId && stockQty > 0) {
-            await recordStockMovement({
-              productId: createdId,
-              productName: name,
-              type: 'IN',
-              qty: stockQty,
-              reason: 'ស្តុកដើមពេលបញ្ចូលទំនិញ',
-              remainingStock: stockQty
-            });
-          }
           selectedCategory = category;
           await loadProducts();
           addProductModalObj.hide();
