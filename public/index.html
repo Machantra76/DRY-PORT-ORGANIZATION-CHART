@@ -653,6 +653,7 @@
             <tbody id="stockOverviewTableBody"></tbody>
           </table>
         </div>
+        <div id="stockOverviewPagination" class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3 pt-2 border-top small"></div>
       </div>
 
       <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
@@ -672,11 +673,11 @@
           <div class="row g-2 align-items-end mb-3 bg-light p-2.5 rounded-3 border">
             <div class="col-12 col-sm-4 col-md-3">
               <label class="form-label small fw-bold mb-1">From Date (ចាប់ពីថ្ងៃ)</label>
-              <input type="date" id="stockLogFromDate" class="form-control form-control-sm rounded-3" onchange="renderStockMovements()" />
+              <input type="date" id="stockLogFromDate" class="form-control form-control-sm rounded-3" onchange="stockLogPage = 1; renderStockMovements()" />
             </div>
             <div class="col-12 col-sm-4 col-md-3">
               <label class="form-label small fw-bold mb-1">To Date (ដល់ថ្ងៃ)</label>
-              <input type="date" id="stockLogToDate" class="form-control form-control-sm rounded-3" onchange="renderStockMovements()" />
+              <input type="date" id="stockLogToDate" class="form-control form-control-sm rounded-3" onchange="stockLogPage = 1; renderStockMovements()" />
             </div>
             <div class="col-6 col-sm-2 col-md-2">
               <button type="button" class="btn btn-outline-primary btn-sm w-100 fw-bold rounded-3" onclick="setTodayStockLogRange()">
@@ -710,6 +711,7 @@
               </tbody>
             </table>
           </div>
+          <div id="stockMovementsPagination" class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3 pt-2 border-top small"></div>
         </div>
       </div>
     </div>
@@ -1144,6 +1146,7 @@
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
     const EXPENSES_STORAGE_KEY = 'online_shop_daily_expenses_v2';
     const STOCK_MOVEMENTS_STORAGE_KEY = 'online_shop_stock_movements_v1';
+    const STOCK_PAGE_SIZE = 10;
     const MINUTE_STATUS_OPTIONS = [
       '10 min', '15 min', '20 min', '25 min', '30 min',
       '35 min', '40 min', '45 min', '50 min', '55 min', '60 min'
@@ -1156,6 +1159,8 @@
     let selectedCategory = 'ALL';
     let cart = [];
     let isStockLogOpen = false;
+    let stockOverviewPage = 1;
+    let stockLogPage = 1;
 
     let addProductModalObj = null;
     let editProductModalObj = null;
@@ -1177,6 +1182,49 @@
         .replace(/</g, '<')
         .replace(/>/g, '>')
         .replace(/"/g, '"');
+    }
+
+    function buildPaginationHtml({ totalItems, currentPage, pageSize, onPageChangeFn }) {
+      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+      const safePage = Math.min(Math.max(1, currentPage), totalPages);
+      const startIdx = totalItems === 0 ? 0 : (safePage - 1) * pageSize + 1;
+      const endIdx = Math.min(totalItems, safePage * pageSize);
+
+      const pageButtons = [];
+      for (let p = 1; p <= totalPages; p++) {
+        const activeCls = p === safePage ? 'btn-primary text-white' : 'btn-outline-secondary';
+        pageButtons.push(
+          `<button type="button" class="btn ${activeCls} btn-sm fw-bold px-2.5 py-1 rounded-2" onclick="${onPageChangeFn}(${p})">${p}</button>`
+        );
+      }
+
+      return `
+        <div class="text-muted">
+          បង្ហាញ <strong>${startIdx}-${endIdx}</strong> នៃ <strong>${totalItems}</strong> បន្ទាត់ (ទំព័រ ${safePage} / ${totalPages})
+        </div>
+        <div class="d-flex align-items-center gap-1 flex-wrap">
+          <button type="button" class="btn btn-outline-primary btn-sm fw-bold px-2.5 py-1 rounded-2"
+            ${safePage <= 1 ? 'disabled' : ''} onclick="${onPageChangeFn}(${safePage - 1})">
+            <i class="fa-solid fa-chevron-left me-1"></i> Previous
+          </button>
+          ${pageButtons.join('')}
+          <button type="button" class="btn btn-outline-primary btn-sm fw-bold px-2.5 py-1 rounded-2"
+            ${safePage >= totalPages ? 'disabled' : ''} onclick="${onPageChangeFn}(${safePage + 1})">
+            Next <i class="fa-solid fa-chevron-right ms-1"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    function goToStockOverviewPage(page) {
+      const totalPages = Math.max(1, Math.ceil(productsCache.length / STOCK_PAGE_SIZE));
+      stockOverviewPage = Math.min(Math.max(1, Number(page) || 1), totalPages);
+      renderStockTab();
+    }
+
+    function goToStockLogPage(page) {
+      stockLogPage = Math.max(1, Number(page) || 1);
+      renderStockMovements();
     }
 
     function parseMinuteValue(status) {
@@ -1385,6 +1433,7 @@
       const list = getStockMovements();
       list.unshift(entry);
       saveStockMovements(list.slice(0, 300));
+      stockLogPage = 1;
 
       if (!skipServerPost) {
         try {
@@ -1408,6 +1457,7 @@
       if (panel) panel.classList.toggle('hidden', !isStockLogOpen);
       if (btn) {
         if (isStockLogOpen) {
+          stockLogPage = 1;
           btn.className = 'btn btn-outline-secondary btn-sm fw-bold rounded-pill px-3';
           btn.innerHTML = '<i class="fa-solid fa-eye-slash me-1"></i> លាក់ប្រវត្តិចេញចូលស្តុក';
           await renderStockMovements();
@@ -1424,6 +1474,7 @@
       const toEl = document.getElementById('stockLogToDate');
       if (fromEl) fromEl.value = today;
       if (toEl) toEl.value = today;
+      stockLogPage = 1;
       renderStockMovements();
     }
 
@@ -1432,12 +1483,14 @@
       const toEl = document.getElementById('stockLogToDate');
       if (fromEl) fromEl.value = '';
       if (toEl) toEl.value = '';
+      stockLogPage = 1;
       renderStockMovements();
     }
 
     async function renderStockMovements() {
       const movBody = document.getElementById('stockMovementsTableBody');
       const countBadge = document.getElementById('stockLogFilteredCount');
+      const pagBox = document.getElementById('stockMovementsPagination');
       if (!movBody) return;
 
       const fromDate = document.getElementById('stockLogFromDate')?.value || '';
@@ -1458,9 +1511,14 @@
         countBadge.textContent = `${moves.length} កំណត់ត្រា`;
       }
 
-      movBody.innerHTML = moves.length === 0
+      const totalPages = Math.max(1, Math.ceil(moves.length / STOCK_PAGE_SIZE));
+      if (stockLogPage > totalPages) stockLogPage = totalPages;
+      const startIdx = (stockLogPage - 1) * STOCK_PAGE_SIZE;
+      const pageMoves = moves.slice(startIdx, startIdx + STOCK_PAGE_SIZE);
+
+      movBody.innerHTML = pageMoves.length === 0
         ? '<tr><td colspan="6" class="text-center text-muted py-3">មិនមានប្រវត្តិចលនាស្តុកតាមថ្ងៃដែលបានជ្រើសទេ</td></tr>'
-        : moves.map((m) => {
+        : pageMoves.map((m) => {
             const badge = m.type === 'IN'
               ? '<span class="badge bg-success">Stock In (+)</span>'
               : m.type === 'RETURN'
@@ -1478,6 +1536,15 @@
               </tr>
             `;
           }).join('');
+
+      if (pagBox) {
+        pagBox.innerHTML = buildPaginationHtml({
+          totalItems: moves.length,
+          currentPage: stockLogPage,
+          pageSize: STOCK_PAGE_SIZE,
+          onPageChangeFn: 'goToStockLogPage'
+        });
+      }
     }
 
     function openStockMovementModal(productId = null, defaultType = 'IN') {
@@ -1595,10 +1662,17 @@
       document.getElementById('stockWholesaleValueText').textContent = `តម្លៃដុំ: $${wholesaleVal.toFixed(2)}`;
 
       const overviewBody = document.getElementById('stockOverviewTableBody');
+      const overviewPagBox = document.getElementById('stockOverviewPagination');
+
       if (overviewBody) {
-        overviewBody.innerHTML = productsCache.length === 0
+        const totalPages = Math.max(1, Math.ceil(productsCache.length / STOCK_PAGE_SIZE));
+        if (stockOverviewPage > totalPages) stockOverviewPage = totalPages;
+        const startIdx = (stockOverviewPage - 1) * STOCK_PAGE_SIZE;
+        const pageProducts = productsCache.slice(startIdx, startIdx + STOCK_PAGE_SIZE);
+
+        overviewBody.innerHTML = pageProducts.length === 0
           ? '<tr><td colspan="7" class="text-center text-muted py-3">មិនមានទំនិញទេ</td></tr>'
-          : productsCache.map((p) => {
+          : pageProducts.map((p) => {
               const isLow = Number(p.stock_qty) <= Number(p.low_stock_alert ?? 5);
               return `
                 <tr>
@@ -1619,6 +1693,15 @@
                 </tr>
               `;
             }).join('');
+
+        if (overviewPagBox) {
+          overviewPagBox.innerHTML = buildPaginationHtml({
+            totalItems: productsCache.length,
+            currentPage: stockOverviewPage,
+            pageSize: STOCK_PAGE_SIZE,
+            onPageChangeFn: 'goToStockOverviewPage'
+          });
+        }
       }
 
       if (isStockLogOpen) {
@@ -2849,4 +2932,3 @@
   </script>
 </body>
 </html>
-
