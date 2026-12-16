@@ -1490,50 +1490,58 @@
       stockMovementModalObj.show();
     }
 
-    async function submitStockMovement(e) {
-      e.preventDefault();
-      const fb = document.getElementById('stockModalFeedback');
-      fb.textContent = '';
+async function submitStockMovement(e) {
+  e.preventDefault();
+  const fb = document.getElementById('stockModalFeedback');
+  fb.textContent = '';
 
-      const productId = Number(document.getElementById('stockProdSelect').value);
-      const type = document.getElementById('stockTypeSelect').value;
-      const qty = parseInt(document.getElementById('stockQtyInput').value, 10);
-      const reason = document.getElementById('stockNoteInput').value.trim();
+  const productId = Number(document.getElementById('stockProdSelect').value);
+  const type = document.getElementById('stockTypeSelect').value;
+  const qty = parseInt(document.getElementById('stockQtyInput').value, 10);
+  const reason = document.getElementById('stockNoteInput').value.trim();
 
-      const prod = productsCache.find((x) => Number(x.id) === productId);
-      if (!prod || !Number.isFinite(qty) || qty <= 0) {
-        fb.textContent = 'សូមជ្រើសទំនិញ និងចំនួនឱ្យបានត្រឹមត្រូវ!';
-        return;
-      }
+  const prod = productsCache.find((x) => Number(x.id) === productId);
+  if (!prod || !Number.isFinite(qty) || qty <= 0) {
+    fb.textContent = 'សូមជ្រើសទំនិញ និងចំនួនឱ្យបានត្រឹមត្រូវ!';
+    return;
+  }
 
-      if (type === 'OUT' && prod.stock_qty < qty) {
-        fb.textContent = `ស្តុកមិនគ្រប់គ្រាន់ទេ! (ស្តុកបច្ចុប្បន្នមានតែ ${prod.stock_qty})`;
-        return;
-      }
+  if (type === 'OUT' && prod.stock_qty < qty) {
+    fb.textContent = `ស្តុកមិនគ្រប់គ្រាន់ទេ! (ស្តុកបច្ចុប្បន្នមានតែ ${prod.stock_qty})`;
+    return;
+  }
 
-      const newStock = type === 'IN' ? prod.stock_qty + qty : Math.max(0, prod.stock_qty - qty);
+  const newStock = type === 'IN' ? prod.stock_qty + qty : Math.max(0, prod.stock_qty - qty);
 
-      try {
-        await fetch(`/api/products/${productId}/stock`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ stock_qty: newStock, movement_type: type, qty, reason })
-        });
-      } catch {}
-
-      prod.stock_qty = newStock;
-      await recordStockMovement({
-        productId,
-        productName: prod.name,
-        type,
-        qty,
-        reason: reason || (type === 'IN' ? 'បញ្ចូលស្តុកចូល' : 'កាត់ស្តុកចេញ'),
-        remainingStock: newStock
-      });
-
-      stockMovementModalObj.hide();
-      await loadProducts();
+  // 👇 ដាក់កូដ try { ... } catch { ... } ថ្មីជំនួសកន្លែងនេះ
+  try {
+    const res = await fetch(`/api/products/${productId}/stock`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ movement_type: type, qty, reason })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      fb.textContent = data.error || 'មិនអាចរក្សាទុកស្តុកបានទេ';
+      return;
     }
+
+    const updatedStock = data.data?.stock_qty ?? newStock;
+    await recordStockMovement({
+      productId,
+      productName: prod.name,
+      type,
+      qty,
+      reason: reason || (type === 'IN' ? 'បញ្ចូលស្តុកចូល' : 'កាត់ស្តុកចេញ'),
+      remainingStock: updatedStock
+    });
+
+    stockMovementModalObj.hide();
+    await loadProducts();
+  } catch {
+    fb.textContent = 'មិនអាចតភ្ជាប់ទៅ Server បានទេ';
+  }
+}
 
     async function applyOrderStockDelta(items, mode) {
       const list = Array.isArray(items) ? items : [];
