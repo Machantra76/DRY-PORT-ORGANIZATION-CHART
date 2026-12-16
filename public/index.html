@@ -1370,7 +1370,7 @@
       return Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []);
     }
 
-    async function recordStockMovement({ productId, productName, type, qty, reason, remainingStock }) {
+    async function recordStockMovement({ productId, productName, type, qty, reason, remainingStock, skipServerPost = false }) {
       const entry = {
         id: Date.now() + Math.random(),
         created_at: new Date().toISOString(),
@@ -1386,13 +1386,15 @@
       list.unshift(entry);
       saveStockMovements(list.slice(0, 300));
 
-      try {
-        await fetch('/api/stock-movements', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(entry)
-        });
-      } catch {}
+      if (!skipServerPost) {
+        try {
+          await fetch('/api/stock-movements', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(entry)
+          });
+        } catch {}
+      }
 
       if (isStockLogOpen) {
         await renderStockMovements();
@@ -1490,58 +1492,58 @@
       stockMovementModalObj.show();
     }
 
-async function submitStockMovement(e) {
-  e.preventDefault();
-  const fb = document.getElementById('stockModalFeedback');
-  fb.textContent = '';
+    async function submitStockMovement(e) {
+      e.preventDefault();
+      const fb = document.getElementById('stockModalFeedback');
+      fb.textContent = '';
 
-  const productId = Number(document.getElementById('stockProdSelect').value);
-  const type = document.getElementById('stockTypeSelect').value;
-  const qty = parseInt(document.getElementById('stockQtyInput').value, 10);
-  const reason = document.getElementById('stockNoteInput').value.trim();
+      const productId = Number(document.getElementById('stockProdSelect').value);
+      const type = document.getElementById('stockTypeSelect').value;
+      const qty = parseInt(document.getElementById('stockQtyInput').value, 10);
+      const reason = document.getElementById('stockNoteInput').value.trim();
 
-  const prod = productsCache.find((x) => Number(x.id) === productId);
-  if (!prod || !Number.isFinite(qty) || qty <= 0) {
-    fb.textContent = 'សូមជ្រើសទំនិញ និងចំនួនឱ្យបានត្រឹមត្រូវ!';
-    return;
-  }
+      const prod = productsCache.find((x) => Number(x.id) === productId);
+      if (!prod || !Number.isFinite(qty) || qty <= 0) {
+        fb.textContent = 'សូមជ្រើសទំនិញ និងចំនួនឱ្យបានត្រឹមត្រូវ!';
+        return;
+      }
 
-  if (type === 'OUT' && prod.stock_qty < qty) {
-    fb.textContent = `ស្តុកមិនគ្រប់គ្រាន់ទេ! (ស្តុកបច្ចុប្បន្នមានតែ ${prod.stock_qty})`;
-    return;
-  }
+      if (type === 'OUT' && prod.stock_qty < qty) {
+        fb.textContent = `ស្តុកមិនគ្រប់គ្រាន់ទេ! (ស្តុកបច្ចុប្បន្នមានតែ ${prod.stock_qty})`;
+        return;
+      }
 
-  const newStock = type === 'IN' ? prod.stock_qty + qty : Math.max(0, prod.stock_qty - qty);
+      const newStock = type === 'IN' ? prod.stock_qty + qty : Math.max(0, prod.stock_qty - qty);
 
-  // 👇 ដាក់កូដ try { ... } catch { ... } ថ្មីជំនួសកន្លែងនេះ
-  try {
-    const res = await fetch(`/api/products/${productId}/stock`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ movement_type: type, qty, reason })
-    });
-    const data = await res.json();
-    if (!res.ok || !data.success) {
-      fb.textContent = data.error || 'មិនអាចរក្សាទុកស្តុកបានទេ';
-      return;
+      try {
+        const res = await fetch(`/api/products/${productId}/stock`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ movement_type: type, qty, reason })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          fb.textContent = data.error || 'មិនអាចរក្សាទុកស្តុកបានទេ';
+          return;
+        }
+
+        const updatedStock = data.data?.stock_qty ?? newStock;
+        await recordStockMovement({
+          productId,
+          productName: prod.name,
+          type,
+          qty,
+          reason: reason || (type === 'IN' ? 'បញ្ចូលស្តុកចូល' : 'កាត់ស្តុកចេញ'),
+          remainingStock: updatedStock,
+          skipServerPost: true
+        });
+
+        stockMovementModalObj.hide();
+        await loadProducts();
+      } catch {
+        fb.textContent = 'មិនអាចតភ្ជាប់ទៅ Server បានទេ';
+      }
     }
-
-    const updatedStock = data.data?.stock_qty ?? newStock;
-    await recordStockMovement({
-      productId,
-      productName: prod.name,
-      type,
-      qty,
-      reason: reason || (type === 'IN' ? 'បញ្ចូលស្តុកចូល' : 'កាត់ស្តុកចេញ'),
-      remainingStock: updatedStock
-    });
-
-    stockMovementModalObj.hide();
-    await loadProducts();
-  } catch {
-    fb.textContent = 'មិនអាចតភ្ជាប់ទៅ Server បានទេ';
-  }
-}
 
     async function applyOrderStockDelta(items, mode) {
       const list = Array.isArray(items) ? items : [];
@@ -1558,7 +1560,8 @@ async function submitStockMovement(e) {
             type: 'OUT',
             qty,
             reason: 'កាត់ស្តុកតាម Invoice / Order',
-            remainingStock: prod.stock_qty
+            remainingStock: prod.stock_qty,
+            skipServerPost: true
           });
         } else if (mode === 'RESTORE') {
           prod.stock_qty = Number(prod.stock_qty || 0) + qty;
@@ -1568,7 +1571,8 @@ async function submitStockMovement(e) {
             type: 'RETURN',
             qty,
             reason: 'បង្វិលស្តុកចូល (Order Cancelled/Deleted)',
-            remainingStock: prod.stock_qty
+            remainingStock: prod.stock_qty,
+            skipServerPost: true
           });
         }
       }
@@ -2200,7 +2204,8 @@ async function submitStockMovement(e) {
               type: 'IN',
               qty: stockQty,
               reason: 'ស្តុកដើមពេលបញ្ចូលទំនិញ',
-              remainingStock: stockQty
+              remainingStock: stockQty,
+              skipServerPost: true
             });
           }
           selectedCategory = category;
@@ -2789,7 +2794,7 @@ async function submitStockMovement(e) {
           `;
         }).join('');
       } catch {
-        // Keep current table state if a background sync poll fails transiently
+        // Keep current table state if a sync poll fails transiently
       }
     }
 
@@ -2840,12 +2845,10 @@ async function submitStockMovement(e) {
       renderCart();
       loadProducts();
       loadOrders();
-
-      // Auto-sync orders from backend every 5 seconds so mobile orders appear automatically
-     // setInterval(() => {
-       // loadOrders(true);
-      // }, 5000);
     });
   </script>
 </body>
 </html>
+```[cite: 1, 2, 3]
+
+*(ផ្ទៀងផ្ទាត់៖ បន្ទាប់ពី Save ទំព័រ `index.html` ហើយ Refresh ទំព័រ សាកបញ្ចូលស្តុកថែម `+1` នៅក្នុង **តារាងស្តុកទំនិញបច្ចុប្បន្ន** — ស្តុកនឹងកើនតែ `+1` ឯកតាពិតប្រាកដ និងគ្មាន request `orders?search=&status=ALL` លោតដោយខ្លួនឯងទៀតទេ[cite: 1, 2, 3]។)*
