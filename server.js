@@ -304,9 +304,9 @@ function formatOrderCode(id) {
   return `ORD-${String(id).padStart(5, '0')}`;
 }
 
-async function applyStockChangeInDb({ productId, productName, movementType, qty, reason, targetStock = null }) {
+async function applyStockChangeInDb({ productId, productName, movementType, qty, reason }) {
   const cleanQty = Math.max(0, parseInt(qty, 10) || 0);
-  if (cleanQty <= 0 && targetStock === null) return null;
+  if (cleanQty <= 0) return null;
 
   let prodRow = null;
   if (productId) {
@@ -319,21 +319,8 @@ async function applyStockChangeInDb({ productId, productName, movementType, qty,
   }
 
   const currentStock = prodRow ? Math.max(0, parseInt(prodRow.stock_qty, 10) || 0) : 0;
-  let nextStock;
-  let finalQty = cleanQty;
-  let finalType = movementType;
-
-  if (targetStock !== null && targetStock !== undefined) {
-    nextStock = Math.max(0, parseInt(targetStock, 10) || 0);
-    finalQty = Math.abs(nextStock - currentStock);
-    finalType = nextStock >= currentStock ? 'IN' : 'OUT';
-  } else {
-    const isAdd = movementType === 'IN' || movementType === 'RETURN';
-    if (!isAdd && currentStock < cleanQty) {
-      throw new Error(`ស្តុកមានត្រឹមតែ ${currentStock} ឯកតា`);
-    }
-    nextStock = isAdd ? currentStock + cleanQty : Math.max(0, currentStock - cleanQty);
-  }
+  const isAdd = movementType === 'IN' || movementType === 'RETURN';
+  const nextStock = isAdd ? currentStock + cleanQty : Math.max(0, currentStock - cleanQty);
 
   if (prodRow) {
     await pool.query('UPDATE shop_products SET stock_qty = $1 WHERE id = $2', [nextStock, prodRow.id]);
@@ -347,8 +334,8 @@ async function applyStockChangeInDb({ productId, productName, movementType, qty,
     [
       prodRow ? prodRow.id : (productId ? parseInt(productId, 10) : null),
       prodRow ? prodRow.name : (productName || 'ទំនិញ'),
-      finalType,
-      finalQty,
+      movementType,
+      cleanQty,
       reason || '',
       nextStock
     ]
@@ -413,7 +400,7 @@ app.post('/api/products', async (req, res) => {
     const stockQty =
       req.body.stock_qty !== undefined
         ? Math.max(0, parseInt(req.body.stock_qty, 10) || 0)
-        : 0;
+        : 20;
     const lowStockAlert =
       req.body.low_stock_alert !== undefined
         ? Math.max(0, parseInt(req.body.low_stock_alert, 10) || 5)
@@ -575,7 +562,7 @@ app.patch('/api/products/:id/stock', async (req, res) => {
     const existing = existingRes.rows[0];
     const prevStock = Math.max(0, parseInt(existing.stock_qty, 10) || 0);
 
-    const type = String(req.body.movement_type || req.body.type || 'IN').trim().toUpperCase();
+    const type = String(req.body.movement_type || 'IN').trim().toUpperCase();
     const deltaQty = Math.abs(parseInt(req.body.qty, 10) || 0);
     const reason = String(req.body.reason || '').trim();
 
@@ -722,7 +709,7 @@ app.post('/api/stock-movements', async (req, res) => {
     });
   } catch (err) {
     console.error('POST /api/stock-movements error:', err);
-    res.status(400).json({ success: false, error: err.message || 'មិនអាចរក្សាទុកចលនាស្តុកបានទេ' });
+    res.status(500).json({ success: false, error: 'មិនអាចរក្សាទុកចលនាស្តុកបានទេ' });
   }
 });
 
