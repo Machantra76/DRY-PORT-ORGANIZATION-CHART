@@ -904,7 +904,7 @@
           <div id="stockModalFeedback" class="small fw-bold mb-2 text-center text-danger"></div>
           <div class="d-flex justify-content-end gap-2">
             <button type="button" class="btn btn-secondary fw-bold rounded-3" data-bs-dismiss="modal">បោះបង់</button>
-            <button type="submit" class="btn btn-primary fw-bold rounded-3 px-4">
+            <button type="submit" id="btnSubmitStockMovement" class="btn btn-primary fw-bold rounded-3 px-4">
               <i class="fa-solid fa-check me-1"></i> រក្សាទុកស្តុក
             </button>
           </div>
@@ -1192,6 +1192,8 @@
     let isStockLogOpen = false;
     let stockOverviewPage = 1;
     let stockMovementsPage = 1;
+    let isSavingProduct = false;
+    let isSubmittingStock = false;
 
     let addProductModalObj = null;
     let editProductModalObj = null;
@@ -1620,6 +1622,8 @@
 
     async function submitStockMovement(e) {
       e.preventDefault();
+      if (isSubmittingStock) return;
+
       const fb = document.getElementById('stockModalFeedback');
       fb.textContent = '';
 
@@ -1639,28 +1643,37 @@
         return;
       }
 
+      isSubmittingStock = true;
+      const btn = document.getElementById('btnSubmitStockMovement');
+      if (btn) btn.disabled = true;
+
       const newStock = type === 'IN' ? prod.stock_qty + qty : Math.max(0, prod.stock_qty - qty);
 
       try {
-        await fetch(`/api/products/${productId}/stock`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ stock_qty: newStock, movement_type: type, qty, reason })
+        try {
+          await fetch(`/api/products/${productId}/stock`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ stock_qty: newStock, movement_type: type, qty, reason })
+          });
+        } catch {}
+
+        prod.stock_qty = newStock;
+        await recordStockMovement({
+          productId,
+          productName: prod.name,
+          type,
+          qty,
+          reason: reason || (type === 'IN' ? 'បញ្ចូលស្តុកចូល' : 'កាត់ស្តុកចេញ'),
+          remainingStock: newStock
         });
-      } catch {}
 
-      prod.stock_qty = newStock;
-      await recordStockMovement({
-        productId,
-        productName: prod.name,
-        type,
-        qty,
-        reason: reason || (type === 'IN' ? 'បញ្ចូលស្តុកចូល' : 'កាត់ស្តុកចេញ'),
-        remainingStock: newStock
-      });
-
-      stockMovementModalObj.hide();
-      await loadProducts();
+        stockMovementModalObj.hide();
+        await loadProducts();
+      } finally {
+        isSubmittingStock = false;
+        if (btn) btn.disabled = false;
+      }
     }
 
     async function applyOrderStockDelta(items, mode) {
@@ -1719,7 +1732,7 @@
         const startIdx = (stockOverviewPage - 1) * STOCK_TABLE_PAGE_SIZE;
         const pageItems = productsCache.slice(startIdx, startIdx + STOCK_TABLE_PAGE_SIZE);
 
-        overviewBody.innerHTML = '';
+        overviewBody.replaceChildren();
 
         if (productsCache.length === 0) {
           overviewBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">មិនមានទំនិញទេ</td></tr>';
@@ -2290,6 +2303,8 @@
 
     async function saveNewProduct(e) {
       e.preventDefault();
+      if (isSavingProduct) return;
+
       const fb = document.getElementById('addProductFeedback');
       fb.textContent = '';
 
@@ -2313,6 +2328,7 @@
         return;
       }
 
+      isSavingProduct = true;
       const btn = document.getElementById('btnSaveProduct');
       btn.disabled = true;
 
@@ -2334,8 +2350,8 @@
         const data = await res.json();
         if (data.success) {
           selectedCategory = category;
-          await loadProducts();
           addProductModalObj.hide();
+          await loadProducts();
         } else {
           fb.className = 'small fw-bold mb-2 text-center text-danger';
           fb.textContent = data.error || 'មិនអាចរក្សាទុកទំនិញបានទេ';
@@ -2344,6 +2360,7 @@
         fb.className = 'small fw-bold mb-2 text-center text-danger';
         fb.textContent = 'មិនអាចតភ្ជាប់ទៅ Server បានទេ';
       } finally {
+        isSavingProduct = false;
         btn.disabled = false;
       }
     }
