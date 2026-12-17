@@ -404,7 +404,7 @@
         <div>
           <div class="fw-bold" style="font-size: 1rem; line-height: 1.2;">
             LOLA Online Shop Order
-            <span class="badge bg-success-subtle text-success ms-1" style="font-size: 0.68rem;">
+            <span id="liveSyncBadge" class="badge bg-success-subtle text-success ms-1" style="font-size: 0.68rem;">
               <i class="fa-solid fa-circle fa-fade me-1" style="font-size: 0.5rem;"></i> Live Sync (15s)
             </span>
           </div>
@@ -593,7 +593,7 @@
             <h5 class="fw-bold mb-0">
               <i class="fa-solid fa-receipt text-primary me-2"></i> គ្រប់គ្រង Order & Invoice
             </h5>
-            <div class="small text-muted">ធ្វើបច្ចុប្បន្នភាពស្វ័យប្រវត្តិរៀងរាល់ 15 វិនាទី • លេខរៀង Invoice រៀបតាម 01, 02, 03...</div>
+            <div class="small text-muted">ធ្វើបច្ចុប្បន្នភាពស្វ័យប្រវត្តិរៀងរាល់ 15 វិនាទី (ផ្អាកពេលលាក់ Tab) • លេខរៀង Invoice រៀបតាម 01, 02, 03...</div>
           </div>
           <div class="d-flex align-items-center gap-2">
             <span id="lastSyncedLabel" class="badge bg-light text-secondary border px-2.5 py-2 fw-semibold">Sync: --</span>
@@ -1313,13 +1313,40 @@
         .join('##');
     }
 
+    function updateLiveSyncBadgeState() {
+      const badge = document.getElementById('liveSyncBadge');
+      if (!badge) return;
+      if (document.hidden) {
+        badge.className = 'badge bg-secondary-subtle text-dark ms-1';
+        badge.style.fontSize = '0.68rem';
+        badge.innerHTML = '<i class="fa-solid fa-pause me-1" style="font-size: 0.55rem;"></i> Paused (Hidden Tab)';
+      } else {
+        badge.className = 'badge bg-success-subtle text-success ms-1';
+        badge.style.fontSize = '0.68rem';
+        badge.innerHTML = '<i class="fa-solid fa-circle fa-fade me-1" style="font-size: 0.5rem;"></i> Live Sync (15s)';
+      }
+    }
+
     function startOrdersAutoSync(intervalMs = ORDER_POLL_INTERVAL_MS) {
       if (orderPollTimer) clearInterval(orderPollTimer);
+      updateLiveSyncBadgeState();
       orderPollTimer = setInterval(() => {
         if (!document.hidden) {
           loadOrders(true);
         }
       }, intervalMs);
+    }
+
+    function handleVisibilityChange() {
+      updateLiveSyncBadgeState();
+      if (!document.hidden) {
+        loadOrders(true);
+      } else {
+        const syncLbl = document.getElementById('lastSyncedLabel');
+        if (syncLbl) {
+          syncLbl.textContent = `Paused (Tab hidden) • ${new Date().toLocaleTimeString()}`;
+        }
+      }
     }
 
     function syncTopbarHeightVar() {
@@ -2913,6 +2940,10 @@
     }
 
     async function loadOrders(isBackgroundPoll = false) {
+      if (isBackgroundPoll && document.hidden) {
+        return;
+      }
+
       try {
         const search = encodeURIComponent(document.getElementById('orderSearchInput').value.trim());
         const status = encodeURIComponent(document.getElementById('orderStatusFilter').value);
@@ -3084,6 +3115,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       document.addEventListener('click', unlockAudio, { once: true });
+      document.addEventListener('visibilitychange', handleVisibilityChange);
       syncTopbarHeightVar();
       window.addEventListener('resize', syncTopbarHeightVar);
 
