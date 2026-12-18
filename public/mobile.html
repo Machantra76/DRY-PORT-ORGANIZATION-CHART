@@ -418,6 +418,78 @@
       100% { opacity: 0; transform: translateY(26px) scale(0.6); }
     }
 
+    /* Expandable Happy Toy Thank-You Panel (After Order Submitted) */
+    .happy-toy-panel {
+      position: relative;
+      overflow: hidden;
+      min-height: 325px;
+      border-radius: 22px;
+      padding: 24px 18px 22px;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(167, 243, 208, 0.78) 0%, rgba(224, 242, 254, 0.88) 55%, #ffffff 100%);
+      border: 1.5px solid rgba(16, 185, 129, 0.34);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.14);
+      animation: happyPanelExpand 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes happyPanelExpand {
+      0% {
+        opacity: 0;
+        min-height: 92px;
+        transform: scale(0.93) translateY(10px);
+      }
+      100% {
+        opacity: 1;
+        min-height: 325px;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .happy-toy-stage {
+      position: relative;
+      width: 184px;
+      height: 162px;
+      margin: 0 auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: happyBounce 2.2s ease-in-out infinite;
+    }
+
+    @keyframes happyBounce {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.03); }
+    }
+
+    .namaste-hands {
+      transform-origin: 90px 118px;
+      animation: namasteBow 1.9s ease-in-out infinite;
+    }
+
+    @keyframes namasteBow {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-4px) scale(1.05); }
+    }
+
+    .sparkle-dot {
+      animation: sparkleTwinkle 1.6s ease-in-out infinite;
+    }
+    .sparkle-dot.s2 {
+      animation-delay: 0.55s;
+    }
+    .sparkle-dot.s3 {
+      animation-delay: 1.05s;
+    }
+    @keyframes sparkleTwinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.75); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
     .cart-live-timer-card {
       background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%);
       border: 1px solid rgba(2, 132, 199, 0.25);
@@ -802,8 +874,8 @@
         <span>Carts</span>
       </button>
       <button type="button" id="navAccountBtn" class="pill-nav-item" onclick="handleBottomNav('account')">
-        <i class="fa-regular fa-user"></i>
-        <span>Account</span>
+        <i class="fa-solid fa-clipboard-check"></i>
+        <span>Check Order</span>
       </button>
     </div>
   </nav>
@@ -1034,6 +1106,7 @@
     let selectedCategory = 'ALL';
     let cart = [];
     let showSadToyOnEmpty = false;
+    let happyOrderBanner = null;
     let deferredInstallPrompt = null;
     let activeTrackQuery = localStorage.getItem(LAST_TRACK_KEY) || '';
     let latestCountdownOrder = null;
@@ -1043,10 +1116,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function escapeJsSingleQuote(str) {
@@ -1134,6 +1207,93 @@
           </button>
         </div>
       `;
+    }
+
+    function getHappyToyThankYouHtml(orderCode, customerName) {
+      const safeCode = escapeHtml(orderCode || '');
+      const safeName = escapeHtml(customerName || '');
+
+      return `
+        <div class="happy-toy-panel" id="happyToyThankYouPanel">
+          <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 mb-2 fw-bold" style="font-size: 0.72rem;">
+            <i class="fa-solid fa-hands-praying me-1"></i> សូមអរគុណ • Order Sent
+          </span>
+
+          <div class="happy-toy-stage" aria-hidden="true">
+            <svg viewBox="0 0 190 168" width="182" height="160" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="happyBodyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#6ee7b7" />
+                  <stop offset="100%" stop-color="#10b981" />
+                </linearGradient>
+                <linearGradient id="happyEarGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fde68a" />
+                  <stop offset="100%" stop-color="#f59e0b" />
+                </linearGradient>
+                <linearGradient id="handGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fef3c7" />
+                  <stop offset="100%" stop-color="#fcd34d" />
+                </linearGradient>
+              </defs>
+
+              <!-- Sparkles -->
+              <circle class="sparkle-dot" cx="28" cy="36" r="5" fill="#f59e0b" />
+              <circle class="sparkle-dot s2" cx="162" cy="32" r="5.5" fill="#10b981" />
+              <circle class="sparkle-dot s3" cx="168" cy="84" r="4" fill="#2563eb" />
+
+              <!-- Left & Right Toy Ears -->
+              <ellipse cx="48" cy="44" rx="17" ry="25" transform="rotate(-22 48 44)" fill="url(#happyEarGrad)" stroke="#065f46" stroke-width="2.5" />
+              <ellipse cx="142" cy="44" rx="17" ry="25" transform="rotate(22 142 44)" fill="url(#happyEarGrad)" stroke="#065f46" stroke-width="2.5" />
+
+              <!-- Toy Body -->
+              <ellipse cx="95" cy="128" rx="35" ry="26" fill="url(#happyBodyGrad)" stroke="#065f46" stroke-width="2.5" />
+              <ellipse cx="95" cy="133" rx="21" ry="15" fill="#ecfdf5" opacity="0.9" />
+
+              <!-- Toy Head -->
+              <circle cx="95" cy="74" r="41" fill="url(#happyBodyGrad)" stroke="#065f46" stroke-width="2.6" />
+
+              <!-- Happy Curved Eyes -->
+              <path d="M65 71 Q74 61 83 71" fill="none" stroke="#064e3b" stroke-width="3.4" stroke-linecap="round" />
+              <path d="M107 71 Q116 61 125 71" fill="none" stroke="#064e3b" stroke-width="3.4" stroke-linecap="round" />
+
+              <!-- Rosy Cheeks -->
+              <ellipse cx="61" cy="82" rx="7.5" ry="4.5" fill="#fb7185" opacity="0.72" />
+              <ellipse cx="129" cy="82" rx="7.5" ry="4.5" fill="#fb7185" opacity="0.72" />
+
+              <!-- Big Warm Smile -->
+              <path d="M78 88 Q95 104 112 88" fill="none" stroke="#064e3b" stroke-width="3.4" stroke-linecap="round" />
+
+              <!-- Raised Namaste / Sampeah Hands -->
+              <g class="namaste-hands">
+                <path d="M95 96 C84 106 80 120 88 130 L95 130 Z" fill="url(#handGrad)" stroke="#065f46" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M95 96 C106 106 110 120 102 130 L95 130 Z" fill="url(#handGrad)" stroke="#065f46" stroke-width="2.2" stroke-linejoin="round" />
+                <line x1="95" y1="99" x2="95" y2="128" stroke="#065f46" stroke-width="1.6" stroke-dasharray="2 2" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="fw-bold text-dark mb-1" style="font-size: 1rem;">
+            សូមអរគុណច្រើន${safeName ? ` ${safeName}` : ''}! លើកដៃសំពះគោរព 🙏
+          </div>
+          <div class="small text-muted mb-2" style="max-width: 290px; line-height: 1.55;">
+            Order ${safeCode ? `<strong class="text-success">${safeCode}</strong> ` : ''}ត្រូវបានផ្ញើទៅហាងរួចរាល់ហើយ។ យើងកំពុងរៀបចំជូនបងប្អូន។
+          </div>
+          <div class="d-flex flex-wrap justify-content-center gap-2 mt-1">
+            <button type="button" class="btn btn-success btn-sm rounded-pill px-3.5 py-2 fw-bold shadow-sm" onclick="openTrackDrawer()">
+              <i class="fa-solid fa-truck-fast me-1"></i> មើលស្ថានភាព Order
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-2 fw-semibold" onclick="dismissHappyOrderBanner()">
+              បិទសារ
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function dismissHappyOrderBanner() {
+      happyOrderBanner = null;
+      showSadToyOnEmpty = false;
+      renderCart();
     }
 
     function focusDrawerQuickSearch() {
@@ -1878,6 +2038,7 @@
         });
       }
       showSadToyOnEmpty = false;
+      happyOrderBanner = null;
       renderCart();
       return true;
     }
@@ -1890,6 +2051,7 @@
         cart.splice(idx, 1);
         if (cart.length === 0) {
           showSadToyOnEmpty = true;
+          happyOrderBanner = null;
         }
       } else {
         if (nextQty > Number(item.stock_qty ?? 999999)) {
@@ -1915,7 +2077,9 @@
       const topCartTotal = document.getElementById('topCartTotal');
 
       if (cart.length === 0) {
-        if (showSadToyOnEmpty) {
+        if (happyOrderBanner) {
+          box.innerHTML = getHappyToyThankYouHtml(happyOrderBanner.code, happyOrderBanner.name);
+        } else if (showSadToyOnEmpty) {
           box.innerHTML = getSadToySvgHtml();
         } else {
           box.innerHTML = `
@@ -1934,6 +2098,7 @@
       }
 
       showSadToyOnEmpty = false;
+      happyOrderBanner = null;
 
       let total = 0;
       let totalQty = 0;
@@ -2074,10 +2239,11 @@
         };
       });
       const computedTotal = normalizedItems.reduce((s, x) => s + x.lineTotal, 0);
+      const customerNameVal = document.getElementById('custName').value.trim();
       const phoneVal = document.getElementById('custPhone').value.trim();
 
       const payload = {
-        customer_name: document.getElementById('custName').value.trim(),
+        customer_name: customerNameVal,
         phone: phoneVal,
         notes: document.getElementById('notesInput').value.trim(),
         total_usd: Number(computedTotal.toFixed(2)),
@@ -2107,6 +2273,7 @@
           fb.innerHTML = `✅ ផ្ញើ Order <strong>${escapeHtml(createdCode)}</strong> រួចរាល់! <button type="button" class="btn btn-link btn-sm p-0 fw-bold" onclick="openTrackDrawer()">មើលស្ថានភាព</button>`;
           cart = [];
           showSadToyOnEmpty = false;
+          happyOrderBanner = { code: createdCode, name: customerNameVal };
           renderCart();
           clearCustomerPhoto();
           document.getElementById('orderForm').reset();
@@ -2115,6 +2282,8 @@
           document.getElementById('accInput').value = '';
           document.getElementById('locationBox').className = 'p-2.5 rounded-3 border bg-white small text-muted';
           document.getElementById('locationBox').textContent = 'ប្រព័ន្ធនឹងទាញ Location ស្វ័យប្រវត្តិពេលចុច «ផ្ញើ Order ឥឡូវនេះ»';
+          const drawerBody = document.querySelector('#orderDrawer .drawer-body');
+          if (drawerBody) drawerBody.scrollTo({ top: 0, behavior: 'smooth' });
           await loadProducts();
           await fetchOrderStatuses(activeTrackQuery, true);
         } else {
