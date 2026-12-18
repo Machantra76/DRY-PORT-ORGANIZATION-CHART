@@ -1033,7 +1033,7 @@
     let productsCache = [];
     let selectedCategory = 'ALL';
     let cart = [];
-    let hadItemsInCartBefore = false;
+    let showSadToyOnEmpty = false;
     let deferredInstallPrompt = null;
     let activeTrackQuery = localStorage.getItem(LAST_TRACK_KEY) || '';
     let latestCountdownOrder = null;
@@ -1055,13 +1055,9 @@
         .replace(/'/g, "\\'");
     }
 
-    function getSadToySvgHtml(isRemovedAfterOrder = false) {
-      const headline = isRemovedAfterOrder
-        ? 'អូយ! ទំនិញត្រូវបានដកចេញអស់ពីកន្ត្រកហើយ...'
-        : 'កន្ត្រកទទេស្អាត... Toy Sad កំពុងរង់ចាំ!';
-      const subline = isRemovedAfterOrder
-        ? 'តុក្កតា Toy Sad កំពុងអង្គុយស្រងូតចិត្ត។ បងប្អូនអាចចុចជ្រើសរើសមុខម្ហូបបន្ថែមខាងក្រោមបាន។'
-        : 'មិនទាន់មានទំនិញក្នុងកន្ត្រក — ចុចលើរូបភាពទំនិញដើម្បីដាក់កន្ត្រក។';
+    function getSadToySvgHtml() {
+      const headline = 'អូយ! ទំនិញត្រូវបានដកចេញអស់ពីកន្ត្រកហើយ...';
+      const subline = 'តុក្កតា Toy Sad កំពុងអង្គុយស្រងូតចិត្ត។ បងប្អូនអាចចុចជ្រើសរើសមុខម្ហូបបន្ថែមខាងក្រោមបាន។';
 
       return `
         <div class="empty-cart-sad-panel" id="emptyCartSadPanel">
@@ -1881,6 +1877,7 @@
           qty: 1
         });
       }
+      showSadToyOnEmpty = false;
       renderCart();
       return true;
     }
@@ -1891,6 +1888,9 @@
       const nextQty = item.qty + delta;
       if (nextQty <= 0) {
         cart.splice(idx, 1);
+        if (cart.length === 0) {
+          showSadToyOnEmpty = true;
+        }
       } else {
         if (nextQty > Number(item.stock_qty ?? 999999)) {
           alert(`ស្តុកមានត្រឹមតែ ${item.stock_qty} ឯកតាប៉ុណ្ណោះ!`);
@@ -1915,7 +1915,15 @@
       const topCartTotal = document.getElementById('topCartTotal');
 
       if (cart.length === 0) {
-        box.innerHTML = getSadToySvgHtml(hadItemsInCartBefore);
+        if (showSadToyOnEmpty) {
+          box.innerHTML = getSadToySvgHtml();
+        } else {
+          box.innerHTML = `
+            <div class="small text-muted text-center py-4 bg-light rounded-4 border">
+              មិនទាន់មានទំនិញក្នុងកន្ត្រក — ចុចលើរូបភាពទំនិញដើម្បីដាក់កន្ត្រក
+            </div>
+          `;
+        }
         document.getElementById('cartTotalUsd').textContent = '$0.00';
         qtyPill.textContent = '0 មុខក្នុងកន្ត្រក';
         if (navBadge) navBadge.textContent = '0';
@@ -1925,7 +1933,7 @@
         return;
       }
 
-      hadItemsInCartBefore = true;
+      showSadToyOnEmpty = false;
 
       let total = 0;
       let totalQty = 0;
@@ -2098,7 +2106,7 @@
           fb.className = 'small fw-bold mt-2 text-center text-success';
           fb.innerHTML = `✅ ផ្ញើ Order <strong>${escapeHtml(createdCode)}</strong> រួចរាល់! <button type="button" class="btn btn-link btn-sm p-0 fw-bold" onclick="openTrackDrawer()">មើលស្ថានភាព</button>`;
           cart = [];
-          hadItemsInCartBefore = false;
+          showSadToyOnEmpty = false;
           renderCart();
           clearCustomerPhoto();
           document.getElementById('orderForm').reset();
