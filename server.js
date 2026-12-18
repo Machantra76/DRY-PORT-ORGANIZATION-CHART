@@ -714,13 +714,36 @@ app.post('/api/stock-movements', async (req, res) => {
 });
 
 // --- ORDERS & LINKED INVOICE API ---
+app.get('/api/orders/latest-summary', async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT COALESCE(MAX(id), 0)::int AS max_id, COUNT(*)::int AS total_count FROM shop_orders'
+    );
+    const row = result.rows[0] || { max_id: 0, total_count: 0 };
+    res.json({
+      success: true,
+      max_id: Number(row.max_id || 0),
+      count: Number(row.total_count || 0),
+      server_now: new Date().toISOString()
+    });
+  } catch (err) {
+    console.error('GET /api/orders/latest-summary error:', err);
+    res.status(500).json({ success: false, error: 'មិនអាចទាញសង្ខេប Order បានទេ' });
+  }
+});
+
 async function handleGetOrdersList(req, res) {
   try {
     const search = String(req.query.search || '').trim().toLowerCase();
     const status = String(req.query.status || 'ALL').trim();
+    const parsedLimit = parseInt(req.query.limit, 10);
+    const limit = Number.isFinite(parsedLimit) && parsedLimit > 0
+      ? Math.min(200, parsedLimit)
+      : 200;
 
     const result = await pool.query(
-      'SELECT * FROM shop_orders ORDER BY created_at DESC, id DESC LIMIT 200'
+      'SELECT * FROM shop_orders ORDER BY created_at DESC, id DESC LIMIT $1',
+      [limit]
     );
 
     const prodRes = await pool.query('SELECT id, image_url, cost_price FROM shop_products');
