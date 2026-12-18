@@ -339,6 +339,83 @@
       border-radius: 24px;
       padding: 14px;
       box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Expandable Sad Toy Empty Cart Panel */
+    .empty-cart-sad-panel {
+      position: relative;
+      overflow: hidden;
+      min-height: 310px;
+      border-radius: 22px;
+      padding: 24px 18px 22px;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(186, 230, 253, 0.72) 0%, rgba(239, 246, 255, 0.92) 55%, #ffffff 100%);
+      border: 1.5px dashed rgba(37, 99, 235, 0.24);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      animation: sadPanelExpand 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes sadPanelExpand {
+      0% {
+        opacity: 0;
+        min-height: 92px;
+        transform: scale(0.95) translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        min-height: 310px;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .sad-toy-stage {
+      position: relative;
+      width: 170px;
+      height: 156px;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: toySighFloat 3.2s ease-in-out infinite;
+    }
+
+    @keyframes toySighFloat {
+      0%, 100% { transform: translateY(0px) rotate(-1.2deg); }
+      50% { transform: translateY(6px) rotate(1.2deg); }
+    }
+
+    .sad-toy-shadow {
+      width: 108px;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.12);
+      filter: blur(4px);
+      margin: -4px auto 12px;
+      animation: shadowPulse 3.2s ease-in-out infinite;
+    }
+
+    @keyframes shadowPulse {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(0.84); opacity: 0.45; }
+    }
+
+    .tear-drop {
+      animation: tearFall 1.85s ease-in infinite;
+      transform-origin: center;
+    }
+    .tear-drop.tear-right {
+      animation-delay: 0.75s;
+    }
+    @keyframes tearFall {
+      0% { opacity: 0; transform: translateY(-2px) scale(0.7); }
+      25% { opacity: 0.95; transform: translateY(4px) scale(1); }
+      85% { opacity: 0.85; transform: translateY(20px) scale(0.95); }
+      100% { opacity: 0; transform: translateY(26px) scale(0.6); }
     }
 
     .cart-live-timer-card {
@@ -838,7 +915,7 @@
     </div>
 
     <div class="drawer-body">
-      <div class="cart-section-card">
+      <div class="cart-section-card" id="cartSectionCard">
         <div class="d-flex justify-content-between align-items-center mb-2.5">
           <span class="fw-bold small text-dark">
             <i class="fa-solid fa-bag-shopping text-primary me-1"></i> បញ្ជីទំនិញក្នុងកន្ត្រក
@@ -956,6 +1033,7 @@
     let productsCache = [];
     let selectedCategory = 'ALL';
     let cart = [];
+    let hadItemsInCartBefore = false;
     let deferredInstallPrompt = null;
     let activeTrackQuery = localStorage.getItem(LAST_TRACK_KEY) || '';
     let latestCountdownOrder = null;
@@ -975,6 +1053,98 @@
       return String(str || '')
         .replace(/\\/g, '\\\\')
         .replace(/'/g, "\\'");
+    }
+
+    function getSadToySvgHtml(isRemovedAfterOrder = false) {
+      const headline = isRemovedAfterOrder
+        ? 'អូយ! ទំនិញត្រូវបានដកចេញអស់ពីកន្ត្រកហើយ...'
+        : 'កន្ត្រកទទេស្អាត... Toy Sad កំពុងរង់ចាំ!';
+      const subline = isRemovedAfterOrder
+        ? 'តុក្កតា Toy Sad កំពុងអង្គុយស្រងូតចិត្ត។ បងប្អូនអាចចុចជ្រើសរើសមុខម្ហូបបន្ថែមខាងក្រោមបាន។'
+        : 'មិនទាន់មានទំនិញក្នុងកន្ត្រក — ចុចលើរូបភាពទំនិញដើម្បីដាក់កន្ត្រក។';
+
+      return `
+        <div class="empty-cart-sad-panel" id="emptyCartSadPanel">
+          <span class="badge bg-info-subtle text-primary border border-info-subtle rounded-pill px-3 py-1 mb-2 fw-bold" style="font-size: 0.72rem;">
+            <i class="fa-solid fa-heart-crack me-1"></i> Empty Cart • Toy Sad
+          </span>
+
+          <div class="sad-toy-stage" aria-hidden="true">
+            <svg viewBox="0 0 180 165" width="168" height="154" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="toyBodyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#93c5fd" />
+                  <stop offset="100%" stop-color="#3b82f6" />
+                </linearGradient>
+                <linearGradient id="toyEarGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fbcfe8" />
+                  <stop offset="100%" stop-color="#f472b6" />
+                </linearGradient>
+                <linearGradient id="tearGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#bae6fd" />
+                  <stop offset="100%" stop-color="#0284c7" />
+                </linearGradient>
+              </defs>
+
+              <!-- Left & Right Toy Ears -->
+              <ellipse cx="44" cy="48" rx="17" ry="26" transform="rotate(-24 44 48)" fill="url(#toyEarGrad)" stroke="#1e3a8a" stroke-width="2.5" />
+              <ellipse cx="136" cy="48" rx="17" ry="26" transform="rotate(24 136 48)" fill="url(#toyEarGrad)" stroke="#1e3a8a" stroke-width="2.5" />
+
+              <!-- Toy Body -->
+              <ellipse cx="90" cy="128" rx="34" ry="27" fill="url(#toyBodyGrad)" stroke="#1e3a8a" stroke-width="2.5" />
+              <ellipse cx="90" cy="132" rx="20" ry="16" fill="#eff6ff" opacity="0.85" />
+
+              <!-- Drooping Arms -->
+              <path d="M58 115 Q38 128 45 144" fill="none" stroke="#3b82f6" stroke-width="13" stroke-linecap="round" />
+              <path d="M122 115 Q142 128 135 144" fill="none" stroke="#3b82f6" stroke-width="13" stroke-linecap="round" />
+
+              <!-- Toy Head -->
+              <circle cx="90" cy="76" r="42" fill="url(#toyBodyGrad)" stroke="#1e3a8a" stroke-width="2.6" />
+
+              <!-- Sad Eyebrows -->
+              <path d="M62 61 Q72 54 81 62" fill="none" stroke="#1e3a8a" stroke-width="3.2" stroke-linecap="round" />
+              <path d="M118 61 Q108 54 99 62" fill="none" stroke="#1e3a8a" stroke-width="3.2" stroke-linecap="round" />
+
+              <!-- Sad Eyes -->
+              <circle cx="72" cy="73" r="6.5" fill="#0f172a" />
+              <circle cx="70" cy="70.5" r="2.2" fill="#ffffff" />
+              <circle cx="108" cy="73" r="6.5" fill="#0f172a" />
+              <circle cx="106" cy="70.5" r="2.2" fill="#ffffff" />
+
+              <!-- Rosy Cheeks -->
+              <ellipse cx="59" cy="84" rx="7" ry="4.2" fill="#fda4af" opacity="0.7" />
+              <ellipse cx="121" cy="84" rx="7" ry="4.2" fill="#fda4af" opacity="0.7" />
+
+              <!-- Nose & Quivering Sad Mouth -->
+              <ellipse cx="90" cy="82" rx="6" ry="4.3" fill="#1e3a8a" />
+              <path d="M77 98 Q90 88 103 98" fill="none" stroke="#1e3a8a" stroke-width="3.2" stroke-linecap="round" />
+
+              <!-- Animated Falling Tears -->
+              <path class="tear-drop" d="M66 84 C66 84 61 92 61 96 C61 99.5 63.5 102 66 102 C68.5 102 71 99.5 71 96 C71 92 66 84 66 84 Z" fill="url(#tearGrad)" />
+              <path class="tear-drop tear-right" d="M114 84 C114 84 109 92 109 96 C109 99.5 111.5 102 114 102 C116.5 102 119 99.5 119 96 C119 92 114 84 114 84 Z" fill="url(#tearGrad)" />
+
+              <!-- Tiny Bandage / Heart Sticker on Belly -->
+              <path d="M90 124 C86 120 81 124 85 130 L90 135 L95 130 C99 124 94 120 90 124 Z" fill="#f43f5e" opacity="0.85" />
+            </svg>
+          </div>
+          <div class="sad-toy-shadow"></div>
+
+          <div class="fw-bold text-dark mb-1" style="font-size: 0.96rem;">${escapeHtml(headline)}</div>
+          <div class="small text-muted mb-3" style="max-width: 280px; line-height: 1.5;">
+            ${escapeHtml(subline)}
+          </div>
+          <button type="button" class="btn btn-primary btn-sm rounded-pill px-4 py-2 fw-bold shadow-sm" onclick="focusDrawerQuickSearch()">
+            <i class="fa-solid fa-plus me-1"></i> ជ្រើសរើសមុខម្ហូបបន្ថែម
+          </button>
+        </div>
+      `;
+    }
+
+    function focusDrawerQuickSearch() {
+      const section = document.getElementById('drawerQuickAddSection');
+      const input = document.getElementById('drawerQuickSearchInput');
+      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (input) setTimeout(() => input.focus(), 260);
     }
 
     function setActiveNavItem(id) {
@@ -1745,11 +1915,7 @@
       const topCartTotal = document.getElementById('topCartTotal');
 
       if (cart.length === 0) {
-        box.innerHTML = `
-          <div class="small text-muted text-center py-4 bg-light rounded-4 border">
-            មិនទាន់មានទំនិញក្នុងកន្ត្រក — ចុចលើរូបភាពទំនិញដើម្បីដាក់កន្ត្រក
-          </div>
-        `;
+        box.innerHTML = getSadToySvgHtml(hadItemsInCartBefore);
         document.getElementById('cartTotalUsd').textContent = '$0.00';
         qtyPill.textContent = '0 មុខក្នុងកន្ត្រក';
         if (navBadge) navBadge.textContent = '0';
@@ -1758,6 +1924,8 @@
         renderDrawerQuickProducts();
         return;
       }
+
+      hadItemsInCartBefore = true;
 
       let total = 0;
       let totalQty = 0;
@@ -1930,6 +2098,7 @@
           fb.className = 'small fw-bold mt-2 text-center text-success';
           fb.innerHTML = `✅ ផ្ញើ Order <strong>${escapeHtml(createdCode)}</strong> រួចរាល់! <button type="button" class="btn btn-link btn-sm p-0 fw-bold" onclick="openTrackDrawer()">មើលស្ថានភាព</button>`;
           cart = [];
+          hadItemsInCartBefore = false;
           renderCart();
           clearCustomerPhoto();
           document.getElementById('orderForm').reset();
