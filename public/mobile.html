@@ -127,7 +127,7 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       padding-top: 8px;
-      padding-bottom: 86px;
+      padding-bottom: 96px;
     }
 
     .search-pill-wrap {
@@ -341,6 +341,18 @@
       box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
     }
 
+    .cart-live-timer-card {
+      background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%);
+      border: 1px solid rgba(2, 132, 199, 0.25);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .cart-live-timer-card.expired {
+      background: #fef2f2;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
     .cart-item-card {
       background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
       border: 1px solid rgba(15, 23, 42, 0.09);
@@ -390,16 +402,19 @@
       box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
     }
 
+    /* Total / Ready Banner matched to Submit Button size */
     .cart-summary-banner {
       background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
       color: #ffffff;
-      border-radius: 20px;
-      padding: 14px 16px;
-      margin-top: 10px;
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin-top: 12px;
+      min-height: 52px;
+      width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 12px 24px rgba(29, 78, 216, 0.22);
+      box-shadow: 0 8px 18px rgba(29, 78, 216, 0.22);
     }
 
     .order-form-card {
@@ -578,22 +593,71 @@
       filter: grayscale(35%);
     }
 
-    .mobile-floating-bar {
+    /* Pill Bottom Navigation Bar (Reference Style) */
+    .mobile-pill-nav-wrap {
       position: fixed;
       left: 12px;
       right: 12px;
       bottom: 12px;
       z-index: 1030;
-      background: #0f172a;
-      color: #ffffff;
-      border-radius: 20px;
-      padding: 12px 16px;
-      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.34);
       display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .mobile-pill-nav {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 5px 8px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      gap: 2px;
+    }
+    .pill-nav-item {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: #475569;
+      border-radius: 999px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      line-height: 1.1;
+      transition: all 0.18s ease;
+    }
+    .pill-nav-item i {
+      font-size: 1rem;
+    }
+    .pill-nav-item.active {
+      background: #fce7f3;
+      color: #db2777;
+      font-weight: 700;
+    }
+    .pill-cart-badge {
+      position: absolute;
+      top: 2px;
+      right: 10px;
+      background: #db2777;
+      color: #ffffff;
+      font-size: 0.58rem;
+      font-weight: 700;
+      min-width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 3px;
     }
   </style>
 </head>
@@ -640,18 +704,32 @@
     </div>
   </main>
 
-  <!-- FLOATING STATUS BAR -->
-  <div class="mobile-floating-bar">
-    <div onclick="openOrderDrawer()" style="cursor: pointer;" class="flex-grow-1">
-      <div class="small text-white-50" style="font-size: 0.7rem;">
-        កន្ត្រក: <strong class="text-info" id="mobileCartItemsText">0 មុខ</strong>
-      </div>
-      <div class="fw-bold fs-6 text-success" id="mobileCartTotalText">$0.00</div>
+  <!-- PILL BOTTOM NAVIGATION BAR (REPLACED STATUS BAR) -->
+  <nav class="mobile-pill-nav-wrap" aria-label="Bottom Navigation">
+    <div class="mobile-pill-nav">
+      <button type="button" id="navFoodBtn" class="pill-nav-item active" onclick="handleBottomNav('food')">
+        <i class="fa-solid fa-utensils"></i>
+        <span>Food</span>
+      </button>
+      <button type="button" id="navGroceryBtn" class="pill-nav-item" onclick="handleBottomNav('grocery')">
+        <i class="fa-solid fa-store"></i>
+        <span>Grocery</span>
+      </button>
+      <button type="button" id="navSearchBtn" class="pill-nav-item" onclick="handleBottomNav('search')">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <span>Search</span>
+      </button>
+      <button type="button" id="navCartsBtn" class="pill-nav-item" onclick="handleBottomNav('carts')">
+        <span class="pill-cart-badge" id="navCartBadge">0</span>
+        <i class="fa-solid fa-bag-shopping"></i>
+        <span>Carts</span>
+      </button>
+      <button type="button" id="navAccountBtn" class="pill-nav-item" onclick="handleBottomNav('account')">
+        <i class="fa-regular fa-user"></i>
+        <span>Account</span>
+      </button>
     </div>
-    <button type="button" class="btn btn-outline-info btn-sm fw-bold rounded-pill px-3 py-2" onclick="openTrackDrawer()">
-      <i class="fa-solid fa-clock-rotate-left me-1"></i> ស្ថានភាព Order
-    </button>
-  </div>
+  </nav>
 
   <!-- WELCOME MODAL ON QR SCAN / APP OPEN -->
   <div class="welcome-backdrop" id="welcomeModal" onclick="closeWelcomeModal()">
@@ -768,6 +846,19 @@
           <span class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1" id="cartQtyPill">0 មុខក្នុងកន្ត្រក</span>
         </div>
 
+        <!-- LIVE COUNTDOWN BAR INSIDE CART -->
+        <div id="cartLiveTimerBox" class="cart-live-timer-card hidden">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small fw-bold text-dark js-cart-timer-label" style="font-size: 0.76rem;">
+              <i class="fa-solid fa-hourglass-half text-primary me-1"></i> រយៈពេលរង់ចាំ Order
+            </span>
+            <span class="fw-bold text-primary countdown-digits js-cart-timer-digits" style="font-size: 0.94rem;">00:00</span>
+          </div>
+          <div class="progress" style="height: 6px; border-radius: 999px; background: rgba(15,23,42,0.08);">
+            <div class="progress-bar bg-primary js-cart-timer-bar" role="progressbar" style="width: 100%; transition: width 0.4s linear;"></div>
+          </div>
+        </div>
+
         <div id="cartList">
           <div class="small text-muted text-center py-4 bg-light rounded-4 border">
             មិនទាន់មានទំនិញក្នុងកន្ត្រក — ចុចលើរូបភាពទំនិញដើម្បីដាក់កន្ត្រក
@@ -776,10 +867,10 @@
 
         <div class="cart-summary-banner">
           <div>
-            <div class="small text-white-50" style="font-size: 0.74rem;">ទឹកប្រាក់សរុប (Total)</div>
-            <div class="small fw-semibold">ត្រៀមផ្ញើ Order</div>
+            <div class="small text-white-50" style="font-size: 0.74rem; line-height: 1.15;">ទឹកប្រាក់សរុប (Total)</div>
+            <div class="small fw-semibold" style="line-height: 1.2;">ត្រៀមផ្ញើ Order</div>
           </div>
-          <span id="cartTotalUsd" class="fs-4 fw-bold text-info">$0.00</span>
+          <span id="cartTotalUsd" class="fs-5 fw-bold text-info">$0.00</span>
         </div>
       </div>
 
@@ -828,7 +919,7 @@
           </div>
 
           <div class="order-submit-zone">
-            <button type="submit" id="btnSubmitOrder" class="btn btn-success w-100 fw-bold py-2.5 rounded-3 shadow-sm">
+            <button type="submit" id="btnSubmitOrder" class="btn btn-success w-100 fw-bold rounded-3 shadow-sm" style="min-height: 52px;">
               <i class="fa-solid fa-paper-plane me-1.5"></i> ផ្ញើ Order ឥឡូវនេះ
             </button>
             <div id="orderFeedback" class="small fw-bold mt-2 text-center"></div>
@@ -860,12 +951,14 @@
 
   <script>
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
+    const LAST_TRACK_KEY = 'kimly_last_track_query_v1';
 
     let productsCache = [];
     let selectedCategory = 'ALL';
     let cart = [];
     let deferredInstallPrompt = null;
-    let activeTrackQuery = '';
+    let activeTrackQuery = localStorage.getItem(LAST_TRACK_KEY) || '';
+    let latestCountdownOrder = null;
     let trackPollTimer = null;
     let trackCountdownTimer = null;
     let serverClockOffsetMs = 0;
@@ -882,6 +975,47 @@
       return String(str || '')
         .replace(/\\/g, '\\\\')
         .replace(/'/g, "\\'");
+    }
+
+    function setActiveNavItem(id) {
+      document.querySelectorAll('.pill-nav-item').forEach((btn) => btn.classList.remove('active'));
+      const el = document.getElementById(id);
+      if (el) el.classList.add('active');
+    }
+
+    function handleBottomNav(tab) {
+      if (tab === 'food') {
+        setActiveNavItem('navFoodBtn');
+        selectedCategory = 'ALL';
+        renderCategoryTabs();
+        renderProducts();
+        document.getElementById('cardsScrollArea')?.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (tab === 'grocery') {
+        setActiveNavItem('navGroceryBtn');
+        const cats = getActiveCategories();
+        const groceryCat = cats.find((c) => /grocery|ទំនិញ|គ្រឿង|ភេសជ្ជៈ/i.test(c)) || cats[0] || 'ALL';
+        selectedCategory = groceryCat;
+        renderCategoryTabs();
+        renderProducts();
+        document.getElementById('cardsScrollArea')?.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (tab === 'search') {
+        setActiveNavItem('navSearchBtn');
+        const input = document.getElementById('productSearchInput');
+        if (input) {
+          input.focus();
+          input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      } else if (tab === 'carts') {
+        setActiveNavItem('navCartsBtn');
+        openOrderDrawer();
+      } else if (tab === 'account') {
+        setActiveNavItem('navAccountBtn');
+        const trackInput = document.getElementById('trackQueryInput');
+        if (trackInput && activeTrackQuery && !trackInput.value) {
+          trackInput.value = activeTrackQuery;
+        }
+        openTrackDrawer();
+      }
     }
 
     function openWelcomeModal() {
@@ -978,7 +1112,61 @@
       }
     }
 
+    function updateCartLiveTimerBox() {
+      const box = document.getElementById('cartLiveTimerBox');
+      if (!box) return;
+
+      if (!latestCountdownOrder || !latestCountdownOrder.mins || !latestCountdownOrder.updatedAt) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const mins = latestCountdownOrder.mins;
+      const remSec = computeRemainingSeconds(mins, latestCountdownOrder.updatedAt);
+      const totalSec = mins * 60;
+      const pct = totalSec > 0 ? Math.max(0, Math.min(100, Math.round((remSec / totalSec) * 100))) : 0;
+      const formatted = formatCountdownSeconds(remSec);
+
+      box.classList.remove('hidden');
+      const labelEl = box.querySelector('.js-cart-timer-label');
+      const digitsEl = box.querySelector('.js-cart-timer-digits');
+      const barEl = box.querySelector('.js-cart-timer-bar');
+
+      if (digitsEl) digitsEl.textContent = formatted;
+      if (barEl) barEl.style.width = `${pct}%`;
+
+      if (remSec <= 0) {
+        box.classList.add('expired');
+        if (labelEl) {
+          labelEl.innerHTML = `<i class="fa-solid fa-bell text-danger me-1"></i> Order ${escapeHtml(latestCountdownOrder.code)} ដល់ម៉ោងកំណត់ហើយ`;
+        }
+        if (digitsEl) {
+          digitsEl.classList.remove('text-primary');
+          digitsEl.classList.add('text-danger');
+        }
+        if (barEl) {
+          barEl.classList.remove('bg-primary');
+          barEl.classList.add('bg-danger');
+        }
+      } else {
+        box.classList.remove('expired');
+        if (labelEl) {
+          labelEl.innerHTML = `<i class="fa-solid fa-hourglass-half text-primary me-1"></i> រយៈពេលរង់ចាំ Order ${escapeHtml(latestCountdownOrder.code)} (${mins} នាទី)`;
+        }
+        if (digitsEl) {
+          digitsEl.classList.remove('text-danger');
+          digitsEl.classList.add('text-primary');
+        }
+        if (barEl) {
+          barEl.classList.remove('bg-danger');
+          barEl.classList.add('bg-primary');
+        }
+      }
+    }
+
     function tickTrackCountdowns() {
+      updateCartLiveTimerBox();
+
       const nodes = document.querySelectorAll('[data-countdown-total-mins]');
       nodes.forEach((el) => {
         const mins = parseInt(el.getAttribute('data-countdown-total-mins') || '0', 10);
@@ -1028,16 +1216,18 @@
     function ensureTrackTimersRunning() {
       if (!trackCountdownTimer) {
         trackCountdownTimer = setInterval(() => {
-          const isOpen = document.getElementById('trackDrawer')?.classList.contains('open');
-          if (isOpen) {
+          const trackOpen = document.getElementById('trackDrawer')?.classList.contains('open');
+          const orderOpen = document.getElementById('orderDrawer')?.classList.contains('open');
+          if (trackOpen || orderOpen) {
             tickTrackCountdowns();
           }
         }, 1000);
       }
       if (!trackPollTimer) {
         trackPollTimer = setInterval(() => {
-          const isOpen = document.getElementById('trackDrawer')?.classList.contains('open');
-          if (isOpen && activeTrackQuery) {
+          const trackOpen = document.getElementById('trackDrawer')?.classList.contains('open');
+          const orderOpen = document.getElementById('orderDrawer')?.classList.contains('open');
+          if ((trackOpen || orderOpen) && activeTrackQuery) {
             fetchOrderStatuses(activeTrackQuery, true);
           }
         }, 6000);
@@ -1063,20 +1253,27 @@
 
     function openOrderDrawer() {
       closeTrackDrawer();
+      setActiveNavItem('navCartsBtn');
       renderDrawerQuickProducts();
       document.getElementById('orderDrawerBackdrop').classList.add('open');
       document.getElementById('orderDrawer').classList.add('open');
       document.body.style.overflow = 'hidden';
+      if (activeTrackQuery) {
+        fetchOrderStatuses(activeTrackQuery, true);
+      }
+      ensureTrackTimersRunning();
     }
 
     function closeOrderDrawer() {
       document.getElementById('orderDrawerBackdrop').classList.remove('open');
       document.getElementById('orderDrawer').classList.remove('open');
       document.body.style.overflow = '';
+      setActiveNavItem('navFoodBtn');
     }
 
     function openTrackDrawer() {
       closeOrderDrawer();
+      setActiveNavItem('navAccountBtn');
       document.getElementById('trackDrawerBackdrop').classList.add('open');
       document.getElementById('trackDrawer').classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -1092,12 +1289,14 @@
       document.getElementById('trackDrawerBackdrop').classList.remove('open');
       document.getElementById('trackDrawer').classList.remove('open');
       document.body.style.overflow = '';
+      setActiveNavItem('navFoodBtn');
     }
 
     function handleTrackSearch(e) {
       e.preventDefault();
       const q = (document.getElementById('trackQueryInput')?.value || '').trim();
       activeTrackQuery = q;
+      if (q) localStorage.setItem(LAST_TRACK_KEY, q);
       fetchOrderStatuses(q);
     }
 
@@ -1132,6 +1331,18 @@
             serverClockOffsetMs = srvMs - Date.now();
           }
         }
+
+        const firstTimed = rows.find((row) => parseMinuteStatus(row.status) !== null);
+        if (firstTimed) {
+          latestCountdownOrder = {
+            code: firstTimed.order_code || '',
+            mins: parseMinuteStatus(firstTimed.status),
+            updatedAt: firstTimed.status_updated_at || firstTimed.created_at || ''
+          };
+        } else {
+          latestCountdownOrder = null;
+        }
+        updateCartLiveTimerBox();
 
         if (syncLbl) {
           syncLbl.textContent = `Sync: ${new Date().toLocaleTimeString()}`;
@@ -1529,8 +1740,7 @@
     function renderCart() {
       const box = document.getElementById('cartList');
       const qtyPill = document.getElementById('cartQtyPill');
-      const mobileItemsText = document.getElementById('mobileCartItemsText');
-      const mobileTotalText = document.getElementById('mobileCartTotalText');
+      const navBadge = document.getElementById('navCartBadge');
       const topCartCount = document.getElementById('topCartCount');
       const topCartTotal = document.getElementById('topCartTotal');
 
@@ -1542,8 +1752,7 @@
         `;
         document.getElementById('cartTotalUsd').textContent = '$0.00';
         qtyPill.textContent = '0 មុខក្នុងកន្ត្រក';
-        mobileItemsText.textContent = '0 មុខ';
-        mobileTotalText.textContent = '$0.00';
+        if (navBadge) navBadge.textContent = '0';
         topCartCount.textContent = '0';
         topCartTotal.textContent = '$0.00';
         renderDrawerQuickProducts();
@@ -1594,8 +1803,7 @@
 
       document.getElementById('cartTotalUsd').textContent = `$${total.toFixed(2)}`;
       qtyPill.textContent = `${totalQty} មុខក្នុងកន្ត្រក`;
-      mobileItemsText.textContent = `${totalQty} មុខ`;
-      mobileTotalText.textContent = `$${total.toFixed(2)}`;
+      if (navBadge) navBadge.textContent = String(totalQty);
       topCartCount.textContent = String(totalQty);
       topCartTotal.textContent = `$${total.toFixed(2)}`;
       renderDrawerQuickProducts();
@@ -1715,6 +1923,7 @@
         if (data.success) {
           const createdCode = data.data?.order_code || '';
           activeTrackQuery = createdCode || phoneVal;
+          if (activeTrackQuery) localStorage.setItem(LAST_TRACK_KEY, activeTrackQuery);
           const trackInput = document.getElementById('trackQueryInput');
           if (trackInput) trackInput.value = activeTrackQuery;
 
@@ -1780,9 +1989,18 @@
       });
     }
 
+    const initialTrackInput = document.getElementById('trackQueryInput');
+    if (initialTrackInput && activeTrackQuery) {
+      initialTrackInput.value = activeTrackQuery;
+    }
+
     renderCategoryTabs();
     renderCart();
     loadProducts();
+    if (activeTrackQuery) {
+      fetchOrderStatuses(activeTrackQuery, true);
+      ensureTrackTimersRunning();
+    }
     window.addEventListener('DOMContentLoaded', () => {
       openWelcomeModal();
     });
