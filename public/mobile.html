@@ -323,6 +323,41 @@
       -webkit-overflow-scrolling: touch;
     }
 
+    /* Quick Add More Products inside Order Drawer */
+    .drawer-quick-add {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+    .quick-prod-card {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      overflow: hidden;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.04);
+    }
+    .quick-prod-card:active {
+      transform: scale(0.96);
+    }
+    .quick-prod-card.disabled-card {
+      opacity: 0.55;
+    }
+    .quick-prod-img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      background: #f1f5f9;
+    }
+
     .cart-item-card {
       background: #f8fafc;
       border: 1px solid var(--border-soft);
@@ -745,6 +780,26 @@
           <div id="orderFeedback" class="small fw-bold mt-2 text-center"></div>
         </form>
       </div>
+
+      <!-- QUICK ADD MORE PRODUCTS BELOW ORDER INFO -->
+      <div class="drawer-quick-add" id="drawerQuickAddSection">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="fw-bold small text-primary">
+            <i class="fa-solid fa-plus-circle me-1"></i> បន្ថែមមុខម្ហូប / ទំនិញថ្មីទៀត
+          </div>
+          <span class="badge bg-primary-subtle text-primary rounded-pill" style="font-size: 0.68rem;">
+            ចុចរូបដើម្បីថែម
+          </span>
+        </div>
+        <div class="search-pill-wrap mb-2.5">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="drawerQuickSearchInput" class="search-pill-input py-2"
+            placeholder="ស្វែងរកមុខម្ហូបបន្ថែម..." oninput="renderDrawerQuickProducts()" />
+        </div>
+        <div class="row g-2" id="drawerQuickProductsGrid">
+          <div class="col-12 text-center text-muted small py-2">កំពុងផ្ទុករូបភាពទំនិញ...</div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -941,8 +996,19 @@
       }
     }
 
+    function quickAddFromDrawer(productId) {
+      const added = addToCart(productId, false);
+      if (added) {
+        const drawerBody = document.querySelector('#orderDrawer .drawer-body');
+        if (drawerBody) {
+          drawerBody.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+    }
+
     function openOrderDrawer() {
       closeTrackDrawer();
+      renderDrawerQuickProducts();
       document.getElementById('orderDrawerBackdrop').classList.add('open');
       document.getElementById('orderDrawer').classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -1216,10 +1282,60 @@
         productsCache = rawList.map(enrichProduct);
         renderCategoryTabs();
         renderProducts();
+        renderDrawerQuickProducts();
       } catch {
         document.getElementById('productsGrid').innerHTML =
           '<div class="col-12 text-center text-danger py-4">មិនអាចទាញបញ្ជីទំនិញបានទេ</div>';
       }
+    }
+
+    function renderDrawerQuickProducts() {
+      const grid = document.getElementById('drawerQuickProductsGrid');
+      if (!grid) return;
+
+      const q = (document.getElementById('drawerQuickSearchInput')?.value || '').trim().toLowerCase();
+      const list = productsCache.filter((p) => {
+        const cat = String(p.category || '').trim();
+        return !q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q);
+      });
+
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="col-12 text-center text-muted small py-2">មិនមានទំនិញទេ</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map((p) => {
+        const stock = Number(p.stock_qty ?? 0);
+        const isOut = stock <= 0;
+        const inCart = cart.find((c) => Number(c.id) === Number(p.id));
+        const inCartQty = inCart ? Number(inCart.qty || 0) : 0;
+        const safeNameForJs = escapeJsSingleQuote(p.name);
+        const safeImgForJs = escapeJsSingleQuote(p.image_url || FALLBACK_IMG);
+        const clickAttr = isOut
+          ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"`
+          : `onclick="quickAddFromDrawer(${p.id})"`;
+
+        return `
+          <div class="col-4">
+            <div class="quick-prod-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
+              <div class="position-relative">
+                <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
+                  class="quick-prod-img" onerror="this.src='${FALLBACK_IMG}'" />
+                ${inCartQty > 0
+                  ? `<span class="badge bg-primary position-absolute top-0 end-0 m-1 rounded-pill" style="font-size: 0.65rem;">+${inCartQty}</span>`
+                  : ''}
+              </div>
+              <div class="p-1.5">
+                <div class="fw-bold text-truncate" style="font-size: 0.72rem;" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
+                <div class="d-flex justify-content-between align-items-center mt-0.5">
+                  <span class="text-success fw-bold" style="font-size: 0.72rem;">$${Number(p.price).toFixed(2)}</span>
+                  <span class="${isOut ? 'text-danger' : 'text-muted'}" style="font-size: 0.64rem;">${isOut ? 'អស់' : `ស្តុក ${stock}`}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderProducts() {
@@ -1252,8 +1368,8 @@
               ? 'bg-warning-subtle text-dark border border-warning-subtle'
               : 'bg-success-subtle text-success border border-success-subtle');
         const stockLabel = isOut ? 'អស់ស្តុក' : `ស្តុក: ${stock}`;
-        const safeNameForJs = escapeJsSingleQuote(escapeHtml(p.name));
-        const safeImgForJs = escapeJsSingleQuote(escapeHtml(p.image_url || FALLBACK_IMG));
+        const safeNameForJs = escapeJsSingleQuote(p.name);
+        const safeImgForJs = escapeJsSingleQuote(p.image_url || FALLBACK_IMG);
         const imgClickAttr = isOut
           ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"`
           : `onclick="selectProductImageToOrder(${p.id})" title="ចុចលើរូបភាពដើម្បីដាក់កន្ត្រក & បើកផ្ទាំង Order"`;
@@ -1375,6 +1491,7 @@
         mobileTotalText.textContent = '$0.00';
         topCartCount.textContent = '0';
         topCartTotal.textContent = '$0.00';
+        renderDrawerQuickProducts();
         return;
       }
 
@@ -1422,6 +1539,7 @@
       mobileTotalText.textContent = `$${total.toFixed(2)}`;
       topCartCount.textContent = String(totalQty);
       topCartTotal.textContent = `$${total.toFixed(2)}`;
+      renderDrawerQuickProducts();
     }
 
     function acquireLocationForOrder() {
