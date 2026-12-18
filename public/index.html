@@ -216,7 +216,6 @@
       top: calc(var(--topbar-h) + 12px);
     }
 
-    /* Clean & Modern Orders & Invoice Section */
     .orders-toolbar-card {
       background: #ffffff;
       border: 1px solid var(--border-soft);
@@ -404,8 +403,8 @@
         <div>
           <div class="fw-bold" style="font-size: 1rem; line-height: 1.2;">
             LOLA Online Shop Order
-            <span id="liveSyncBadge" class="badge bg-success-subtle text-success ms-1" style="font-size: 0.68rem;">
-              <i class="fa-solid fa-circle fa-fade me-1" style="font-size: 0.5rem;"></i> Live Sync (15s)
+            <span id="liveSyncBadge" class="badge bg-info-subtle text-dark ms-1" style="font-size: 0.68rem;">
+              <i class="fa-solid fa-bell me-1" style="font-size: 0.55rem;"></i> Alert Poll (20s)
             </span>
           </div>
           <div class="text-white" style="font-size: 0.75rem; opacity: 0.9;">Retail & Wholesale • Stock In/Out • Account Ledger</div>
@@ -593,7 +592,7 @@
             <h5 class="fw-bold mb-0">
               <i class="fa-solid fa-receipt text-primary me-2"></i> គ្រប់គ្រង Order & Invoice
             </h5>
-            <div class="small text-muted">ធ្វើបច្ចុប្បន្នភាពស្វ័យប្រវត្តិរៀងរាល់ 15 វិនាទី (ផ្អាកពេលលាក់ Tab) • លេខរៀង Invoice រៀបតាម 01, 02, 03...</div>
+            <div class="small text-muted">សំឡេងជូនដំណឹងធ្វើការគ្រប់ Tab (ឆែក max_id រៀងរាល់ 20s) • តារាង Poll តែពេលនៅ Tab នេះ • លេខរៀង Invoice រៀបតាម 01, 02, 03...</div>
           </div>
           <div class="d-flex align-items-center gap-2">
             <span id="lastSyncedLabel" class="badge bg-light text-secondary border px-2.5 py-2 fw-semibold">Sync: --</span>
@@ -1218,17 +1217,24 @@
     const EXPENSES_STORAGE_KEY = 'online_shop_daily_expenses_v2';
     const STOCK_MOVEMENTS_STORAGE_KEY = 'online_shop_stock_movements_v1';
     const STOCK_PAGE_SIZE = 10;
-    const ORDER_POLL_INTERVAL_MS = 15000;
+    const ORDER_POLL_INTERVAL_MS = 20000;
+    const ORDER_POLL_LIMIT = 50;
+    const ORDER_FETCH_LIMIT = 200;
     const MINUTE_STATUS_OPTIONS = [
       '10 min', '15 min', '20 min', '25 min', '30 min',
       '35 min', '40 min', '45 min', '50 min', '55 min', '60 min'
     ];
 
+    let activeTab = 'shop';
     let productsCache = [];
     let ordersCache = [];
     let lastKnownOrderCount = null;
+    let lastMaxOrderId = null;
+    let lastSeenOrderId = null;
+    let pendingAlertCount = 0;
     let lastOrdersSignature = '';
     let orderPollTimer = null;
+    let globalAlertTimer = null;
     let notifyAudioCtx = null;
     let activeInvoiceOrder = null;
     let selectedCategory = 'ALL';
@@ -1291,6 +1297,17 @@
       }
     }
 
+    function renderAlertBadge() {
+      const badge = document.getElementById('newOrderAlertBadge');
+      if (!badge) return;
+      if (pendingAlertCount > 0 && activeTab !== 'orders') {
+        badge.textContent = `ថ្មី! (+${pendingAlertCount})`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
     function buildOrdersSignature(rows) {
       return (Array.isArray(rows) ? rows : [])
         .map((o) => {
@@ -1320,32 +1337,94 @@
         badge.className = 'badge bg-secondary-subtle text-dark ms-1';
         badge.style.fontSize = '0.68rem';
         badge.innerHTML = '<i class="fa-solid fa-pause me-1" style="font-size: 0.55rem;"></i> Paused (Hidden Tab)';
-      } else {
+      } else if (activeTab === 'orders') {
         badge.className = 'badge bg-success-subtle text-success ms-1';
         badge.style.fontSize = '0.68rem';
-        badge.innerHTML = '<i class="fa-solid fa-circle fa-fade me-1" style="font-size: 0.5rem;"></i> Live Sync (15s)';
+        badge.innerHTML = '<i class="fa-solid fa-circle fa-fade me-1" style="font-size: 0.5rem;"></i> Live Sync (20s)';
+      } else {
+        badge.className = 'badge bg-info-subtle text-dark ms-1';
+        badge.style.fontSize = '0.68rem';
+        badge.innerHTML = '<i class="fa-solid fa-bell me-1" style="font-size: 0.55rem;"></i> Alert Poll (20s)';
       }
     }
 
-    function startOrdersAutoSync(intervalMs = ORDER_POLL_INTERVAL_MS) {
-      if (orderPollTimer) clearInterval(orderPollTimer);
+    function stopOrdersAutoSync() {
+      if (orderPollTimer) {
+        clearInterval(orderPollTimer);
+        orderPollTimer = null;
+      }
       updateLiveSyncBadgeState();
+    }
+
+    function startOrdersAutoSync(intervalMs = ORDER_POLL_INTERVAL_MS) {
+      stopOrdersAutoSync();
+      if (activeTab !== 'orders') {
+        return;
+      }
       orderPollTimer = setInterval(() => {
-        if (!document.hidden) {
+        if (activeTab === 'orders' && !document.hidden) {
           loadOrders(true);
         }
       }, intervalMs);
     }
 
+    async function checkLatestOrderAlert() {
+      if (document.hidden) return;
+      try {
+        const res = await fetch('/api/orders/latest-summary');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.success) return;
+
+        const maxId = Number(data.max_id || 0);
+        const totalCount = Number(data.count || 0);
+
+        const countBadge = document.getElementById('orderCountBadge');
+        if (countBadge && activeTab !== 'orders') {
+          countBadge.textContent = totalCount;
+        }
+
+        if (lastSeenOrderId === null) {
+          lastSeenOrderId = maxId;
+          return;
+        }
+
+        if (maxId > lastSeenOrderId) {
+          const delta = Math.max(1, totalCount - (lastKnownOrderCount ?? totalCount));
+          lastSeenOrderId = maxId;
+          if (activeTab !== 'orders') {
+            pendingAlertCount += delta;
+            renderAlertBadge();
+            playNewOrderSound();
+          }
+        }
+      } catch {
+        // Ignore transient alert poll errors
+      }
+    }
+
+    function startGlobalOrderAlertPolling(intervalMs = ORDER_POLL_INTERVAL_MS) {
+      if (globalAlertTimer) {
+        clearInterval(globalAlertTimer);
+        globalAlertTimer = null;
+      }
+      checkLatestOrderAlert();
+      globalAlertTimer = setInterval(checkLatestOrderAlert, intervalMs);
+    }
+
     function handleVisibilityChange() {
       updateLiveSyncBadgeState();
-      if (!document.hidden) {
-        loadOrders(true);
-      } else {
+      if (document.hidden) {
         const syncLbl = document.getElementById('lastSyncedLabel');
-        if (syncLbl) {
+        if (syncLbl && activeTab === 'orders') {
           syncLbl.textContent = `Paused (Tab hidden) • ${new Date().toLocaleTimeString()}`;
         }
+        return;
+      }
+      checkLatestOrderAlert();
+      if (activeTab === 'orders') {
+        startOrdersAutoSync(ORDER_POLL_INTERVAL_MS);
+        loadOrders(true);
       }
     }
 
@@ -2764,6 +2843,9 @@
         const data = await res.json();
 
         if (data.success) {
+          if (data.data?.id) {
+            lastSeenOrderId = Math.max(Number(lastSeenOrderId || 0), Number(data.data.id));
+          }
           await applyOrderStockDelta(normalizedItems, 'DEDUCT');
           fb.className = 'small fw-bold mt-2 text-center text-success';
           fb.textContent = `✅ ផ្ញើ Invoice ${data.data.order_code} • កាត់ស្តុក & គណនាប្រាក់ចំណេញរួចរាល់!`;
@@ -2776,7 +2858,9 @@
           document.getElementById('accInput').value = '';
           document.getElementById('locationBox').className = 'p-2 rounded-3 border bg-light small text-muted';
           document.getElementById('locationBox').textContent = 'ចុច «ទាញ Location» ដើម្បីផ្ញើទីតាំង GPS ពិតប្រាកដ';
-          await loadOrders();
+          if (activeTab === 'orders') {
+            await loadOrders();
+          }
         } else {
           fb.className = 'small fw-bold mt-2 text-center text-danger';
           fb.textContent = data.error || 'បរាជ័យក្នុងការផ្ញើ Order';
@@ -2790,6 +2874,8 @@
     }
 
     function switchTab(tab) {
+      activeTab = tab;
+
       document.getElementById('shopSection').classList.toggle('hidden', tab !== 'shop');
       document.getElementById('ordersSection').classList.toggle('hidden', tab !== 'orders');
       document.getElementById('stockSection').classList.toggle('hidden', tab !== 'stock');
@@ -2806,9 +2892,16 @@
       syncTopbarHeightVar();
 
       if (tab === 'orders') {
-        document.getElementById('newOrderAlertBadge')?.classList.add('hidden');
+        pendingAlertCount = 0;
+        renderAlertBadge();
+        updateLiveSyncBadgeState();
         loadOrders();
+        startOrdersAutoSync(ORDER_POLL_INTERVAL_MS);
+      } else {
+        stopOrdersAutoSync();
+        renderAlertBadge();
       }
+
       if (tab === 'stock') renderStockTab();
       if (tab === 'report') {
         if (!document.getElementById('reportDateInput').value) {
@@ -2940,23 +3033,33 @@
     }
 
     async function loadOrders(isBackgroundPoll = false) {
-      if (isBackgroundPoll && document.hidden) {
+      if (isBackgroundPoll && (activeTab !== 'orders' || document.hidden)) {
         return;
       }
 
       try {
-        const search = encodeURIComponent(document.getElementById('orderSearchInput').value.trim());
-        const status = encodeURIComponent(document.getElementById('orderStatusFilter').value);
+        const rawSearch = document.getElementById('orderSearchInput').value.trim();
+        const rawStatus = document.getElementById('orderStatusFilter').value;
+        const search = encodeURIComponent(rawSearch);
+        const status = encodeURIComponent(rawStatus);
+        const limitVal = (isBackgroundPoll && !rawSearch && rawStatus === 'ALL')
+          ? ORDER_POLL_LIMIT
+          : ORDER_FETCH_LIMIT;
 
-        const res = await fetch(`/api/orders?search=${search}&status=${status}`);
+        const res = await fetch(`/api/orders?search=${search}&status=${status}&limit=${limitVal}`);
         const data = await res.json();
         const rows = Array.isArray(data.data) ? data.data : [];
 
-        const hasNewOrder = lastKnownOrderCount !== null && rows.length > lastKnownOrderCount;
+        const currentMaxId = rows.reduce((maxId, o) => Math.max(maxId, Number(o.id) || 0), 0);
+        const hasNewOrder = (lastMaxOrderId !== null && currentMaxId > lastMaxOrderId) ||
+          (lastMaxOrderId === null && lastKnownOrderCount !== null && rows.length > lastKnownOrderCount);
+
         if (hasNewOrder && isBackgroundPoll) {
-          const alertBadge = document.getElementById('newOrderAlertBadge');
-          if (alertBadge) alertBadge.classList.remove('hidden');
           playNewOrderSound();
+        }
+        if (rows.length > 0) {
+          lastMaxOrderId = currentMaxId;
+          lastSeenOrderId = Math.max(Number(lastSeenOrderId || 0), currentMaxId);
         }
         lastKnownOrderCount = rows.length;
         ordersCache = rows;
@@ -3130,8 +3233,8 @@
       renderCategoryTabs();
       renderCart();
       loadProducts();
-      loadOrders();
-      startOrdersAutoSync(ORDER_POLL_INTERVAL_MS);
+      updateLiveSyncBadgeState();
+      startGlobalOrderAlertPolling(ORDER_POLL_INTERVAL_MS);
     });
   </script>
 </body>
