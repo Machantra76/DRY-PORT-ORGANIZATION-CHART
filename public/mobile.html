@@ -292,6 +292,13 @@
       display: flex;
       flex-direction: column;
     }
+    .order-drawer.fullscreen-drawer {
+      top: 0;
+      bottom: 0;
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0;
+    }
     .order-drawer.open {
       transform: translateY(0);
     }
@@ -321,6 +328,8 @@
       padding: 14px 18px 24px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
+      flex: 1 1 auto;
+      min-height: 0;
     }
 
     /* Quick Add More Products inside Order Drawer */
@@ -695,9 +704,9 @@
     </div>
   </section>
 
-  <!-- SLIDE-UP DRAWER: CART & ORDER INFO -->
+  <!-- FULLSCREEN DRAWER: CART & ORDER INFO -->
   <div class="order-drawer-backdrop" id="orderDrawerBackdrop" onclick="closeOrderDrawer()"></div>
-  <section class="order-drawer" id="orderDrawer" aria-label="កន្ត្រក & ព័ត៌មាន Order">
+  <section class="order-drawer fullscreen-drawer" id="orderDrawer" aria-label="កន្ត្រក & ព័ត៌មាន Order">
     <div class="drawer-handle-wrap" onclick="closeOrderDrawer()">
       <div class="drawer-handle"></div>
     </div>
@@ -732,7 +741,7 @@
 
       <div class="order-form-card">
         <div class="fw-bold small text-primary mb-2">
-          <i class="fa-solid fa-user-check me-1"></i> ព័ត៌មានអ្នកបញ្ជាទិញ & ទីតាំងដឹកជញ្ជូន
+          <i class="fa-solid fa-user-check me-1"></i> ព័ត៌មានអ្នកបញ្ជាទិញ
         </div>
 
         <form id="orderForm" onsubmit="submitOrder(event)">
@@ -746,7 +755,7 @@
             <input type="tel" id="custPhone" class="form-control rounded-3 bg-white fw-bold" required placeholder="012 345 678" />
           </div>
 
-          <div class="mb-2.5">
+          <div id="gpsFieldGroup" class="mb-2.5 hidden">
             <label class="form-label small fw-bold mb-1">ទីតាំងដឹកជញ្ជូន (GPS)</label>
             <div id="locationBox" class="p-2.5 rounded-3 border bg-white small text-muted">
               ប្រព័ន្ធនឹងទាញ Location ស្វ័យប្រវត្តិពេលចុច «ផ្ញើ Order ឥឡូវនេះ»
@@ -756,7 +765,7 @@
             <input type="hidden" id="accInput" />
           </div>
 
-          <div class="mb-2.5">
+          <div id="photoFieldGroup" class="mb-2.5 hidden">
             <label class="form-label small fw-bold mb-1">រូបភាពបន្ថែម (បើមាន)</label>
             <input type="file" id="customerPhotoFile" class="form-control form-control-sm rounded-3 bg-white" accept="image/*" />
             <input type="hidden" id="customerPhotoData" />
@@ -769,7 +778,7 @@
             </div>
           </div>
 
-          <div class="mb-3">
+          <div id="notesFieldGroup" class="mb-3 hidden">
             <label class="form-label small fw-bold mb-1">កំណត់សម្គាល់</label>
             <input type="text" id="notesInput" class="form-control rounded-3 bg-white" placeholder="ខលមុនដល់..." />
           </div>
