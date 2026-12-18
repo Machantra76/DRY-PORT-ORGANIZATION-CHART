@@ -341,16 +341,12 @@
       box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
     }
 
-    .cart-live-timer-card {
-      background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%);
-      border: 1px solid rgba(2, 132, 199, 0.25);
-      border-radius: 16px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-    }
-    .cart-live-timer-card.expired {
-      background: #fef2f2;
-      border-color: rgba(239, 68, 68, 0.3);
+    .cart-placed-orders-card {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1px solid rgba(2, 132, 199, 0.22);
+      border-radius: 18px;
+      padding: 12px;
+      margin-top: 12px;
     }
 
     .cart-item-card {
@@ -704,7 +700,7 @@
     </div>
   </main>
 
-  <!-- PILL BOTTOM NAVIGATION BAR (REPLACED STATUS BAR) -->
+  <!-- PILL BOTTOM NAVIGATION BAR -->
   <nav class="mobile-pill-nav-wrap" aria-label="Bottom Navigation">
     <div class="mobile-pill-nav">
       <button type="button" id="navFoodBtn" class="pill-nav-item active" onclick="handleBottomNav('food')">
@@ -846,19 +842,6 @@
           <span class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1" id="cartQtyPill">0 មុខក្នុងកន្ត្រក</span>
         </div>
 
-        <!-- LIVE COUNTDOWN BAR INSIDE CART -->
-        <div id="cartLiveTimerBox" class="cart-live-timer-card hidden">
-          <div class="d-flex justify-content-between align-items-center mb-1">
-            <span class="small fw-bold text-dark js-cart-timer-label" style="font-size: 0.76rem;">
-              <i class="fa-solid fa-hourglass-half text-primary me-1"></i> រយៈពេលរង់ចាំ Order
-            </span>
-            <span class="fw-bold text-primary countdown-digits js-cart-timer-digits" style="font-size: 0.94rem;">00:00</span>
-          </div>
-          <div class="progress" style="height: 6px; border-radius: 999px; background: rgba(15,23,42,0.08);">
-            <div class="progress-bar bg-primary js-cart-timer-bar" role="progressbar" style="width: 100%; transition: width 0.4s linear;"></div>
-          </div>
-        </div>
-
         <div id="cartList">
           <div class="small text-muted text-center py-4 bg-light rounded-4 border">
             មិនទាន់មានទំនិញក្នុងកន្ត្រក — ចុចលើរូបភាពទំនិញដើម្បីដាក់កន្ត្រក
@@ -871,6 +854,33 @@
             <div class="small fw-semibold" style="line-height: 1.2;">ត្រៀមផ្ញើ Order</div>
           </div>
           <span id="cartTotalUsd" class="fs-5 fw-bold text-info">$0.00</span>
+        </div>
+
+        <!-- PLACED ORDERS (ITEMS + STATUS + COUNTDOWN BAR) INSIDE CART -->
+        <div id="cartPlacedOrdersBox" class="cart-placed-orders-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-bold text-dark" style="font-size: 0.78rem;">
+              <i class="fa-solid fa-receipt text-primary me-1"></i> Order ដែលបានផ្ញើរួច (មុខម្ហូប & រយៈពេល)
+            </span>
+            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-bold"
+              style="font-size: 0.74rem;" onclick="openTrackDrawer()">
+              បើកផ្ទាំងពេញ
+            </button>
+          </div>
+
+          <form class="d-flex gap-1.5 mb-2" onsubmit="handleCartLookupOrder(event)">
+            <input type="text" id="cartLookupInput" class="form-control form-control-sm rounded-3 bg-white fw-bold"
+              placeholder="វាយលេខទូរស័ព្ទ ឬ ORD-... ដើម្បីមើល Order" />
+            <button type="submit" class="btn btn-outline-primary btn-sm rounded-3 px-2.5 fw-bold flex-shrink-0">
+              ទាញមើល
+            </button>
+          </form>
+
+          <div id="cartPlacedOrdersList" class="d-flex flex-column gap-2">
+            <div class="small text-muted text-center py-2 bg-white rounded-3 border" style="font-size: 0.75rem;">
+              បញ្ចូលលេខទូរស័ព្ទ ឬកូដ Invoice ដើម្បីមើលមុខម្ហូបដែលបាន Order និងរបាររយៈពេល
+            </div>
+          </div>
         </div>
       </div>
 
@@ -951,14 +961,13 @@
 
   <script>
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
-    const LAST_TRACK_KEY = 'kimly_last_track_query_v1';
 
     let productsCache = [];
     let selectedCategory = 'ALL';
     let cart = [];
     let deferredInstallPrompt = null;
-    let activeTrackQuery = localStorage.getItem(LAST_TRACK_KEY) || '';
-    let latestCountdownOrder = null;
+    let activeTrackQuery = '';
+    let latestPlacedOrders = [];
     let trackPollTimer = null;
     let trackCountdownTimer = null;
     let serverClockOffsetMs = 0;
@@ -1112,61 +1121,76 @@
       }
     }
 
-    function updateCartLiveTimerBox() {
-      const box = document.getElementById('cartLiveTimerBox');
-      if (!box) return;
+    function renderCartPlacedOrders() {
+      const listEl = document.getElementById('cartPlacedOrdersList');
+      if (!listEl) return;
 
-      if (!latestCountdownOrder || !latestCountdownOrder.mins || !latestCountdownOrder.updatedAt) {
-        box.classList.add('hidden');
+      if (!Array.isArray(latestPlacedOrders) || latestPlacedOrders.length === 0) {
+        listEl.innerHTML = `
+          <div class="small text-muted text-center py-2 bg-white rounded-3 border" style="font-size: 0.75rem;">
+            ${activeTrackQuery
+              ? `រកមិនឃើញ Order សម្រាប់ «<strong>${escapeHtml(activeTrackQuery)}</strong>» ទេ`
+              : 'បញ្ចូលលេខទូរស័ព្ទ ឬកូដ Invoice ដើម្បីមើលមុខម្ហូបដែលបាន Order និងរបាររយៈពេល'}
+          </div>
+        `;
         return;
       }
 
-      const mins = latestCountdownOrder.mins;
-      const remSec = computeRemainingSeconds(mins, latestCountdownOrder.updatedAt);
-      const totalSec = mins * 60;
-      const pct = totalSec > 0 ? Math.max(0, Math.min(100, Math.round((remSec / totalSec) * 100))) : 0;
-      const formatted = formatCountdownSeconds(remSec);
+      listEl.innerHTML = latestPlacedOrders.slice(0, 3).map((o) => {
+        const statusUpdatedAt = o.status_updated_at || o.created_at || '';
+        const st = getStatusInfo(o.status, statusUpdatedAt);
+        const items = Array.isArray(o.items_json) ? o.items_json : [];
+        const itemsHtml = items.length
+          ? items.map((it) => `
+              <div class="d-flex justify-content-between small text-dark" style="font-size: 0.76rem;">
+                <span>• ${escapeHtml(it.name)} <strong>×${Number(it.qty || 1)}</strong></span>
+                <span class="text-muted">$${Number(it.lineTotal ?? (Number(it.price || 0) * Number(it.qty || 1))).toFixed(2)}</span>
+              </div>
+            `).join('')
+          : '<div class="small text-muted">-</div>';
 
-      box.classList.remove('hidden');
-      const labelEl = box.querySelector('.js-cart-timer-label');
-      const digitsEl = box.querySelector('.js-cart-timer-digits');
-      const barEl = box.querySelector('.js-cart-timer-bar');
+        const totalSec = st.isCountdown ? st.totalMinutes * 60 : 0;
+        const pct = totalSec > 0 ? Math.max(0, Math.min(100, Math.round((st.remainingSeconds / totalSec) * 100))) : 0;
+        const timerHtml = st.isCountdown ? `
+          <div class="mt-1.5">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small text-muted js-countdown-label" style="font-size: 0.7rem;">
+                ${st.remainingSeconds > 0 ? `រាប់ថយក្រោយ (${st.totalMinutes} នាទី)` : 'ដល់ម៉ោងកំណត់ហើយ'}
+              </span>
+              <span class="fw-bold countdown-digits js-countdown-time ${st.remainingSeconds > 0 ? 'text-primary' : 'text-danger'}" style="font-size: 0.82rem;">
+                ${escapeHtml(st.formattedCountdown)}
+              </span>
+            </div>
+            <div class="progress" style="height: 5px; border-radius: 999px; background: rgba(15,23,42,0.08);">
+              <div class="progress-bar js-countdown-bar ${st.remainingSeconds > 0 ? 'bg-primary' : 'bg-danger'}"
+                style="width: ${pct}%;"></div>
+            </div>
+          </div>
+        ` : '';
 
-      if (digitsEl) digitsEl.textContent = formatted;
-      if (barEl) barEl.style.width = `${pct}%`;
-
-      if (remSec <= 0) {
-        box.classList.add('expired');
-        if (labelEl) {
-          labelEl.innerHTML = `<i class="fa-solid fa-bell text-danger me-1"></i> Order ${escapeHtml(latestCountdownOrder.code)} ដល់ម៉ោងកំណត់ហើយ`;
-        }
-        if (digitsEl) {
-          digitsEl.classList.remove('text-primary');
-          digitsEl.classList.add('text-danger');
-        }
-        if (barEl) {
-          barEl.classList.remove('bg-primary');
-          barEl.classList.add('bg-danger');
-        }
-      } else {
-        box.classList.remove('expired');
-        if (labelEl) {
-          labelEl.innerHTML = `<i class="fa-solid fa-hourglass-half text-primary me-1"></i> រយៈពេលរង់ចាំ Order ${escapeHtml(latestCountdownOrder.code)} (${mins} នាទី)`;
-        }
-        if (digitsEl) {
-          digitsEl.classList.remove('text-danger');
-          digitsEl.classList.add('text-primary');
-        }
-        if (barEl) {
-          barEl.classList.remove('bg-danger');
-          barEl.classList.add('bg-primary');
-        }
-      }
+        return `
+          <div class="bg-white rounded-3 border p-2"
+               data-order-id="${escapeHtml(o.id)}"
+               data-countdown-total-mins="${st.isCountdown ? st.totalMinutes : ''}"
+               data-status-updated-at="${escapeHtml(statusUpdatedAt)}">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-bold text-primary small">${escapeHtml(o.order_code)}</span>
+              <span id="track-badge-${escapeHtml(o.id)}" class="badge ${st.badge} countdown-digits" style="font-size: 0.68rem;">
+                ${escapeHtml(st.text)}
+              </span>
+            </div>
+            <div class="d-flex flex-column gap-0.5">${itemsHtml}</div>
+            ${timerHtml}
+            <div class="d-flex justify-content-between align-items-center mt-1.5 pt-1 border-top small" style="font-size: 0.74rem;">
+              <span class="text-muted">${escapeHtml(o.customer_name || '')}</span>
+              <strong class="text-success">$${Number(o.total_usd || 0).toFixed(2)}</strong>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function tickTrackCountdowns() {
-      updateCartLiveTimerBox();
-
       const nodes = document.querySelectorAll('[data-countdown-total-mins]');
       nodes.forEach((el) => {
         const mins = parseInt(el.getAttribute('data-countdown-total-mins') || '0', 10);
@@ -1255,11 +1279,17 @@
       closeTrackDrawer();
       setActiveNavItem('navCartsBtn');
       renderDrawerQuickProducts();
+      const lookupInput = document.getElementById('cartLookupInput');
+      if (lookupInput && activeTrackQuery && !lookupInput.value) {
+        lookupInput.value = activeTrackQuery;
+      }
       document.getElementById('orderDrawerBackdrop').classList.add('open');
       document.getElementById('orderDrawer').classList.add('open');
       document.body.style.overflow = 'hidden';
       if (activeTrackQuery) {
         fetchOrderStatuses(activeTrackQuery, true);
+      } else {
+        renderCartPlacedOrders();
       }
       ensureTrackTimersRunning();
     }
@@ -1296,7 +1326,17 @@
       e.preventDefault();
       const q = (document.getElementById('trackQueryInput')?.value || '').trim();
       activeTrackQuery = q;
-      if (q) localStorage.setItem(LAST_TRACK_KEY, q);
+      const lookupInput = document.getElementById('cartLookupInput');
+      if (lookupInput) lookupInput.value = q;
+      fetchOrderStatuses(q);
+    }
+
+    function handleCartLookupOrder(e) {
+      e.preventDefault();
+      const q = (document.getElementById('cartLookupInput')?.value || '').trim();
+      activeTrackQuery = q;
+      const trackInput = document.getElementById('trackQueryInput');
+      if (trackInput) trackInput.value = q;
       fetchOrderStatuses(q);
     }
 
@@ -1306,6 +1346,8 @@
       const q = String(queryStr || '').trim();
 
       if (!q) {
+        latestPlacedOrders = [];
+        renderCartPlacedOrders();
         if (box) {
           box.innerHTML = `
             <div class="small text-muted text-center py-3 bg-light rounded-4 border">
@@ -1332,17 +1374,8 @@
           }
         }
 
-        const firstTimed = rows.find((row) => parseMinuteStatus(row.status) !== null);
-        if (firstTimed) {
-          latestCountdownOrder = {
-            code: firstTimed.order_code || '',
-            mins: parseMinuteStatus(firstTimed.status),
-            updatedAt: firstTimed.status_updated_at || firstTimed.created_at || ''
-          };
-        } else {
-          latestCountdownOrder = null;
-        }
-        updateCartLiveTimerBox();
+        latestPlacedOrders = rows;
+        renderCartPlacedOrders();
 
         if (syncLbl) {
           syncLbl.textContent = `Sync: ${new Date().toLocaleTimeString()}`;
@@ -1923,9 +1956,10 @@
         if (data.success) {
           const createdCode = data.data?.order_code || '';
           activeTrackQuery = createdCode || phoneVal;
-          if (activeTrackQuery) localStorage.setItem(LAST_TRACK_KEY, activeTrackQuery);
           const trackInput = document.getElementById('trackQueryInput');
           if (trackInput) trackInput.value = activeTrackQuery;
+          const lookupInput = document.getElementById('cartLookupInput');
+          if (lookupInput) lookupInput.value = activeTrackQuery;
 
           fb.className = 'small fw-bold mt-2 text-center text-success';
           fb.innerHTML = `✅ ផ្ញើ Order <strong>${escapeHtml(createdCode)}</strong> រួចរាល់! <button type="button" class="btn btn-link btn-sm p-0 fw-bold" onclick="openTrackDrawer()">មើលស្ថានភាព</button>`;
@@ -1989,18 +2023,10 @@
       });
     }
 
-    const initialTrackInput = document.getElementById('trackQueryInput');
-    if (initialTrackInput && activeTrackQuery) {
-      initialTrackInput.value = activeTrackQuery;
-    }
-
     renderCategoryTabs();
     renderCart();
+    renderCartPlacedOrders();
     loadProducts();
-    if (activeTrackQuery) {
-      fetchOrderStatuses(activeTrackQuery, true);
-      ensureTrackTimersRunning();
-    }
     window.addEventListener('DOMContentLoaded', () => {
       openWelcomeModal();
     });
