@@ -410,6 +410,12 @@
       margin-top: 14px;
     }
 
+    .order-submit-zone {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(15, 23, 42, 0.14);
+    }
+
     /* Quick Add More Products inside Order Drawer */
     .drawer-quick-add {
       background: #f8fafc;
@@ -788,7 +794,7 @@
             <input type="text" id="custName" class="form-control rounded-3 bg-white" required placeholder="ឧ. សុខ វិចិត្រ" />
           </div>
 
-          <div class="mb-2.5">
+          <div class="mb-2">
             <label class="form-label small fw-bold mb-1">លេខទូរស័ព្ទ (Phone) *</label>
             <input type="tel" id="custPhone" class="form-control rounded-3 bg-white fw-bold" required placeholder="012 345 678" />
           </div>
@@ -821,10 +827,12 @@
             <input type="text" id="notesInput" class="form-control rounded-3 bg-white" placeholder="ខលមុនដល់..." />
           </div>
 
-          <button type="submit" id="btnSubmitOrder" class="btn btn-success w-100 fw-bold py-2.5 rounded-3 shadow-sm">
-            <i class="fa-solid fa-paper-plane me-1.5"></i> ផ្ញើ Order ឥឡូវនេះ
-          </button>
-          <div id="orderFeedback" class="small fw-bold mt-2 text-center"></div>
+          <div class="order-submit-zone">
+            <button type="submit" id="btnSubmitOrder" class="btn btn-success w-100 fw-bold py-2.5 rounded-3 shadow-sm">
+              <i class="fa-solid fa-paper-plane me-1.5"></i> ផ្ញើ Order ឥឡូវនេះ
+            </button>
+            <div id="orderFeedback" class="small fw-bold mt-2 text-center"></div>
+          </div>
         </form>
       </div>
 
