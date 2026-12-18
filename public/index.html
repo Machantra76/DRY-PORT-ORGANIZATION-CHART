@@ -1368,41 +1368,41 @@
       }, intervalMs);
     }
 
-    async function checkLatestOrderAlert() {
-      if (document.hidden) return;
-      try {
-        const res = await fetch('/api/orders/latest-summary');
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!data || !data.success) return;
+   let lastAlertedMaxId = null;
 
-        const maxId = Number(data.max_id || 0);
-        const totalCount = Number(data.count || 0);
+async function checkLatestOrderAlert() {
+  if (document.hidden) return;
+  try {
+    const res = await fetch('/api/orders/latest-summary');
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data || !data.success) return;
 
-        const countBadge = document.getElementById('orderCountBadge');
-        if (countBadge && activeTab !== 'orders') {
-          countBadge.textContent = totalCount;
-        }
+    const maxId = Number(data.max_id || 0);
+    const totalCount = Number(data.count || 0);
 
-        if (lastSeenOrderId === null) {
-          lastSeenOrderId = maxId;
-          return;
-        }
-
-        if (maxId > lastSeenOrderId) {
-          const delta = Math.max(1, totalCount - (lastKnownOrderCount ?? totalCount));
-          lastSeenOrderId = maxId;
-          if (activeTab !== 'orders') {
-            pendingAlertCount += delta;
-            renderAlertBadge();
-            playNewOrderSound();
-          }
-        }
-      } catch {
-        // Ignore transient alert poll errors
-      }
+    if (lastSeenOrderId === null) {
+      lastSeenOrderId = maxId;
+      lastAlertedMaxId = maxId;
+      return;
     }
 
+    if (maxId > lastSeenOrderId) {
+      const baseline = lastAlertedMaxId ?? lastSeenOrderId;
+      const diff = Math.max(1, maxId - baseline);
+      lastSeenOrderId = maxId;
+      if (activeTab !== 'orders') {
+        pendingAlertCount = Math.min(totalCount || diff, diff);
+        renderAlertBadge();
+        playNewOrderSound();
+      } else {
+        lastAlertedMaxId = maxId;
+      }
+    }
+  } catch {
+    // Ignore transient alert poll errors
+  }
+}
     function startGlobalOrderAlertPolling(intervalMs = ORDER_POLL_INTERVAL_MS) {
       if (globalAlertTimer) {
         clearInterval(globalAlertTimer);
