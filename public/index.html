@@ -1380,6 +1380,10 @@ async function checkLatestOrderAlert() {
 
     const maxId = Number(data.max_id || 0);
     const totalCount = Number(data.count || 0);
+    const countBadge = document.getElementById('orderCountBadge');
+if (countBadge && activeTab !== 'orders') {
+  countBadge.textContent = totalCount;
+}
 
     if (lastSeenOrderId === null) {
       lastSeenOrderId = maxId;
@@ -2782,7 +2786,7 @@ async function checkLatestOrderAlert() {
       );
     }
 
-    async function submitOrder(e) {
+async function submitOrder(e) {
       e.preventDefault();
       const fb = document.getElementById('orderFeedback');
       fb.textContent = '';
@@ -2802,6 +2806,22 @@ async function checkLatestOrderAlert() {
           return;
         }
       }
+
+      // ... ផ្នែករៀបចំ payload និង fetch('/api/orders', ...) នៅដដែល ...
+
+      if (data.success) {
+        if (data.data?.id) {
+          lastSeenOrderId = Math.max(Number(lastSeenOrderId || 0), Number(data.data.id));
+        }
+        const countBadge = document.getElementById('orderCountBadge');
+        if (countBadge && activeTab !== 'orders') {
+          const nextCnt = Number(countBadge.textContent || 0) + 1;
+          countBadge.textContent = nextCnt;
+        }
+        await applyOrderStockDelta(normalizedItems, 'DEDUCT');
+        // ... ផ្នែកសម្អាត form និង feedback នៅដដែល ...
+      }
+    }
 
       const accountName = document.getElementById('orderAccountSelect')?.value || 'Cash';
       const normalizedItems = cart.map((c) => {
