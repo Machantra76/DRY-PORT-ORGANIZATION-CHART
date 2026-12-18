@@ -332,6 +332,84 @@
       min-height: 0;
     }
 
+    /* Modern & Larger Cart Styles */
+    .cart-section-card {
+      background: #ffffff;
+      border: 1px solid rgba(37, 99, 235, 0.12);
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+    }
+
+    .cart-item-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .cart-item-img {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 2px solid #e0f2fe;
+      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.14);
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f1f5f9;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 999px;
+      padding: 4px 8px;
+    }
+
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .cart-summary-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 12px 24px rgba(29, 78, 216, 0.22);
+    }
+
+    .order-form-card {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
     /* Quick Add More Products inside Order Drawer */
     .drawer-quick-add {
       background: #f8fafc;
@@ -365,58 +443,6 @@
       object-fit: cover;
       display: block;
       background: #f1f5f9;
-    }
-
-    .cart-item-card {
-      background: #f8fafc;
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-    .cart-item-img {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      object-fit: cover;
-      flex-shrink: 0;
-      border: 1px solid #e2e8f0;
-    }
-
-    .qty-stepper {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #ffffff;
-      border: 1px solid var(--border-soft);
-      border-radius: 999px;
-      padding: 2px 6px;
-    }
-    .qty-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: none;
-      background: #eef2ff;
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 0.85rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1;
-    }
-
-    .order-form-card {
-      background: #f8fafc;
-      border: 1px solid var(--border-soft);
-      border-radius: 20px;
-      padding: 14px;
-      margin-top: 12px;
     }
 
     .track-order-card {
@@ -718,7 +744,7 @@
         </span>
         <div>
           <h6 class="fw-bold mb-0" style="font-size: 0.98rem;">កន្ត្រក & ព័ត៌មាន Order</h6>
-          <small class="text-muted" id="cartQtyPill">0 មុខក្នុងកន្ត្រក</small>
+          <small class="text-muted">ពិនិត្យទំនិញ និងផ្ញើការបញ្ជាទិញ</small>
         </div>
       </div>
       <button type="button" class="btn btn-light btn-sm rounded-circle" style="width: 34px; height: 34px;"
@@ -728,15 +754,27 @@
     </div>
 
     <div class="drawer-body">
-      <div id="cartList">
-        <div class="small text-muted text-center py-3 bg-light rounded-4 border">
-          មិនទាន់មានទំនិញក្នុងកន្ត្រក — ចុចលើរូបភាពទំនិញដើម្បីដាក់កន្ត្រក
+      <div class="cart-section-card">
+        <div class="d-flex justify-content-between align-items-center mb-2.5">
+          <span class="fw-bold small text-dark">
+            <i class="fa-solid fa-bag-shopping text-primary me-1"></i> បញ្ជីទំនិញក្នុងកន្ត្រក
+          </span>
+          <span class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1" id="cartQtyPill">0 មុខក្នុងកន្ត្រក</span>
         </div>
-      </div>
 
-      <div class="d-flex justify-content-between align-items-center mt-3 mb-1 px-1">
-        <span class="fw-bold small text-secondary">ទឹកប្រាក់សរុប (Total):</span>
-        <span id="cartTotalUsd" class="fs-5 fw-bold text-success">$0.00</span>
+        <div id="cartList">
+          <div class="small text-muted text-center py-4 bg-light rounded-4 border">
+            មិនទាន់មានទំនិញក្នុងកន្ត្រក — ចុចលើរូបភាពទំនិញដើម្បីដាក់កន្ត្រក
+          </div>
+        </div>
+
+        <div class="cart-summary-banner">
+          <div>
+            <div class="small text-white-50" style="font-size: 0.74rem;">ទឹកប្រាក់សរុប (Total)</div>
+            <div class="small fw-semibold">ត្រៀមផ្ញើ Order</div>
+          </div>
+          <span id="cartTotalUsd" class="fs-4 fw-bold text-info">$0.00</span>
+        </div>
       </div>
 
       <div class="order-form-card">
@@ -1490,7 +1528,7 @@
 
       if (cart.length === 0) {
         box.innerHTML = `
-          <div class="small text-muted text-center py-3 bg-light rounded-4 border">
+          <div class="small text-muted text-center py-4 bg-light rounded-4 border">
             មិនទាន់មានទំនិញក្នុងកន្ត្រក — ចុចលើរូបភាពទំនិញដើម្បីដាក់កន្ត្រក
           </div>
         `;
@@ -1516,16 +1554,20 @@
 
         return `
           <div class="cart-item-card">
-            <div class="d-flex align-items-center gap-2.5 min-w-0">
+            <div class="d-flex align-items-center gap-3 min-w-0">
               <img src="${escapeHtml(item.image_url || FALLBACK_IMG)}" alt="${escapeHtml(item.name)}"
                 class="cart-item-img" onerror="this.src='${FALLBACK_IMG}'" />
               <div class="min-w-0">
-                <div class="fw-bold text-truncate small">
+                <div class="fw-bold text-truncate" style="font-size: 0.94rem;">
                   ${escapeHtml(item.name)}
                   <span class="badge ${badgeCls} ms-1" style="font-size: 0.65rem;">${badgeText}</span>
                 </div>
-                <div class="text-muted" style="font-size: 0.74rem;">$${unitPrice.toFixed(2)} • សរុប <strong class="text-dark">$${line.toFixed(2)}</strong></div>
-                <select class="form-select form-select-sm py-0 px-1.5 mt-1" style="font-size: 0.7rem; width: auto;"
+                <div class="mt-1" style="font-size: 0.8rem;">
+                  <span class="text-muted">$${unitPrice.toFixed(2)}</span>
+                  <span class="text-muted mx-1">× ${item.qty}</span>
+                  <span class="fw-bold text-success fs-6">$${line.toFixed(2)}</span>
+                </div>
+                <select class="form-select form-select-sm py-0 px-2 mt-1.5" style="font-size: 0.72rem; width: auto;"
                   onchange="setCartItemPriceMode(${idx}, this.value)">
                   <option value="AUTO" ${item.price_mode === 'AUTO' ? 'selected' : ''}>Auto (≥${item.wholesale_min_qty} ដុំ)</option>
                   <option value="RETAIL" ${item.price_mode === 'RETAIL' ? 'selected' : ''}>រាយ ($${Number(item.retail_price).toFixed(2)})</option>
@@ -1535,7 +1577,7 @@
             </div>
             <div class="qty-stepper flex-shrink-0">
               <button type="button" class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
-              <span class="fw-bold small px-1">${item.qty}</span>
+              <span class="fw-bold px-1" style="font-size: 0.95rem;">${item.qty}</span>
               <button type="button" class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
             </div>
           </div>
