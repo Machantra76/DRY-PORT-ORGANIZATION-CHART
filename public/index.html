@@ -1,3 +1,43 @@
+
+Gemini
+New chat
+Library
+Images
+Scheduled
+Customize
+
+More
+New notebook
+កូដប្រូម៉ូសិនពិសេស
+នៅក្នុងកូដ mobile ពេលដែលភ្ញៀវចុច លើរូបដើម្បី Order ហើយពេលដែលភ្ញៀវដកចេញវីញអស់ពី បញ្ជីទំនិញក្នុងកន្ត្
+ជួយរៀបចំអោយបានស្អាតផងនៅត្រង order&invoice ហើយថែម interval ឡើង 15 វិនាទី ហើយត្រង Invoice / កូដ ដូរមក
+កូដបែងចែកទំព័រតារាងគយ
+Conversation with Gemini
+នៅក្នុងកូដនេះខ្ញុំចងបង្កើតបbutton "Promotion ពិសសេស" ហើយអោយកាតរូបភាពអោយទំហំស្មើរនិង កាតរូបភាពបច្ចប្បន្ន4ដងដល់ស្រសស្អាត។អាចបញ្ជូលរូបភាពអោយបានច្រើននិងមានស្លាយប្តូររូបភាពគ្នារចុះឡើងៗ(មិនប្រើរ localStroge ) ឡើយ។កូដថ្មីពេញលេញទាំងមូលមិនអោយបាត់កូដចាស់ណាមួយឡើយ។ហើយនៅក្នុង mobile អោយឃើងពេញស្អាតផងដែរ
+
+បានរៀបចំកូដពេញលេញរួចរាល់ដោយរក្សាកូដចាស់ទាំងអស់ (Shop & POS, Orders & Invoice 80mm, Stock In/Out, Account Ledger, Modals និង Scripts) ព្រមទាំងបន្ថែមមុខងារ Promotion ពិសសេស តាមតម្រូវការ៖
+
+ប៊ូតុង «Promotion ពិសសេស»: បន្ថែមទាំងនៅលើ Topbar និងនៅក្នុង Hero Banner របស់ Shop & POS ដោយមាន Badge បង្ហាញចំនួនរូបភាព។
+
+កាតរូបភាព 4x ធំជាងមុន: .promo-stage-4x មានកម្ពស់ 584px (4 ដងនៃ .p-img-box 146px លើ Desktop) និង 440px លើ Mobile ជាមួយស៊ុមពណ៌មាសនិងស្រមោលច្បាស់ស្អាត។
+
+បញ្ចូលរូបភាពច្រើន & Slideshow ចុះឡើង: អាច Upload រូបភាពច្រើនក្នុងពេលតែមួយ (multiple) ឬបន្ថែមតាម URL ព្រមទាំងប្តូររូបភាពចុះឡើងដោយស្វ័យប្រវត្តិ (3.6s) ឬចុចប៊ូតុង ឡើង/ចុះ និង Thumbnails។
+
+មិនប្រើ localStorage: រក្សាទុក promoSlides តែក្នុង Memory (Session បច្ចុប្បន្ន) ប៉ុណ្ណោះ។
+
+Mobile Responsive: លើអេក្រង់តូច Topbar រៀបស្អាត, Slideshow ពេញទទឹង, តារាង/បញ្ជីទំនិញរមូរធម្មតា និង Checkout Panel មិនជាន់គ្នា។
+
+HTML icon
+index
+ HTML 
+
+
+
+
+
+Gemini is AI and can make mistakes.
+
+Analyzing
 <!DOCTYPE html>
 <html lang="km">
 <head>
@@ -393,6 +433,107 @@
 
       .no-print { display: none !important; }
     }
+  
+    /* Promotion ពិសសេស (In-Memory Slideshow - NO localStorage) */
+    .promo-showcase-card {
+      background: linear-gradient(135deg, #fff7ed 0%, #ffffff 45%, #eff6ff 100%);
+      border: 2px solid rgba(245, 158, 11, 0.35);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+    .promo-stage-4x {
+      position: relative;
+      width: 100%;
+      height: 584px; /* 4x of .p-img-box (146px) */
+      border-radius: 20px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      border: 4px solid #ffffff;
+      box-shadow: 0 0 0 3px #f59e0b, 0 18px 36px rgba(15, 23, 42, 0.22);
+    }
+    .promo-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transform: translateY(100%);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      pointer-events: none;
+    }
+    .promo-slide.active {
+      opacity: 1;
+      transform: translateY(0);
+      z-index: 2;
+      pointer-events: auto;
+    }
+    .promo-slide.exit-up {
+      opacity: 0;
+      transform: translateY(-100%);
+      z-index: 1;
+    }
+    .promo-slide.exit-down {
+      opacity: 0;
+      transform: translateY(100%);
+      z-index: 1;
+    }
+    .promo-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .promo-caption-bar {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      z-index: 4;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.35), transparent);
+      color: #ffffff;
+      padding: 20px 18px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .promo-nav-btn {
+      position: absolute;
+      right: 14px;
+      z-index: 5;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(15, 23, 42, 0.65);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+    }
+    .promo-nav-btn:hover { background: #f59e0b; color: #0f172a; }
+    .promo-nav-up { top: 14px; }
+    .promo-nav-down { bottom: 78px; }
+    .promo-thumbs-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .promo-thumb-item {
+      width: 72px; height: 54px; border-radius: 10px; overflow: hidden;
+      border: 2px solid transparent; flex-shrink: 0; cursor: pointer; opacity: 0.72;
+      transition: all 0.2s ease;
+    }
+    .promo-thumb-item.active { border-color: #f59e0b; opacity: 1; transform: translateY(-2px); }
+    .promo-thumb-item img { width: 100%; height: 100%; object-fit: cover; }
+
+    @media (max-width: 767.98px) {
+      .app-topbar { padding: 10px 12px; }
+      .hero-banner { padding: 16px; border-radius: 16px; }
+      .promo-showcase-card { padding: 12px; border-radius: 16px; }
+      .promo-stage-4x { height: 440px; border-width: 3px; border-radius: 16px; }
+      .promo-nav-btn { width: 36px; height: 36px; right: 10px; }
+      .promo-nav-down { bottom: 72px; }
+      .products-scroll-box { height: auto; max-height: none; overflow-y: visible; padding-right: 0; }
+      .checkout-panel { position: static; padding: 16px; }
+    }
+
   </style>
 </head>
 <body>
@@ -414,6 +555,9 @@
       <div class="d-flex align-items-center gap-2 flex-wrap">
         <button type="button" id="tabShopBtn" class="btn btn-light btn-sm fw-bold text-primary rounded-pill px-3" onclick="switchTab('shop')">
           <i class="fa-solid fa-bag-shopping me-1"></i> Shop & POS
+        </button>
+        <button type="button" id="promoSpecialBtn" class="btn btn-warning btn-sm fw-bold text-dark rounded-pill px-3 shadow-sm" onclick="togglePromoSection()">
+          <i class="fa-solid fa-fire-flame-curved me-1 text-danger"></i> Promotion ពិសសេស (<span id="promoSlidesCountBadge">0</span>)
         </button>
         <button type="button" id="tabOrdersBtn" class="btn btn-outline-light btn-sm fw-bold rounded-pill px-3" onclick="switchTab('orders')">
           <i class="fa-solid fa-receipt me-1"></i> Orders & Invoice (<span id="orderCountBadge">0</span>)
@@ -438,7 +582,73 @@
     </div>
   </header>
 
-  <main class="container py-4">
+  <main class="container py-3 py-md-4">
+    <!-- PROMOTION ពិសសេស SLIDESHOW (In-Memory Only, NO localStorage) -->
+    <section id="promoSpecialSection" class="promo-showcase-card mb-4 hidden">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+          <span class="badge bg-danger text-white fw-bold rounded-pill px-3 py-1 mb-1">
+            <i class="fa-solid fa-bolt me-1"></i> ប្រូម៉ូសិនពិសេស (4x Card)
+          </span>
+          <h5 class="fw-bold mb-0">Promotion ពិសសេស — Slideshow ប្តូររូបភាពចុះឡើងស្វ័យប្រវត្តិ</h5>
+          <div class="small text-muted">មិនប្រើ localStorage ទេ • រក្សារូបភាពក្នុង Session បច្ចុប្បន្ន</div>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <button type="button" id="promoAutoToggleBtn" class="btn btn-success btn-sm fw-bold rounded-pill px-3" onclick="togglePromoAutoSlide()">
+            <i class="fa-solid fa-pause me-1"></i> ផ្អាក Slide
+          </button>
+          <button type="button" class="btn btn-primary btn-sm fw-bold rounded-pill px-3" onclick="document.getElementById('promoMultiUploadInput').click()">
+            <i class="fa-solid fa-images me-1"></i> បញ្ចូលរូបភាពច្រើន
+          </button>
+          <button type="button" class="btn btn-outline-dark btn-sm fw-bold rounded-pill px-3" onclick="togglePromoSection(false)">
+            <i class="fa-solid fa-xmark me-1"></i> បិទ
+          </button>
+          <input type="file" id="promoMultiUploadInput" class="hidden" accept="image/*" multiple onchange="handlePromoFilesUpload(event)" />
+        </div>
+      </div>
+
+      <div class="row g-3 align-items-start">
+        <div class="col-12 col-xl-8">
+          <div class="promo-stage-4x" id="promoStageBox">
+            <button type="button" class="promo-nav-btn promo-nav-up" title="រូបភាពមុន (ឡើងលើ)" onclick="stepPromoSlide(-1)">
+              <i class="fa-solid fa-chevron-up"></i>
+            </button>
+            <div id="promoSlidesContainer" class="w-100 h-100"></div>
+            <button type="button" class="promo-nav-btn promo-nav-down" title="រូបភាពបន្ទាប់ (ចុះក្រោម)" onclick="stepPromoSlide(1)">
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+          </div>
+          <div class="promo-thumbs-strip mt-2" id="promoThumbsStrip"></div>
+        </div>
+
+        <div class="col-12 col-xl-4">
+          <div class="bg-white rounded-4 p-3 border shadow-sm h-100">
+            <h6 class="fw-bold mb-2"><i class="fa-solid fa-circle-plus text-warning me-1"></i> បន្ថែមរូបភាព Promotion</h6>
+            <div class="mb-2">
+              <label class="form-label small fw-bold mb-1">ចំណងជើង / តម្លៃប្រូម៉ូសិន</label>
+              <input type="text" id="promoTitleInput" class="form-control form-control-sm rounded-3" placeholder="ឧ. បញ្ចុះតម្លៃ 50% ថ្ងៃនេះ" />
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-bold mb-1">Link រូបភាព (URL) ឬ ជ្រើសច្រើនរូប</label>
+              <div class="input-group input-group-sm">
+                <input type="text" id="promoUrlInput" class="form-control rounded-start-3" placeholder="https://..." />
+                <button type="button" class="btn btn-warning fw-bold text-dark" onclick="addPromoUrlSlide()">បន្ថែម</button>
+              </div>
+            </div>
+            <div class="d-flex gap-2 mb-3">
+              <button type="button" class="btn btn-outline-primary btn-sm flex-fill fw-bold rounded-3" onclick="document.getElementById('promoMultiUploadInput').click()">
+                <i class="fa-solid fa-upload me-1"></i> Upload ច្រើនរូប
+              </button>
+              <button type="button" class="btn btn-outline-danger btn-sm fw-bold rounded-3" onclick="clearPromoSlides()">
+                <i class="fa-solid fa-trash me-1"></i> សម្អាត
+              </button>
+            </div>
+            <div class="small fw-bold text-muted mb-1">បញ្ជីរូបភាព (<span id="promoListCount">0</span>)</div>
+            <div id="promoSlidesList" class="border rounded-3 p-2 bg-light" style="max-height: 290px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
     <!-- TAB 1: SHOP & POS -->
     <div id="shopSection">
       <div class="hero-banner mb-4 d-flex justify-content-between align-items-center gap-3 flex-wrap">
@@ -1225,6 +1435,190 @@
       '35 min', '40 min', '45 min', '50 min', '55 min', '60 min'
     ];
 
+    // In-memory Promotion ពិសសេស slideshow state (NO localStorage)
+    let promoSlides = [
+      { id: 1, title: 'Flash Sale ពិសេស — បញ្ចុះតម្លៃ 30%', src: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=900&q=80' },
+      { id: 2, title: 'Combo ដឹកជញ្ជូនឥតគិតថ្លៃ', src: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=900&q=80' },
+      { id: 3, title: 'ទំនិញមកដល់ថ្មី — តម្លៃពិសេស', src: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&q=80' }
+    ];
+    let promoActiveIndex = 0;
+    let promoPrevIndex = -1;
+    let promoDirection = 1;
+    let promoAutoTimer = null;
+    let promoAutoEnabled = true;
+    let promoSectionVisible = false;
+
+    function updatePromoBadge() {
+      const badge = document.getElementById('promoSlidesCountBadge');
+      const listCount = document.getElementById('promoListCount');
+      if (badge) badge.textContent = promoSlides.length;
+      if (listCount) listCount.textContent = promoSlides.length;
+    }
+
+    function togglePromoSection(forceState = null) {
+      promoSectionVisible = forceState !== null ? Boolean(forceState) : !promoSectionVisible;
+      const section = document.getElementById('promoSpecialSection');
+      if (!section) return;
+      section.classList.toggle('hidden', !promoSectionVisible);
+      if (promoSectionVisible) {
+        renderPromoSlideshow();
+        startPromoAutoSlide();
+        section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        stopPromoAutoSlide();
+      }
+      syncTopbarHeightVar();
+    }
+
+    function startPromoAutoSlide() {
+      stopPromoAutoSlide();
+      if (!promoAutoEnabled || promoSlides.length <= 1 || !promoSectionVisible) return;
+      promoAutoTimer = setInterval(() => stepPromoSlide(1), 3600);
+    }
+
+    function stopPromoAutoSlide() {
+      if (promoAutoTimer) {
+        clearInterval(promoAutoTimer);
+        promoAutoTimer = null;
+      }
+    }
+
+    function togglePromoAutoSlide() {
+      promoAutoEnabled = !promoAutoEnabled;
+      const btn = document.getElementById('promoAutoToggleBtn');
+      if (btn) {
+        btn.className = promoAutoEnabled
+          ? 'btn btn-success btn-sm fw-bold rounded-pill px-3'
+          : 'btn btn-outline-success btn-sm fw-bold rounded-pill px-3';
+        btn.innerHTML = promoAutoEnabled
+          ? '<i class="fa-solid fa-pause me-1"></i> ផ្អាក Slide'
+          : '<i class="fa-solid fa-play me-1"></i> ចាក់ Slide';
+      }
+      if (promoAutoEnabled) startPromoAutoSlide();
+      else stopPromoAutoSlide();
+    }
+
+    function stepPromoSlide(delta) {
+      if (promoSlides.length === 0) return;
+      promoPrevIndex = promoActiveIndex;
+      promoDirection = delta >= 0 ? 1 : -1;
+      promoActiveIndex = (promoActiveIndex + delta + promoSlides.length) % promoSlides.length;
+      renderPromoSlideshow();
+    }
+
+    function goToPromoSlide(idx) {
+      if (idx < 0 || idx >= promoSlides.length) return;
+      promoPrevIndex = promoActiveIndex;
+      promoDirection = idx >= promoActiveIndex ? 1 : -1;
+      promoActiveIndex = idx;
+      renderPromoSlideshow();
+      startPromoAutoSlide();
+    }
+
+    function removePromoSlide(idx) {
+      if (idx < 0 || idx >= promoSlides.length) return;
+      promoSlides.splice(idx, 1);
+      if (promoActiveIndex >= promoSlides.length) promoActiveIndex = Math.max(0, promoSlides.length - 1);
+      promoPrevIndex = -1;
+      renderPromoSlideshow();
+      startPromoAutoSlide();
+    }
+
+    function clearPromoSlides() {
+      promoSlides = [];
+      promoActiveIndex = 0;
+      promoPrevIndex = -1;
+      stopPromoAutoSlide();
+      renderPromoSlideshow();
+    }
+
+    function addPromoUrlSlide() {
+      const urlEl = document.getElementById('promoUrlInput');
+      const titleEl = document.getElementById('promoTitleInput');
+      const url = (urlEl?.value || '').trim();
+      if (!url) return;
+      const title = (titleEl?.value || '').trim() || `Promotion #${promoSlides.length + 1}`;
+      promoSlides.push({ id: Date.now() + Math.random(), title, src: url });
+      promoActiveIndex = promoSlides.length - 1;
+      urlEl.value = '';
+      renderPromoSlideshow();
+      startPromoAutoSlide();
+    }
+
+    function handlePromoFilesUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+      const baseTitle = (document.getElementById('promoTitleInput')?.value || '').trim();
+      files.forEach((file, i) => {
+        compressImageFile(file, 1100, 0.85, (dataUrl) => {
+          const label = baseTitle ? `${baseTitle} (${i + 1})` : (file.name.replace(/\.[^/.]+$/, '') || `Promo ${promoSlides.length + 1}`);
+          promoSlides.push({ id: Date.now() + Math.random(), title: label, src: dataUrl });
+          promoActiveIndex = promoSlides.length - 1;
+          renderPromoSlideshow();
+          startPromoAutoSlide();
+        });
+      });
+      event.target.value = '';
+    }
+
+    function renderPromoSlideshow() {
+      updatePromoBadge();
+      const stage = document.getElementById('promoSlidesContainer');
+      const thumbs = document.getElementById('promoThumbsStrip');
+      const list = document.getElementById('promoSlidesList');
+      if (!stage || !thumbs || !list) return;
+
+      if (promoSlides.length === 0) {
+        stage.innerHTML = `
+          <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-white p-4 text-center">
+            <i class="fa-solid fa-images fa-3x text-warning mb-2"></i>
+            <div class="fw-bold">មិនទាន់មានរូបភាព Promotion ពិសសេសទេ</div>
+            <div class="small text-white-50">ចុច «បញ្ចូលរូបភាពច្រើន» ដើម្បីចាប់ផ្តើម Slideshow</div>
+          </div>`;
+        thumbs.innerHTML = '';
+        list.innerHTML = '<div class="small text-muted text-center py-3">ទទេ</div>';
+        return;
+      }
+
+      stage.innerHTML = promoSlides.map((s, idx) => {
+        let cls = 'promo-slide';
+        if (idx === promoActiveIndex) cls += ' active';
+        else if (idx === promoPrevIndex) cls += promoDirection > 0 ? ' exit-up' : ' exit-down';
+        return `
+          <div class="${cls}">
+            <img src="${escapeHtml(s.src)}" alt="${escapeHtml(s.title)}" onerror="this.src='${FALLBACK_IMG}'" />
+            <div class="promo-caption-bar">
+              <div>
+                <span class="badge bg-warning text-dark fw-bold mb-1">Slide ${idx + 1} / ${promoSlides.length}</span>
+                <div class="fw-bold fs-6">${escapeHtml(s.title)}</div>
+              </div>
+              <button type="button" class="btn btn-light btn-sm fw-bold rounded-pill px-3" onclick="stepPromoSlide(1)">
+                ប្តូររូបភាព <i class="fa-solid fa-arrows-up-down ms-1"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      thumbs.innerHTML = promoSlides.map((s, idx) => `
+        <div class="promo-thumb-item ${idx === promoActiveIndex ? 'active' : ''}" onclick="goToPromoSlide(${idx})" title="${escapeHtml(s.title)}">
+          <img src="${escapeHtml(s.src)}" alt="${escapeHtml(s.title)}" onerror="this.src='${FALLBACK_IMG}'" />
+        </div>
+      `).join('');
+
+      list.innerHTML = promoSlides.map((s, idx) => `
+        <div class="d-flex align-items-center justify-content-between gap-2 py-1.5 border-bottom small">
+          <div class="d-flex align-items-center gap-2 min-w-0" style="cursor:pointer;" onclick="goToPromoSlide(${idx})">
+            <img src="${escapeHtml(s.src)}" alt="" style="width:36px;height:36px;object-fit:cover;border-radius:6px;" onerror="this.src='${FALLBACK_IMG}'" />
+            <span class="text-truncate fw-bold ${idx === promoActiveIndex ? 'text-primary' : ''}">${idx + 1}. ${escapeHtml(s.title)}</span>
+          </div>
+          <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1.5" onclick="removePromoSlide(${idx})">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
     let activeTab = 'shop';
     let productsCache = [];
     let ordersCache = [];
@@ -1353,6 +1747,7 @@
         clearInterval(orderPollTimer);
         orderPollTimer = null;
       }
+      updatePromoBadge();
       updateLiveSyncBadgeState();
     }
 
@@ -3243,3 +3638,5 @@ if (countBadge && activeTab !== 'orders') {
   </script>
 </body>
 </html>
+index.html
+Displaying index.html.
