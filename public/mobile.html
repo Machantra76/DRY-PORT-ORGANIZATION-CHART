@@ -201,13 +201,15 @@
       transform: scale(0.98);
     }
 
-    /* Food Card: 900x150 ratio + price-only display */
+    /* Food Card: White surface + clean frame + price-only display */
     .p-card.food-card {
       position: relative;
       flex-direction: row;
       align-items: center;
       justify-content: center;
-      background: #0f172a;
+      background: #ffffff;
+      border: 1.5px solid rgba(2, 132, 199, 0.22);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
       padding: 6px;
     }
     .p-card.food-card .p-img-box {
@@ -217,25 +219,28 @@
       min-height: 68px;
       max-height: 150px;
       margin: 0 auto;
-      border: none;
+      background: #ffffff;
+      border: 3px solid #ffffff;
       border-radius: 15px;
-      box-shadow: none;
-      background: #0f172a;
+      box-shadow:
+        0 0 0 2px #0284c7,
+        0 0 0 4px rgba(56, 189, 248, 0.22),
+        0 6px 14px rgba(15, 23, 42, 0.1);
     }
     .food-price-badge {
       position: absolute;
       right: 14px;
       bottom: 12px;
       z-index: 2;
-      background: rgba(15, 23, 42, 0.86);
-      color: #4ade80;
-      border: 1px solid rgba(74, 222, 128, 0.45);
+      background: rgba(255, 255, 255, 0.95);
+      color: #059669;
+      border: 1.5px solid #0284c7;
       border-radius: 999px;
       padding: 3px 12px;
       font-size: 0.96rem;
       font-weight: 700;
       line-height: 1.2;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.2);
       pointer-events: none;
     }
 
@@ -371,7 +376,6 @@
       min-height: 0;
     }
 
-    /* Modern & Larger Cart Styles */
     .cart-section-card {
       background: #ffffff;
       border: 1px solid rgba(37, 99, 235, 0.12);
