@@ -145,6 +145,42 @@
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16), 0 12px 24px rgba(29, 78, 216, 0.14);
     }
 
+    .p-card.food-card {
+      position: relative;
+      justify-content: center;
+      background: #0f172a;
+    }
+
+    .p-card.food-card .p-img-box {
+      width: 100%;
+      max-width: 900px;
+      aspect-ratio: 900 / 150;
+      height: auto;
+      max-height: 150px;
+      margin: 0 auto;
+      border: none;
+      border-radius: 16px;
+      box-shadow: none;
+      background: #0f172a;
+    }
+
+    .food-price-badge {
+      position: absolute;
+      right: 14px;
+      bottom: 12px;
+      z-index: 2;
+      background: rgba(15, 23, 42, 0.84);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.2;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+    }
+
     .p-img-box {
       position: relative;
       height: 146px;
@@ -1278,7 +1314,7 @@
         unlockAudio();
         if (!notifyAudioCtx) return;
         const now = notifyAudioCtx.currentTime;
-        const notes = [880, 1174.66]; // A5 -> D6 chime
+        const notes = [880, 1174.66];
         notes.forEach((freq, idx) => {
           const osc = notifyAudioCtx.createOscillator();
           const gain = notifyAudioCtx.createGain();
@@ -1292,9 +1328,7 @@
           osc.start(now + idx * 0.14);
           osc.stop(now + idx * 0.14 + 0.36);
         });
-      } catch {
-        // Ignore audio errors if blocked by browser autoplay policy
-      }
+      } catch {}
     }
 
     function renderAlertBadge() {
@@ -1368,45 +1402,44 @@
       }, intervalMs);
     }
 
-   let lastAlertedMaxId = null;
+    let lastAlertedMaxId = null;
 
-async function checkLatestOrderAlert() {
-  if (document.hidden) return;
-  try {
-    const res = await fetch('/api/orders/latest-summary');
-    if (!res.ok) return;
-    const data = await res.json();
-    if (!data || !data.success) return;
+    async function checkLatestOrderAlert() {
+      if (document.hidden) return;
+      try {
+        const res = await fetch('/api/orders/latest-summary');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.success) return;
 
-    const maxId = Number(data.max_id || 0);
-    const totalCount = Number(data.count || 0);
-    const countBadge = document.getElementById('orderCountBadge');
-if (countBadge && activeTab !== 'orders') {
-  countBadge.textContent = totalCount;
-}
+        const maxId = Number(data.max_id || 0);
+        const totalCount = Number(data.count || 0);
+        const countBadge = document.getElementById('orderCountBadge');
+        if (countBadge && activeTab !== 'orders') {
+          countBadge.textContent = totalCount;
+        }
 
-    if (lastSeenOrderId === null) {
-      lastSeenOrderId = maxId;
-      lastAlertedMaxId = maxId;
-      return;
+        if (lastSeenOrderId === null) {
+          lastSeenOrderId = maxId;
+          lastAlertedMaxId = maxId;
+          return;
+        }
+
+        if (maxId > lastSeenOrderId) {
+          const baseline = lastAlertedMaxId ?? lastSeenOrderId;
+          const diff = Math.max(1, maxId - baseline);
+          lastSeenOrderId = maxId;
+          if (activeTab !== 'orders') {
+            pendingAlertCount = Math.min(totalCount || diff, diff);
+            renderAlertBadge();
+            playNewOrderSound();
+          } else {
+            lastAlertedMaxId = maxId;
+          }
+        }
+      } catch {}
     }
 
-    if (maxId > lastSeenOrderId) {
-      const baseline = lastAlertedMaxId ?? lastSeenOrderId;
-      const diff = Math.max(1, maxId - baseline);
-      lastSeenOrderId = maxId;
-      if (activeTab !== 'orders') {
-        pendingAlertCount = Math.min(totalCount || diff, diff);
-        renderAlertBadge();
-        playNewOrderSound();
-      } else {
-        lastAlertedMaxId = maxId;
-      }
-    }
-  } catch {
-    // Ignore transient alert poll errors
-  }
-}
     function startGlobalOrderAlertPolling(intervalMs = ORDER_POLL_INTERVAL_MS) {
       if (globalAlertTimer) {
         clearInterval(globalAlertTimer);
@@ -2401,12 +2434,27 @@ if (countBadge && activeTab !== 'orders') {
       grid.innerHTML = filtered.map((p) => {
         const imgSrc = String(p.image_url || '').trim() || FALLBACK_IMG;
         const catLabel = String(p.category || '').trim();
+        const isFood = catLabel.toLowerCase() === 'food';
         const stock = Number(p.stock_qty ?? 0);
         const isLow = stock <= Number(p.low_stock_alert ?? 5);
         const shownPrice = displayMode === 'WHOLESALE' ? Number(p.wholesale_price) : Number(p.price);
         const shownLabel = displayMode === 'WHOLESALE' ? 'ដុំ' : 'រាយ';
         const isOut = stock <= 0;
         const imgClickAttr = isOut ? '' : `onclick="addToCart(${p.id})" title="ចុចលើរូបដើម្បីដាក់កន្ត្រក"`;
+
+        if (isFood) {
+          return `
+            <div class="col-12">
+              <div class="p-card food-card">
+                <div class="p-img-box ${isOut ? 'out-of-stock' : ''}" ${imgClickAttr}>
+                  <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.name)}"
+                    onerror="this.src='${FALLBACK_IMG}'" />
+                </div>
+                <span class="food-price-badge">$${shownPrice.toFixed(2)}</span>
+              </div>
+            </div>
+          `;
+        }
 
         return `
           <div class="col-6 col-sm-4 col-md-3">
@@ -3183,9 +3231,7 @@ if (countBadge && activeTab !== 'orders') {
             </tr>
           `;
         }).join('');
-      } catch {
-        // Keep current table state if a sync poll fails transiently
-      }
+      } catch {}
     }
 
     async function updateStatus(id, status) {
