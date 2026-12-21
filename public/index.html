@@ -61,6 +61,84 @@
       box-shadow: 0 12px 26px rgba(15, 23, 42, 0.12);
     }
 
+    /* Promotion Slider 900x150 (Responsive on Desktop & Mobile) */
+    .promo-slider-wrapper {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto 12px auto;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid rgba(29, 78, 216, 0.22);
+      background: #0f172a;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+      position: relative;
+    }
+
+    .promo-slider-frame {
+      width: 100%;
+      aspect-ratio: 900 / 150;
+      min-height: 68px;
+      max-height: 150px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .promo-slider-frame .carousel-inner,
+    .promo-slider-frame .carousel-item {
+      width: 100%;
+      height: 100%;
+    }
+
+    .promo-slider-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .promo-slider-control {
+      width: 30px;
+      opacity: 0.85;
+    }
+    .promo-slider-control .carousel-control-prev-icon,
+    .promo-slider-control .carousel-control-next-icon {
+      width: 16px;
+      height: 16px;
+      background-color: rgba(15, 23, 42, 0.65);
+      border-radius: 999px;
+      background-size: 60% 60%;
+    }
+
+    .promo-slider-indicators {
+      margin-bottom: 4px;
+      gap: 4px;
+    }
+    .promo-slider-indicators [data-bs-target] {
+      width: 18px;
+      height: 4px;
+      border-radius: 999px;
+      border: 0;
+      margin: 0;
+    }
+
+    .promo-edit-btn {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      z-index: 5;
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(4px);
+    }
+    .promo-edit-btn:hover {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+
     .shop-sticky-header {
       position: sticky;
       top: var(--topbar-h);
@@ -346,6 +424,26 @@
       margin-bottom: 4px;
     }
 
+    @media (max-width: 767.98px) {
+      .promo-slider-wrapper {
+        border-radius: 12px;
+        margin-bottom: 10px;
+      }
+      .promo-slider-frame {
+        min-height: 56px;
+        max-height: 110px;
+      }
+      .products-scroll-box {
+        height: auto;
+        max-height: none;
+        overflow-y: visible;
+        padding-right: 0;
+      }
+      .checkout-panel {
+        position: static;
+      }
+    }
+
     @page {
       size: 80mm auto;
       margin: 3mm;
@@ -476,6 +574,23 @@
                 </select>
                 <input type="text" id="productSearchInput" class="form-control form-control-sm rounded-pill px-3"
                   style="max-width: 240px;" placeholder="ស្វែងរកឈ្មោះទំនិញ..." oninput="renderProducts()" />
+              </div>
+            </div>
+
+            <!-- AUTO SLIDING PROMOTION BANNER (900x150) INSIDE RETAIL & WHOLESALE -->
+            <div class="promo-slider-wrapper" aria-label="Promotion Banner 900x150">
+              <button type="button" class="promo-edit-btn" onclick="openPromoSliderModal()" title="កែសម្រួលរូប Promotion">
+                <i class="fa-solid fa-images me-1"></i> Promo (900x150)
+              </button>
+              <div id="promoCarousel" class="carousel slide promo-slider-frame" data-bs-ride="carousel" data-bs-interval="4000" data-bs-pause="hover">
+                <div class="carousel-indicators promo-slider-indicators" id="promoCarouselIndicators"></div>
+                <div class="carousel-inner" id="promoCarouselInner"></div>
+                <button class="carousel-control-prev promo-slider-control" type="button" data-bs-target="#promoCarousel" data-bs-slide="prev" aria-label="Previous Slide">
+                  <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                </button>
+                <button class="carousel-control-next promo-slider-control" type="button" data-bs-target="#promoCarousel" data-bs-slide="next" aria-label="Next Slide">
+                  <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                </button>
               </div>
             </div>
 
@@ -902,6 +1017,46 @@
     </div>
   </main>
 
+  <!-- MODAL: PROMOTION SLIDER MANAGER (900x150) -->
+  <div class="modal fade" id="promoSliderModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow rounded-4">
+        <div class="modal-header bg-primary text-white">
+          <h6 class="modal-title fw-bold mb-0">
+            <i class="fa-solid fa-images me-1.5"></i> គ្រប់គ្រងរូប Promotion Slider (900x150)
+          </h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-2 mb-3">
+            <div class="col-12 col-md-5">
+              <label class="form-label small fw-bold mb-1">URL រូបភាព (900x150)</label>
+              <input type="text" id="promoUrlInput" class="form-control form-control-sm rounded-3" placeholder="https://..." />
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label small fw-bold mb-1">ឬ Upload រូបភាព</label>
+              <input type="file" id="promoFileInput" class="form-control form-control-sm rounded-3" accept="image/*" />
+            </div>
+            <div class="col-12 col-md-3 d-flex align-items-end">
+              <button type="button" class="btn btn-success btn-sm w-100 fw-bold rounded-3" onclick="addPromoSlide()">
+                <i class="fa-solid fa-plus me-1"></i> បន្ថែមរូប
+              </button>
+            </div>
+          </div>
+
+          <div class="mb-2 small fw-bold text-muted">បញ្ជីរូប Promotion បច្ចុប្បន្ន (Auto Slide រៀងរាល់ 4 វិនាទី):</div>
+          <div id="promoSlidesList" class="d-flex flex-column gap-2"></div>
+        </div>
+        <div class="modal-footer bg-light d-flex justify-content-between">
+          <button type="button" class="btn btn-outline-secondary btn-sm fw-bold rounded-3" onclick="resetPromoSlides()">
+            <i class="fa-solid fa-rotate-left me-1"></i> ត្រឡប់រូបដើម
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm fw-bold rounded-3" data-bs-dismiss="modal">បិទ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: STOCK IN / OUT MOVEMENT -->
   <div class="modal fade" id="stockMovementModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
@@ -1216,6 +1371,12 @@
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
     const EXPENSES_STORAGE_KEY = 'online_shop_daily_expenses_v2';
     const STOCK_MOVEMENTS_STORAGE_KEY = 'online_shop_stock_movements_v1';
+    const PROMO_SLIDES_STORAGE_KEY = 'online_shop_promo_slides_900x150_v1';
+    const DEFAULT_PROMO_SLIDES = [
+      'https://via.placeholder.com/900x150/1d4ed8/ffffff?text=PROMO+1+-+Retail+%26+Wholesale+900x150',
+      'https://via.placeholder.com/900x150/0284c7/ffffff?text=PROMO+2+-+Special+Discount+Today',
+      'https://via.placeholder.com/900x150/0f172a/38bdf8?text=PROMO+3+-+Fast+Delivery+Cambodia'
+    ];
     const STOCK_PAGE_SIZE = 10;
     const ORDER_POLL_INTERVAL_MS = 20000;
     const ORDER_POLL_LIMIT = 50;
@@ -1249,6 +1410,107 @@
     let photoPreviewModalObj = null;
     let invoiceModalObj = null;
     let stockMovementModalObj = null;
+    let promoSliderModalObj = null;
+
+    function getPromoSlides() {
+      try {
+        const raw = localStorage.getItem(PROMO_SLIDES_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      } catch {}
+      return [...DEFAULT_PROMO_SLIDES];
+    }
+
+    function savePromoSlides(slides) {
+      localStorage.setItem(PROMO_SLIDES_STORAGE_KEY, JSON.stringify(slides));
+    }
+
+    function renderPromoSlider() {
+      const slides = getPromoSlides();
+      const indicators = document.getElementById('promoCarouselIndicators');
+      const inner = document.getElementById('promoCarouselInner');
+      const carouselEl = document.getElementById('promoCarousel');
+      if (!indicators || !inner || !carouselEl) return;
+
+      indicators.innerHTML = slides.map((_, idx) => `
+        <button type="button" data-bs-target="#promoCarousel" data-bs-slide-to="${idx}"
+          class="${idx === 0 ? 'active' : ''}" ${idx === 0 ? 'aria-current="true"' : ''}
+          aria-label="Slide ${idx + 1}"></button>
+      `).join('');
+
+      inner.innerHTML = slides.map((src, idx) => `
+        <div class="carousel-item ${idx === 0 ? 'active' : ''}">
+          <img src="${escapeHtml(src)}" alt="Promotion ${idx + 1}"
+            onerror="this.src='${FALLBACK_IMG}'" />
+        </div>
+      `).join('');
+
+      const instance = bootstrap.Carousel.getOrCreateInstance(carouselEl, {
+        interval: 4000,
+        ride: 'carousel',
+        pause: 'hover',
+        wrap: true
+      });
+      instance.to(0);
+      instance.cycle();
+      syncTopbarHeightVar();
+    }
+
+    function openPromoSliderModal() {
+      document.getElementById('promoUrlInput').value = '';
+      document.getElementById('promoFileInput').value = '';
+      renderPromoSlidesList();
+      promoSliderModalObj.show();
+    }
+
+    function renderPromoSlidesList() {
+      const slides = getPromoSlides();
+      const listEl = document.getElementById('promoSlidesList');
+      if (!listEl) return;
+
+      listEl.innerHTML = slides.map((src, idx) => `
+        <div class="d-flex align-items-center justify-content-between gap-2 border rounded-3 p-2 bg-light">
+          <div class="d-flex align-items-center gap-2 min-w-0">
+            <span class="badge bg-primary">#${idx + 1}</span>
+            <img src="${escapeHtml(src)}" alt="Promo ${idx + 1}"
+              style="width: 120px; height: 24px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1;"
+              onerror="this.src='${FALLBACK_IMG}'" />
+            <span class="small text-truncate text-muted">${escapeHtml(src.slice(0, 60))}</span>
+          </div>
+          <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 rounded-pill"
+            onclick="removePromoSlide(${idx})" ${slides.length <= 1 ? 'disabled' : ''}>
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function addPromoSlide() {
+      const url = document.getElementById('promoUrlInput').value.trim();
+      if (!url) return;
+      const slides = getPromoSlides();
+      slides.push(url);
+      savePromoSlides(slides);
+      document.getElementById('promoUrlInput').value = '';
+      document.getElementById('promoFileInput').value = '';
+      renderPromoSlider();
+      renderPromoSlidesList();
+    }
+
+    function removePromoSlide(idx) {
+      const slides = getPromoSlides();
+      if (slides.length <= 1) return;
+      slides.splice(idx, 1);
+      savePromoSlides(slides);
+      renderPromoSlider();
+      renderPromoSlidesList();
+    }
+
+    function resetPromoSlides() {
+      savePromoSlides([...DEFAULT_PROMO_SLIDES]);
+      renderPromoSlider();
+      renderPromoSlidesList();
+    }
 
     function formatDisplayInvoiceCode(seqNumber) {
       const n = Math.max(1, Number(seqNumber) || 1);
@@ -1278,7 +1540,7 @@
         unlockAudio();
         if (!notifyAudioCtx) return;
         const now = notifyAudioCtx.currentTime;
-        const notes = [880, 1174.66]; // A5 -> D6 chime
+        const notes = [880, 1174.66];
         notes.forEach((freq, idx) => {
           const osc = notifyAudioCtx.createOscillator();
           const gain = notifyAudioCtx.createGain();
@@ -1292,28 +1554,14 @@
           osc.start(now + idx * 0.14);
           osc.stop(now + idx * 0.14 + 0.36);
         });
-      } catch {
-        // Ignore audio errors if blocked by browser autoplay policy
-      }
+      } catch {}
     }
 
     function renderAlertBadge() {
       const badge = document.getElementById('newOrderAlertBadge');
       if (!badge) return;
       if (pendingAlertCount > 0 && activeTab !== 'orders') {
-        badge.textContent = `ថ្មី! (+${pendingAlertCount})`;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-    }
-
-    function buildOrdersSignature(rows) {
-      return (Array.isArray(rows) ? rows : [])
-        .map((o) => {
-          const items = Array.isArray(o.items_json) ? o.items_json : [];
-          const itemsSig = items
-            .map((i) => `${i.id || ''}:${i.name || ''}:${i.qty || 0}:${i.price || 0}:${i.price_type || ''}`)
+        badge.textContent = `ថ្មី! (+${pendingAlertCount})`; badge.classList.remove('hidden'); } else { badge.classList.add('hidden'); } }  function buildOrdersSignature(rows) { return (Array.isArray(rows) ? rows : []) .map((o) => { const items = Array.isArray(o.items_json) ? o.items_json : []; const itemsSig = items .map((i) => `${i.id || ''}:${i.name \vert{}\vert{} ''}:${i.qty || 0}:${i.price \vert{}\vert{} 0}:${i.price_type || ''}`)
             .join('|');
           return [
             o.id ?? '',
@@ -1358,9 +1606,7 @@
 
     function startOrdersAutoSync(intervalMs = ORDER_POLL_INTERVAL_MS) {
       stopOrdersAutoSync();
-      if (activeTab !== 'orders') {
-        return;
-      }
+      if (activeTab !== 'orders') return;
       orderPollTimer = setInterval(() => {
         if (activeTab === 'orders' && !document.hidden) {
           loadOrders(true);
@@ -1368,45 +1614,44 @@
       }, intervalMs);
     }
 
-   let lastAlertedMaxId = null;
+    let lastAlertedMaxId = null;
 
-async function checkLatestOrderAlert() {
-  if (document.hidden) return;
-  try {
-    const res = await fetch('/api/orders/latest-summary');
-    if (!res.ok) return;
-    const data = await res.json();
-    if (!data || !data.success) return;
+    async function checkLatestOrderAlert() {
+      if (document.hidden) return;
+      try {
+        const res = await fetch('/api/orders/latest-summary');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.success) return;
 
-    const maxId = Number(data.max_id || 0);
-    const totalCount = Number(data.count || 0);
-    const countBadge = document.getElementById('orderCountBadge');
-if (countBadge && activeTab !== 'orders') {
-  countBadge.textContent = totalCount;
-}
+        const maxId = Number(data.max_id || 0);
+        const totalCount = Number(data.count || 0);
+        const countBadge = document.getElementById('orderCountBadge');
+        if (countBadge && activeTab !== 'orders') {
+          countBadge.textContent = totalCount;
+        }
 
-    if (lastSeenOrderId === null) {
-      lastSeenOrderId = maxId;
-      lastAlertedMaxId = maxId;
-      return;
+        if (lastSeenOrderId === null) {
+          lastSeenOrderId = maxId;
+          lastAlertedMaxId = maxId;
+          return;
+        }
+
+        if (maxId > lastSeenOrderId) {
+          const baseline = lastAlertedMaxId ?? lastSeenOrderId;
+          const diff = Math.max(1, maxId - baseline);
+          lastSeenOrderId = maxId;
+          if (activeTab !== 'orders') {
+            pendingAlertCount = Math.min(totalCount || diff, diff);
+            renderAlertBadge();
+            playNewOrderSound();
+          } else {
+            lastAlertedMaxId = maxId;
+          }
+        }
+      } catch {}
     }
 
-    if (maxId > lastSeenOrderId) {
-      const baseline = lastAlertedMaxId ?? lastSeenOrderId;
-      const diff = Math.max(1, maxId - baseline);
-      lastSeenOrderId = maxId;
-      if (activeTab !== 'orders') {
-        pendingAlertCount = Math.min(totalCount || diff, diff);
-        renderAlertBadge();
-        playNewOrderSound();
-      } else {
-        lastAlertedMaxId = maxId;
-      }
-    }
-  } catch {
-    // Ignore transient alert poll errors
-  }
-}
     function startGlobalOrderAlertPolling(intervalMs = ORDER_POLL_INTERVAL_MS) {
       if (globalAlertTimer) {
         clearInterval(globalAlertTimer);
@@ -1421,21 +1666,7 @@ if (countBadge && activeTab !== 'orders') {
       if (document.hidden) {
         const syncLbl = document.getElementById('lastSyncedLabel');
         if (syncLbl && activeTab === 'orders') {
-          syncLbl.textContent = `Paused (Tab hidden) • ${new Date().toLocaleTimeString()}`;
-        }
-        return;
-      }
-      checkLatestOrderAlert();
-      if (activeTab === 'orders') {
-        startOrdersAutoSync(ORDER_POLL_INTERVAL_MS);
-        loadOrders(true);
-      }
-    }
-
-    function syncTopbarHeightVar() {
-      const topbar = document.querySelector('.app-topbar');
-      if (topbar) {
-        document.documentElement.style.setProperty('--topbar-h', `${topbar.offsetHeight}px`);
+          syncLbl.textContent = `Paused (Tab hidden) • ${new Date().toLocaleTimeString()}`; } return; } checkLatestOrderAlert(); if (activeTab === 'orders') { startOrdersAutoSync(ORDER_POLL_INTERVAL_MS); loadOrders(true); } }  function syncTopbarHeightVar() { const topbar = document.querySelector('.app-topbar'); if (topbar) { document.documentElement.style.setProperty('--topbar-h', `${topbar.offsetHeight}px`);
       }
     }
 
@@ -1463,7 +1694,7 @@ if (countBadge && activeTab !== 'orders') {
 
       return `
         <div class="text-muted">
-          បង្ហាញ <strong>${startIdx}-${endIdx}</strong> នៃ <strong>${totalItems}</strong> បន្ទាត់ (ទំព័រ ${safePage} / ${totalPages})
+          បង្ហាញ <strong>${startIdx}-${endIdx}</strong> នៃ <strong>${totalItems}</strong> បន្ទាត់ (ទំព័រ ${safePage} /${totalPages})
         </div>
         <div class="d-flex align-items-center gap-1 flex-wrap">
           <button type="button" class="btn btn-outline-primary btn-sm fw-bold px-2.5 py-1 rounded-2"
@@ -1501,36 +1732,7 @@ if (countBadge && activeTab !== 'orders') {
       const mins = parseMinuteValue(s);
       if (mins !== null) {
         return {
-          label: `រង់ចាំ / ប្រមាណ ${mins} នាទី (${mins} min)`,
-          badgeClass: 'bg-secondary text-white'
-        };
-      }
-      switch (s.toLowerCase()) {
-        case 'confirmed':
-          return { label: 'បានបញ្ជាក់ (Confirmed)', badgeClass: 'bg-primary text-white' };
-        case 'delivering':
-          return { label: 'កំពុងដឹកជញ្ជូន (Delivering)', badgeClass: 'bg-info text-dark' };
-        case 'completed':
-          return { label: 'ដឹកជញ្ជូនរួចរាល់ (Completed)', badgeClass: 'bg-success text-white' };
-        case 'cancelled':
-          return { label: 'បានបោះបង់ (Cancelled)', badgeClass: 'bg-danger text-white' };
-        default:
-          return { label: 'រង់ចាំបញ្ជាក់ (New)', badgeClass: 'bg-warning text-dark' };
-      }
-    }
-
-    function formatKhr(val) {
-      const rounded = Math.round(Number(val || 0) / 100) * 100;
-      return rounded.toLocaleString('en-US') + ' ៛';
-    }
-
-    function toLocalDateInputValue(dateObj) {
-      const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
-      if (Number.isNaN(d.getTime())) return '';
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+          label: `រង់ចាំ / ប្រមាណ ${mins} នាទី (${mins} min)`, badgeClass: 'bg-secondary text-white' }; } switch (s.toLowerCase()) { case 'confirmed': return { label: 'បានបញ្ជាក់ (Confirmed)', badgeClass: 'bg-primary text-white' }; case 'delivering': return { label: 'កំពុងដឹកជញ្ជូន (Delivering)', badgeClass: 'bg-info text-dark' }; case 'completed': return { label: 'ដឹកជញ្ជូនរួចរាល់ (Completed)', badgeClass: 'bg-success text-white' }; case 'cancelled': return { label: 'បានបោះបង់ (Cancelled)', badgeClass: 'bg-danger text-white' }; default: return { label: 'រង់ចាំបញ្ជាក់ (New)', badgeClass: 'bg-warning text-dark' }; } }  function formatKhr(val) { const rounded = Math.round(Number(val \vert{}\vert{} 0) / 100) * 100; return rounded.toLocaleString('en-US') + ' ៛'; }  function toLocalDateInputValue(dateObj) { const d = dateObj instanceof Date ? dateObj : new Date(dateObj); if (Number.isNaN(d.getTime())) return ''; const y = d.getFullYear(); const m = String(d.getMonth() + 1).padStart(2, '0'); const day = String(d.getDate()).padStart(2, '0'); return `${y}-${m}-${day}`;
     }
 
     function setTodayReportDate() {
@@ -1565,214 +1767,8 @@ if (countBadge && activeTab !== 'orders') {
         wEl.className = wholesaleProfitUnit >= 0 ? 'text-primary' : 'text-danger';
       }
       if (tEl) {
-        tEl.textContent = `${totalStockProfit < 0 ? '-' : ''}$${Math.abs(totalStockProfit).toFixed(2)}`;
-        tEl.className = totalStockProfit >= 0 ? 'text-dark' : 'text-danger';
-      }
-    }
-
-    function normalizeProductFromServer(p) {
-      const retailPrice = Number(p.price || 0);
-      const costPrice =
-        p.cost_price !== undefined && p.cost_price !== null && Number.isFinite(Number(p.cost_price))
-          ? Number(p.cost_price)
-          : 0;
-      const wholesalePrice =
-        p.wholesale_price !== undefined && p.wholesale_price !== null
-          ? Number(p.wholesale_price)
-          : Number((retailPrice * 0.85).toFixed(2));
-      const wholesaleMinQty =
-        p.wholesale_min_qty !== undefined && p.wholesale_min_qty !== null
-          ? Math.max(1, parseInt(p.wholesale_min_qty, 10) || 5)
-          : 5;
-      const stockQty =
-        p.stock_qty !== undefined && p.stock_qty !== null
-          ? Math.max(0, parseInt(p.stock_qty, 10) || 0)
-          : 0;
-      const lowStockAlert =
-        p.low_stock_alert !== undefined && p.low_stock_alert !== null
-          ? Math.max(0, parseInt(p.low_stock_alert, 10) || 5)
-          : 5;
-
-      return {
-        ...p,
-        cost_price: costPrice,
-        price: retailPrice,
-        wholesale_price: wholesalePrice,
-        wholesale_min_qty: wholesaleMinQty,
-        stock_qty: stockQty,
-        low_stock_alert: lowStockAlert
-      };
-    }
-
-    function getUnitPriceForItem(item) {
-      const retail = Number(item.retail_price ?? item.price ?? 0);
-      const wholesale = Number(item.wholesale_price ?? retail);
-      const minQty = Math.max(1, Number(item.wholesale_min_qty || 5));
-      const qty = Math.max(1, Number(item.qty || 1));
-      const mode = item.price_mode || 'AUTO';
-
-      if (mode === 'WHOLESALE') {
-        return { unitPrice: wholesale, appliedType: 'WHOLESALE' };
-      }
-      if (mode === 'RETAIL') {
-        return { unitPrice: retail, appliedType: 'RETAIL' };
-      }
-      if (qty >= minQty && wholesale > 0 && wholesale < retail) {
-        return { unitPrice: wholesale, appliedType: 'WHOLESALE' };
-      }
-      return { unitPrice: retail, appliedType: 'RETAIL' };
-    }
-
-    function resolveOrderCostUsd(order) {
-      if (order.total_cost_usd !== undefined && order.total_cost_usd !== null && Number.isFinite(Number(order.total_cost_usd))) {
-        const dbCost = Number(order.total_cost_usd);
-        if (dbCost > 0) return dbCost;
-      }
-      const items = Array.isArray(order.items_json) ? order.items_json : [];
-      let sumCost = 0;
-      items.forEach((it) => {
-        const qty = Math.max(1, Number(it.qty || 1));
-        let unitCost = Number(it.cost_price);
-        if (!Number.isFinite(unitCost) || unitCost === 0) {
-          const matchedProd = productsCache.find((p) =>
-            Number(p.id) === Number(it.id) ||
-            String(p.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase()
-          );
-          unitCost = matchedProd && Number.isFinite(Number(matchedProd.cost_price)) ? Number(matchedProd.cost_price) : 0;
-        }
-        sumCost += unitCost * qty;
-      });
-      return sumCost;
-    }
-
-    function getStockMovements() {
-      try {
-        const raw = localStorage.getItem(STOCK_MOVEMENTS_STORAGE_KEY);
-        const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveStockMovements(arr) {
-      localStorage.setItem(STOCK_MOVEMENTS_STORAGE_KEY, JSON.stringify(arr));
-    }
-
-    function filterLocalMovementsByDate(list, fromDate, toDate) {
-      return (Array.isArray(list) ? list : []).filter((m) => {
-        if (!m.created_at) return false;
-        const mDate = toLocalDateInputValue(m.created_at);
-        if (!mDate) return false;
-        if (fromDate && mDate < fromDate) return false;
-        if (toDate && mDate > toDate) return false;
-        return true;
-      });
-    }
-
-    async function fetchStockMovementsFromServer(fromDate = '', toDate = '') {
-      const params = new URLSearchParams();
-      if (fromDate) params.set('from', fromDate);
-      if (toDate) params.set('to', toDate);
-      const query = params.toString() ? `?${params.toString()}` : '';
-      const res = await fetch(`/api/stock-movements${query}`);
-      if (!res.ok) throw new Error('Failed to fetch stock movements');
-      const data = await res.json();
-      return Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []);
-    }
-
-    async function recordStockMovement({ productId, productName, type, qty, reason, remainingStock, skipServerPost = false }) {
-      const entry = {
-        id: Date.now() + Math.random(),
-        created_at: new Date().toISOString(),
-        product_id: Number(productId),
-        product_name: productName,
-        type,
-        qty: Math.abs(Number(qty) || 0),
-        reason: reason || '',
-        remaining_stock: Number(remainingStock ?? 0)
-      };
-
-      const list = getStockMovements();
-      list.unshift(entry);
-      saveStockMovements(list.slice(0, 300));
-      stockLogPage = 1;
-
-      if (!skipServerPost) {
-        try {
-          await fetch('/api/stock-movements', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(entry)
-          });
-        } catch {}
-      }
-
-      if (isStockLogOpen) {
-        await renderStockMovements();
-      }
-    }
-
-    async function toggleStockLogPanel() {
-      isStockLogOpen = !isStockLogOpen;
-      const panel = document.getElementById('stockMovementLogPanel');
-      const btn = document.getElementById('toggleStockLogBtn');
-      if (panel) panel.classList.toggle('hidden', !isStockLogOpen);
-      if (btn) {
-        if (isStockLogOpen) {
-          stockLogPage = 1;
-          btn.className = 'btn btn-outline-secondary btn-sm fw-bold rounded-pill px-3';
-          btn.innerHTML = '<i class="fa-solid fa-eye-slash me-1"></i> លាក់ប្រវត្តិចេញចូលស្តុក';
-          await renderStockMovements();
-        } else {
-          btn.className = 'btn btn-primary btn-sm fw-bold rounded-pill px-3';
-          btn.innerHTML = '<i class="fa-solid fa-folder-open me-1"></i> បើកមើលប្រវត្តិចេញចូលស្តុក';
-        }
-      }
-    }
-
-    function setTodayStockLogRange() {
-      const today = toLocalDateInputValue(new Date());
-      const fromEl = document.getElementById('stockLogFromDate');
-      const toEl = document.getElementById('stockLogToDate');
-      if (fromEl) fromEl.value = today;
-      if (toEl) toEl.value = today;
-      stockLogPage = 1;
-      renderStockMovements();
-    }
-
-    function clearStockLogRange() {
-      const fromEl = document.getElementById('stockLogFromDate');
-      const toEl = document.getElementById('stockLogToDate');
-      if (fromEl) fromEl.value = '';
-      if (toEl) toEl.value = '';
-      stockLogPage = 1;
-      renderStockMovements();
-    }
-
-    async function renderStockMovements() {
-      const movBody = document.getElementById('stockMovementsTableBody');
-      const countBadge = document.getElementById('stockLogFilteredCount');
-      const pagBox = document.getElementById('stockMovementsPagination');
-      if (!movBody) return;
-
-      const fromDate = document.getElementById('stockLogFromDate')?.value || '';
-      const toDate = document.getElementById('stockLogToDate')?.value || '';
-
-      let moves = [];
-      try {
-        const serverRows = await fetchStockMovementsFromServer(fromDate, toDate);
-        moves = filterLocalMovementsByDate(serverRows, fromDate, toDate);
-        if (!fromDate && !toDate && serverRows.length > 0) {
-          saveStockMovements(serverRows.slice(0, 300));
-        }
-      } catch {
-        moves = filterLocalMovementsByDate(getStockMovements(), fromDate, toDate);
-      }
-
-      if (countBadge) {
-        countBadge.textContent = `${moves.length} កំណត់ត្រា`;
-      }
+        tEl.textContent = `${totalStockProfit < 0 ? '-' : ''}$${Math.abs(totalStockProfit).toFixed(2)}`; tEl.className = totalStockProfit >= 0 ? 'text-dark' : 'text-danger'; } }  function normalizeProductFromServer(p) { const retailPrice = Number(p.price \vert{}\vert{} 0); const costPrice = p.cost_price !== undefined && p.cost_price !== null && Number.isFinite(Number(p.cost_price)) ? Number(p.cost_price) : 0; const wholesalePrice = p.wholesale_price !== undefined && p.wholesale_price !== null ? Number(p.wholesale_price) : Number((retailPrice * 0.85).toFixed(2)); const wholesaleMinQty = p.wholesale_min_qty !== undefined && p.wholesale_min_qty !== null ? Math.max(1, parseInt(p.wholesale_min_qty, 10) \vert{}\vert{} 5) : 5; const stockQty = p.stock_qty !== undefined && p.stock_qty !== null ? Math.max(0, parseInt(p.stock_qty, 10) \vert{}\vert{} 0) : 0; const lowStockAlert = p.low_stock_alert !== undefined && p.low_stock_alert !== null ? Math.max(0, parseInt(p.low_stock_alert, 10) \vert{}\vert{} 5) : 5;  return { ...p, cost_price: costPrice, price: retailPrice, wholesale_price: wholesalePrice, wholesale_min_qty: wholesaleMinQty, stock_qty: stockQty, low_stock_alert: lowStockAlert }; }  function getUnitPriceForItem(item) { const retail = Number(item.retail_price ?? item.price ?? 0); const wholesale = Number(item.wholesale_price ?? retail); const minQty = Math.max(1, Number(item.wholesale_min_qty \vert{}\vert{} 5)); const qty = Math.max(1, Number(item.qty \vert{}\vert{} 1)); const mode = item.price_mode \vert{}\vert{} 'AUTO';  if (mode === 'WHOLESALE') return { unitPrice: wholesale, appliedType: 'WHOLESALE' }; if (mode === 'RETAIL') return { unitPrice: retail, appliedType: 'RETAIL' }; if (qty >= minQty && wholesale > 0 && wholesale < retail) { return { unitPrice: wholesale, appliedType: 'WHOLESALE' }; } return { unitPrice: retail, appliedType: 'RETAIL' }; }  function resolveOrderCostUsd(order) { if (order.total_cost_usd !== undefined && order.total_cost_usd !== null && Number.isFinite(Number(order.total_cost_usd))) { const dbCost = Number(order.total_cost_usd); if (dbCost > 0) return dbCost; } const items = Array.isArray(order.items_json) ? order.items_json : []; let sumCost = 0; items.forEach((it) => { const qty = Math.max(1, Number(it.qty \vert{}\vert{} 1)); let unitCost = Number(it.cost_price); if (!Number.isFinite(unitCost) \vert{}\vert{} unitCost === 0) { const matchedProd = productsCache.find((p) => Number(p.id) === Number(it.id) \vert{}\vert{} String(p.name \vert{}\vert{} '').trim().toLowerCase() === String(it.name \vert{}\vert{} '').trim().toLowerCase() ); unitCost = matchedProd && Number.isFinite(Number(matchedProd.cost_price)) ? Number(matchedProd.cost_price) : 0; } sumCost += unitCost * qty; }); return sumCost; }  function getStockMovements() { try { const raw = localStorage.getItem(STOCK_MOVEMENTS_STORAGE_KEY); const arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr) ? arr : []; } catch { return []; } }  function saveStockMovements(arr) { localStorage.setItem(STOCK_MOVEMENTS_STORAGE_KEY, JSON.stringify(arr)); }  function filterLocalMovementsByDate(list, fromDate, toDate) { return (Array.isArray(list) ? list : []).filter((m) => { if (!m.created_at) return false; const mDate = toLocalDateInputValue(m.created_at); if (!mDate) return false; if (fromDate && mDate < fromDate) return false; if (toDate && mDate > toDate) return false; return true; }); }  async function fetchStockMovementsFromServer(fromDate = '', toDate = '') { const params = new URLSearchParams(); if (fromDate) params.set('from', fromDate); if (toDate) params.set('to', toDate); const query = params.toString() ? `?${params.toString()}` : '';
+      const res = await fetch(`/api/stock-movements${query}`); if (!res.ok) throw new Error('Failed to fetch stock movements'); const data = await res.json(); return Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []); }  async function recordStockMovement({ productId, productName, type, qty, reason, remainingStock, skipServerPost = false }) { const entry = { id: Date.now() + Math.random(), created_at: new Date().toISOString(), product_id: Number(productId), product_name: productName, type, qty: Math.abs(Number(qty) \vert{}\vert{} 0), reason: reason \vert{}\vert{} '', remaining_stock: Number(remainingStock ?? 0) };  const list = getStockMovements(); list.unshift(entry); saveStockMovements(list.slice(0, 300)); stockLogPage = 1;  if (!skipServerPost) { try { await fetch('/api/stock-movements', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) }); } catch {} }  if (isStockLogOpen) { await renderStockMovements(); } }  async function toggleStockLogPanel() { isStockLogOpen = !isStockLogOpen; const panel = document.getElementById('stockMovementLogPanel'); const btn = document.getElementById('toggleStockLogBtn'); if (panel) panel.classList.toggle('hidden', !isStockLogOpen); if (btn) { if (isStockLogOpen) { stockLogPage = 1; btn.className = 'btn btn-outline-secondary btn-sm fw-bold rounded-pill px-3'; btn.innerHTML = '<i class="fa-solid fa-eye-slash me-1"></i> លាក់ប្រវត្តិចេញចូលស្តុក'; await renderStockMovements(); } else { btn.className = 'btn btn-primary btn-sm fw-bold rounded-pill px-3'; btn.innerHTML = '<i class="fa-solid fa-folder-open me-1"></i> បើកមើលប្រវត្តិចេញចូលស្តុក'; } } }  function setTodayStockLogRange() { const today = toLocalDateInputValue(new Date()); const fromEl = document.getElementById('stockLogFromDate'); const toEl = document.getElementById('stockLogToDate'); if (fromEl) fromEl.value = today; if (toEl) toEl.value = today; stockLogPage = 1; renderStockMovements(); }  function clearStockLogRange() { const fromEl = document.getElementById('stockLogFromDate'); const toEl = document.getElementById('stockLogToDate'); if (fromEl) fromEl.value = ''; if (toEl) toEl.value = ''; stockLogPage = 1; renderStockMovements(); }  async function renderStockMovements() { const movBody = document.getElementById('stockMovementsTableBody'); const countBadge = document.getElementById('stockLogFilteredCount'); const pagBox = document.getElementById('stockMovementsPagination'); if (!movBody) return;  const fromDate = document.getElementById('stockLogFromDate')?.value \vert{}\vert{} ''; const toDate = document.getElementById('stockLogToDate')?.value \vert{}\vert{} '';  let moves = []; try { const serverRows = await fetchStockMovementsFromServer(fromDate, toDate); moves = filterLocalMovementsByDate(serverRows, fromDate, toDate); if (!fromDate && !toDate && serverRows.length > 0) { saveStockMovements(serverRows.slice(0, 300)); } } catch { moves = filterLocalMovementsByDate(getStockMovements(), fromDate, toDate); }  if (countBadge) countBadge.textContent = `${moves.length} កំណត់ត្រា`;
 
       const totalPages = Math.max(1, Math.ceil(moves.length / STOCK_PAGE_SIZE));
       if (stockLogPage > totalPages) stockLogPage = totalPages;
@@ -1813,116 +1809,16 @@ if (countBadge && activeTab !== 'orders') {
     function openStockMovementModal(productId = null, defaultType = 'IN') {
       const sel = document.getElementById('stockProdSelect');
       sel.innerHTML = productsCache.map((p) =>
-        `<option value="${p.id}" ${Number(p.id) === Number(productId) ? 'selected' : ''}>${escapeHtml(p.name)} (ស្តុក: ${p.stock_qty})</option>`
-      ).join('');
-      document.getElementById('stockTypeSelect').value = defaultType;
-      document.getElementById('stockQtyInput').value = '1';
-      document.getElementById('stockNoteInput').value = '';
-      document.getElementById('stockModalFeedback').textContent = '';
-      stockMovementModalObj.show();
-    }
-
-    async function submitStockMovement(e) {
-      e.preventDefault();
-      const fb = document.getElementById('stockModalFeedback');
-      fb.textContent = '';
-
-      const productId = Number(document.getElementById('stockProdSelect').value);
-      const type = document.getElementById('stockTypeSelect').value;
-      const qty = parseInt(document.getElementById('stockQtyInput').value, 10);
-      const reason = document.getElementById('stockNoteInput').value.trim();
-
-      const prod = productsCache.find((x) => Number(x.id) === productId);
-      if (!prod || !Number.isFinite(qty) || qty <= 0) {
-        fb.textContent = 'សូមជ្រើសទំនិញ និងចំនួនឱ្យបានត្រឹមត្រូវ!';
-        return;
-      }
-
-      if (type === 'OUT' && prod.stock_qty < qty) {
-        fb.textContent = `ស្តុកមិនគ្រប់គ្រាន់ទេ! (ស្តុកបច្ចុប្បន្នមានតែ ${prod.stock_qty})`;
+        `<option value="${p.id}" ${Number(p.id) === Number(productId) ? 'selected' : ''}>${escapeHtml(p.name)} (ស្តុក: ${p.stock_qty})</option>` ).join(''); document.getElementById('stockTypeSelect').value = defaultType; document.getElementById('stockQtyInput').value = '1'; document.getElementById('stockNoteInput').value = ''; document.getElementById('stockModalFeedback').textContent = ''; stockMovementModalObj.show(); }  async function submitStockMovement(e) { e.preventDefault(); const fb = document.getElementById('stockModalFeedback'); fb.textContent = '';  const productId = Number(document.getElementById('stockProdSelect').value); const type = document.getElementById('stockTypeSelect').value; const qty = parseInt(document.getElementById('stockQtyInput').value, 10); const reason = document.getElementById('stockNoteInput').value.trim();  const prod = productsCache.find((x) => Number(x.id) === productId); if (!prod \vert{}\vert{} !Number.isFinite(qty) \vert{}\vert{} qty <= 0) { fb.textContent = 'សូមជ្រើសទំនិញ និងចំនួនឱ្យបានត្រឹមត្រូវ!'; return; }  if (type === 'OUT' && prod.stock_qty < qty) { fb.textContent = `ស្តុកមិនគ្រប់គ្រាន់ទេ! (ស្តុកបច្ចុប្បន្នមានតែ ${prod.stock_qty})`;
         return;
       }
 
       const newStock = type === 'IN' ? prod.stock_qty + qty : Math.max(0, prod.stock_qty - qty);
 
       try {
-        const res = await fetch(`/api/products/${productId}/stock`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ movement_type: type, qty, reason })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-          fb.textContent = data.error || 'មិនអាចរក្សាទុកស្តុកបានទេ';
-          return;
-        }
-
-        const updatedStock = data.data?.stock_qty ?? newStock;
-        await recordStockMovement({
-          productId,
-          productName: prod.name,
-          type,
-          qty,
-          reason: reason || (type === 'IN' ? 'បញ្ចូលស្តុកចូល' : 'កាត់ស្តុកចេញ'),
-          remainingStock: updatedStock,
-          skipServerPost: true
-        });
-
-        stockMovementModalObj.hide();
-        await loadProducts();
-      } catch {
-        fb.textContent = 'មិនអាចតភ្ជាប់ទៅ Server បានទេ';
-      }
-    }
-
-    async function applyOrderStockDelta(items, mode) {
-      const list = Array.isArray(items) ? items : [];
-      for (const it of list) {
-        const prod = productsCache.find((p) => Number(p.id) === Number(it.id));
-        const qty = Math.max(0, Number(it.qty || 0));
-        if (!prod || qty <= 0) continue;
-
-        if (mode === 'DEDUCT') {
-          prod.stock_qty = Math.max(0, Number(prod.stock_qty || 0) - qty);
-          await recordStockMovement({
-            productId: prod.id,
-            productName: prod.name,
-            type: 'OUT',
-            qty,
-            reason: 'កាត់ស្តុកតាម Invoice / Order',
-            remainingStock: prod.stock_qty,
-            skipServerPost: true
-          });
-        } else if (mode === 'RESTORE') {
-          prod.stock_qty = Number(prod.stock_qty || 0) + qty;
-          await recordStockMovement({
-            productId: prod.id,
-            productName: prod.name,
-            type: 'RETURN',
-            qty,
-            reason: 'បង្វិលស្តុកចូល (Order Cancelled/Deleted)',
-            remainingStock: prod.stock_qty,
-            skipServerPost: true
-          });
-        }
-      }
-      renderProducts();
-      renderStockTab();
-    }
-
-    function renderStockTab() {
-      const totalUnits = productsCache.reduce((s, p) => s + Number(p.stock_qty || 0), 0);
-      const lowItems = productsCache.filter((p) => Number(p.stock_qty || 0) <= Number(p.low_stock_alert ?? 5));
-      const retailVal = productsCache.reduce((s, p) => s + Number(p.stock_qty || 0) * Number(p.price || 0), 0);
-      const costVal = productsCache.reduce((s, p) => s + Number(p.stock_qty || 0) * Number(p.cost_price || 0), 0);
-      const wholesaleVal = productsCache.reduce((s, p) => s + Number(p.stock_qty || 0) * Number(p.wholesale_price ?? p.price ?? 0), 0);
-
-      document.getElementById('totalStockUnitsText').textContent = totalUnits.toLocaleString('en-US');
-      document.getElementById('totalStockProductsText').textContent = `${productsCache.length} មុខទំនិញ`;
-      document.getElementById('lowStockCountText').textContent = `${lowItems.length} មុខ`;
-      document.getElementById('stockRetailValueText').textContent = `$${retailVal.toFixed(2)}`;
-      document.getElementById('stockCostValueText').textContent = `តម្លៃដើមស្តុក: $${costVal.toFixed(2)}`;
-      document.getElementById('stockWholesaleValueText').textContent = `តម្លៃដុំ: $${wholesaleVal.toFixed(2)}`;
+        const res = await fetch(`/api/products/${productId}/stock`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ movement_type: type, qty, reason }) }); const data = await res.json(); if (!res.ok \vert{}\vert{} !data.success) { fb.textContent = data.error \vert{}\vert{} 'មិនអាចរក្សាទុកស្តុកបានទេ'; return; }  const updatedStock = data.data?.stock_qty ?? newStock; await recordStockMovement({ productId, productName: prod.name, type, qty, reason: reason \vert{}\vert{} (type === 'IN' ? 'បញ្ចូលស្តុកចូល' : 'កាត់ស្តុកចេញ'), remainingStock: updatedStock, skipServerPost: true });  stockMovementModalObj.hide(); await loadProducts(); } catch { fb.textContent = 'មិនអាចតភ្ជាប់ទៅ Server បានទេ'; } }  async function applyOrderStockDelta(items, mode) { const list = Array.isArray(items) ? items : []; for (const it of list) { const prod = productsCache.find((p) => Number(p.id) === Number(it.id)); const qty = Math.max(0, Number(it.qty \vert{}\vert{} 0)); if (!prod \vert{}\vert{} qty <= 0) continue;  if (mode === 'DEDUCT') { prod.stock_qty = Math.max(0, Number(prod.stock_qty \vert{}\vert{} 0) - qty); await recordStockMovement({ productId: prod.id, productName: prod.name, type: 'OUT', qty, reason: 'កាត់ស្តុកតាម Invoice / Order', remainingStock: prod.stock_qty, skipServerPost: true }); } else if (mode === 'RESTORE') { prod.stock_qty = Number(prod.stock_qty \vert{}\vert{} 0) + qty; await recordStockMovement({ productId: prod.id, productName: prod.name, type: 'RETURN', qty, reason: 'បង្វិលស្តុកចូល (Order Cancelled/Deleted)', remainingStock: prod.stock_qty, skipServerPost: true }); } } renderProducts(); renderStockTab(); }  function renderStockTab() { const totalUnits = productsCache.reduce((s, p) => s + Number(p.stock_qty \vert{}\vert{} 0), 0); const lowItems = productsCache.filter((p) => Number(p.stock_qty \vert{}\vert{} 0) <= Number(p.low_stock_alert ?? 5)); const retailVal = productsCache.reduce((s, p) => s + Number(p.stock_qty \vert{}\vert{} 0) * Number(p.price \vert{}\vert{} 0), 0); const costVal = productsCache.reduce((s, p) => s + Number(p.stock_qty \vert{}\vert{} 0) * Number(p.cost_price \vert{}\vert{} 0), 0); const wholesaleVal = productsCache.reduce((s, p) => s + Number(p.stock_qty \vert{}\vert{} 0) * Number(p.wholesale_price ?? p.price ?? 0), 0);  document.getElementById('totalStockUnitsText').textContent = totalUnits.toLocaleString('en-US'); document.getElementById('totalStockProductsText').textContent = `${productsCache.length} មុខទំនិញ`;
+      document.getElementById('lowStockCountText').textContent = `${lowItems.length} មុខ`; document.getElementById('stockRetailValueText').textContent = `$${retailVal.toFixed(2)}`;
+      document.getElementById('stockCostValueText').textContent = `តម្លៃដើមស្តុក: $${costVal.toFixed(2)}`; document.getElementById('stockWholesaleValueText').textContent = `តម្លៃដុំ: $${wholesaleVal.toFixed(2)}`;
 
       const overviewBody = document.getElementById('stockOverviewTableBody');
       const overviewPagBox = document.getElementById('stockOverviewPagination');
@@ -1940,10 +1836,8 @@ if (countBadge && activeTab !== 'orders') {
               return `
                 <tr>
                   <td class="fw-bold">${escapeHtml(p.name)}</td>
-                  <td><span class="p-cat-badge">${escapeHtml(p.category || '-')}</span></td>
-                  <td class="text-end text-secondary fw-bold">$${Number(p.cost_price || 0).toFixed(2)}</td>
-                  <td class="text-end text-success fw-bold">$${Number(p.price).toFixed(2)}</td>
-                  <td class="text-end text-primary fw-bold">$${Number(p.wholesale_price).toFixed(2)} <span class="text-muted fw-normal">(≥${p.wholesale_min_qty})</span></td>
+                  <td><span class="p-cat-badge">${escapeHtml(p.category \vert{}\vert{} '-')}</span></td> <td class="text-end text-secondary fw-bold">$${Number(p.cost_price || 0).toFixed(2)}</td>
+                  <td class="text-end text-success fw-bold">$${Number(p.price).toFixed(2)}</td> <td class="text-end text-primary fw-bold">$${Number(p.wholesale_price).toFixed(2)} <span class="text-muted fw-normal">(≥${p.wholesale_min_qty})</span></td>
                   <td class="text-center">
                     <span class="badge ${isLow ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-success-subtle text-success border border-success-subtle'} px-2.5 py-1">
                       ${p.stock_qty} ឯកតា
@@ -2002,17 +1896,7 @@ if (countBadge && activeTab !== 'orders') {
           ts: o.created_at ? new Date(o.created_at).getTime() : 0,
           dateText: o.created_at ? new Date(o.created_at).toLocaleString() : '-',
           account: acc,
-          ref: `Invoice ${displayCode}`,
-          desc: `លក់ $${sellUsd.toFixed(2)} • ដើម $${costUsd.toFixed(2)} • ចំណេញ $${profitUsd.toFixed(2)}`,
-          inUsd: sellUsd,
-          outUsd: 0
-        });
-      });
-
-      getAllExpenses().forEach((exp) => {
-        const amt = Number(exp.amount || 0);
-        const usdVal = exp.currency === 'KHR' ? amt / rate : amt;
-        const expTime = exp.date ? new Date(`${exp.date}T12:00:00`).getTime() : Number(exp.id || 0);
+          ref: `Invoice ${displayCode}`, desc: `លក់ $${sellUsd.toFixed(2)} • ដើម $${costUsd.toFixed(2)} • ចំណេញ $${profitUsd.toFixed(2)}`, inUsd: sellUsd, outUsd: 0 }); });  getAllExpenses().forEach((exp) => { const amt = Number(exp.amount \vert{}\vert{} 0); const usdVal = exp.currency === 'KHR' ? amt / rate : amt; const expTime = exp.date ? new Date(`${exp.date}T12:00:00`).getTime() : Number(exp.id || 0);
         entries.push({
           ts: expTime,
           dateText: exp.date || '-',
@@ -2047,46 +1931,9 @@ if (countBadge && activeTab !== 'orders') {
           <td>${escapeHtml(r.desc)}</td>
           <td class="text-end text-success fw-bold">${r.inUsd > 0 ? `+$${r.inUsd.toFixed(2)}` : '-'}</td>
           <td class="text-end text-danger fw-bold">${r.outUsd > 0 ? `-$${r.outUsd.toFixed(2)}` : '-'}</td>
-          <td class="text-end fw-bold ${r.balanceUsd >= 0 ? 'text-dark' : 'text-danger'}">$${r.balanceUsd.toFixed(2)}</td>
-        </tr>
-      `).join('');
-    }
-
-    function renderDailyReport() {
-      const dateStr = document.getElementById('reportDateInput')?.value || toLocalDateInputValue(new Date());
-      const rate = Math.max(1, Number(document.getElementById('reportRateInput')?.value) || 4100);
-
-      const dayOrders = ordersCache.filter((o) => {
-        if (!o.created_at) return false;
-        if (String(o.status || '').toLowerCase() === 'cancelled') return false;
-        return toLocalDateInputValue(o.created_at) === dateStr;
-      });
-
-      const revenueUsd = dayOrders.reduce((sum, o) => sum + (Number(o.total_usd) || 0), 0);
-      const revenueKhr = revenueUsd * rate;
-
-      let totalCostUsd = 0;
-      dayOrders.forEach((o) => {
-        totalCostUsd += resolveOrderCostUsd(o);
-      });
-      const totalCostKhr = totalCostUsd * rate;
-
-      const dayExpenses = getAllExpenses().filter((item) => item.date === dateStr);
-      const expenseUsd = dayExpenses.reduce((sum, item) => {
-        const amt = Number(item.amount) || 0;
-        return sum + (item.currency === 'KHR' ? amt / rate : amt);
-      }, 0);
-
-      const profitUsd = revenueUsd - totalCostUsd - expenseUsd;
-      const profitKhr = profitUsd * rate;
-
-      document.getElementById('dailyRevenueUsd').textContent = `$${revenueUsd.toFixed(2)}`;
+          <td class="text-end fw-bold ${r.balanceUsd >= 0 ? 'text-dark' : 'text-danger'}">$${r.balanceUsd.toFixed(2)}</td> </tr> `).join(''); }  function renderDailyReport() { const dateStr = document.getElementById('reportDateInput')?.value \vert{}\vert{} toLocalDateInputValue(new Date()); const rate = Math.max(1, Number(document.getElementById('reportRateInput')?.value) \vert{}\vert{} 4100);  const dayOrders = ordersCache.filter((o) => { if (!o.created_at) return false; if (String(o.status \vert{}\vert{} '').toLowerCase() === 'cancelled') return false; return toLocalDateInputValue(o.created_at) === dateStr; });  const revenueUsd = dayOrders.reduce((sum, o) => sum + (Number(o.total_usd) \vert{}\vert{} 0), 0); const revenueKhr = revenueUsd * rate;  let totalCostUsd = 0; dayOrders.forEach((o) => { totalCostUsd += resolveOrderCostUsd(o); }); const totalCostKhr = totalCostUsd * rate;  const dayExpenses = getAllExpenses().filter((item) => item.date === dateStr); const expenseUsd = dayExpenses.reduce((sum, item) => { const amt = Number(item.amount) \vert{}\vert{} 0; return sum + (item.currency === 'KHR' ? amt / rate : amt); }, 0);  const profitUsd = revenueUsd - totalCostUsd - expenseUsd; const profitKhr = profitUsd * rate;  document.getElementById('dailyRevenueUsd').textContent = `$${revenueUsd.toFixed(2)}`;
       document.getElementById('dailyRevenueKhr').textContent = formatKhr(revenueKhr);
-      document.getElementById('dailyOrdersCountText').textContent = `${dayOrders.length} Invoices`;
-
-      document.getElementById('dailyCostUsd').textContent = `$${totalCostUsd.toFixed(2)}`;
-      document.getElementById('dailyCostKhr').textContent = formatKhr(totalCostKhr);
-      document.getElementById('dailyCostHint').textContent = `តម្លៃដើមទំនិញក្នុង ${dayOrders.length} Invoice`;
+      document.getElementById('dailyOrdersCountText').textContent = `${dayOrders.length} Invoices`;  document.getElementById('dailyCostUsd').textContent = `$${totalCostUsd.toFixed(2)}`; document.getElementById('dailyCostKhr').textContent = formatKhr(totalCostKhr); document.getElementById('dailyCostHint').textContent = `តម្លៃដើមទំនិញក្នុង ${dayOrders.length} Invoice`;
 
       const profitUsdEl = document.getElementById('dailyProfitUsd');
       const profitKhrEl = document.getElementById('dailyProfitKhr');
@@ -2126,8 +1973,7 @@ if (countBadge && activeTab !== 'orders') {
                 <td class="fw-bold text-primary">${escapeHtml(displayCode)}</td>
                 <td>${escapeHtml(o.customer_name)}</td>
                 <td>${itemsText || '-'}</td>
-                <td class="text-end fw-bold text-warning">$${costVal.toFixed(2)}</td>
-                <td class="text-end fw-bold text-success">$${sellVal.toFixed(2)}</td>
+                <td class="text-end fw-bold text-warning">$${costVal.toFixed(2)}</td> <td class="text-end fw-bold text-success">$${sellVal.toFixed(2)}</td>
                 <td class="text-end fw-bold ${profVal >= 0 ? 'text-primary' : 'text-danger'}">${profVal < 0 ? '-' : ''}$${Math.abs(profVal).toFixed(2)}</td>
               </tr>
             `;
@@ -2191,6 +2037,15 @@ if (countBadge && activeTab !== 'orders') {
         document.getElementById('customerPhotoData').value = dataUrl;
         document.getElementById('customerPhotoPreview').src = dataUrl;
         document.getElementById('customerPhotoPreviewWrap').classList.remove('hidden');
+      });
+    });
+
+    document.getElementById('promoFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      compressImageFile(file, 900, 0.85, (dataUrl) => {
+        document.getElementById('promoUrlInput').value = dataUrl;
+        addPromoSlide();
       });
     });
 
@@ -2311,23 +2166,7 @@ if (countBadge && activeTab !== 'orders') {
       btn.disabled = true;
 
       try {
-        let res = await fetch(`/api/products/${id}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name,
-            category,
-            cost_price: costPrice,
-            price,
-            wholesale_price: finalWholesale,
-            wholesale_min_qty: wholesaleMinQty,
-            stock_qty: stockQty,
-            image_url: imageUrl
-          })
-        });
-
-        if (res.status === 404) {
-          res = await fetch(`/api/products/${id}/image`, {
+        let res = await fetch(`/api/products/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, category, cost_price: costPrice, price, wholesale_price: finalWholesale, wholesale_min_qty: wholesaleMinQty, stock_qty: stockQty, image_url: imageUrl }) });  if (res.status === 404) { res = await fetch(`/api/products/${id}/image`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ image_url: imageUrl })
@@ -2368,45 +2207,7 @@ if (countBadge && activeTab !== 'orders') {
     }
 
     async function deleteProductCard(productId) {
-      const res = await fetch(`/api/products/${productId}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (data.success) {
-        cart = cart.filter((c) => Number(c.id) !== Number(productId));
-        renderCart();
-        await loadProducts();
-      }
-    }
-
-    function renderProducts() {
-      syncSelectedCategory();
-      const grid = document.getElementById('productsGrid');
-      const q = (document.getElementById('productSearchInput')?.value || '').trim().toLowerCase();
-      const displayMode = document.getElementById('defaultPriceModeSelect')?.value || 'AUTO';
-
-      const filtered = productsCache.filter((p) => {
-        const cat = String(p.category || '').trim();
-        const matchCat = selectedCategory === 'ALL' || cat === selectedCategory;
-        const matchQ =
-          !q ||
-          String(p.name).toLowerCase().includes(q) ||
-          cat.toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
-
-      if (filtered.length === 0) {
-        grid.innerHTML = '<div class="col-12 text-center text-muted py-4">មិនមានទំនិញទេ</div>';
-        return;
-      }
-
-      grid.innerHTML = filtered.map((p) => {
-        const imgSrc = String(p.image_url || '').trim() || FALLBACK_IMG;
-        const catLabel = String(p.category || '').trim();
-        const stock = Number(p.stock_qty ?? 0);
-        const isLow = stock <= Number(p.low_stock_alert ?? 5);
-        const shownPrice = displayMode === 'WHOLESALE' ? Number(p.wholesale_price) : Number(p.price);
-        const shownLabel = displayMode === 'WHOLESALE' ? 'ដុំ' : 'រាយ';
-        const isOut = stock <= 0;
-        const imgClickAttr = isOut ? '' : `onclick="addToCart(${p.id})" title="ចុចលើរូបដើម្បីដាក់កន្ត្រក"`;
+      const res = await fetch(`/api/products/${productId}`, { method: 'DELETE' }); const data = await res.json(); if (data.success) { cart = cart.filter((c) => Number(c.id) !== Number(productId)); renderCart(); await loadProducts(); } }  function renderProducts() { syncSelectedCategory(); const grid = document.getElementById('productsGrid'); const q = (document.getElementById('productSearchInput')?.value \vert{}\vert{} '').trim().toLowerCase(); const displayMode = document.getElementById('defaultPriceModeSelect')?.value \vert{}\vert{} 'AUTO';  const filtered = productsCache.filter((p) => { const cat = String(p.category \vert{}\vert{} '').trim(); const matchCat = selectedCategory === 'ALL' \vert{}\vert{} cat === selectedCategory; const matchQ = !q \vert{}\vert{} String(p.name).toLowerCase().includes(q) \vert{}\vert{} cat.toLowerCase().includes(q); return matchCat && matchQ; });  if (filtered.length === 0) { grid.innerHTML = '<div class="col-12 text-center text-muted py-4">មិនមានទំនិញទេ</div>'; return; }  grid.innerHTML = filtered.map((p) => { const imgSrc = String(p.image_url \vert{}\vert{} '').trim() \vert{}\vert{} FALLBACK_IMG; const catLabel = String(p.category \vert{}\vert{} '').trim(); const stock = Number(p.stock_qty ?? 0); const isLow = stock <= Number(p.low_stock_alert ?? 5); const shownPrice = displayMode === 'WHOLESALE' ? Number(p.wholesale_price) : Number(p.price); const shownLabel = displayMode === 'WHOLESALE' ? 'ដុំ' : 'រាយ'; const isOut = stock <= 0; const imgClickAttr = isOut ? '' : `onclick="addToCart(${p.id})" title="ចុចលើរូបដើម្បីដាក់កន្ត្រក"`;
 
         return `
           <div class="col-6 col-sm-4 col-md-3">
@@ -2437,15 +2238,15 @@ if (countBadge && activeTab !== 'orders') {
                   </div>
                   <div class="fw-bold text-truncate" style="font-size: 0.8rem;" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
                   <div class="text-muted mt-0.5 text-truncate" style="font-size: 0.65rem;">
-                    ដើម $${Number(p.cost_price || 0).toFixed(2)} • ដុំ $${Number(p.wholesale_price).toFixed(2)}
+                    ដើម $${Number(p.cost_price \vert{}\vert{} 0).toFixed(2)} • ដុំ $${Number(p.wholesale_price).toFixed(2)}
                   </div>
                 </div>
               </div>
               <div class="px-2 pb-2 pt-1 d-flex justify-content-between align-items-center gap-1">
                 <div>
                   <div style="font-size: 0.62rem; color: #64748b; line-height: 1;">${shownLabel}</div>
-                  <span class="text-success fw-bold" style="font-size: 0.88rem;">$${shownPrice.toFixed(2)}</span>
-                </div>
+                  <span class="text-success fw-bold" style="font-size: 0.88rem
+                     </div>
                 <span class="badge ${isOut ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-primary-subtle text-primary border border-primary-subtle'}" style="font-size: 0.62rem;">
                   ${isOut ? 'អស់ស្តុក' : 'ចុចលើរូប'}
                 </span>
