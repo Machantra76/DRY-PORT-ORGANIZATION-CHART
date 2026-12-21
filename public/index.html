@@ -1299,6 +1299,11 @@
     function isBannerOnlyCategory(catValue) {
       return BANNER_800X150_CATEGORIES.includes(normalizeCategoryKey(catValue));
     }
+    const BANNER_800X150_CATEGORIES = ['all', 'promotion'];
+const CATEGORY_BANNERS_800X150 = {
+  all: PROMOTION_BANNER_IMG,
+  promotion: PROMOTION_BANNER_IMG
+};
 
     function getCategoryBanner800x150(catValue) {
       const key = normalizeCategoryKey(catValue);
