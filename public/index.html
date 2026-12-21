@@ -61,38 +61,6 @@
       box-shadow: 0 12px 26px rgba(15, 23, 42, 0.12);
     }
 
-    .promo-banner-box {
-      max-width: 800px;
-      width: 100%;
-      height: 150px;
-      margin: 0 auto 12px auto;
-      border-radius: 18px;
-      overflow: hidden;
-      position: relative;
-      border: 2px solid #0284c7;
-      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.2);
-      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #f59e0b 140%);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .promo-banner-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .promo-banner-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, rgba(15, 23, 42, 0.78) 0%, rgba(15, 23, 42, 0.35) 60%, rgba(15, 23, 42, 0.15) 100%);
-      color: #ffffff;
-      padding: 16px 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
     .shop-sticky-header {
       position: sticky;
       top: var(--topbar-h);
@@ -196,13 +164,6 @@
       padding: 0;
       cursor: pointer;
       transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-    }
-    .p-img-box.promo-img-box {
-      max-width: 800px;
-      width: 100%;
-      height: 150px;
-      margin: 0 auto;
-      border-radius: 14px;
     }
     .p-img-box.out-of-stock {
       cursor: not-allowed;
@@ -520,8 +481,6 @@
 
             <div class="category-wrap" id="categoryTabsBar"></div>
           </div>
-
-          <div id="promotionBannerSlot" class="hidden"></div>
 
           <div class="products-scroll-box" id="productsScrollBox">
             <div class="row g-2" id="productsGrid">
@@ -1255,7 +1214,6 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
-    const PROMOTION_BANNER_IMG = 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1200&q=80';
     const EXPENSES_STORAGE_KEY = 'online_shop_daily_expenses_v2';
     const STOCK_MOVEMENTS_STORAGE_KEY = 'online_shop_stock_movements_v1';
     const STOCK_PAGE_SIZE = 10;
@@ -1291,39 +1249,6 @@
     let photoPreviewModalObj = null;
     let invoiceModalObj = null;
     let stockMovementModalObj = null;
-
-    function isPromotionCategory(catValue) {
-      return String(catValue || '').trim().toLowerCase() === 'promotion';
-    }
-
-    function renderPromotionBanner() {
-      const slot = document.getElementById('promotionBannerSlot');
-      if (!slot) return;
-      if (!isPromotionCategory(selectedCategory)) {
-        slot.classList.add('hidden');
-        slot.innerHTML = '';
-        syncTopbarHeightVar();
-        return;
-      }
-
-      const promoProducts = productsCache.filter((p) => isPromotionCategory(p.category));
-      const firstPromoImg = promoProducts.find((p) => String(p.image_url || '').trim())?.image_url || PROMOTION_BANNER_IMG;
-
-      slot.classList.remove('hidden');
-      slot.innerHTML = `
-        <div class="promo-banner-box" title="Promotion Banner (800 x 150)">
-          <img src="${escapeHtml(firstPromoImg)}" alt="Promotion Banner" onerror="this.src='${PROMOTION_BANNER_IMG}'" />
-          <div class="promo-banner-overlay">
-            <span class="badge bg-warning text-dark fw-bold mb-1" style="width: fit-content;">
-              <i class="fa-solid fa-fire me-1"></i> PROMOTION (800 × 150)
-            </span>
-            <div class="fw-bold fs-6">ប្រូម៉ូសិនពិសេសប្រចាំហាង</div>
-            <div class="small text-white-50">មានទំនិញ Promotion ចំនួន ${promoProducts.length} មុខ</div>
-          </div>
-        </div>
-      `;
-      syncTopbarHeightVar();
-    }
 
     function formatDisplayInvoiceCode(seqNumber) {
       const n = Math.max(1, Number(seqNumber) || 1);
@@ -1443,46 +1368,45 @@
       }, intervalMs);
     }
 
-    let lastAlertedMaxId = null;
+   let lastAlertedMaxId = null;
 
-    async function checkLatestOrderAlert() {
-      if (document.hidden) return;
-      try {
-        const res = await fetch('/api/orders/latest-summary');
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!data || !data.success) return;
+async function checkLatestOrderAlert() {
+  if (document.hidden) return;
+  try {
+    const res = await fetch('/api/orders/latest-summary');
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data || !data.success) return;
 
-        const maxId = Number(data.max_id || 0);
-        const totalCount = Number(data.count || 0);
-        const countBadge = document.getElementById('orderCountBadge');
-        if (countBadge && activeTab !== 'orders') {
-          countBadge.textContent = totalCount;
-        }
+    const maxId = Number(data.max_id || 0);
+    const totalCount = Number(data.count || 0);
+    const countBadge = document.getElementById('orderCountBadge');
+if (countBadge && activeTab !== 'orders') {
+  countBadge.textContent = totalCount;
+}
 
-        if (lastSeenOrderId === null) {
-          lastSeenOrderId = maxId;
-          lastAlertedMaxId = maxId;
-          return;
-        }
-
-        if (maxId > lastSeenOrderId) {
-          const baseline = lastAlertedMaxId ?? lastSeenOrderId;
-          const diff = Math.max(1, maxId - baseline);
-          lastSeenOrderId = maxId;
-          if (activeTab !== 'orders') {
-            pendingAlertCount = Math.min(totalCount || diff, diff);
-            renderAlertBadge();
-            playNewOrderSound();
-          } else {
-            lastAlertedMaxId = maxId;
-          }
-        }
-      } catch {
-        // Ignore transient alert poll errors
-      }
+    if (lastSeenOrderId === null) {
+      lastSeenOrderId = maxId;
+      lastAlertedMaxId = maxId;
+      return;
     }
 
+    if (maxId > lastSeenOrderId) {
+      const baseline = lastAlertedMaxId ?? lastSeenOrderId;
+      const diff = Math.max(1, maxId - baseline);
+      lastSeenOrderId = maxId;
+      if (activeTab !== 'orders') {
+        pendingAlertCount = Math.min(totalCount || diff, diff);
+        renderAlertBadge();
+        playNewOrderSound();
+      } else {
+        lastAlertedMaxId = maxId;
+      }
+    }
+  } catch {
+    // Ignore transient alert poll errors
+  }
+}
     function startGlobalOrderAlertPolling(intervalMs = ORDER_POLL_INTERVAL_MS) {
       if (globalAlertTimer) {
         clearInterval(globalAlertTimer);
@@ -2307,7 +2231,6 @@
     function selectCategory(encodedCat) {
       selectedCategory = decodeURIComponent(encodedCat);
       renderCategoryTabs();
-      renderPromotionBanner();
       renderProducts();
     }
 
@@ -2318,7 +2241,6 @@
         const rawList = Array.isArray(data.data) ? data.data : [];
         productsCache = rawList.map(normalizeProductFromServer);
         renderCategoryTabs();
-        renderPromotionBanner();
         renderProducts();
         renderStockTab();
         renderDailyReport();
@@ -2377,7 +2299,8 @@
       const wholesaleMinQty = Math.max(1, parseInt(document.getElementById('editProdWholesaleMinQtyInput').value, 10) || 5);
       const stockQty = Math.max(0, parseInt(document.getElementById('editProdStockQtyInput').value, 10) || 0);
       const imageUrl = document.getElementById('editProdImageUrlInput').value.trim();
-       if (!name || !category || !Number.isFinite(price) || price < 0) {
+
+      if (!name || !category || !Number.isFinite(price) || price < 0) {
         fb.className = 'small fw-bold mb-2 text-center text-danger';
         fb.textContent = 'សូមបំពេញឈ្មោះ Category និងតម្លៃឱ្យបានត្រឹមត្រូវ!';
         return;
