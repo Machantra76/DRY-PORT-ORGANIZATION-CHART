@@ -60,6 +60,48 @@
       padding: 20px 24px;
       box-shadow: 0 12px 26px rgba(15, 23, 42, 0.12);
     }
+    .promo-banner-card {
+  width: 100%;
+  max-width: 700px;
+  aspect-ratio: 700 / 150;
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid rgba(56, 189, 248, 0.45);
+  background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.promo-banner-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px rgba(29, 78, 216, 0.24);
+}
+
+.promo-banner-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;       /* ពេញប្រអប់ស្អាតសម្រាប់ banner វែង */
+  object-position: center; /* រក្សាចំណុចកណ្តាល */
+  display: block;
+}
+
+/* ស្រមោលស្រាលនៅគែម ដើម្បីឱ្យប៊ូតុង/ផ្លាកអានច្បាស់ */
+.promo-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.12) 0%, rgba(15, 23, 42, 0) 50%, rgba(15, 23, 42, 0.25) 100%);
+  pointer-events: none;
+}
+
+.promo-banner-controls {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+}
 
     .shop-sticky-header {
       position: sticky;
@@ -460,6 +502,25 @@
           </button>
         </div>
       </div>
+      <div class="mb-3 d-flex justify-content-center">
+  <div id="promoBannerBox" class="promo-banner-card">
+    <img id="promoBannerImg"
+         src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1200&q=80"
+         alt="Promotion Banner" />
+    <div class="promo-banner-overlay"></div>
+
+    <div class="promo-banner-controls">
+      <label class="btn btn-light btn-sm fw-bold rounded-pill px-2.5 py-0.5 mb-0 shadow-sm" style="font-size: 0.72rem; cursor: pointer;">
+        <i class="fa-solid fa-upload me-1 text-primary"></i> ដាក់រូប Promotion
+        <input type="file" id="promoBannerFileInput" accept="image/*" class="hidden" />
+      </label>
+      <button type="button" class="btn btn-dark btn-sm rounded-pill px-2 py-0.5 shadow-sm"
+              style="font-size: 0.72rem;" onclick="clearPromoBanner()" title="លាក់ Banner">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  </div>
+</div>
 
       <div class="row g-4">
         <div class="col-12 col-lg-8">
@@ -1296,6 +1357,66 @@
         // Ignore audio errors if blocked by browser autoplay policy
       }
     }
+    const PROMO_BANNER_KEY = 'lola_promo_banner_700x150_v1';
+
+function fitImageTo700x150(file, callback) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const targetW = 700;
+      const targetH = 150;
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+
+      // Center-crop (cover) ទៅ 700x150
+      const scale = Math.max(targetW / img.width, targetH / img.height);
+      const drawW = img.width * scale;
+      const drawH = img.height * scale;
+      const offsetX = (targetW - drawW) / 2;
+      const offsetY = (targetH - drawH) / 2;
+
+      ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+      callback(canvas.toDataURL('image/jpeg', 0.88));
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function initPromoBanner() {
+  const input = document.getElementById('promoBannerFileInput');
+  const img = document.getElementById('promoBannerImg');
+  const box = document.getElementById('promoBannerBox');
+  if (!input || !img || !box) return;
+
+  const saved = localStorage.getItem(PROMO_BANNER_KEY);
+  if (saved) {
+    img.src = saved;
+    box.classList.remove('hidden');
+  }
+
+  input.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    fitImageTo700x150(file, (dataUrl) => {
+      img.src = dataUrl;
+      box.classList.remove('hidden');
+      try {
+        localStorage.setItem(PROMO_BANNER_KEY, dataUrl);
+      } catch {
+        // បើរូបធំពេកសម្រាប់ localStorage ក៏នៅបង្ហាញលើអេក្រង់បានដែរ
+      }
+    });
+  });
+}
+
+function clearPromoBanner() {
+  localStorage.removeItem(PROMO_BANNER_KEY);
+  document.getElementById('promoBannerBox')?.classList.add('hidden');
+}
 
     function renderAlertBadge() {
       const badge = document.getElementById('newOrderAlertBadge');
