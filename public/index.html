@@ -373,6 +373,25 @@
       gap: 8px;
       margin-bottom: 4px;
     }
+    .inv-qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 8px auto 4px;
+      padding: 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      width: fit-content;
+    }
+    .inv-qr-box img,
+    .inv-qr-box canvas {
+      display: block;
+      width: 128px !important;
+      height: 128px !important;
+      object-fit: contain;
+    }
 
     @page {
       size: 80mm auto;
@@ -1222,6 +1241,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
+    const INVOICE_QR_IMAGE_URL = '/images/khqr.png';
     const EXPENSES_STORAGE_KEY = 'online_shop_daily_expenses_v2';
     const STOCK_MOVEMENTS_STORAGE_KEY = 'online_shop_stock_movements_v1';
     const STOCK_PAGE_SIZE = 10;
@@ -2946,6 +2966,20 @@
       invoiceModalObj.show();
     }
 
+    function buildInvoiceQrPayload(orderObj, displayCode, finalUsd, finalKhr, accountName) {
+      return JSON.stringify({
+        shop: 'LOLA Online Shop',
+        invoice: displayCode,
+        order_code: orderObj.order_code || '',
+        customer: orderObj.customer_name || '',
+        phone: orderObj.phone || '',
+        account: accountName || 'Cash',
+        total_usd: Number(finalUsd.toFixed(2)),
+        total_khr: Math.round(finalKhr / 100) * 100,
+        status: orderObj.status || 'New'
+      });
+    }
+
     function renderInvoiceDetails() {
       const o = activeInvoiceOrder;
       if (!o) return;
@@ -2954,6 +2988,7 @@
       const discRaw = Math.max(0, Number(document.getElementById('invDiscountValInput')?.value) || 0);
       const discType = document.getElementById('invDiscountTypeSelect')?.value || 'USD';
       const displayCode = getOrderDisplayCode(o);
+      const accountName = o.account_name || 'Cash';
 
       const items = Array.isArray(o.items_json) ? o.items_json : [];
       let subtotalUsd = 0;
@@ -3006,7 +3041,7 @@
 
           <div class="inv-row"><span>ភ្ញៀវ:</span><strong>${escapeHtml(o.customer_name)}</strong></div>
           <div class="inv-row"><span>ទូរស័ព្ទ:</span><strong>${escapeHtml(o.phone)}</strong></div>
-          <div class="inv-row"><span>អែកកត្តា:</span><strong>${escapeHtml(o.account_name || 'Cash')}</strong></div>
+          <div class="inv-row"><span>អែកកត្តា:</span><strong>${escapeHtml(accountName)}</strong></div>
           ${o.address_text ? `<div class="inv-row"><span>អាសយដ្ឋាន:</span><span class="text-end">${escapeHtml(o.address_text)}</span></div>` : ''}
           ${o.notes ? `<div class="inv-row"><span>កំណត់សម្គាល់:</span><span class="text-end">${escapeHtml(o.notes)}</span></div>` : ''}
 
@@ -3039,9 +3074,33 @@
           </div>
 
           <div class="inv-dashed"></div>
+          <div class="text-center">
+            <div style="font-size: 10.5px; font-weight: 700;">QR ទូទាត់ (KHQR)</div>
+            <div class="inv-qr-box" id="invoiceQrBox">
+              <img src="${escapeHtml(INVOICE_QR_IMAGE_URL)}" alt="Payment QR"
+                onerror="this.remove(); renderInvoiceFallbackQr();" />
+            </div>
+            <div style="font-size: 10px; color: #475569;">#${escapeHtml(displayCode)} • $${finalUsd.toFixed(2)}</div>
+          </div>
+
+          <div class="inv-dashed"></div>
           <div class="text-center" style="font-size: 10.5px; color: #475569;">សូមអរគុណសម្រាប់ការបញ្ជាទិញ!</div>
         </div>
       `;
+
+      window.renderInvoiceFallbackQr = () => {
+        const box = document.getElementById('invoiceQrBox');
+        if (!box || typeof QRCode === 'undefined') return;
+        box.innerHTML = '';
+        new QRCode(box, {
+          text: buildInvoiceQrPayload(o, displayCode, finalUsd, finalKhr, accountName),
+          width: 128,
+          height: 128,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      };
     }
 
     async function deleteOrder(orderId) {
@@ -3261,4 +3320,3 @@
   </script>
 </body>
 </html>
-
