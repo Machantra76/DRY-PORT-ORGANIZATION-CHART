@@ -53,28 +53,20 @@
       box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
     }
 
-    .hero-banner {
-      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%);
-      color: #ffffff;
-      border-radius: 20px;
-      padding: 20px 24px;
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.12);
-    }
-
     .shop-sticky-header {
       position: sticky;
       top: var(--topbar-h);
       z-index: 1005;
       background-color: var(--bg-app);
-      padding-top: 8px;
+      padding-top: 4px;
       padding-bottom: 10px;
       border-bottom: 1px solid rgba(15, 23, 42, 0.08);
     }
 
     .products-scroll-box {
-      height: calc(100vh - var(--topbar-h) - 245px);
-      min-height: 320px;
-      max-height: 680px;
+      height: calc(100vh - var(--topbar-h) - 135px);
+      min-height: 360px;
+      max-height: 760px;
       overflow-y: auto;
       overflow-x: hidden;
       padding-top: 8px;
@@ -477,26 +469,6 @@
   <main class="container py-4">
     <!-- TAB 1: SHOP & POS -->
     <div id="shopSection">
-      <div class="hero-banner mb-4 d-flex justify-content-between align-items-center gap-3 flex-wrap">
-        <div>
-          <span class="badge bg-info text-dark fw-bold mb-2">
-            <i class="fa-solid fa-layer-group me-1"></i>
-          </span>
-          <h4 class="fw-bold mb-1">ហាងលក់ទំនិញ Online Shop</h4>
-          <p class="mb-0 small text-white-50">
-            កំណត់តម្លៃដើម តម្លៃលក់ (រាយ / ដុំ) ផ្ញើ Order ដើម្បីគណនាប្រាក់ចំណេញ & កាត់ស្តុកស្វ័យប្រវត្តិ
-          </p>
-        </div>
-        <div class="d-flex gap-2 flex-wrap">
-          <button type="button" class="btn btn-light btn-sm fw-bold text-dark px-3 py-2 rounded-3" onclick="openStockMovementModal(null, 'IN')">
-            <i class="fa-solid fa-arrow-down-to-bracket me-1 text-success"></i> បញ្ចូលស្តុកចូល (Stock In)
-          </button>
-          <button type="button" class="btn btn-outline-light btn-sm fw-bold px-3 py-2 rounded-3" onclick="openAddProductModal()">
-            <i class="fa-solid fa-folder-plus me-1"></i> បញ្ចូលទំនិញថ្មី
-          </button>
-        </div>
-      </div>
-
       <div class="row g-4">
         <div class="col-12 col-lg-8">
           <div class="shop-sticky-header mb-2">
@@ -1474,10 +1446,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function buildPaginationHtml({ totalItems, currentPage, pageSize, onPageChangeFn }) {
@@ -3289,3 +3261,4 @@
   </script>
 </body>
 </html>
+
