@@ -75,6 +75,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      cursor: pointer;
     }
     .promo-banner-box img {
       width: 100%;
@@ -1246,6 +1247,11 @@
   <script>
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
     const PROMOTION_BANNER_IMG = 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1200&q=80';
+    // កំណត់ Category ដែលត្រូវប្រើ Banner 800x150 ជំនួសកាតតូច (អាចបន្ថែម Category ផ្សេងទៀតបាន)
+    const BANNER_800X150_CATEGORIES = ['promotion'];
+    const CATEGORY_BANNERS_800X150 = {
+      promotion: PROMOTION_BANNER_IMG
+    };
     const EXPENSES_STORAGE_KEY = 'online_shop_daily_expenses_v2';
     const STOCK_MOVEMENTS_STORAGE_KEY = 'online_shop_stock_movements_v1';
     const STOCK_PAGE_SIZE = 10;
@@ -1282,29 +1288,53 @@
     let invoiceModalObj = null;
     let stockMovementModalObj = null;
 
+    function normalizeCategoryKey(catValue) {
+      return String(catValue || '').trim().toLowerCase();
+    }
+
     function isPromotionCategory(catValue) {
-      return String(catValue || '').trim().toLowerCase() === 'promotion';
+      return normalizeCategoryKey(catValue) === 'promotion';
+    }
+
+    function isBannerOnlyCategory(catValue) {
+      return BANNER_800X150_CATEGORIES.includes(normalizeCategoryKey(catValue));
+    }
+
+    function getCategoryBanner800x150(catValue) {
+      const key = normalizeCategoryKey(catValue);
+      if (CATEGORY_BANNERS_800X150[key]) return CATEGORY_BANNERS_800X150[key];
+      const matchedProd = productsCache.find(
+        (p) => normalizeCategoryKey(p.category) === key && String(p.image_url || '').trim()
+      );
+      return matchedProd ? matchedProd.image_url : PROMOTION_BANNER_IMG;
     }
 
     function renderPromotionBanner() {
       const slot = document.getElementById('promotionBannerSlot');
+      const grid = document.getElementById('productsGrid');
       if (!slot) return;
-      if (!isPromotionCategory(selectedCategory)) {
+
+      if (!isBannerOnlyCategory(selectedCategory)) {
         slot.classList.add('hidden');
         slot.innerHTML = '';
         syncTopbarHeightVar();
         return;
       }
 
-      const promoProducts = productsCache.filter((p) => isPromotionCategory(p.category));
-      const firstPromoImg = promoProducts.find((p) => String(p.image_url || '').trim())?.image_url || PROMOTION_BANNER_IMG;
+      const key = normalizeCategoryKey(selectedCategory);
+      const catProducts = productsCache.filter((p) => normalizeCategoryKey(p.category) === key);
+      const bannerImg = getCategoryBanner800x150(selectedCategory);
+      const firstProdId = catProducts[0]?.id ?? null;
 
       slot.classList.remove('hidden');
       slot.innerHTML = `
-        <div class="promo-banner-box" title="Promotion Banner (800 x 150)">
-          <img src="${escapeHtml(firstPromoImg)}" alt="Promotion Banner" onerror="this.src='${PROMOTION_BANNER_IMG}'" />
+        <div class="promo-banner-box" title="${escapeHtml(selectedCategory)} Banner (800 x 150)" ${firstProdId ? `onclick="addToCart(${firstProdId})"` : ''}>
+          <img src="${escapeHtml(bannerImg)}" alt="${escapeHtml(selectedCategory)} Banner" onerror="this.src='${PROMOTION_BANNER_IMG}'" />
         </div>
       `;
+      if (grid) {
+        grid.innerHTML = '';
+      }
       syncTopbarHeightVar();
     }
 
@@ -2440,10 +2470,15 @@
     function renderProducts() {
       syncSelectedCategory();
       const grid = document.getElementById('productsGrid');
+      if (isBannerOnlyCategory(selectedCategory)) {
+        renderPromotionBanner();
+        return;
+      }
+
       const q = (document.getElementById('productSearchInput')?.value || '').trim().toLowerCase();
       const displayMode = document.getElementById('defaultPriceModeSelect')?.value || 'AUTO';
 
-      let filtered = productsCache.filter((p) => {
+      const filtered = productsCache.filter((p) => {
         const cat = String(p.category || '').trim();
         const matchCat = selectedCategory === 'ALL' || cat === selectedCategory;
         const matchQ =
@@ -2452,10 +2487,6 @@
           cat.toLowerCase().includes(q);
         return matchCat && matchQ;
       });
-
-      if (isPromotionCategory(selectedCategory)) {
-        filtered = filtered.slice(0, 1);
-      }
 
       if (filtered.length === 0) {
         grid.innerHTML = '<div class="col-12 text-center text-muted py-4">មិនមានទំនិញទេ</div>';
