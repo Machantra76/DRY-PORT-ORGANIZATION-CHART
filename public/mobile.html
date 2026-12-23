@@ -161,59 +161,42 @@
       flex-shrink: 0;
       background: var(--bg-app);
       z-index: 1010;
-      padding-top: 8px;
+      padding-top: 0;
       padding-bottom: 8px;
       border-bottom: 1px solid rgba(17, 24, 39, 0.05);
     }
 
-    /* Promo Banner like FoodGo showcase */
+    /* Full-width edge-to-edge Banner using /icons/foodgo-banner.png (no dark overlay) */
     .promo-hero-banner {
       position: relative;
       overflow: hidden;
-      border-radius: 20px;
-      background: linear-gradient(115deg, #2b140d 0%, #4a1c11 52%, #7f1d1d 100%);
-      color: #ffffff;
-      padding: 14px 16px;
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      margin-right: calc(50% - 50vw);
+      min-height: 220px;
+      border-radius: 0;
+      background: url('/icons/foodgo-banner.png') center / cover no-repeat;
+      padding: 16px;
       margin-bottom: 10px;
       display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 10px 22px rgba(43, 20, 13, 0.18);
+      box-shadow: 0 10px 24px rgba(17, 24, 39, 0.14);
     }
-    .promo-hero-title {
-      font-size: 1.02rem;
-      font-weight: 800;
-      line-height: 1.25;
-      color: #fde68a;
-    }
-    .promo-hero-sub {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #ffffff;
-      margin-top: 2px;
-    }
+
     .promo-hero-cta {
-      margin-top: 8px;
       border: none;
       background: var(--accent);
       color: #ffffff;
       border-radius: 999px;
-      padding: 5px 13px;
-      font-size: 0.76rem;
+      padding: 9px 20px;
+      font-size: 0.86rem;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-    }
-    .promo-hero-thumb {
-      width: 82px;
-      height: 82px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid rgba(255, 255, 255, 0.85);
-      flex-shrink: 0;
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 8px 18px rgba(239, 35, 60, 0.35);
     }
 
     .cards-scroll-area {
@@ -953,17 +936,11 @@
         <i class="fa-solid fa-share-from-square me-1"></i> លើ iPhone/iPad (Safari): ចុច <strong>Share</strong> រួចជ្រើស <strong>Add to Home Screen</strong>
       </div>
 
-      <!-- FoodGo Style Promo Banner -->
-      <div class="promo-hero-banner">
-        <div class="min-w-0">
-          <div class="promo-hero-title">ម្ហូបឆ្ងាញ់ៗ</div>
-          <div class="promo-hero-sub">នៅផ្ទះអ្នក!</div>
-          <button type="button" class="promo-hero-cta" onclick="openOrderDrawer()">
-            បញ្ជាទិញឥឡូវនេះ <i class="fa-solid fa-arrow-right"></i>
-          </button>
-        </div>
-        <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&q=80" alt="FoodGo Promo"
-          class="promo-hero-thumb" onerror="this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80'" />
+      <!-- Full-width Banner with CTA button at bottom -->
+      <div class="promo-hero-banner" id="promoHeroBanner">
+        <button type="button" class="promo-hero-cta" onclick="openOrderDrawer()">
+          បញ្ជាទិញឥឡូវនេះ <i class="fa-solid fa-arrow-right"></i>
+        </button>
       </div>
 
       <div class="search-pill-wrap mb-2">
