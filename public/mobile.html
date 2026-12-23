@@ -873,7 +873,7 @@
       box-shadow: 0 12px 30px rgba(17, 24, 39, 0.16);
       border: 1px solid rgba(17, 24, 39, 0.08);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       align-items: center;
       gap: 2px;
     }
@@ -1002,10 +1002,6 @@
         <i class="fa-solid fa-house"></i>
         <span>ទំព័រដើម</span>
       </button>
-      <button type="button" id="navGroceryBtn" class="pill-nav-item" onclick="handleBottomNav('grocery')">
-        <i class="fa-solid fa-receipt"></i>
-        <span>ការបញ្ជា</span>
-      </button>
       <button type="button" id="navSearchBtn" class="pill-nav-item" onclick="handleBottomNav('search')">
         <i class="fa-solid fa-magnifying-glass"></i>
         <span>ស្វែងរក</span>
@@ -1016,8 +1012,8 @@
         <span>រទេះទិញ</span>
       </button>
       <button type="button" id="navAccountBtn" class="pill-nav-item" onclick="handleBottomNav('account')">
-        <i class="fa-solid fa-user"></i>
-        <span>គណនី</span>
+        <i class="fa-solid fa-clipboard-check"></i>
+        <span>Check Order</span>
       </button>
     </div>
   </nav>
@@ -2064,22 +2060,13 @@
                   <div class="fw-bold text-truncate mb-1.5" style="font-size: 0.88rem;" title="${escapeHtml(p.name)}">
                     ${escapeHtml(p.name)}
                   </div>
-                  <div class="p-price-box text-start">
-                    <div class="p-price-line">
-                      <span class="text-muted fw-semibold">រាយ</span>
-                      <span class="text-danger fw-bold">$${Number(p.price).toFixed(2)}</span>
-                    </div>
-                    <div class="p-price-line">
-                      <span class="text-muted fw-semibold">ដុំ <span style="font-size:0.66rem;">(≥${p.wholesale_min_qty})</span></span>
-                      <span class="text-primary fw-bold">$${Number(p.wholesale_price).toFixed(2)}</span>
-                    </div>
-                  </div>
+                </div>
                 </div>
               </div>
               <div class="px-2.5 pb-2.5 pt-1 d-flex justify-content-between align-items-center">
                 <span class="text-danger fw-bold" style="font-size: 0.96rem;">$${Number(p.price).toFixed(2)}</span>
                 <button type="button" class="quick-plus-btn"
-                  ${isOut ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"` : `onclick="addToCart(${p.id}, false)"`}
+                  ${isOut ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"` : `onclick="selectProductImageToOrder(${p.id})"`}
                   aria-label="បន្ថែម">+</button>
               </div>
             </div>
