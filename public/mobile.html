@@ -65,28 +65,33 @@
       flex-shrink: 0;
     }
 
-    .brand-mark {
-      width: 40px;
+    /* FoodGo Cloche + Chef Hat SVG Logo Mark */
+    .brand-mark-svg {
+      width: 48px;
       height: 40px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: #ffffff;
-      font-size: 1.05rem;
-      flex-shrink: 0;
-      box-shadow: 0 6px 14px rgba(239, 35, 60, 0.28);
+      filter: drop-shadow(0 4px 8px rgba(239, 35, 60, 0.22));
     }
 
     .brand-title-fg {
-      font-size: 1.05rem;
+      font-size: 1.18rem;
       font-weight: 800;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.4px;
       color: var(--ink-main);
-      line-height: 1.1;
+      line-height: 1.05;
     }
     .brand-title-fg span { color: var(--accent); }
+    .brand-tagline-fg {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: #374151;
+      letter-spacing: 0.2px;
+      line-height: 1.15;
+      margin-top: 1px;
+    }
 
     .top-bell-btn {
       position: relative;
@@ -416,19 +421,25 @@
     }
 
     .quick-plus-btn {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       border: none;
       background: var(--accent);
       color: #ffffff;
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 1.05rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      cursor: pointer;
       box-shadow: 0 4px 10px rgba(239, 35, 60, 0.28);
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .quick-plus-btn:active {
+      transform: scale(0.9);
+      background: var(--accent-dark);
     }
 
     .p-stock-pill {
@@ -439,23 +450,6 @@
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
-    }
-    .p-price-box {
-      background: #fff8f8;
-      border: 1px solid rgba(239, 35, 60, 0.09);
-      border-radius: 12px;
-      padding: 5px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .p-price-line {
-      display: flex;
-      justify-content: flex-start;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.72rem;
-      line-height: 1.25;
     }
 
     /* Modern Slide-Up Cart & Order Drawer */
@@ -852,7 +846,7 @@
       filter: grayscale(35%);
     }
 
-    /* Bottom Pill Nav with FoodGo red underline indicator */
+    /* Bottom Pill Nav with FoodGo red underline indicator (4 items) */
     .mobile-pill-nav-wrap {
       position: fixed;
       left: 12px;
@@ -873,9 +867,9 @@
       box-shadow: 0 12px 30px rgba(17, 24, 39, 0.16);
       border: 1px solid rgba(17, 24, 39, 0.08);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       align-items: center;
-      gap: 2px;
+      gap: 4px;
     }
     .pill-nav-item {
       position: relative;
@@ -889,12 +883,12 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: 0.68rem;
+      font-size: 0.69rem;
       font-weight: 600;
       line-height: 1.1;
       transition: all 0.18s ease;
     }
-    .pill-nav-item i { font-size: 1.02rem; }
+    .pill-nav-item i { font-size: 1.05rem; }
     .pill-nav-item.active {
       color: var(--accent);
       font-weight: 800;
@@ -903,7 +897,7 @@
       content: '';
       position: absolute;
       bottom: 0;
-      width: 24px;
+      width: 28px;
       height: 3px;
       border-radius: 999px;
       background: var(--accent);
@@ -911,7 +905,7 @@
     .pill-cart-badge {
       position: absolute;
       top: 1px;
-      right: 10px;
+      right: 18px;
       background: var(--accent);
       color: #ffffff;
       font-size: 0.58rem;
@@ -929,10 +923,17 @@
 <body>
   <header class="mobile-topbar">
     <div class="d-flex align-items-center gap-2 min-w-0">
-      <span class="brand-mark"><i class="fa-solid fa-bell-concierge"></i></span>
+      <!-- FoodGo Cloche + Chef Hat SVG Logo (matches showcase top bar) -->
+      <svg class="brand-mark-svg" viewBox="0 0 64 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M4 21H12M2 27H11M5 33H12" stroke="#ef233c" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M34 5C29.8 5 26.8 7.8 26.5 11.4C23.5 11.4 21.2 13.7 21.2 16.5C21.2 18.7 22.7 20.5 24.8 21.2H43.2C45.3 20.5 46.8 18.7 46.8 16.5C46.8 13.7 44.5 11.4 41.5 11.4C41.2 7.8 38.2 5 34 5Z" fill="#ef233c"/>
+        <path d="M16 37C16 27.6 24.1 21 34 21C43.9 21 52 27.6 52 37H16Z" fill="#ef233c"/>
+        <rect x="13" y="38.5" width="42" height="4.8" rx="2.4" fill="#ef233c"/>
+        <circle cx="34" cy="18.8" r="2.2" fill="#ef233c"/>
+      </svg>
       <div class="min-w-0">
-        <div class="brand-title-fg text-truncate">Food<span>Go</span> • KIMLY</div>
-        <div class="text-muted text-truncate" style="font-size: 0.68rem;">Order • Enjoy • Happy • GPS</div>
+        <div class="brand-title-fg text-truncate">Food<span>Go</span></div>
+        <div class="brand-tagline-fg text-truncate">Order • Enjoy • Happy</div>
       </div>
     </div>
 
@@ -1002,10 +1003,6 @@
         <i class="fa-solid fa-house"></i>
         <span>ទំព័រដើម</span>
       </button>
-      <button type="button" id="navGroceryBtn" class="pill-nav-item" onclick="handleBottomNav('grocery')">
-        <i class="fa-solid fa-receipt"></i>
-        <span>ការបញ្ជា</span>
-      </button>
       <button type="button" id="navSearchBtn" class="pill-nav-item" onclick="handleBottomNav('search')">
         <i class="fa-solid fa-magnifying-glass"></i>
         <span>ស្វែងរក</span>
@@ -1016,8 +1013,8 @@
         <span>រទេះទិញ</span>
       </button>
       <button type="button" id="navAccountBtn" class="pill-nav-item" onclick="handleBottomNav('account')">
-        <i class="fa-solid fa-user"></i>
-        <span>គណនី</span>
+        <i class="fa-solid fa-clipboard-check"></i>
+        <span>Check Order</span>
       </button>
     </div>
   </nav>
@@ -1064,7 +1061,7 @@
   </div>
 
   <div class="order-drawer-backdrop" id="trackDrawerBackdrop" onclick="closeTrackDrawer()"></div>
-  <section class="order-drawer" id="trackDrawer" aria-label="តាមដានស្ថានភាព Order">
+  <section class="order-drawer" id="trackDrawer" aria-label="Check Order">
     <div class="drawer-handle-wrap" onclick="closeTrackDrawer()">
       <div class="drawer-handle"></div>
     </div>
@@ -1075,7 +1072,7 @@
           <i class="fa-solid fa-truck-fast"></i>
         </span>
         <div>
-          <h6 class="fw-bold mb-0" style="font-size: 0.98rem;">តាមដានស្ថានភាព Order</h6>
+          <h6 class="fw-bold mb-0" style="font-size: 0.98rem;">Check Order • តាមដានស្ថានភាព</h6>
           <small class="text-muted" id="trackSyncTimeLabel">ទាញផ្ទាល់ពី Server</small>
         </div>
       </div>
@@ -1402,7 +1399,7 @@
           </div>
           <div class="d-flex flex-wrap justify-content-center gap-2 mt-1">
             <button type="button" class="btn btn-success btn-sm rounded-pill px-3.5 py-2 fw-bold shadow-sm" onclick="openTrackDrawer()">
-              <i class="fa-solid fa-truck-fast me-1"></i> មើលស្ថានភាព Order
+              <i class="fa-solid fa-truck-fast me-1"></i> Check Order
             </button>
             <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-2 fw-semibold" onclick="dismissHappyOrderBanner()">
               បិទសារ
@@ -1440,13 +1437,6 @@
         renderCategoryTabs();
         renderProducts();
         document.getElementById('cardsScrollArea')?.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (tab === 'grocery') {
-        setActiveNavItem('navGroceryBtn');
-        const trackInput = document.getElementById('trackQueryInput');
-        if (trackInput && activeTrackQuery && !trackInput.value) {
-          trackInput.value = activeTrackQuery;
-        }
-        openTrackDrawer();
       } else if (tab === 'search') {
         setActiveNavItem('navSearchBtn');
         const input = document.getElementById('productSearchInput');
@@ -2061,26 +2051,16 @@
                       <i class="fa-solid fa-cubes" style="font-size: 0.6rem;"></i> ${stockLabel}
                     </span>
                   </div>
-                  <div class="fw-bold text-truncate mb-1.5" style="font-size: 0.88rem;" title="${escapeHtml(p.name)}">
+                  <div class="fw-bold text-truncate mb-1" style="font-size: 0.88rem;" title="${escapeHtml(p.name)}">
                     ${escapeHtml(p.name)}
-                  </div>
-                  <div class="p-price-box text-start">
-                    <div class="p-price-line">
-                      <span class="text-muted fw-semibold">រាយ</span>
-                      <span class="text-danger fw-bold">$${Number(p.price).toFixed(2)}</span>
-                    </div>
-                    <div class="p-price-line">
-                      <span class="text-muted fw-semibold">ដុំ <span style="font-size:0.66rem;">(≥${p.wholesale_min_qty})</span></span>
-                      <span class="text-primary fw-bold">$${Number(p.wholesale_price).toFixed(2)}</span>
-                    </div>
                   </div>
                 </div>
               </div>
               <div class="px-2.5 pb-2.5 pt-1 d-flex justify-content-between align-items-center">
                 <span class="text-danger fw-bold" style="font-size: 0.96rem;">$${Number(p.price).toFixed(2)}</span>
                 <button type="button" class="quick-plus-btn"
-                  ${isOut ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"` : `onclick="addToCart(${p.id}, false)"`}
-                  aria-label="បន្ថែម">+</button>
+                  ${isOut ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"` : `onclick="selectProductImageToOrder(${p.id})"`}
+                  aria-label="បន្ថែម & បើក Order">+</button>
               </div>
             </div>
           </div>
@@ -2354,7 +2334,7 @@
           if (trackInput) trackInput.value = activeTrackQuery;
 
           fb.className = 'small fw-bold mt-2 text-center text-success';
-          fb.innerHTML = `✅ ផ្ញើ Order <strong>${escapeHtml(createdCode)}</strong> រួចរាល់! <button type="button" class="btn btn-link btn-sm p-0 fw-bold" onclick="openTrackDrawer()">មើលស្ថានភាព</button>`;
+          fb.innerHTML = `✅ ផ្ញើ Order <strong>${escapeHtml(createdCode)}</strong> រួចរាល់! <button type="button" class="btn btn-link btn-sm p-0 fw-bold" onclick="openTrackDrawer()">Check Order</button>`;
           cart = [];
           showSadToyOnEmpty = false;
           happyOrderBanner = { code: createdCode, name: customerNameVal };
