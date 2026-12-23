@@ -2,7 +2,7 @@
 <html lang="km">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#ef233c" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -26,6 +26,8 @@
       --accent-2: #f97316;
       --success: #10b981;
       --border-soft: rgba(17, 24, 39, 0.08);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     * {
@@ -33,12 +35,19 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       font-family: 'Kantumruy Pro', sans-serif;
       background-color: var(--bg-app);
       color: var(--ink-main);
       margin: 0;
-      padding-bottom: 98px;
+      padding-bottom: calc(88px + var(--safe-bottom));
+      min-height: 100dvh;
       height: 100dvh;
       display: flex;
       flex-direction: column;
@@ -55,7 +64,7 @@
       background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      padding: 10px 14px;
+      padding: calc(10px + var(--safe-top)) 14px 10px;
       color: var(--ink-main);
       display: flex;
       align-items: center;
@@ -63,11 +72,12 @@
       gap: 10px;
       border-bottom: 1px solid rgba(239, 35, 60, 0.1);
       flex-shrink: 0;
+      width: 100%;
     }
 
     .brand-logo-img {
-      width: 44px;
-      height: 44px;
+      width: clamp(38px, 10vw, 44px);
+      height: clamp(38px, 10vw, 44px);
       border-radius: 12px;
       object-fit: cover;
       flex-shrink: 0;
@@ -77,7 +87,7 @@
     }
 
     .brand-title-fg {
-      font-size: 1.15rem;
+      font-size: clamp(1rem, 4.2vw, 1.18rem);
       font-weight: 800;
       letter-spacing: -0.4px;
       color: var(--ink-main);
@@ -93,34 +103,49 @@
       margin-top: 1px;
     }
 
+    .top-actions-group {
+      display: flex;
+      align-items: center;
+      gap: 12px; /* រក្សាគម្លាតច្បាស់រវាងកណ្តឹង និងកន្ត្រក */
+      flex-shrink: 0;
+    }
+
     .top-bell-btn {
       position: relative;
-      width: 38px;
-      height: 38px;
+      width: 44px;
+      height: 44px;
       border-radius: 999px;
-      border: 1px solid rgba(17, 24, 39, 0.08);
+      border: 1.5px solid rgba(239, 35, 60, 0.2);
       background: #ffffff;
       color: var(--ink-main);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 10px rgba(17, 24, 39, 0.06);
+      font-size: 1.18rem;
+      box-shadow: 0 5px 14px rgba(17, 24, 39, 0.08);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+      flex-shrink: 0;
+    }
+    .top-bell-btn:active {
+      transform: scale(0.95);
+      border-color: var(--accent);
     }
     .top-bell-badge {
       position: absolute;
-      top: -3px;
-      right: -3px;
-      min-width: 18px;
-      height: 18px;
+      top: -4px;
+      right: -4px;
+      min-width: 20px;
+      height: 20px;
       border-radius: 999px;
       background: var(--accent);
       color: #ffffff;
-      font-size: 0.65rem;
-      font-weight: 700;
+      font-size: 0.68rem;
+      font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 0 4px;
+      padding: 0 5px;
+      border: 2px solid #ffffff;
     }
 
     .top-cart-btn {
@@ -129,12 +154,13 @@
       background: linear-gradient(135deg, var(--accent), var(--accent-dark));
       color: #ffffff;
       border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 0.8rem;
+      padding: 8px 13px;
+      font-size: clamp(0.74rem, 3.1vw, 0.82rem);
       font-weight: 700;
       white-space: nowrap;
       box-shadow: 0 6px 14px rgba(239, 35, 60, 0.26);
       transition: transform 0.16s ease;
+      flex-shrink: 0;
     }
     .top-cart-btn:active { transform: scale(0.96); }
 
@@ -155,6 +181,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      width: 100%;
     }
 
     .fixed-top-controls {
@@ -164,16 +191,15 @@
       padding-top: 0;
       padding-bottom: 8px;
       border-bottom: 1px solid rgba(17, 24, 39, 0.05);
+      width: 100%;
     }
 
-    /* Full-width edge-to-edge Banner using /icons/foodgo-banner.png (no dark overlay) */
+    /* Full-width responsive Banner using /icons/foodgo-banner.png (no dark overlay) */
     .promo-hero-banner {
       position: relative;
       overflow: hidden;
-      width: 100vw;
-      margin-left: calc(50% - 50vw);
-      margin-right: calc(50% - 50vw);
-      min-height: 220px;
+      width: 100%;
+      min-height: clamp(165px, 34vw, 250px);
       border-radius: 0;
       background: url('/icons/foodgo-banner.png') center / cover no-repeat;
       padding: 16px;
@@ -181,7 +207,8 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      align-items: center;
+      align-items: flex-start; /* ប៊ូតុងនៅខាងឆ្វេង */
+      text-align: left;
       box-shadow: 0 10px 24px rgba(17, 24, 39, 0.14);
     }
 
@@ -190,8 +217,8 @@
       background: var(--accent);
       color: #ffffff;
       border-radius: 999px;
-      padding: 9px 20px;
-      font-size: 0.86rem;
+      padding: 9px 18px;
+      font-size: clamp(0.8rem, 3.4vw, 0.88rem);
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -205,7 +232,8 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       padding-top: 8px;
-      padding-bottom: 96px;
+      padding-bottom: calc(96px + var(--safe-bottom));
+      width: 100%;
     }
 
     .search-pill-wrap { position: relative; }
@@ -457,7 +485,7 @@
       right: 0;
       bottom: 0;
       z-index: 1060;
-      max-height: 92vh;
+      max-height: 92dvh;
       background: var(--surface);
       border-top-left-radius: 26px;
       border-top-right-radius: 26px;
@@ -477,7 +505,7 @@
     .order-drawer.open { transform: translateY(0); }
 
     .drawer-handle-wrap {
-      padding: 10px 0 4px;
+      padding: calc(10px + var(--safe-top)) 0 4px;
       display: flex;
       justify-content: center;
       cursor: pointer;
@@ -498,7 +526,7 @@
     }
 
     .drawer-body {
-      padding: 14px 18px 24px;
+      padding: 14px 18px calc(24px + var(--safe-bottom));
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       flex: 1 1 auto;
@@ -783,7 +811,7 @@
     }
     .welcome-card, .oos-modal-card {
       width: 100%;
-      max-width: 360px;
+      max-width: min(360px, 92vw);
       background: linear-gradient(180deg, #ffffff 0%, #fff8f8 100%);
       border-radius: 26px;
       padding: 22px 20px 20px;
@@ -831,7 +859,7 @@
       position: fixed;
       left: 12px;
       right: 12px;
-      bottom: 12px;
+      bottom: calc(10px + var(--safe-bottom));
       z-index: 1030;
       display: flex;
       justify-content: center;
@@ -840,7 +868,7 @@
     .mobile-pill-nav {
       pointer-events: auto;
       width: 100%;
-      max-width: 460px;
+      max-width: min(520px, 100%);
       background: #ffffff;
       border-radius: 22px;
       padding: 6px 8px;
@@ -863,7 +891,7 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: 0.69rem;
+      font-size: clamp(0.62rem, 2.5vw, 0.72rem);
       font-weight: 600;
       line-height: 1.1;
       transition: all 0.18s ease;
@@ -885,7 +913,7 @@
     .pill-cart-badge {
       position: absolute;
       top: 1px;
-      right: 18px;
+      right: 18%;
       background: var(--accent);
       color: #ffffff;
       font-size: 0.58rem;
@@ -897,6 +925,27 @@
       align-items: center;
       justify-content: center;
       padding: 0 3px;
+    }
+
+    /* Small phone screens */
+    @media (max-width: 380px) {
+      .mobile-topbar { padding: calc(8px + var(--safe-top)) 10px 8px; gap: 6px; }
+      .top-actions-group { gap: 10px; }
+      .top-bell-btn { width: 40px; height: 40px; font-size: 1.08rem; }
+      .top-cart-btn { padding: 7px 10px; font-size: 0.72rem; }
+      .brand-tagline-fg { display: none; }
+    }
+
+    /* Large phone / phablet screens */
+    @media (min-width: 480px) {
+      .fixed-top-controls.container,
+      .cards-scroll-area.container {
+        max-width: 720px;
+      }
+      .promo-hero-banner {
+        min-height: 240px;
+        padding: 22px 24px;
+      }
     }
   </style>
 </head>
@@ -915,13 +964,13 @@
       </div>
     </div>
 
-    <div class="d-flex align-items-center gap-1.5 flex-shrink-0">
+    <div class="top-actions-group">
       <button type="button" id="btnInstallApp" class="top-install-btn hidden" onclick="triggerInstallApp()">
         <i class="fa-solid fa-download me-1"></i> Install
       </button>
       <button type="button" class="top-bell-btn" onclick="openTrackDrawer()" aria-label="ស្ថានភាព Order">
         <i class="fa-regular fa-bell"></i>
-        <span class="top-bell-badge" id="topBellBadge">2</span>
+        <span class="top-bell-badge" id="topBellBadge">0</span>
       </button>
       <button type="button" class="top-cart-btn" onclick="openOrderDrawer()">
         <i class="fa-solid fa-cart-shopping me-1"></i>
@@ -936,10 +985,10 @@
         <i class="fa-solid fa-share-from-square me-1"></i> លើ iPhone/iPad (Safari): ចុច <strong>Share</strong> រួចជ្រើស <strong>Add to Home Screen</strong>
       </div>
 
-      <!-- Full-width Banner with CTA button at bottom -->
+      <!-- Full-width Banner with CTA button on the left -->
       <div class="promo-hero-banner" id="promoHeroBanner">
         <button type="button" class="promo-hero-cta" onclick="openOrderDrawer()">
-          បញ្ជាទិញឥឡូវនេះ <i class="fa-solid fa-arrow-right"></i>
+          <i class="fa-solid fa-arrow-left"></i> បញ្ជាទិញឥឡូវនេះ
         </button>
       </div>
 
@@ -1051,10 +1100,16 @@
           <small class="text-muted" id="trackSyncTimeLabel">ទាញផ្ទាល់ពី Server</small>
         </div>
       </div>
-      <button type="button" class="btn btn-light btn-sm rounded-circle" style="width: 34px; height: 34px;"
-        onclick="closeTrackDrawer()" aria-label="បិទ">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
+      <div class="d-flex align-items-center gap-1.5">
+        <button type="button" class="btn btn-outline-danger btn-sm rounded-circle" style="width: 34px; height: 34px;"
+          onclick="fetchOrderStatuses(activeTrackQuery || document.getElementById('trackQueryInput')?.value || '', false)" aria-label="Refresh">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+        <button type="button" class="btn btn-light btn-sm rounded-circle" style="width: 34px; height: 34px;"
+          onclick="closeTrackDrawer()" aria-label="បិទ">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
     </div>
 
     <div class="drawer-body">
@@ -1209,6 +1264,7 @@
   <script>
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
     const LAST_TRACK_KEY = 'kimly_last_track_query_v1';
+    const ORDER_SYNC_KEY = 'kimly_order_sync_v1';
 
     let productsCache = [];
     let selectedCategory = 'ALL';
@@ -1222,18 +1278,31 @@
     let trackCountdownTimer = null;
     let serverClockOffsetMs = 0;
 
+    const orderBroadcastChannel = ('BroadcastChannel' in window)
+      ? new BroadcastChannel('kimly_orders_channel')
+      : null;
+
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function escapeJsSingleQuote(str) {
       return String(str || '')
         .replace(/\\/g, '\\\\')
         .replace(/'/g, "\\'");
+    }
+
+    function notifyOrderCreatedSync(payload) {
+      try {
+        localStorage.setItem(ORDER_SYNC_KEY, JSON.stringify({ ...payload, ts: Date.now() }));
+      } catch {}
+      if (orderBroadcastChannel) {
+        try { orderBroadcastChannel.postMessage({ type: 'ORDER_CREATED', ...payload }); } catch {}
+      }
     }
 
     function resetToAllProducts() {
@@ -1599,7 +1668,7 @@
           const trackOpen = document.getElementById('trackDrawer')?.classList.contains('open');
           const orderOpen = document.getElementById('orderDrawer')?.classList.contains('open');
           if ((trackOpen || orderOpen) && activeTrackQuery) fetchOrderStatuses(activeTrackQuery, true);
-        }, 6000);
+        }, 4000);
       }
     }
 
@@ -1640,7 +1709,8 @@
       document.getElementById('trackDrawerBackdrop').classList.add('open');
       document.getElementById('trackDrawer').classList.add('open');
       document.body.style.overflow = 'hidden';
-      if (activeTrackQuery) fetchOrderStatuses(activeTrackQuery);
+      const q = activeTrackQuery || (document.getElementById('trackQueryInput')?.value || '').trim();
+      if (q) fetchOrderStatuses(q);
       ensureTrackTimersRunning();
     }
 
@@ -1666,6 +1736,7 @@
       const q = String(queryStr || '').trim();
 
       if (!q) {
+        if (bellBadge) bellBadge.textContent = '0';
         if (box) {
           box.innerHTML = `
             <div class="small text-muted text-center py-3 bg-light rounded-4 border">
@@ -1681,11 +1752,13 @@
       }
 
       try {
-        const res = await fetch(`/api/orders/track?q=${encodeURIComponent(q)}`);
+        const res = await fetch(`/api/orders/track?q=${encodeURIComponent(q)}&_t=${Date.now()}`, {
+          cache: 'no-store'
+        });
         const data = await res.json();
-        const rows = Array.isArray(data.data) ? data.data : [];
+        const rows = Array.isArray(data.data) ? data.data : (Array.isArray(data.orders) ? data.orders : []);
 
-        if (bellBadge && rows.length > 0) bellBadge.textContent = String(rows.length);
+        if (bellBadge) bellBadge.textContent = String(rows.length);
 
         if (data.server_now) {
           const srvMs = new Date(data.server_now).getTime();
@@ -1695,7 +1768,7 @@
         const firstTimed = rows.find((row) => parseMinuteStatus(row.status) !== null);
         latestCountdownOrder = firstTimed
           ? {
-              code: firstTimed.order_code || '',
+              code: firstTimed.order_code || firstTimed.invoice_code || '',
               mins: parseMinuteStatus(firstTimed.status),
               updatedAt: firstTimed.status_updated_at || firstTimed.created_at || ''
             }
@@ -1714,11 +1787,13 @@
           return;
         }
 
-        box.innerHTML = rows.map((o) => {
+        box.innerHTML = rows.map((o, idx) => {
+          const code = o.order_code || o.invoice_code || o.code || `ORD-${idx + 1}`;
+          const rowId = o.id || code;
           const statusUpdatedAt = o.status_updated_at || o.created_at || '';
           const st = getStatusInfo(o.status, statusUpdatedAt);
-          const items = Array.isArray(o.items_json) ? o.items_json : [];
-          const itemsLine = items.map((it) => `${escapeHtml(it.name)} (x${Number(it.qty || 1)})`).join(', ');
+          const rawItems = Array.isArray(o.items_json) ? o.items_json : (Array.isArray(o.items) ? o.items : []);
+          const itemsLine = rawItems.map((it) => `${escapeHtml(it.name)} (x${Number(it.qty || 1)})`).join(', ');
           const timeStr = o.created_at ? new Date(o.created_at).toLocaleString() : '';
 
           let countdownBlock = '';
@@ -1728,7 +1803,7 @@
             const isExpired = st.remainingSeconds <= 0;
             countdownBlock = `
               <div class="countdown-box ${isExpired ? 'expired' : ''}"
-                   data-order-id="${escapeHtml(o.id)}"
+                   data-order-id="${escapeHtml(rowId)}"
                    data-countdown-total-mins="${st.totalMinutes}"
                    data-status-updated-at="${escapeHtml(statusUpdatedAt)}">
                 <div class="d-flex justify-content-between align-items-center mb-1">
@@ -1752,10 +1827,10 @@
             <div class="track-order-card">
               <div class="d-flex justify-content-between align-items-center gap-2 mb-1.5">
                 <div>
-                  <span class="fw-bold text-danger small">${escapeHtml(o.order_code)}</span>
+                  <span class="fw-bold text-danger small">${escapeHtml(code)}</span>
                   <span class="text-muted ms-1" style="font-size: 0.72rem;">• ${escapeHtml(o.customer_name || '')}</span>
                 </div>
-                <span id="track-badge-${escapeHtml(o.id)}" class="badge ${st.badge} countdown-digits" style="font-size: 0.72rem;">${escapeHtml(st.text)}</span>
+                <span id="track-badge-${escapeHtml(rowId)}" class="badge ${st.badge} countdown-digits" style="font-size: 0.72rem;">${escapeHtml(st.text)}</span>
               </div>
               ${countdownBlock}
               <div class="small text-dark mb-1">${itemsLine || '-'}</div>
@@ -1894,7 +1969,7 @@
 
     async function loadProducts() {
       try {
-        const res = await fetch('/api/products');
+        const res = await fetch('/api/products?_t=' + Date.now(), { cache: 'no-store' });
         const data = await res.json();
         const rawList = Array.isArray(data.data) ? data.data : [];
         productsCache = rawList.map(enrichProduct);
@@ -2301,12 +2376,21 @@
         });
         const data = await res.json();
 
-        if (data.success) {
-          const createdCode = data.data?.order_code || '';
-          activeTrackQuery = createdCode || phoneVal;
+        if (data.success || data.ok) {
+          const createdOrder = data.data || data.order || data;
+          const createdCode = createdOrder?.order_code || createdOrder?.invoice_code || '';
+          activeTrackQuery = phoneVal || createdCode;
           if (activeTrackQuery) localStorage.setItem(LAST_TRACK_KEY, activeTrackQuery);
           const trackInput = document.getElementById('trackQueryInput');
           if (trackInput) trackInput.value = activeTrackQuery;
+
+          notifyOrderCreatedSync({ order_code: createdCode, phone: phoneVal, customer_name: customerNameVal });
+
+          const bellBadge = document.getElementById('topBellBadge');
+          if (bellBadge) {
+            const cur = parseInt(bellBadge.textContent || '0', 10) || 0;
+            bellBadge.textContent = String(cur + 1);
+          }
 
           fb.className = 'small fw-bold mt-2 text-center text-success';
           fb.innerHTML = `✅ ផ្ញើ Order <strong>${escapeHtml(createdCode)}</strong> រួចរាល់! <button type="button" class="btn btn-link btn-sm p-0 fw-bold" onclick="openTrackDrawer()">Check Order</button>`;
@@ -2324,10 +2408,10 @@
           const drawerBody = document.querySelector('#orderDrawer .drawer-body');
           if (drawerBody) drawerBody.scrollTo({ top: 0, behavior: 'smooth' });
           await loadProducts();
-          await fetchOrderStatuses(activeTrackQuery, true);
+          await fetchOrderStatuses(activeTrackQuery, false);
         } else {
           fb.className = 'small fw-bold mt-2 text-center text-danger';
-          fb.textContent = data.error || 'បរាជ័យក្នុងការផ្ញើ Order';
+          fb.textContent = data.error || data.message || 'បរាជ័យក្នុងការផ្ញើ Order';
         }
       } catch {
         fb.className = 'small fw-bold mt-2 text-center text-danger';
@@ -2336,6 +2420,31 @@
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-paper-plane me-1.5"></i> ផ្ញើ Order ឥឡូវនេះ';
       }
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === ORDER_SYNC_KEY && e.newValue) {
+        try {
+          const info = JSON.parse(e.newValue);
+          const q = info.phone || info.order_code || activeTrackQuery;
+          if (q) {
+            activeTrackQuery = q;
+            fetchOrderStatuses(q, true);
+          }
+        } catch {}
+      }
+    });
+
+    if (orderBroadcastChannel) {
+      orderBroadcastChannel.onmessage = (ev) => {
+        if (ev.data?.type === 'ORDER_CREATED') {
+          const q = ev.data.phone || ev.data.order_code || activeTrackQuery;
+          if (q) {
+            activeTrackQuery = q;
+            fetchOrderStatuses(q, true);
+          }
+        }
+      };
     }
 
     function isIosSafariStandaloneEligible() {
