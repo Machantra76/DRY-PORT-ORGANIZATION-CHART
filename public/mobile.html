@@ -184,17 +184,7 @@
       width: 100%;
     }
 
-    .fixed-top-controls {
-      flex-shrink: 0;
-      background: var(--bg-app);
-      z-index: 1010;
-      padding-top: 0;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(17, 24, 39, 0.05);
-      width: 100%;
-    }
-
-    /* Full-width responsive Banner using /icons/foodgo-banner.png (no dark overlay) */
+    /* Full-width edge-to-edge Banner using /icons/foodgo-banner.png (no dark overlay) */
     .promo-hero-banner {
       position: relative;
       overflow: hidden;
@@ -202,13 +192,14 @@
       min-height: clamp(165px, 34vw, 250px);
       border-radius: 0;
       background: url('/icons/foodgo-banner.png') center / cover no-repeat;
-      padding: 16px;
-      margin-bottom: 10px;
+      padding: 16px 14px;
+      margin: 0 0 10px 0;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       align-items: flex-start; /* ប៊ូតុងនៅខាងឆ្វេង */
       text-align: left;
+      flex-shrink: 0;
       box-shadow: 0 10px 24px rgba(17, 24, 39, 0.14);
     }
 
@@ -224,6 +215,16 @@
       align-items: center;
       gap: 6px;
       box-shadow: 0 8px 18px rgba(239, 35, 60, 0.35);
+    }
+
+    .fixed-top-controls {
+      flex-shrink: 0;
+      background: var(--bg-app);
+      z-index: 1010;
+      padding-top: 0;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(17, 24, 39, 0.05);
+      width: 100%;
     }
 
     .cards-scroll-area {
@@ -980,16 +981,16 @@
   </header>
 
   <main class="mobile-main-shell">
+    <!-- Full-width edge-to-edge Banner outside .container so it spans 100% left-to-right on all screen sizes -->
+    <div class="promo-hero-banner" id="promoHeroBanner">
+      <button type="button" class="promo-hero-cta" onclick="openOrderDrawer()">
+        បញ្ជាទិញឥឡូវនេះ <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+
     <div class="fixed-top-controls container px-3">
       <div id="iosInstallHint" class="mb-2 px-3 py-1.5 rounded-3 bg-danger-subtle text-dark small hidden" style="font-size: 0.74rem;">
         <i class="fa-solid fa-share-from-square me-1"></i> លើ iPhone/iPad (Safari): ចុច <strong>Share</strong> រួចជ្រើស <strong>Add to Home Screen</strong>
-      </div>
-
-      <!-- Full-width Banner with CTA button on the left -->
-      <div class="promo-hero-banner" id="promoHeroBanner">
-        <button type="button" class="promo-hero-cta" onclick="openOrderDrawer()">
-          <i class="fa-solid fa-arrow-left"></i> បញ្ជាទិញឥឡូវនេះ
-        </button>
       </div>
 
       <div class="search-pill-wrap mb-2">
@@ -2497,3 +2498,4 @@
   </script>
 </body>
 </html>
+
