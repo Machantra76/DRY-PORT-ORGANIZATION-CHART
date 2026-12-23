@@ -2,7 +2,7 @@
 <html lang="km">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#ef233c" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -33,6 +33,12 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       font-family: 'Kantumruy Pro', sans-serif;
       background-color: var(--bg-app);
@@ -55,7 +61,7 @@
       background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      padding: 10px 14px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
       color: var(--ink-main);
       display: flex;
       align-items: center;
@@ -105,6 +111,7 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 4px 10px rgba(17, 24, 39, 0.06);
+      flex-shrink: 0;
     }
     .top-bell-badge {
       position: absolute;
@@ -135,6 +142,7 @@
       white-space: nowrap;
       box-shadow: 0 6px 14px rgba(239, 35, 60, 0.26);
       transition: transform 0.16s ease;
+      flex-shrink: 0;
     }
     .top-cart-btn:active { transform: scale(0.96); }
 
@@ -147,11 +155,13 @@
       font-size: 0.72rem;
       font-weight: 700;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .mobile-main-shell {
       flex: 1 1 auto;
       min-height: 0;
+      width: 100%;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -166,14 +176,12 @@
       border-bottom: 1px solid rgba(17, 24, 39, 0.05);
     }
 
-    /* Full-width edge-to-edge Banner using /icons/foodgo-banner.png (no dark overlay) */
+    /* Safe full-width Banner using /icons/foodgo-banner.png (no dark overlay, no 100vw overflow) */
     .promo-hero-banner {
       position: relative;
       overflow: hidden;
-      width: 100vw;
-      margin-left: calc(50% - 50vw);
-      margin-right: calc(50% - 50vw);
-      min-height: 220px;
+      width: 100%;
+      min-height: clamp(150px, 30vw, 220px);
       border-radius: 0;
       background: url('/icons/foodgo-banner.png') center / cover no-repeat;
       padding: 16px;
@@ -205,7 +213,7 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       padding-top: 8px;
-      padding-bottom: 96px;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
     }
 
     .search-pill-wrap { position: relative; }
@@ -457,7 +465,7 @@
       right: 0;
       bottom: 0;
       z-index: 1060;
-      max-height: 92vh;
+      max-height: 92dvh;
       background: var(--surface);
       border-top-left-radius: 26px;
       border-top-right-radius: 26px;
@@ -498,7 +506,7 @@
     }
 
     .drawer-body {
-      padding: 14px 18px 24px;
+      padding: 14px 18px calc(24px + env(safe-area-inset-bottom));
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       flex: 1 1 auto;
@@ -831,7 +839,7 @@
       position: fixed;
       left: 12px;
       right: 12px;
-      bottom: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
       z-index: 1030;
       display: flex;
       justify-content: center;
@@ -867,6 +875,13 @@
       font-weight: 600;
       line-height: 1.1;
       transition: all 0.18s ease;
+      min-width: 0;
+    }
+    .pill-nav-item span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
     .pill-nav-item i { font-size: 1.05rem; }
     .pill-nav-item.active {
@@ -885,7 +900,7 @@
     .pill-cart-badge {
       position: absolute;
       top: 1px;
-      right: 18px;
+      right: 18%;
       background: var(--accent);
       color: #ffffff;
       font-size: 0.58rem;
@@ -897,6 +912,11 @@
       align-items: center;
       justify-content: center;
       padding: 0 3px;
+    }
+
+    @media (max-width: 340px) {
+      .brand-tagline-fg, .top-install-btn { display: none; }
+      .top-cart-btn { padding: 6px 9px; font-size: 0.74rem; }
     }
   </style>
 </head>
@@ -1227,7 +1247,8 @@
         .replace(/&/g, '&')
         .replace(/</g, '<')
         .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
     }
 
     function escapeJsSingleQuote(str) {
