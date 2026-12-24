@@ -106,7 +106,7 @@
     .top-actions-group {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 12px; /* រក្សាគម្លាតច្បាស់រវាងកណ្តឹង និងកន្ត្រក */
       flex-shrink: 0;
     }
 
@@ -184,6 +184,7 @@
       width: 100%;
     }
 
+    /* Full-width edge-to-edge Banner using /icons/foodgo-banner.png (no dark overlay) */
     .promo-hero-banner {
       position: relative;
       overflow: hidden;
@@ -196,7 +197,7 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      align-items: flex-start;
+      align-items: flex-start; /* ប៊ូតុងនៅខាងឆ្វេង */
       text-align: left;
       flex-shrink: 0;
       box-shadow: 0 10px 24px rgba(17, 24, 39, 0.14);
@@ -260,7 +261,7 @@
       box-shadow: 0 0 0 3px rgba(239, 35, 60, 0.14);
     }
 
-    /* Icon & Server Image Category Strip */
+    /* Icon-style Category Strip like FoodGo */
     .category-strip {
       display: flex;
       gap: 10px;
@@ -275,10 +276,9 @@
       background: #ffffff;
       color: var(--ink-main);
       border-radius: 16px;
-      padding: 7px 10px;
-      min-width: 76px;
-      max-width: 118px;
-      font-size: 0.72rem;
+      padding: 8px 12px;
+      min-width: 72px;
+      font-size: 0.74rem;
       font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
@@ -289,23 +289,9 @@
       box-shadow: 0 4px 10px rgba(17, 24, 39, 0.04);
       transition: all 0.18s ease;
     }
-    .cat-chip-img {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 1.5px solid rgba(239, 35, 60, 0.22);
-      background: #fff1f2;
-      flex-shrink: 0;
-    }
     .cat-chip i {
       font-size: 1.05rem;
       color: var(--accent);
-    }
-    .cat-chip span {
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
     .cat-chip.active {
       background: var(--accent-soft);
@@ -351,6 +337,7 @@
     }
     .p-card:active { transform: scale(0.98); }
 
+    /* Food Card */
     .p-card.food-card {
       position: relative;
       flex-direction: row;
@@ -868,6 +855,7 @@
       filter: grayscale(35%);
     }
 
+    /* Bottom Pill Nav with FoodGo red underline indicator (4 items) */
     .mobile-pill-nav-wrap {
       position: fixed;
       left: 12px;
@@ -940,6 +928,7 @@
       padding: 0 3px;
     }
 
+    /* Small phone screens */
     @media (max-width: 380px) {
       .mobile-topbar { padding: calc(8px + var(--safe-top)) 10px 8px; gap: 6px; }
       .top-actions-group { gap: 10px; }
@@ -948,6 +937,7 @@
       .brand-tagline-fg { display: none; }
     }
 
+    /* Large phone / phablet screens */
     @media (min-width: 480px) {
       .fixed-top-controls.container,
       .cards-scroll-area.container {
@@ -991,6 +981,7 @@
   </header>
 
   <main class="mobile-main-shell">
+    <!-- Full-width edge-to-edge Banner outside .container so it spans 100% left-to-right on all screen sizes -->
     <div class="promo-hero-banner" id="promoHeroBanner">
       <button type="button" class="promo-hero-cta" onclick="openOrderDrawer()">
         បញ្ជាទិញឥឡូវនេះ <i class="fa-solid fa-arrow-right"></i>
@@ -1213,7 +1204,7 @@
             <input type="tel" id="custPhone" class="form-control rounded-3 bg-white fw-bold" required placeholder="012 345 678" />
           </div>
 
-          <div id="gpsFieldGroup" class="mb-2.5">
+          <div id="gpsFieldGroup" class="mb-2.5 hidden">
             <label class="form-label small fw-bold mb-1">ទីតាំងដឹកជញ្ជូន (GPS)</label>
             <div id="locationBox" class="p-2.5 rounded-3 border bg-white small text-muted">
               ប្រព័ន្ធនឹងទាញ Location ស្វ័យប្រវត្តិពេលចុច «ផ្ញើ Order ឥឡូវនេះ»
@@ -1277,7 +1268,6 @@
     const ORDER_SYNC_KEY = 'kimly_order_sync_v1';
 
     let productsCache = [];
-    let categoryImageMap = new Map();
     let selectedCategory = 'ALL';
     let cart = [];
     let showSadToyOnEmpty = false;
@@ -1295,10 +1285,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function escapeJsSingleQuote(str) {
@@ -1331,38 +1321,9 @@
       if (/food|ម្ហូប|បាយ|គុយទាវ|សាច់/.test(s)) return 'fa-bowl-rice';
       if (/pizza|ភីហ្សា/.test(s)) return 'fa-pizza-slice';
       if (/burger|ប៊ឺហ្គឺ/.test(s)) return 'fa-burger';
-      if (/drink|tea|coffee|ភេសជ្ជៈ|កេស|កាហ្វេ/.test(s)) return 'fa-mug-hot';
+      if (/drink|tea|coffee|ភេសជ្ជៈ|កេស/.test(s)) return 'fa-mug-hot';
       if (/cake|dessert|នំ/.test(s)) return 'fa-cake-candles';
       return 'fa-utensils';
-    }
-
-    async function loadCategoriesFromServer() {
-      try {
-        const res = await fetch('/api/categories?_t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        const rows = Array.isArray(data.data) ? data.data : [];
-        categoryImageMap = new Map(
-          rows
-            .filter((r) => r && r.name && r.image_url)
-            .map((r) => [String(r.name).trim().toLowerCase(), String(r.image_url).trim()])
-        );
-      } catch {}
-    }
-
-    function getCategoryImageUrl(cat) {
-      if (cat === 'ALL') return categoryImageMap.get('all') || '/icons/foodgo-logo.png';
-      const key = String(cat || '').trim().toLowerCase();
-      if (categoryImageMap.has(key)) return categoryImageMap.get(key);
-      const prodWithCatImg = productsCache.find(
-        (p) => String(p.category || '').trim().toLowerCase() === key && p.category_image
-      );
-      if (prodWithCatImg && prodWithCatImg.category_image) return prodWithCatImg.category_image;
-      const prodMatch = productsCache.find(
-        (p) => String(p.category || '').trim().toLowerCase() === key && p.image_url
-      );
-      if (prodMatch && prodMatch.image_url) return prodMatch.image_url;
-      return '';
     }
 
     function getSadToySvgHtml() {
@@ -1851,7 +1812,7 @@
                     <i class="fa-solid fa-hourglass-half text-danger me-1"></i>
                     ${isExpired ? 'ដល់ម៉ោងកំណត់ហើយ' : `កំពុងរាប់ថយក្រោយ (ពី ${st.totalMinutes} នាទី)`}
                   </span>
-                  <span class="fw-bold text-danger countdown-digits js-countdown-time" style="font-size: 0.95rem;">
+                  <span class="fw-bold ${isExpired ? 'text-danger' : 'text-danger'} countdown-digits js-countdown-time" style="font-size: 0.95rem;">
                     ${escapeHtml(st.formattedCountdown)}
                   </span>
                 </div>
@@ -1945,7 +1906,6 @@
 
       return {
         ...p,
-        category_image: String(p.category_image || ''),
         price: retail,
         wholesale_price: wholesale,
         wholesale_min_qty: minQty,
@@ -1993,13 +1953,9 @@
         const label = cat === 'ALL' ? 'ទាំងអស់' : cat;
         const safeCat = encodeURIComponent(cat);
         const iconCls = getCategoryIconClass(cat);
-        const imgUrl = getCategoryImageUrl(cat);
-        const mediaHtml = imgUrl
-          ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(label)}" class="cat-chip-img" onerror="this.outerHTML='<i class=\\'fa-solid ${iconCls}\\'></i>'" />`
-          : `<i class="fa-solid ${iconCls}"></i>`;
         return `
           <button type="button" class="cat-chip ${active}" onclick="selectCategory('${safeCat}')">
-            ${mediaHtml}
+            <i class="fa-solid ${iconCls}"></i>
             <span>${escapeHtml(label)}</span>
           </button>
         `;
@@ -2014,7 +1970,6 @@
 
     async function loadProducts() {
       try {
-        await loadCategoriesFromServer();
         const res = await fetch('/api/products?_t=' + Date.now(), { cache: 'no-store' });
         const data = await res.json();
         const rawList = Array.isArray(data.data) ? data.data : [];
@@ -2310,12 +2265,12 @@
       renderDrawerQuickProducts();
     }
 
-    function acquireLocationForOrder(forceRefresh = false) {
+    function acquireLocationForOrder() {
       const box = document.getElementById('locationBox');
       const existingLat = document.getElementById('latInput').value;
       const existingLng = document.getElementById('lngInput').value;
 
-      if (!forceRefresh && existingLat && existingLng) {
+      if (existingLat && existingLng) {
         return Promise.resolve({
           lat: existingLat,
           lng: existingLng,
@@ -2324,25 +2279,13 @@
       }
 
       if (!navigator.geolocation) {
-        if (box) {
-          box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
-          box.textContent = 'Browser នេះមិនគាំទ្រ GPS ទេ — កំពុងផ្ញើ Order ដោយគ្មាន GPS។';
-        }
+        box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
+        box.textContent = 'Browser នេះមិនគាំទ្រ GPS ទេ — កំពុងផ្ញើ Order ដោយគ្មាន GPS។';
         return Promise.resolve(null);
       }
 
-      if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-        if (box) {
-          box.className = 'p-2.5 rounded-3 border bg-danger-subtle text-danger small fw-bold';
-          box.textContent = 'GPS ត្រូវការ HTTPS (ឬ localhost) ទើប Browser អនុញ្ញាត។';
-        }
-        return Promise.resolve(null);
-      }
-
-      if (box) {
-        box.className = 'p-2.5 rounded-3 border bg-info-subtle text-dark small';
-        box.textContent = 'កំពុងទាញ Location GPS ស្វ័យប្រវត្តិ...';
-      }
+      box.className = 'p-2.5 rounded-3 border bg-info-subtle text-dark small';
+      box.textContent = 'កំពុងទាញ Location ស្វ័យប្រវត្តិ...';
 
       return new Promise((resolve) => {
         navigator.geolocation.getCurrentPosition(
@@ -2356,29 +2299,20 @@
             document.getElementById('lngInput').value = lng;
             document.getElementById('accInput').value = acc;
 
-            if (box) {
-              box.className = 'p-2.5 rounded-3 border bg-success-subtle text-success small fw-bold';
-              box.innerHTML = `
-                <div><i class="fa-solid fa-location-dot me-1"></i> បានទាញ Location រួចរាល់ (±${acc}m)</div>
-                <div class="text-dark fw-normal mt-0.5">${lat.toFixed(6)}, ${lng.toFixed(6)}</div>
-                <a href="${mapsUrl}" target="_blank" rel="noopener" class="small text-primary">មើលលើ Google Maps</a>
-              `;
-            }
+            box.className = 'p-2.5 rounded-3 border bg-success-subtle text-success small fw-bold';
+            box.innerHTML = `
+              <div><i class="fa-solid fa-location-dot me-1"></i> បានទាញ Location រួចរាល់ (±${acc}m)</div>
+              <div class="text-dark fw-normal mt-0.5">${lat.toFixed(6)}, ${lng.toFixed(6)}</div>
+              <a href="${mapsUrl}" target="_blank" rel="noopener" class="small text-primary">មើលលើ Google Maps</a>
+            `;
             resolve({ lat, lng, acc });
           },
           (err) => {
-            let reason = err.message || 'មិនអាចទាញ GPS បានទេ';
-            if (err.code === 1) reason = 'អ្នកបានបដិសេធ Location — សូម Allow ក្នុង Browser Settings';
-            else if (err.code === 2) reason = 'រកសញ្ញា GPS មិនឃើញ — សូមបើក Location/GPS លើឧបករណ៍';
-            else if (err.code === 3) reason = 'ទាញ GPS យឺតពេក (Timeout) — សូមសាកល្បងម្ដងទៀត';
-
-            if (box) {
-              box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
-              box.textContent = `${reason} — កំពុងផ្ញើ Order...`;
-            }
+            box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
+            box.textContent = `មិនអាចទាញ GPS បាន (${err.message}) — កំពុងផ្ញើ Order...`;
             resolve(null);
           },
-          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
         );
       });
     }
@@ -2408,7 +2342,7 @@
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1.5"></i> កំពុងទាញ Location & ផ្ញើ Order...';
 
-      await acquireLocationForOrder(true);
+      await acquireLocationForOrder();
 
       const normalizedItems = cart.map((c) => {
         const { unitPrice, appliedType } = getUnitPriceForItem(c);
@@ -2564,3 +2498,4 @@
   </script>
 </body>
 </html>
+
