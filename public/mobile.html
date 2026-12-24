@@ -191,7 +191,7 @@
       width: 100%;
       min-height: clamp(165px, 34vw, 250px);
       border-radius: 0;
-      background: url('/icons/foodgo-banner.png') center / cover no-repeat, linear-gradient(135deg, #ffe4e6 0%, #fff1f2 100%);
+      background: url('/icons/foodgo-banner.png') center / cover no-repeat;
       padding: 16px 14px;
       margin: 0 0 10px 0;
       display: flex;
@@ -292,6 +292,15 @@
     .cat-chip i {
       font-size: 1.05rem;
       color: var(--accent);
+    }
+    .cat-chip img.cat-chip-img {
+      width: 30px;
+      height: 30px;
+      object-fit: cover;
+      border-radius: 9px;
+      border: 1px solid rgba(239, 35, 60, 0.16);
+      background: #fff5f5;
+      display: block;
     }
     .cat-chip.active {
       background: var(--accent-soft);
@@ -1267,7 +1276,14 @@
     const LAST_TRACK_KEY = 'kimly_last_track_query_v1';
     const ORDER_SYNC_KEY = 'kimly_order_sync_v1';
 
+    // Map រូបភាព Category (បើ Server មិនបានផ្ញើ category_image ពី /api/categories ឬ /api/products)
+    const CATEGORY_IMAGES = {
+      'food': '/icons/foodgo-logo.png',
+      'drink': '/icons/foodgo-logo.png'
+    };
+
     let productsCache = [];
+    let categoryImagesCache = {};
     let selectedCategory = 'ALL';
     let cart = [];
     let showSadToyOnEmpty = false;
@@ -1324,6 +1340,23 @@
       if (/drink|tea|coffee|ភេសជ្ជៈ|កេស/.test(s)) return 'fa-mug-hot';
       if (/cake|dessert|នំ/.test(s)) return 'fa-cake-candles';
       return 'fa-utensils';
+    }
+
+    function getCategoryImageUrl(cat) {
+      const key = String(cat || '').trim().toLowerCase();
+      if (cat === 'ALL') return '/icons/foodgo-logo.png';
+
+      if (categoryImagesCache[key]) return categoryImagesCache[key];
+
+      const foundProd = productsCache.find((p) => {
+        const sameCat = String(p.category || '').trim().toLowerCase() === key;
+        return sameCat && (p.category_image || p.category_icon || p.category_image_url);
+      });
+      if (foundProd) {
+        return foundProd.category_image || foundProd.category_icon || foundProd.category_image_url;
+      }
+
+      return CATEGORY_IMAGES[key] || '';
     }
 
     function getSadToySvgHtml() {
@@ -1756,9 +1789,8 @@
         const res = await fetch(`/api/orders/track?q=${encodeURIComponent(q)}&_t=${Date.now()}`, {
           cache: 'no-store'
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        const rows = Array.isArray(data.data) ? data.data : (Array.isArray(data.orders) ? data.orders : (Array.isArray(data) ? data : []));
+        const rows = Array.isArray(data.data) ? data.data : (Array.isArray(data.orders) ? data.orders : []);
 
         if (bellBadge) bellBadge.textContent = String(rows.length);
 
@@ -1845,8 +1877,7 @@
         }).join('');
 
         ensureTrackTimersRunning();
-      } catch (err) {
-        console.error('fetchOrderStatuses error:', err);
+      } catch {
         if (!isSilent && box) {
           box.innerHTML = '<div class="small text-danger text-center py-3">មិនអាចទាញស្ថានភាព Order បានទេ</div>';
         }
@@ -1949,16 +1980,19 @@
     function renderCategoryTabs() {
       syncSelectedCategory();
       const bar = document.getElementById('categoryTabsBar');
-      if (!bar) return;
       const cats = ['ALL', ...getActiveCategories()];
       bar.innerHTML = cats.map((cat) => {
         const active = selectedCategory === cat ? 'active' : '';
         const label = cat === 'ALL' ? 'ទាំងអស់' : cat;
         const safeCat = encodeURIComponent(cat);
         const iconCls = getCategoryIconClass(cat);
+        const imgUrl = getCategoryImageUrl(cat);
+        const mediaHtml = imgUrl
+          ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(label)}" class="cat-chip-img" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fa-solid ${iconCls}'}))" />`
+          : `<i class="fa-solid ${iconCls}"></i>`;
         return `
           <button type="button" class="cat-chip ${active}" onclick="selectCategory('${safeCat}')">
-            <i class="fa-solid ${iconCls}"></i>
+            ${mediaHtml}
             <span>${escapeHtml(label)}</span>
           </button>
         `;
@@ -1971,31 +2005,35 @@
       renderProducts();
     }
 
+    async function loadCategoryImages() {
+      try {
+        const res = await fetch('/api/categories?_t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : []);
+        const map = {};
+        list.forEach((c) => {
+          const name = String(c?.name || c?.category || '').trim().toLowerCase();
+          const img = c?.image_url || c?.image || c?.icon_url || c?.icon || '';
+          if (name && img) map[name] = img;
+        });
+        categoryImagesCache = map;
+        renderCategoryTabs();
+      } catch {}
+    }
+
     async function loadProducts() {
-      const grid = document.getElementById('productsGrid');
       try {
         const res = await fetch('/api/products?_t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        const rawList = Array.isArray(data)
-          ? data
-          : (Array.isArray(data?.data) ? data.data : (Array.isArray(data?.products) ? data.products : []));
+        const rawList = Array.isArray(data.data) ? data.data : [];
         productsCache = rawList.map(enrichProduct);
         renderCategoryTabs();
         renderProducts();
         renderDrawerQuickProducts();
-      } catch (err) {
-        console.error('loadProducts error:', err);
-        if (grid) {
-          grid.innerHTML = `
-            <div class="col-12 text-center text-danger py-4">
-              <div class="mb-2">មិនអាចទាញបញ្ជីទំនិញបានទេ (${escapeHtml(err?.message || 'Network Error')})</div>
-              <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="loadProducts()">
-                <i class="fa-solid fa-rotate-right me-1"></i> ព្យាយាមម្តងទៀត
-              </button>
-            </div>
-          `;
-        }
+      } catch {
+        document.getElementById('productsGrid').innerHTML =
+          '<div class="col-12 text-center text-danger py-4">មិនអាចទាញបញ្ជីទំនិញបានទេ</div>';
       }
     }
 
@@ -2051,7 +2089,6 @@
     function renderProducts() {
       syncSelectedCategory();
       const grid = document.getElementById('productsGrid');
-      if (!grid) return;
       const q = (document.getElementById('productSearchInput')?.value || '').trim().toLowerCase();
 
       const filtered = productsCache.filter((p) => {
@@ -2094,7 +2131,7 @@
             <div class="col-12">
               <div class="p-card food-card">
                 <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
-                  <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
+                  <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
                     onerror="this.src='${FALLBACK_IMG}'" />
                 </div>
                 <span class="food-price-badge">$${Number(p.price).toFixed(2)}</span>
@@ -2109,7 +2146,7 @@
               <div>
                 <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
                   ${discountPct > 0 ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
-                  <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
+                  <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
                     onerror="this.src='${FALLBACK_IMG}'" />
                   <span class="rating-pill"><i class="fa-solid fa-star"></i> ${ratingVal}</span>
                 </div>
@@ -2504,6 +2541,7 @@
 
     renderCategoryTabs();
     renderCart();
+    loadCategoryImages();
     loadProducts();
     if (activeTrackQuery) {
       fetchOrderStatuses(activeTrackQuery, true);
