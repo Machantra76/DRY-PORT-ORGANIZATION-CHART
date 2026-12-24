@@ -28,6 +28,7 @@
     }
 
     .hidden { display: none !important; }
+    .w-fit { width: fit-content; }
 
     .app-topbar {
       position: sticky;
@@ -81,7 +82,12 @@
     .products-scroll-box::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
     .products-scroll-box::-webkit-scrollbar-thumb:hover { background: #64748b; }
 
-    .category-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .category-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
 
     .cat-chip {
       border: 1px solid var(--border-soft);
@@ -155,6 +161,12 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     }
     .p-img-box.out-of-stock { cursor: not-allowed; opacity: 0.72; }
+    .p-img-box:not(.out-of-stock):hover {
+      box-shadow:
+        0 0 0 3px #0284c7,
+        0 0 0 6px rgba(56, 189, 248, 0.38),
+        0 14px 28px rgba(15, 23, 42, 0.24);
+    }
     .p-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.22s ease; }
     .p-img-box:not(.out-of-stock):hover img { transform: scale(1.04); }
     .p-cat-badge {
@@ -475,7 +487,9 @@
     <!-- TAB 3: STOCK -->
     <div id="stockSection" class="hidden">
       <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
-        <div><h5 class="fw-bold mb-0"><i class="fa-solid fa-warehouse text-primary me-2"></i> គ្រប់គ្រងស្តុកកាត់ចេញចូល</h5></div>
+        <div>
+          <h5 class="fw-bold mb-0"><i class="fa-solid fa-warehouse text-primary me-2"></i> គ្រប់គ្រងស្តុកកាត់ចេញចូល</h5>
+        </div>
         <div class="d-flex gap-2">
           <button type="button" class="btn btn-success btn-sm fw-bold rounded-pill px-3" onclick="openStockMovementModal(null, 'IN')">+ Stock In</button>
           <button type="button" class="btn btn-danger btn-sm fw-bold rounded-pill px-3" onclick="openStockMovementModal(null, 'OUT')">- Stock Out</button>
@@ -568,12 +582,25 @@
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <form id="addProductForm" class="modal-body" onsubmit="saveNewProduct(event)">
-          <div class="mb-2.5"><label class="form-label small fw-bold">ឈ្មោះទំនិញ *</label><input type="text" id="prodNameInput" class="form-control rounded-3" required /></div>
-          <div class="row g-2 mb-2.5">
-            <div class="col-6"><label class="form-label small fw-bold">ជ្រើស Category *</label><select id="prodCategorySelect" class="form-select rounded-3" onchange="toggleCustomCategoryInput()"></select></div>
-            <div class="col-6"><label class="form-label small fw-bold">តម្លៃដើម ($)</label><input type="number" id="prodCostPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold" oninput="updateNewProductProfitCalc()" /></div>
+          <div class="mb-2.5">
+            <label class="form-label small fw-bold">ឈ្មោះទំនិញ *</label>
+            <input type="text" id="prodNameInput" class="form-control rounded-3" required />
           </div>
-          <div class="mb-2.5 hidden" id="customCategoryWrap"><label class="form-label small fw-bold text-primary">ឈ្មោះ Category ថ្មី *</label><input type="text" id="prodCustomCategoryInput" class="form-control rounded-3" placeholder="ឧ. ភេសជ្ជៈ / នំ" /></div>
+          <div class="row g-2 mb-2.5">
+            <div class="col-6">
+              <label class="form-label small fw-bold">ជ្រើស Category *</label>
+              <select id="prodCategorySelect" class="form-select rounded-3" onchange="toggleCustomCategoryInput()"></select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-bold">តម្លៃដើម ($)</label>
+              <input type="number" id="prodCostPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold" oninput="updateNewProductProfitCalc()" />
+            </div>
+          </div>
+          <div class="mb-2.5 hidden" id="customCategoryWrap">
+            <label class="form-label small fw-bold text-primary">ឈ្មោះ Category ថ្មី *</label>
+            <input type="text" id="prodCustomCategoryInput" class="form-control rounded-3" placeholder="ឧ. ភេសជ្ជៈ / នំ" />
+          </div>
+
           <div class="mb-2.5">
             <label class="form-label small fw-bold">រូបភាព Category (Choose File — រក្សាទុកលើ Server)</label>
             <div class="d-flex align-items-center gap-2">
@@ -584,17 +611,20 @@
             </div>
             <input type="hidden" id="prodCategoryImageData" />
           </div>
+
           <div class="row g-2 mb-2.5">
             <div class="col-4"><label class="form-label small fw-bold">តម្លៃរាយ *</label><input type="number" id="prodPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-success" required oninput="updateNewProductProfitCalc()" /></div>
             <div class="col-4"><label class="form-label small fw-bold">តម្លៃដុំ</label><input type="number" id="prodWholesalePriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-primary" oninput="updateNewProductProfitCalc()" /></div>
             <div class="col-2"><label class="form-label small fw-bold">≥Qty</label><input type="number" id="prodWholesaleMinQtyInput" min="1" step="1" class="form-control rounded-3 fw-bold" value="5" /></div>
             <div class="col-2"><label class="form-label small fw-bold">ស្តុក</label><input type="number" id="prodStockQtyInput" min="0" step="1" class="form-control rounded-3 fw-bold" value="20" oninput="updateNewProductProfitCalc()" /></div>
           </div>
+
           <div class="profit-calc-box mb-2.5">
             <div class="d-flex justify-content-between"><span>ចំណេញរាយ/ឯកតា:</span><strong id="calcRetailProfitUnit" class="text-success">$0.00</strong></div>
             <div class="d-flex justify-content-between"><span>ចំណេញដុំ/ឯកតា:</span><strong id="calcWholesaleProfitUnit" class="text-primary">$0.00</strong></div>
             <div class="d-flex justify-content-between border-top pt-1 mt-1"><span>ចំណេញស្តុកប៉ាន់ស្មាន:</span><strong id="calcTotalStockProfit">$0.00</strong></div>
           </div>
+
           <div class="mb-2.5">
             <label class="form-label small fw-bold">រូបភាពទំនិញ (URL ឬ Upload)</label>
             <input type="text" id="prodImageUrlInput" class="form-control rounded-3 mb-2" placeholder="https://..." oninput="updateProdPreview()" />
@@ -615,9 +645,13 @@
 
   <!-- MODALS -->
   <div class="modal fade" id="editProductModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow rounded-4"><div class="modal-header bg-info text-dark"><h6 class="modal-title fw-bold mb-0">កែសម្រួលទំនិញ</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><form id="editProductForm" class="modal-body" onsubmit="updateExistingProduct(event)"><input type="hidden" id="editProdIdInput" /><div class="mb-2.5"><label class="form-label small fw-bold">ឈ្មោះ *</label><input type="text" id="editProdNameInput" class="form-control rounded-3" required /></div><div class="row g-2 mb-2.5"><div class="col-6"><label class="form-label small fw-bold">Category *</label><input type="text" id="editProdCategoryInput" class="form-control rounded-3" required /></div><div class="col-6"><label class="form-label small fw-bold">ដើម ($)</label><input type="number" id="editProdCostPriceInput" step="0.01" min="0" class="form-control rounded-3" /></div></div><div class="row g-2 mb-2.5"><div class="col-4"><label class="form-label small fw-bold">រាយ *</label><input type="number" id="editProdPriceInput" step="0.01" min="0" class="form-control rounded-3" required /></div><div class="col-4"><label class="form-label small fw-bold">ដុំ</label><input type="number" id="editProdWholesalePriceInput" step="0.01" min="0" class="form-control rounded-3" /></div><div class="col-2"><label class="form-label small fw-bold">≥Qty</label><input type="number" id="editProdWholesaleMinQtyInput" min="1" class="form-control rounded-3" /></div><div class="col-2"><label class="form-label small fw-bold">ស្តុក</label><input type="number" id="editProdStockQtyInput" min="0" class="form-control rounded-3" /></div></div><div class="mb-2.5"><input type="text" id="editProdImageUrlInput" class="form-control rounded-3 mb-2" oninput="updateEditProdPreview()" /><input type="file" id="editProdImageFileInput" class="form-control rounded-3" accept="image/*" /></div><div class="text-center border rounded-3 p-2 bg-light mb-3"><img id="editProdImagePreview" src="" style="max-height: 110px; object-fit: contain;" /></div><div id="editProductFeedback" class="small fw-bold mb-2 text-center"></div><div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-secondary fw-bold rounded-3" data-bs-dismiss="modal">បោះបង់</button><button type="submit" id="btnUpdateProduct" class="btn btn-info fw-bold text-dark rounded-3 px-4">រក្សា</button></div></form></div></div></div>
+
   <div class="modal fade" id="stockMovementModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow rounded-4"><div class="modal-header bg-dark text-white"><h6 class="modal-title fw-bold mb-0">Stock In / Out</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><form id="stockMovementForm" class="modal-body" onsubmit="submitStockMovement(event)"><div class="mb-2.5"><select id="stockProdSelect" class="form-select rounded-3 fw-bold" required></select></div><div class="row g-2 mb-2.5"><div class="col-6"><select id="stockTypeSelect" class="form-select rounded-3 fw-bold"><option value="IN">Stock In (+)</option><option value="OUT">Stock Out (-)</option></select></div><div class="col-6"><input type="number" id="stockQtyInput" class="form-control rounded-3 fw-bold" min="1" required /></div></div><div class="mb-3"><input type="text" id="stockNoteInput" class="form-control rounded-3" placeholder="មូលហេតុ" /></div><div id="stockModalFeedback" class="small fw-bold mb-2 text-center text-danger"></div><div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-secondary fw-bold rounded-3" data-bs-dismiss="modal">បោះបង់</button><button type="submit" class="btn btn-primary fw-bold rounded-3 px-4">រក្សាទុក</button></div></form></div></div></div>
+
   <div class="modal fade" id="invoiceModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow rounded-4"><div class="modal-header bg-dark text-white no-print"><h6 class="modal-title fw-bold mb-0">វិក្កយបត្រ 80mm</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="p-3 bg-light border-bottom no-print"><div class="row g-2"><div class="col-6"><input type="number" id="invExchangeRateInput" class="form-control form-control-sm fw-bold" value="4100" oninput="renderInvoiceDetails()" /></div><div class="col-6"><div class="input-group input-group-sm"><input type="number" id="invDiscountValInput" class="form-control fw-bold" value="0" oninput="renderInvoiceDetails()" /><select id="invDiscountTypeSelect" class="form-select" onchange="renderInvoiceDetails()"><option value="USD">$</option><option value="PCT">%</option></select></div></div></div></div><div class="modal-body p-3" id="invoicePrintableArea"><div id="invoiceContent"></div></div><div class="modal-footer bg-light no-print d-flex justify-content-between"><button type="button" class="btn btn-secondary btn-sm fw-bold rounded-3" data-bs-dismiss="modal">បិទ</button><button type="button" class="btn btn-success btn-sm fw-bold rounded-3 px-4" onclick="printInvoice80mm()">Print 80mm</button></div></div></div></div>
+
   <div class="modal fade" id="photoPreviewModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow rounded-4 text-center"><div class="modal-header bg-dark text-white"><h6 class="modal-title fw-bold mb-0" id="photoPreviewTitle">រូបភាព</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body p-3 bg-light"><img id="photoPreviewModalImg" src="" style="max-width: 100%; max-height: 70vh; object-fit: contain;" /></div></div></div></div>
+
   <div class="modal fade" id="qrOrderModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow rounded-4 text-center"><div class="modal-header bg-dark text-white no-print"><h6 class="modal-title fw-bold mb-0">QR Order</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><div id="qrPrintableArea"><div id="qrCanvasBox" class="mb-2"></div><div id="qrPrintLinkLabel" class="small text-muted"></div></div><div class="input-group input-group-sm my-3 no-print"><input type="text" id="shopShareLinkInput" class="form-control fw-bold" readonly /><button type="button" class="btn btn-outline-primary fw-bold" onclick="copyShopLink()">ចម្លង</button></div><div id="copyLinkMsg" class="small text-success fw-bold mb-2 no-print"></div><div class="d-flex justify-content-center gap-2 no-print"><button type="button" class="btn btn-primary btn-sm fw-bold rounded-3 px-3" onclick="printQrCode()">Print</button><button type="button" class="btn btn-success btn-sm fw-bold rounded-3 px-3" onclick="downloadQrPng()">Download</button></div></div></div></div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -679,13 +713,37 @@
       if (topbar) document.documentElement.style.setProperty('--topbar-h', `${topbar.offsetHeight}px`);
     }
 
-    function clearNewOrderAlertBadge() {
-      pendingAlertCount = 0;
-      const b = document.getElementById('newOrderAlertBadge');
-      if (b) {
-        b.textContent = 'ថ្មី!';
-        b.classList.add('hidden');
-      }
+    function getOrderGpsInfo(o) {
+      const lat = Number(o?.latitude);
+      const lng = Number(o?.longitude);
+      const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);
+      const rawAcc = o?.accuracy_m;
+      const acc = rawAcc !== null && rawAcc !== undefined && rawAcc !== '' && Number.isFinite(Number(rawAcc))
+        ? Math.round(Number(rawAcc))
+        : null;
+      const mapsUrl = String(o?.google_maps_url || '').trim() ||
+        (hasCoords ? `https://www.google.com/maps?q=${lat},${lng}` : '');
+      const addressText = String(o?.address_text || '').trim();
+      return { hasCoords, lat, lng, acc, mapsUrl, addressText };
+    }
+
+    function renderOrderGpsCell(o) {
+      const { hasCoords, lat, lng, acc, mapsUrl, addressText } = getOrderGpsInfo(o);
+      const accLabel = acc !== null ? ` (±${acc}m)` : '';
+      const coordLabel = hasCoords ? `${lat.toFixed(5)}, ${lng.toFixed(5)}${accLabel}` : 'បើកផែនទី';
+
+      return `
+        <div class="d-flex flex-column gap-1">
+          <span class="badge bg-light text-dark border w-fit">${escapeHtml(o.account_name || 'Cash')}</span>
+          ${addressText ? `<div class="small text-secondary text-break" style="max-width:190px;">${escapeHtml(addressText)}</div>` : ''}
+          ${mapsUrl
+            ? `<a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer"
+                  class="btn btn-outline-primary btn-sm py-0 px-2 w-fit" style="font-size:0.72rem;">
+                 <i class="fa-solid fa-location-dot me-1"></i>${escapeHtml(coordLabel)}
+               </a>`
+            : `<span class="small text-muted">គ្មាន GPS</span>`}
+        </div>
+      `;
     }
 
     function unlockAudio() {
@@ -748,17 +806,22 @@
       if (cat === 'ALL') return CATEGORY_IMAGES.all || FALLBACK_IMG;
       const raw = String(cat || '').trim();
       const lower = raw.toLowerCase();
+
       if (serverCategoryMap.has(lower)) return serverCategoryMap.get(lower);
+
       const prodWithCatImg = productsCache.find(
         (p) => String(p.category || '').trim().toLowerCase() === lower && p.category_image
       );
       if (prodWithCatImg && prodWithCatImg.category_image) return prodWithCatImg.category_image;
+
       if (CATEGORY_IMAGES[raw]) return CATEGORY_IMAGES[raw];
       if (CATEGORY_IMAGES[lower]) return CATEGORY_IMAGES[lower];
+
       const prodMatch = productsCache.find(
         (p) => String(p.category || '').trim().toLowerCase() === lower && p.image_url
       );
       if (prodMatch) return prodMatch.image_url;
+
       return FALLBACK_IMG;
     }
 
@@ -955,9 +1018,15 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            name, category, category_image: categoryImage, cost_price: costPrice, price,
+            name,
+            category,
+            category_image: categoryImage,
+            cost_price: costPrice,
+            price,
             wholesale_price: Number.isFinite(wholesalePrice) ? wholesalePrice : price,
-            wholesale_min_qty: wholesaleMinQty, stock_qty: stockQty, image_url: imageUrl
+            wholesale_min_qty: wholesaleMinQty,
+            stock_qty: stockQty,
+            image_url: imageUrl
           })
         });
         const data = await res.json();
@@ -1072,72 +1141,14 @@
     }
 
     function fetchCurrentLocation() {
-      const box = document.getElementById('locationBox');
-      const btn = document.getElementById('btnGetLocation');
-
-      if (!navigator.geolocation) {
-        if (box) {
-          box.className = 'p-2 rounded-3 border bg-warning-subtle text-dark small';
-          box.textContent = 'Browser នេះមិនគាំទ្រ GPS ទេ។';
-        }
-        return Promise.resolve(null);
-      }
-
-      if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-        if (box) {
-          box.className = 'p-2 rounded-3 border bg-danger-subtle text-danger small fw-bold';
-          box.textContent = 'GPS ត្រូវការ HTTPS (ឬ localhost) ទើប Browser អនុញ្ញាត។';
-        }
-        return Promise.resolve(null);
-      }
-
-      if (btn) btn.disabled = true;
-      if (box) {
-        box.className = 'p-2 rounded-3 border bg-info-subtle text-dark small';
-        box.textContent = 'កំពុងទាញ Location GPS...';
-      }
-
-      return new Promise((resolve) => {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            const lat = pos.coords.latitude;
-            const lng = pos.coords.longitude;
-            const acc = Math.round(pos.coords.accuracy || 0);
-            const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
-
-            document.getElementById('latInput').value = lat;
-            document.getElementById('lngInput').value = lng;
-            document.getElementById('accInput').value = acc;
-
-            if (box) {
-              box.className = 'p-2 rounded-3 border bg-success-subtle text-success small fw-bold';
-              box.innerHTML = `
-                <div><i class="fa-solid fa-location-dot me-1"></i> បានទាញ Location (±${acc}m)</div>
-                <div class="text-dark fw-normal">${lat.toFixed(6)}, ${lng.toFixed(6)}</div>
-                <a href="${mapsUrl}" target="_blank" rel="noopener" class="small text-primary">បើកលើ Google Maps</a>
-              `;
-            }
-            if (btn) btn.disabled = false;
-            resolve({ lat, lng, acc });
-          },
-          (err) => {
-            let msg = err.message || 'មិនអាចទាញ GPS បានទេ';
-            if (err.code === 1) msg = 'អ្នកបានបដិសេធ Location — សូម Allow ក្នុង Browser Settings';
-            else if (err.code === 2) msg = 'រកសញ្ញា GPS មិនឃើញ — សូមបើក Location/GPS លើឧបករណ៍';
-            else if (err.code === 3) msg = 'ទាញ GPS យឺតពេក (Timeout) — សូមសាកល្បងម្ដងទៀត';
-
-            if (box) {
-              box.className = 'p-2 rounded-3 border bg-danger-subtle text-danger small fw-bold';
-              box.textContent = msg;
-            }
-            if (btn) btn.disabled = false;
-            resolve(null);
-          },
-          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-        );
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition((pos) => {
+        document.getElementById('latInput').value = pos.coords.latitude;
+        document.getElementById('lngInput').value = pos.coords.longitude;
+        document.getElementById('accInput').value = Math.round(pos.coords.accuracy || 0);
+        document.getElementById('locationBox').textContent = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
       });
     }
-
     function clearCustomerPhoto() {
       document.getElementById('customerPhotoFile').value = '';
       document.getElementById('customerPhotoData').value = '';
@@ -1155,9 +1166,6 @@
     async function submitOrder(e) {
       e.preventDefault();
       if (!cart.length) return;
-      if (!document.getElementById('latInput').value || !document.getElementById('lngInput').value) {
-        await fetchCurrentLocation();
-      }
       const items = cart.map((c) => {
         const uPrice = (c.qty >= c.wholesale_min_qty && c.wholesale_price < c.retail_price) ? c.wholesale_price : c.retail_price;
         return { ...c, price: uPrice, lineTotal: Number((uPrice * c.qty).toFixed(2)) };
@@ -1181,11 +1189,10 @@
       const data = await res.json();
       if (data.success) {
         cart = []; renderCart(); clearCustomerPhoto(); document.getElementById('orderForm').reset();
-        const locBox = document.getElementById('locationBox');
-        if (locBox) {
-          locBox.className = 'p-2 rounded-3 border bg-light small text-muted';
-          locBox.textContent = 'ចុច «ទាញ Location» ដើម្បីផ្ញើទីតាំង GPS ពិតប្រាកដ';
-        }
+        document.getElementById('latInput').value = '';
+        document.getElementById('lngInput').value = '';
+        document.getElementById('accInput').value = '';
+        document.getElementById('locationBox').textContent = 'ចុច «ទាញ Location» ដើម្បីផ្ញើទីតាំង GPS ពិតប្រាកដ';
         await loadProducts();
         if (activeTab === 'orders') await loadOrders();
       }
@@ -1195,13 +1202,7 @@
       activeTab = tab;
       ['shop','orders','stock','report'].forEach((t) => document.getElementById(`${t}Section`).classList.toggle('hidden', t !== tab));
       syncTopbarHeightVar();
-      if (tab === 'orders') {
-        clearNewOrderAlertBadge();
-        loadOrders();
-        startOrdersAutoSync();
-      } else {
-        stopOrdersAutoSync();
-      }
+      if (tab === 'orders') { pendingAlertCount = 0; loadOrders(); startOrdersAutoSync(); } else stopOrdersAutoSync();
       if (tab === 'stock') renderStockTab();
       if (tab === 'report') { if (!document.getElementById('reportDateInput').value) setTodayReportDate(); else renderDailyReport(); }
     }
@@ -1221,10 +1222,7 @@
       const rows = Array.isArray(data.data) ? data.data : [];
       const maxId = rows.reduce((m, o) => Math.max(m, Number(o.id) || 0), 0);
       if (isBg && lastMaxOrderId !== null && maxId > lastMaxOrderId) playNewOrderSound();
-      if (rows.length) {
-        lastMaxOrderId = maxId;
-        lastSeenOrderId = Math.max(Number(lastSeenOrderId || 0), maxId);
-      }
+      if (rows.length) { lastMaxOrderId = maxId; lastSeenOrderId = Math.max(Number(lastSeenOrderId || 0), maxId); }
       ordersCache = rows;
       document.getElementById('orderCountBadge').textContent = rows.length;
       document.getElementById('lastSyncedLabel').textContent = `Sync: ${new Date().toLocaleTimeString()}`;
@@ -1245,7 +1243,7 @@
           <td class="text-end">$${cost.toFixed(2)}</td>
           <td class="text-end text-success fw-bold">$${sell.toFixed(2)}</td>
           <td class="text-end text-primary fw-bold">$${(sell-cost).toFixed(2)}</td>
-          <td><span class="badge bg-light text-dark border">${escapeHtml(o.account_name || 'Cash')}</span></td>
+          <td>${renderOrderGpsCell(o)}</td>
           <td><select class="form-select form-select-sm" onchange="updateStatus(${o.id},this.value)">${statuses.map((s) => `<option value="${s}" ${s.toLowerCase()===String(o.status||'New').toLowerCase()?'selected':''}>${s}</option>`).join('')}</select></td>
           <td class="small text-muted">${o.created_at ? new Date(o.created_at).toLocaleString() : ''}</td>
           <td class="text-end">
@@ -1274,11 +1272,22 @@
       const o = activeInvoiceOrder; if (!o) return;
       const rate = Math.max(1, Number(document.getElementById('invExchangeRateInput')?.value) || 4100);
       const sub = Number(o.total_usd || 0);
+      const gps = getOrderGpsInfo(o);
+      const gpsBlockHtml = (gps.addressText || gps.mapsUrl) ? `
+        <div class="inv-dashed"></div>
+        <div class="small">
+          ${gps.addressText ? `<div><strong>អាសយដ្ឋាន:</strong> ${escapeHtml(gps.addressText)}</div>` : ''}
+          ${gps.hasCoords ? `<div><strong>GPS:</strong> ${gps.lat.toFixed(6)}, ${gps.lng.toFixed(6)}${gps.acc !== null ? ` (±${gps.acc}m)` : ''}</div>` : ''}
+          ${gps.mapsUrl ? `<div class="mt-1"><a href="${escapeHtml(gps.mapsUrl)}" target="_blank" rel="noopener noreferrer">បើក Google Maps</a></div>` : ''}
+        </div>
+      ` : '';
+
       document.getElementById('invoiceContent').innerHTML = `<div class="invoice-80mm">
         <div class="text-center fw-bold">INVOICE ${escapeHtml(getOrderDisplayCode(o))}</div>
         <div class="inv-dashed"></div>
         <div class="inv-row"><span>ភ្ញៀវ:</span><strong>${escapeHtml(o.customer_name)}</strong></div>
         <div class="inv-row"><span>ទូរស័ព្ទ:</span><strong>${escapeHtml(o.phone)}</strong></div>
+        ${gpsBlockHtml}
         <div class="inv-dashed"></div>
         ${(o.items_json || []).map((i) => `<div class="inv-row"><span>${escapeHtml(i.name)} x${i.qty}</span><strong>$${Number(i.lineTotal || i.price * i.qty).toFixed(2)}</strong></div>`).join('')}
         <div class="inv-dashed"></div>
@@ -1397,18 +1406,9 @@
         const res = await fetch('/api/orders/latest-summary');
         const data = await res.json();
         const maxId = Number(data.max_id || 0);
-        const serverNewCount = Number(data.new_count ?? data.unread_count ?? NaN);
-
-        if (lastSeenOrderId === null) {
-          lastSeenOrderId = maxId;
-          return;
-        }
-
+        if (lastSeenOrderId === null) { lastSeenOrderId = maxId; return; }
         if (maxId > lastSeenOrderId) {
-          const delta = Number.isFinite(serverNewCount) && serverNewCount > 0
-            ? Math.min(serverNewCount, maxId - lastSeenOrderId)
-            : 1;
-          pendingAlertCount += delta;
+          pendingAlertCount += (maxId - lastSeenOrderId);
           lastSeenOrderId = maxId;
           if (activeTab !== 'orders') {
             const b = document.getElementById('newOrderAlertBadge');
