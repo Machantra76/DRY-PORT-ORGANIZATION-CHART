@@ -28,7 +28,6 @@
       --border-soft: rgba(17, 24, 39, 0.08);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --ui-scale: 1;
     }
 
     * {
@@ -40,20 +39,15 @@
       width: 100%;
       max-width: 100%;
       overflow-x: hidden;
-      -webkit-text-size-adjust: 100%;
-      text-size-adjust: 100%;
     }
 
     body {
       font-family: 'Kantumruy Pro', sans-serif;
-      font-size: clamp(13.5px, calc(13px + 0.35vw), 16px);
       background-color: var(--bg-app);
       color: var(--ink-main);
       margin: 0;
       padding-bottom: calc(88px + var(--safe-bottom));
-      min-height: 100vh;
       min-height: 100dvh;
-      height: 100vh;
       height: 100dvh;
       display: flex;
       flex-direction: column;
@@ -70,20 +64,20 @@
       background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      padding: calc(clamp(8px, 2.2vw, 12px) + var(--safe-top)) clamp(10px, 3.6vw, 16px) clamp(8px, 2.2vw, 12px);
+      padding: calc(10px + var(--safe-top)) 14px 10px;
       color: var(--ink-main);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: clamp(6px, 2vw, 10px);
+      gap: 10px;
       border-bottom: 1px solid rgba(239, 35, 60, 0.1);
       flex-shrink: 0;
       width: 100%;
     }
 
     .brand-logo-img {
-      width: clamp(34px, 9.5vw, 44px);
-      height: clamp(34px, 9.5vw, 44px);
+      width: clamp(38px, 10vw, 44px);
+      height: clamp(38px, 10vw, 44px);
       border-radius: 12px;
       object-fit: cover;
       flex-shrink: 0;
@@ -93,7 +87,7 @@
     }
 
     .brand-title-fg {
-      font-size: clamp(0.95rem, 4.2vw, 1.2rem);
+      font-size: clamp(1rem, 4.2vw, 1.18rem);
       font-weight: 800;
       letter-spacing: -0.4px;
       color: var(--ink-main);
@@ -101,7 +95,7 @@
     }
     .brand-title-fg span { color: var(--accent); }
     .brand-tagline-fg {
-      font-size: clamp(0.58rem, 2.1vw, 0.68rem);
+      font-size: 0.65rem;
       font-weight: 600;
       color: #374151;
       letter-spacing: 0.2px;
@@ -112,14 +106,14 @@
     .top-actions-group {
       display: flex;
       align-items: center;
-      gap: clamp(6px, 2.4vw, 12px);
+      gap: 12px;
       flex-shrink: 0;
     }
 
     .top-bell-btn {
       position: relative;
-      width: clamp(36px, 10.5vw, 44px);
-      height: clamp(36px, 10.5vw, 44px);
+      width: 44px;
+      height: 44px;
       border-radius: 999px;
       border: 1.5px solid rgba(239, 35, 60, 0.2);
       background: #ffffff;
@@ -127,7 +121,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(1rem, 3.8vw, 1.18rem);
+      font-size: 1.18rem;
       box-shadow: 0 5px 14px rgba(17, 24, 39, 0.08);
       transition: transform 0.16s ease, border-color 0.16s ease;
       flex-shrink: 0;
@@ -140,12 +134,12 @@
       position: absolute;
       top: -4px;
       right: -4px;
-      min-width: clamp(17px, 4.8vw, 20px);
-      height: clamp(17px, 4.8vw, 20px);
+      min-width: 20px;
+      height: 20px;
       border-radius: 999px;
       background: var(--accent);
       color: #ffffff;
-      font-size: clamp(0.6rem, 2.2vw, 0.68rem);
+      font-size: 0.68rem;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -160,8 +154,8 @@
       background: linear-gradient(135deg, var(--accent), var(--accent-dark));
       color: #ffffff;
       border-radius: 999px;
-      padding: clamp(6px, 2vw, 8px) clamp(10px, 3vw, 14px);
-      font-size: clamp(0.68rem, 3vw, 0.84rem);
+      padding: 8px 13px;
+      font-size: clamp(0.74rem, 3.1vw, 0.82rem);
       font-weight: 700;
       white-space: nowrap;
       box-shadow: 0 6px 14px rgba(239, 35, 60, 0.26);
@@ -176,7 +170,7 @@
       color: var(--accent-dark);
       border-radius: 999px;
       padding: 6px 10px;
-      font-size: clamp(0.66rem, 2.5vw, 0.74rem);
+      font-size: 0.72rem;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -194,12 +188,11 @@
       position: relative;
       overflow: hidden;
       width: 100%;
-      min-height: clamp(140px, 36vw, 255px);
-      max-height: 36dvh;
+      min-height: clamp(165px, 34vw, 250px);
       border-radius: 0;
       background: url('/icons/foodgo-banner.png') center / cover no-repeat;
-      padding: clamp(12px, 3.8vw, 22px) clamp(12px, 4vw, 20px);
-      margin: 0 0 clamp(6px, 2vw, 12px) 0;
+      padding: 16px 14px;
+      margin: 0 0 10px 0;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -214,8 +207,8 @@
       background: var(--accent);
       color: #ffffff;
       border-radius: 999px;
-      padding: clamp(7px, 2.2vw, 10px) clamp(14px, 4.5vw, 20px);
-      font-size: clamp(0.76rem, 3.4vw, 0.9rem);
+      padding: 9px 18px;
+      font-size: clamp(0.8rem, 3.4vw, 0.88rem);
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -228,7 +221,7 @@
       background: var(--bg-app);
       z-index: 1010;
       padding-top: 0;
-      padding-bottom: clamp(6px, 1.8vw, 10px);
+      padding-bottom: 8px;
       border-bottom: 1px solid rgba(17, 24, 39, 0.05);
       width: 100%;
     }
@@ -238,7 +231,7 @@
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding-top: clamp(6px, 2vw, 10px);
+      padding-top: 8px;
       padding-bottom: calc(96px + var(--safe-bottom));
       width: 100%;
     }
@@ -250,15 +243,15 @@
       top: 50%;
       transform: translateY(-50%);
       color: var(--ink-muted);
-      font-size: clamp(0.82rem, 3vw, 0.92rem);
+      font-size: 0.88rem;
     }
     .search-pill-input {
       width: 100%;
       border: 1px solid rgba(17, 24, 39, 0.1);
       background: #ffffff;
       border-radius: 999px;
-      padding: clamp(8px, 2.4vw, 11px) 16px clamp(8px, 2.4vw, 11px) 38px;
-      font-size: clamp(0.84rem, 3.4vw, 0.94rem);
+      padding: 10px 16px 10px 38px;
+      font-size: 0.88rem;
       outline: none;
       box-shadow: 0 4px 12px rgba(17, 24, 39, 0.04);
     }
@@ -269,7 +262,7 @@
 
     .category-strip {
       display: flex;
-      gap: clamp(6px, 2.2vw, 10px);
+      gap: 10px;
       overflow-x: auto;
       padding: 4px 2px 6px;
       scrollbar-width: none;
@@ -281,9 +274,9 @@
       background: #ffffff;
       color: var(--ink-main);
       border-radius: 16px;
-      padding: clamp(6px, 1.9vw, 9px) clamp(9px, 3vw, 13px);
-      min-width: clamp(64px, 19vw, 82px);
-      font-size: clamp(0.68rem, 2.7vw, 0.78rem);
+      padding: 8px 12px;
+      min-width: 76px;
+      font-size: 0.74rem;
       font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
@@ -295,8 +288,8 @@
       transition: all 0.18s ease;
     }
     .cat-chip img {
-      width: clamp(28px, 8.5vw, 36px);
-      height: clamp(28px, 8.5vw, 36px);
+      width: 34px;
+      height: 34px;
       border-radius: 10px;
       object-fit: cover;
       border: 1px solid rgba(239, 35, 60, 0.18);
@@ -304,7 +297,7 @@
       flex-shrink: 0;
     }
     .cat-chip i {
-      font-size: clamp(0.95rem, 3.4vw, 1.12rem);
+      font-size: 1.05rem;
       color: var(--accent);
     }
     .cat-chip.active {
@@ -321,7 +314,7 @@
       margin-bottom: 8px;
     }
     .section-heading-title {
-      font-size: clamp(0.9rem, 3.8vw, 1.04rem);
+      font-size: 0.98rem;
       font-weight: 800;
       color: var(--ink-main);
       display: inline-flex;
@@ -329,7 +322,7 @@
       gap: 6px;
     }
     .section-heading-link {
-      font-size: clamp(0.72rem, 2.9vw, 0.82rem);
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--accent);
       background: none;
@@ -365,8 +358,8 @@
       width: 100%;
       max-width: 900px;
       aspect-ratio: 16 / 6;
-      min-height: clamp(86px, 24vw, 118px);
-      max-height: clamp(160px, 34vw, 210px);
+      min-height: 100px;
+      max-height: 200px;
       margin: 0 auto;
       background: #ffffff;
       border: 3px solid #ffffff;
@@ -379,15 +372,15 @@
 
     .food-price-badge {
       position: absolute;
-      right: clamp(10px, 3.5vw, 16px);
-      bottom: clamp(10px, 3vw, 14px);
+      right: 14px;
+      bottom: 12px;
       z-index: 2;
       background: rgba(255, 255, 255, 0.96);
       color: var(--accent-dark);
       border: 1.5px solid var(--accent);
       border-radius: 999px;
-      padding: 3px clamp(9px, 3vw, 13px);
-      font-size: clamp(0.8rem, 3.6vw, 1rem);
+      padding: 3px 12px;
+      font-size: 0.96rem;
       font-weight: 800;
       line-height: 1.2;
       box-shadow: 0 6px 16px rgba(239, 35, 60, 0.2);
@@ -397,7 +390,7 @@
     .price-strike {
       text-decoration: line-through;
       color: #9ca3af;
-      font-size: clamp(0.64rem, 2.4vw, 0.76rem);
+      font-size: 0.72rem;
       margin-right: 4px;
       font-weight: 600;
     }
@@ -407,8 +400,8 @@
       aspect-ratio: 4 / 3;
       background: linear-gradient(180deg, #ffffff 0%, #fff1f2 100%);
       border-radius: 14px;
-      margin: clamp(4px, 1.5vw, 7px);
-      width: calc(100% - clamp(8px, 3vw, 14px));
+      margin: 6px;
+      width: calc(100% - 12px);
       overflow: hidden;
       cursor: pointer;
       transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
@@ -433,7 +426,7 @@
       z-index: 2;
       background: var(--accent);
       color: #ffffff;
-      font-size: clamp(0.6rem, 2.2vw, 0.7rem);
+      font-size: 0.68rem;
       font-weight: 800;
       padding: 2px 8px;
       border-radius: 999px;
@@ -447,21 +440,21 @@
       z-index: 2;
       background: rgba(17, 24, 39, 0.78);
       color: #fbbf24;
-      font-size: clamp(0.6rem, 2.2vw, 0.7rem);
+      font-size: 0.68rem;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
     }
 
     .quick-plus-btn {
-      width: clamp(28px, 8vw, 34px);
-      height: clamp(28px, 8vw, 34px);
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       border: none;
       background: var(--accent);
       color: #ffffff;
       font-weight: 800;
-      font-size: clamp(0.95rem, 3.6vw, 1.1rem);
+      font-size: 1.05rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -479,7 +472,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: clamp(0.58rem, 2.2vw, 0.68rem);
+      font-size: 0.66rem;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
@@ -507,7 +500,6 @@
       right: 0;
       bottom: 0;
       z-index: 1060;
-      max-height: 92vh;
       max-height: 92dvh;
       background: var(--surface);
       border-top-left-radius: 26px;
@@ -521,9 +513,7 @@
     .order-drawer.fullscreen-drawer {
       top: 0;
       bottom: 0;
-      height: 100vh;
       height: 100dvh;
-      max-height: 100vh;
       max-height: 100dvh;
       border-radius: 0;
     }
@@ -543,7 +533,7 @@
     }
 
     .drawer-header {
-      padding: 6px clamp(12px, 4vw, 18px) 12px;
+      padding: 6px 18px 12px;
       border-bottom: 1px solid var(--border-soft);
       display: flex;
       align-items: center;
@@ -551,7 +541,7 @@
     }
 
     .drawer-body {
-      padding: 14px clamp(12px, 4vw, 18px) calc(24px + var(--safe-bottom));
+      padding: 14px 18px calc(24px + var(--safe-bottom));
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       flex: 1 1 auto;
@@ -562,7 +552,7 @@
       background: #ffffff;
       border: 1px solid rgba(239, 35, 60, 0.14);
       border-radius: 24px;
-      padding: clamp(10px, 3.2vw, 15px);
+      padding: 14px;
       box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
       transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -570,9 +560,9 @@
     .empty-cart-sad-panel {
       position: relative;
       overflow: hidden;
-      min-height: clamp(250px, 42dvh, 320px);
+      min-height: 310px;
       border-radius: 22px;
-      padding: clamp(16px, 4.5vw, 24px) clamp(12px, 4vw, 18px);
+      padding: 24px 18px 22px;
       background: radial-gradient(circle at 50% 18%, rgba(254, 205, 211, 0.68) 0%, rgba(255, 241, 242, 0.92) 55%, #ffffff 100%);
       border: 1.5px dashed rgba(239, 35, 60, 0.28);
       display: flex;
@@ -585,29 +575,25 @@
 
     @keyframes sadPanelExpand {
       0% { opacity: 0; min-height: 92px; transform: scale(0.95) translateY(8px); }
-      100% { opacity: 1; min-height: clamp(250px, 42dvh, 320px); transform: scale(1) translateY(0); }
+      100% { opacity: 1; min-height: 310px; transform: scale(1) translateY(0); }
     }
 
     .sad-toy-stage {
       position: relative;
-      width: clamp(132px, 38vw, 170px);
-      height: clamp(120px, 35vw, 156px);
+      width: 170px;
+      height: 156px;
       margin: 0 auto 10px;
       display: flex;
       align-items: center;
       justify-content: center;
       animation: toySighFloat 3.2s ease-in-out infinite;
     }
-    .sad-toy-stage svg {
-      width: 100%;
-      height: 100%;
-    }
     @keyframes toySighFloat {
       0%, 100% { transform: translateY(0px) rotate(-1.2deg); }
       50% { transform: translateY(6px) rotate(1.2deg); }
     }
     .sad-toy-shadow {
-      width: clamp(82px, 26vw, 108px);
+      width: 108px;
       height: 14px;
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.12);
@@ -631,9 +617,9 @@
     .happy-toy-panel {
       position: relative;
       overflow: hidden;
-      min-height: clamp(260px, 44dvh, 330px);
+      min-height: 325px;
       border-radius: 22px;
-      padding: clamp(16px, 4.5vw, 24px) clamp(12px, 4vw, 18px);
+      padding: 24px 18px 22px;
       background: radial-gradient(circle at 50% 18%, rgba(167, 243, 208, 0.78) 0%, rgba(255, 241, 242, 0.88) 55%, #ffffff 100%);
       border: 1.5px solid rgba(16, 185, 129, 0.34);
       display: flex;
@@ -646,21 +632,17 @@
     }
     @keyframes happyPanelExpand {
       0% { opacity: 0; min-height: 92px; transform: scale(0.93) translateY(10px); }
-      100% { opacity: 1; min-height: clamp(260px, 44dvh, 330px); transform: scale(1) translateY(0); }
+      100% { opacity: 1; min-height: 325px; transform: scale(1) translateY(0); }
     }
     .happy-toy-stage {
       position: relative;
-      width: clamp(142px, 42vw, 184px);
-      height: clamp(126px, 37vw, 162px);
+      width: 184px;
+      height: 162px;
       margin: 0 auto 8px;
       display: flex;
       align-items: center;
       justify-content: center;
       animation: happyBounce 2.2s ease-in-out infinite;
-    }
-    .happy-toy-stage svg {
-      width: 100%;
-      height: 100%;
     }
     @keyframes happyBounce {
       0%, 100% { transform: translateY(0px) scale(1); }
@@ -695,19 +677,18 @@
       background: linear-gradient(180deg, #ffffff 0%, #fff8f8 100%);
       border: 1px solid rgba(17, 24, 39, 0.09);
       border-radius: 20px;
-      padding: clamp(10px, 3vw, 13px);
+      padding: 12px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 10px;
       box-shadow: 0 6px 16px rgba(17, 24, 39, 0.05);
     }
 
     .cart-item-img {
-      width: clamp(54px, 16vw, 70px);
-      height: clamp(54px, 16vw, 70px);
+      width: 68px;
+      height: 68px;
       border-radius: 16px;
       object-fit: cover;
       flex-shrink: 0;
@@ -718,22 +699,22 @@
     .qty-stepper {
       display: inline-flex;
       align-items: center;
-      gap: clamp(5px, 1.8vw, 8px);
+      gap: 8px;
       background: #fff1f2;
       border: 1px solid rgba(239, 35, 60, 0.15);
       border-radius: 999px;
-      padding: 4px 7px;
+      padding: 4px 8px;
     }
 
     .qty-btn {
-      width: clamp(28px, 8vw, 32px);
-      height: clamp(28px, 8vw, 32px);
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       border: none;
       background: linear-gradient(135deg, var(--accent), var(--accent-dark));
       color: #ffffff;
       font-weight: 700;
-      font-size: clamp(0.9rem, 3.4vw, 1.05rem);
+      font-size: 1rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -745,7 +726,7 @@
       background: linear-gradient(135deg, #1f2937 0%, var(--accent-dark) 100%);
       color: #ffffff;
       border-radius: 14px;
-      padding: 10px clamp(12px, 4vw, 16px);
+      padding: 10px 16px;
       margin-top: 12px;
       min-height: 52px;
       width: 100%;
@@ -759,7 +740,7 @@
       background: #fff8f8;
       border: 1px solid var(--border-soft);
       border-radius: 22px;
-      padding: clamp(12px, 3.8vw, 16px);
+      padding: 16px;
       margin-top: 14px;
     }
 
@@ -773,7 +754,7 @@
       background: #fff8f8;
       border: 1px solid var(--border-soft);
       border-radius: 20px;
-      padding: clamp(11px, 3.5vw, 15px);
+      padding: 14px;
       margin-top: 14px;
     }
     .quick-prod-card {
@@ -833,7 +814,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: clamp(12px, 4vw, 18px);
+      padding: 18px;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s ease;
@@ -846,12 +827,10 @@
     }
     .welcome-card, .oos-modal-card, .notice-modal-card {
       width: 100%;
-      max-width: min(390px, 94vw);
-      max-height: 90dvh;
-      overflow-y: auto;
+      max-width: min(380px, 92vw);
       background: linear-gradient(180deg, #ffffff 0%, #fff8f8 100%);
       border-radius: 26px;
-      padding: clamp(16px, 4.8vw, 22px) clamp(14px, 4.5vw, 20px);
+      padding: 22px 20px 20px;
       box-shadow: 0 24px 54px rgba(15, 23, 42, 0.36);
       border: 1px solid rgba(239, 35, 60, 0.16);
       text-align: center;
@@ -872,7 +851,7 @@
       color: #ffffff;
       border-radius: 999px;
       padding: 6px 14px;
-      font-size: clamp(0.76rem, 3vw, 0.86rem);
+      font-size: 0.84rem;
       font-weight: 800;
       letter-spacing: 0.3px;
       box-shadow: 0 8px 18px rgba(239, 35, 60, 0.28);
@@ -899,8 +878,8 @@
     }
 
     .welcome-logo-img {
-      width: clamp(60px, 18vw, 74px);
-      height: clamp(60px, 18vw, 74px);
+      width: 72px;
+      height: 72px;
       margin: 0 auto 12px;
       border-radius: 20px;
       object-fit: cover;
@@ -910,8 +889,8 @@
     }
     .oos-img-frame {
       position: relative;
-      width: clamp(112px, 34vw, 136px);
-      height: clamp(96px, 28vw, 116px);
+      width: 132px;
+      height: 112px;
       margin: 0 auto 12px;
       border-radius: 18px;
       overflow: hidden;
@@ -930,9 +909,9 @@
     /* Bottom Pill Nav */
     .mobile-pill-nav-wrap {
       position: fixed;
-      left: clamp(8px, 3vw, 14px);
-      right: clamp(8px, 3vw, 14px);
-      bottom: calc(8px + var(--safe-bottom));
+      left: 12px;
+      right: 12px;
+      bottom: calc(10px + var(--safe-bottom));
       z-index: 1030;
       display: flex;
       justify-content: center;
@@ -941,14 +920,14 @@
     .mobile-pill-nav {
       pointer-events: auto;
       width: 100%;
-      max-width: min(540px, 100%);
+      max-width: min(520px, 100%);
       background: #ffffff;
       border-radius: 22px;
-      padding: clamp(5px, 1.5vw, 7px) clamp(6px, 2vw, 9px);
+      padding: 6px 8px;
       box-shadow: 0 12px 30px rgba(17, 24, 39, 0.16);
       border: 1px solid rgba(17, 24, 39, 0.08);
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(4, 1fr);
       align-items: center;
       gap: 4px;
     }
@@ -958,18 +937,18 @@
       background: transparent;
       color: #6b7280;
       border-radius: 14px;
-      padding: clamp(5px, 1.5vw, 7px) 4px;
+      padding: 6px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: clamp(0.6rem, 2.5vw, 0.74rem);
+      font-size: clamp(0.62rem, 2.5vw, 0.72rem);
       font-weight: 600;
       line-height: 1.1;
       transition: all 0.18s ease;
     }
-    .pill-nav-item i { font-size: clamp(0.95rem, 3.6vw, 1.12rem); }
+    .pill-nav-item i { font-size: 1.05rem; }
     .pill-nav-item.active {
       color: var(--accent);
       font-weight: 800;
@@ -978,7 +957,7 @@
       content: '';
       position: absolute;
       bottom: 0;
-      width: clamp(22px, 7vw, 30px);
+      width: 28px;
       height: 3px;
       border-radius: 999px;
       background: var(--accent);
@@ -989,7 +968,7 @@
       right: 18%;
       background: var(--accent);
       color: #ffffff;
-      font-size: clamp(0.55rem, 2vw, 0.62rem);
+      font-size: 0.58rem;
       font-weight: 800;
       min-width: 16px;
       height: 16px;
@@ -1001,34 +980,21 @@
     }
 
     @media (max-width: 380px) {
-      .mobile-topbar { padding: calc(7px + var(--safe-top)) 8px 7px; gap: 5px; }
-      .top-actions-group { gap: 6px; }
-      .top-bell-btn { width: 36px; height: 36px; font-size: 1rem; }
-      .top-cart-btn { padding: 6px 9px; font-size: 0.68rem; }
+      .mobile-topbar { padding: calc(8px + var(--safe-top)) 10px 8px; gap: 6px; }
+      .top-actions-group { gap: 10px; }
+      .top-bell-btn { width: 40px; height: 40px; font-size: 1.08rem; }
+      .top-cart-btn { padding: 7px 10px; font-size: 0.72rem; }
       .brand-tagline-fg { display: none; }
-      #drawerQuickProductsGrid > .col-4 { flex: 0 0 50%; max-width: 50%; }
     }
 
     @media (min-width: 480px) {
       .fixed-top-controls.container,
       .cards-scroll-area.container {
-        max-width: min(760px, 96vw);
+        max-width: 720px;
       }
       .promo-hero-banner {
-        min-height: clamp(190px, 28vw, 260px);
+        min-height: 240px;
         padding: 22px 24px;
-      }
-    }
-
-    @media (orientation: landscape) and (max-height: 520px) {
-      .promo-hero-banner {
-        min-height: 112px;
-        max-height: 28dvh;
-        padding: 10px 16px;
-      }
-      .welcome-card, .oos-modal-card, .notice-modal-card {
-        max-height: 86dvh;
-        padding: 14px 16px;
       }
     }
   </style>
