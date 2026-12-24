@@ -81,12 +81,7 @@
     .products-scroll-box::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
     .products-scroll-box::-webkit-scrollbar-thumb:hover { background: #64748b; }
 
-    .category-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .category-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .cat-chip {
       border: 1px solid var(--border-soft);
@@ -139,55 +134,6 @@
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16), 0 12px 24px rgba(29, 78, 216, 0.14);
     }
 
-    .p-card.food-card {
-      position: relative;
-      justify-content: center;
-      background: #0f172a;
-    }
-
-    .p-card.food-card .p-img-box {
-      width: 100%;
-      max-width: 900px;
-      aspect-ratio: 900 / 150;
-      height: auto;
-      max-height: 150px;
-      margin: 0 auto;
-      border: none;
-      border-radius: 16px;
-      box-shadow: none;
-      background: #0f172a;
-    }
-
-    .food-card-actions {
-      position: absolute;
-      top: 10px;
-      right: 12px;
-      z-index: 3;
-      display: flex;
-      gap: 6px;
-    }
-    .food-card-actions .btn {
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.35);
-      backdrop-filter: blur(4px);
-    }
-
-    .food-price-badge {
-      position: absolute;
-      right: 14px;
-      bottom: 12px;
-      z-index: 2;
-      background: rgba(15, 23, 42, 0.84);
-      color: #4ade80;
-      border: 1px solid rgba(74, 222, 128, 0.45);
-      border-radius: 999px;
-      padding: 4px 14px;
-      font-size: 1rem;
-      font-weight: 700;
-      line-height: 1.2;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
-      pointer-events: none;
-    }
-
     .p-img-box {
       position: relative;
       height: 146px;
@@ -209,12 +155,6 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     }
     .p-img-box.out-of-stock { cursor: not-allowed; opacity: 0.72; }
-    .p-img-box:not(.out-of-stock):hover {
-      box-shadow:
-        0 0 0 3px #0284c7,
-        0 0 0 6px rgba(56, 189, 248, 0.38),
-        0 14px 28px rgba(15, 23, 42, 0.24);
-    }
     .p-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.22s ease; }
     .p-img-box:not(.out-of-stock):hover img { transform: scale(1.04); }
     .p-cat-badge {
@@ -279,12 +219,6 @@
       font-size: 0.88rem;
     }
 
-    .order-item-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .order-item-row:last-child { margin-bottom: 0; }
-    .order-thumb {
-      width: 38px; height: 38px; border-radius: 9px; object-fit: contain;
-      background: #ffffff; padding: 2px; border: 1px solid #e2e8f0; flex-shrink: 0; cursor: pointer;
-    }
     .customer-photo-thumb {
       width: 48px; height: 48px; border-radius: 11px; object-fit: contain;
       background: #ffffff; padding: 2px; border: 2px solid #0ea5e9; cursor: pointer; flex-shrink: 0;
@@ -306,11 +240,6 @@
     .invoice-80mm { width: 100%; max-width: 320px; margin: 0 auto; color: #0f172a; font-size: 12px; line-height: 1.45; }
     .inv-dashed { border-top: 1px dashed #334155; margin: 8px 0; }
     .inv-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
-    .inv-qr-box {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      margin: 8px auto 4px; padding: 6px; border: 1px solid #cbd5e1; border-radius: 10px; background: #ffffff; width: fit-content;
-    }
-    .inv-qr-box img, .inv-qr-box canvas { display: block; width: 128px !important; height: 128px !important; object-fit: contain; }
 
     @page { size: 80mm auto; margin: 3mm; }
     @media print {
@@ -546,9 +475,7 @@
     <!-- TAB 3: STOCK -->
     <div id="stockSection" class="hidden">
       <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
-        <div>
-          <h5 class="fw-bold mb-0"><i class="fa-solid fa-warehouse text-primary me-2"></i> គ្រប់គ្រងស្តុកកាត់ចេញចូល</h5>
-        </div>
+        <div><h5 class="fw-bold mb-0"><i class="fa-solid fa-warehouse text-primary me-2"></i> គ្រប់គ្រងស្តុកកាត់ចេញចូល</h5></div>
         <div class="d-flex gap-2">
           <button type="button" class="btn btn-success btn-sm fw-bold rounded-pill px-3" onclick="openStockMovementModal(null, 'IN')">+ Stock In</button>
           <button type="button" class="btn btn-danger btn-sm fw-bold rounded-pill px-3" onclick="openStockMovementModal(null, 'OUT')">- Stock Out</button>
@@ -632,7 +559,7 @@
     </div>
   </main>
 
-  <!-- MODAL: ADD PRODUCT (WITH CATEGORY CHOOSE FILE) -->
+  <!-- MODAL: ADD PRODUCT -->
   <div class="modal fade" id="addProductModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow rounded-4">
@@ -641,26 +568,12 @@
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <form id="addProductForm" class="modal-body" onsubmit="saveNewProduct(event)">
-          <div class="mb-2.5">
-            <label class="form-label small fw-bold">ឈ្មោះទំនិញ *</label>
-            <input type="text" id="prodNameInput" class="form-control rounded-3" required />
-          </div>
+          <div class="mb-2.5"><label class="form-label small fw-bold">ឈ្មោះទំនិញ *</label><input type="text" id="prodNameInput" class="form-control rounded-3" required /></div>
           <div class="row g-2 mb-2.5">
-            <div class="col-6">
-              <label class="form-label small fw-bold">ជ្រើស Category *</label>
-              <select id="prodCategorySelect" class="form-select rounded-3" onchange="toggleCustomCategoryInput()"></select>
-            </div>
-            <div class="col-6">
-              <label class="form-label small fw-bold">តម្លៃដើម ($)</label>
-              <input type="number" id="prodCostPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold" oninput="updateNewProductProfitCalc()" />
-            </div>
+            <div class="col-6"><label class="form-label small fw-bold">ជ្រើស Category *</label><select id="prodCategorySelect" class="form-select rounded-3" onchange="toggleCustomCategoryInput()"></select></div>
+            <div class="col-6"><label class="form-label small fw-bold">តម្លៃដើម ($)</label><input type="number" id="prodCostPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold" oninput="updateNewProductProfitCalc()" /></div>
           </div>
-          <div class="mb-2.5 hidden" id="customCategoryWrap">
-            <label class="form-label small fw-bold text-primary">ឈ្មោះ Category ថ្មី *</label>
-            <input type="text" id="prodCustomCategoryInput" class="form-control rounded-3" placeholder="ឧ. ភេសជ្ជៈ / នំ" />
-          </div>
-
-          <!-- Choose File សម្រាប់រូបភាព Category (Save ទៅ Server/DB) -->
+          <div class="mb-2.5 hidden" id="customCategoryWrap"><label class="form-label small fw-bold text-primary">ឈ្មោះ Category ថ្មី *</label><input type="text" id="prodCustomCategoryInput" class="form-control rounded-3" placeholder="ឧ. ភេសជ្ជៈ / នំ" /></div>
           <div class="mb-2.5">
             <label class="form-label small fw-bold">រូបភាព Category (Choose File — រក្សាទុកលើ Server)</label>
             <div class="d-flex align-items-center gap-2">
@@ -671,20 +584,17 @@
             </div>
             <input type="hidden" id="prodCategoryImageData" />
           </div>
-
           <div class="row g-2 mb-2.5">
             <div class="col-4"><label class="form-label small fw-bold">តម្លៃរាយ *</label><input type="number" id="prodPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-success" required oninput="updateNewProductProfitCalc()" /></div>
             <div class="col-4"><label class="form-label small fw-bold">តម្លៃដុំ</label><input type="number" id="prodWholesalePriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-primary" oninput="updateNewProductProfitCalc()" /></div>
             <div class="col-2"><label class="form-label small fw-bold">≥Qty</label><input type="number" id="prodWholesaleMinQtyInput" min="1" step="1" class="form-control rounded-3 fw-bold" value="5" /></div>
             <div class="col-2"><label class="form-label small fw-bold">ស្តុក</label><input type="number" id="prodStockQtyInput" min="0" step="1" class="form-control rounded-3 fw-bold" value="20" oninput="updateNewProductProfitCalc()" /></div>
           </div>
-
           <div class="profit-calc-box mb-2.5">
             <div class="d-flex justify-content-between"><span>ចំណេញរាយ/ឯកតា:</span><strong id="calcRetailProfitUnit" class="text-success">$0.00</strong></div>
             <div class="d-flex justify-content-between"><span>ចំណេញដុំ/ឯកតា:</span><strong id="calcWholesaleProfitUnit" class="text-primary">$0.00</strong></div>
             <div class="d-flex justify-content-between border-top pt-1 mt-1"><span>ចំណេញស្តុកប៉ាន់ស្មាន:</span><strong id="calcTotalStockProfit">$0.00</strong></div>
           </div>
-
           <div class="mb-2.5">
             <label class="form-label small fw-bold">រូបភាពទំនិញ (URL ឬ Upload)</label>
             <input type="text" id="prodImageUrlInput" class="form-control rounded-3 mb-2" placeholder="https://..." oninput="updateProdPreview()" />
@@ -703,24 +613,18 @@
     </div>
   </div>
 
-  <!-- MODALS (EDIT PRODUCT, STOCK, INVOICE, PHOTO, QR) -->
+  <!-- MODALS -->
   <div class="modal fade" id="editProductModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow rounded-4"><div class="modal-header bg-info text-dark"><h6 class="modal-title fw-bold mb-0">កែសម្រួលទំនិញ</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><form id="editProductForm" class="modal-body" onsubmit="updateExistingProduct(event)"><input type="hidden" id="editProdIdInput" /><div class="mb-2.5"><label class="form-label small fw-bold">ឈ្មោះ *</label><input type="text" id="editProdNameInput" class="form-control rounded-3" required /></div><div class="row g-2 mb-2.5"><div class="col-6"><label class="form-label small fw-bold">Category *</label><input type="text" id="editProdCategoryInput" class="form-control rounded-3" required /></div><div class="col-6"><label class="form-label small fw-bold">ដើម ($)</label><input type="number" id="editProdCostPriceInput" step="0.01" min="0" class="form-control rounded-3" /></div></div><div class="row g-2 mb-2.5"><div class="col-4"><label class="form-label small fw-bold">រាយ *</label><input type="number" id="editProdPriceInput" step="0.01" min="0" class="form-control rounded-3" required /></div><div class="col-4"><label class="form-label small fw-bold">ដុំ</label><input type="number" id="editProdWholesalePriceInput" step="0.01" min="0" class="form-control rounded-3" /></div><div class="col-2"><label class="form-label small fw-bold">≥Qty</label><input type="number" id="editProdWholesaleMinQtyInput" min="1" class="form-control rounded-3" /></div><div class="col-2"><label class="form-label small fw-bold">ស្តុក</label><input type="number" id="editProdStockQtyInput" min="0" class="form-control rounded-3" /></div></div><div class="mb-2.5"><input type="text" id="editProdImageUrlInput" class="form-control rounded-3 mb-2" oninput="updateEditProdPreview()" /><input type="file" id="editProdImageFileInput" class="form-control rounded-3" accept="image/*" /></div><div class="text-center border rounded-3 p-2 bg-light mb-3"><img id="editProdImagePreview" src="" style="max-height: 110px; object-fit: contain;" /></div><div id="editProductFeedback" class="small fw-bold mb-2 text-center"></div><div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-secondary fw-bold rounded-3" data-bs-dismiss="modal">បោះបង់</button><button type="submit" id="btnUpdateProduct" class="btn btn-info fw-bold text-dark rounded-3 px-4">រក្សា</button></div></form></div></div></div>
-
   <div class="modal fade" id="stockMovementModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow rounded-4"><div class="modal-header bg-dark text-white"><h6 class="modal-title fw-bold mb-0">Stock In / Out</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><form id="stockMovementForm" class="modal-body" onsubmit="submitStockMovement(event)"><div class="mb-2.5"><select id="stockProdSelect" class="form-select rounded-3 fw-bold" required></select></div><div class="row g-2 mb-2.5"><div class="col-6"><select id="stockTypeSelect" class="form-select rounded-3 fw-bold"><option value="IN">Stock In (+)</option><option value="OUT">Stock Out (-)</option></select></div><div class="col-6"><input type="number" id="stockQtyInput" class="form-control rounded-3 fw-bold" min="1" required /></div></div><div class="mb-3"><input type="text" id="stockNoteInput" class="form-control rounded-3" placeholder="មូលហេតុ" /></div><div id="stockModalFeedback" class="small fw-bold mb-2 text-center text-danger"></div><div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-secondary fw-bold rounded-3" data-bs-dismiss="modal">បោះបង់</button><button type="submit" class="btn btn-primary fw-bold rounded-3 px-4">រក្សាទុក</button></div></form></div></div></div>
-
   <div class="modal fade" id="invoiceModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow rounded-4"><div class="modal-header bg-dark text-white no-print"><h6 class="modal-title fw-bold mb-0">វិក្កយបត្រ 80mm</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="p-3 bg-light border-bottom no-print"><div class="row g-2"><div class="col-6"><input type="number" id="invExchangeRateInput" class="form-control form-control-sm fw-bold" value="4100" oninput="renderInvoiceDetails()" /></div><div class="col-6"><div class="input-group input-group-sm"><input type="number" id="invDiscountValInput" class="form-control fw-bold" value="0" oninput="renderInvoiceDetails()" /><select id="invDiscountTypeSelect" class="form-select" onchange="renderInvoiceDetails()"><option value="USD">$</option><option value="PCT">%</option></select></div></div></div></div><div class="modal-body p-3" id="invoicePrintableArea"><div id="invoiceContent"></div></div><div class="modal-footer bg-light no-print d-flex justify-content-between"><button type="button" class="btn btn-secondary btn-sm fw-bold rounded-3" data-bs-dismiss="modal">បិទ</button><button type="button" class="btn btn-success btn-sm fw-bold rounded-3 px-4" onclick="printInvoice80mm()">Print 80mm</button></div></div></div></div>
-
   <div class="modal fade" id="photoPreviewModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow rounded-4 text-center"><div class="modal-header bg-dark text-white"><h6 class="modal-title fw-bold mb-0" id="photoPreviewTitle">រូបភាព</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body p-3 bg-light"><img id="photoPreviewModalImg" src="" style="max-width: 100%; max-height: 70vh; object-fit: contain;" /></div></div></div></div>
-
   <div class="modal fade" id="qrOrderModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow rounded-4 text-center"><div class="modal-header bg-dark text-white no-print"><h6 class="modal-title fw-bold mb-0">QR Order</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><div id="qrPrintableArea"><div id="qrCanvasBox" class="mb-2"></div><div id="qrPrintLinkLabel" class="small text-muted"></div></div><div class="input-group input-group-sm my-3 no-print"><input type="text" id="shopShareLinkInput" class="form-control fw-bold" readonly /><button type="button" class="btn btn-outline-primary fw-bold" onclick="copyShopLink()">ចម្លង</button></div><div id="copyLinkMsg" class="small text-success fw-bold mb-2 no-print"></div><div class="d-flex justify-content-center gap-2 no-print"><button type="button" class="btn btn-primary btn-sm fw-bold rounded-3 px-3" onclick="printQrCode()">Print</button><button type="button" class="btn btn-success btn-sm fw-bold rounded-3 px-3" onclick="downloadQrPng()">Download</button></div></div></div></div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
-    const INVOICE_QR_IMAGE_URL = '/images/khqr.png';
     const STOCK_PAGE_SIZE = 10;
     const ORDER_POLL_INTERVAL_MS = 20000;
-    const ORDER_POLL_LIMIT = 50;
     const ORDER_FETCH_LIMIT = 200;
     const MINUTE_STATUS_OPTIONS = ['10 min','15 min','20 min','25 min','30 min','35 min','40 min','45 min','50 min','55 min','60 min'];
 
@@ -738,13 +642,10 @@
     let activeTab = 'shop';
     let productsCache = [];
     let ordersCache = [];
-    let expensesCache = [];
     let stockMovementsCache = [];
-    let lastKnownOrderCount = null;
     let lastMaxOrderId = null;
     let lastSeenOrderId = null;
     let pendingAlertCount = 0;
-    let lastOrdersSignature = '';
     let orderPollTimer = null;
     let globalAlertTimer = null;
     let notifyAudioCtx = null;
@@ -776,6 +677,15 @@
     function syncTopbarHeightVar() {
       const topbar = document.querySelector('.app-topbar');
       if (topbar) document.documentElement.style.setProperty('--topbar-h', `${topbar.offsetHeight}px`);
+    }
+
+    function clearNewOrderAlertBadge() {
+      pendingAlertCount = 0;
+      const b = document.getElementById('newOrderAlertBadge');
+      if (b) {
+        b.textContent = 'ថ្មី!';
+        b.classList.add('hidden');
+      }
     }
 
     function unlockAudio() {
@@ -838,26 +748,17 @@
       if (cat === 'ALL') return CATEGORY_IMAGES.all || FALLBACK_IMG;
       const raw = String(cat || '').trim();
       const lower = raw.toLowerCase();
-
-      // 1. រូបភាព Category ពី Server (Neon PostgreSQL)
       if (serverCategoryMap.has(lower)) return serverCategoryMap.get(lower);
-
-      // 2. រូបភាព Category ភ្ជាប់មកជាមួយ Product row
       const prodWithCatImg = productsCache.find(
         (p) => String(p.category || '').trim().toLowerCase() === lower && p.category_image
       );
       if (prodWithCatImg && prodWithCatImg.category_image) return prodWithCatImg.category_image;
-
-      // 3. Map លំនាំដើម
       if (CATEGORY_IMAGES[raw]) return CATEGORY_IMAGES[raw];
       if (CATEGORY_IMAGES[lower]) return CATEGORY_IMAGES[lower];
-
-      // 4. រូបភាពទំនិញដំបូងក្នុង Category នោះ
       const prodMatch = productsCache.find(
         (p) => String(p.category || '').trim().toLowerCase() === lower && p.image_url
       );
       if (prodMatch) return prodMatch.image_url;
-
       return FALLBACK_IMG;
     }
 
@@ -1054,15 +955,9 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            name,
-            category,
-            category_image: categoryImage,
-            cost_price: costPrice,
-            price,
+            name, category, category_image: categoryImage, cost_price: costPrice, price,
             wholesale_price: Number.isFinite(wholesalePrice) ? wholesalePrice : price,
-            wholesale_min_qty: wholesaleMinQty,
-            stock_qty: stockQty,
-            image_url: imageUrl
+            wholesale_min_qty: wholesaleMinQty, stock_qty: stockQty, image_url: imageUrl
           })
         });
         const data = await res.json();
@@ -1234,7 +1129,13 @@
       activeTab = tab;
       ['shop','orders','stock','report'].forEach((t) => document.getElementById(`${t}Section`).classList.toggle('hidden', t !== tab));
       syncTopbarHeightVar();
-      if (tab === 'orders') { pendingAlertCount = 0; loadOrders(); startOrdersAutoSync(); } else stopOrdersAutoSync();
+      if (tab === 'orders') {
+        clearNewOrderAlertBadge();
+        loadOrders();
+        startOrdersAutoSync();
+      } else {
+        stopOrdersAutoSync();
+      }
       if (tab === 'stock') renderStockTab();
       if (tab === 'report') { if (!document.getElementById('reportDateInput').value) setTodayReportDate(); else renderDailyReport(); }
     }
@@ -1254,7 +1155,10 @@
       const rows = Array.isArray(data.data) ? data.data : [];
       const maxId = rows.reduce((m, o) => Math.max(m, Number(o.id) || 0), 0);
       if (isBg && lastMaxOrderId !== null && maxId > lastMaxOrderId) playNewOrderSound();
-      if (rows.length) { lastMaxOrderId = maxId; lastSeenOrderId = Math.max(Number(lastSeenOrderId || 0), maxId); }
+      if (rows.length) {
+        lastMaxOrderId = maxId;
+        lastSeenOrderId = Math.max(Number(lastSeenOrderId || 0), maxId);
+      }
       ordersCache = rows;
       document.getElementById('orderCountBadge').textContent = rows.length;
       document.getElementById('lastSyncedLabel').textContent = `Sync: ${new Date().toLocaleTimeString()}`;
@@ -1427,9 +1331,18 @@
         const res = await fetch('/api/orders/latest-summary');
         const data = await res.json();
         const maxId = Number(data.max_id || 0);
-        if (lastSeenOrderId === null) { lastSeenOrderId = maxId; return; }
+        const serverNewCount = Number(data.new_count ?? data.unread_count ?? NaN);
+
+        if (lastSeenOrderId === null) {
+          lastSeenOrderId = maxId;
+          return;
+        }
+
         if (maxId > lastSeenOrderId) {
-          pendingAlertCount += (maxId - lastSeenOrderId);
+          const delta = Number.isFinite(serverNewCount) && serverNewCount > 0
+            ? Math.min(serverNewCount, maxId - lastSeenOrderId)
+            : 1;
+          pendingAlertCount += delta;
           lastSeenOrderId = maxId;
           if (activeTab !== 'orders') {
             const b = document.getElementById('newOrderAlertBadge');
