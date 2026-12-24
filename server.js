@@ -105,12 +105,28 @@ app.get('/', (req, res) => {
 
 app.use(express.static(path.join(__dirname, 'public')));
 
+const SEED_CATEGORIES = [
+  {
+    name: 'អេឡិចត្រូនិក (Electronics)',
+    image_url: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80'
+  },
+  {
+    name: 'សម្លៀកបំពាក់ & កាបូប (Fashion & Bags)',
+    image_url: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500&q=80'
+  },
+  {
+    name: 'ប្រើប្រាស់ប្រចាំថ្ងៃ (Lifestyle)',
+    image_url: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=500&q=80'
+  }
+];
+
 const SEED_PRODUCTS = [
   {
     name: 'កាសស្តាប់ត្រចៀក Bluetooth',
     category: 'អេឡិចត្រូនិក (Electronics)',
     cost_price: 11.00,
     price: 18.00,
+    discount_percent: 0,
     wholesale_price: 15.00,
     wholesale_min_qty: 5,
     stock_qty: 25,
@@ -122,6 +138,7 @@ const SEED_PRODUCTS = [
     category: 'អេឡិចត្រូនិក (Electronics)',
     cost_price: 20.00,
     price: 32.00,
+    discount_percent: 0,
     wholesale_price: 27.00,
     wholesale_min_qty: 5,
     stock_qty: 20,
@@ -133,6 +150,7 @@ const SEED_PRODUCTS = [
     category: 'សម្លៀកបំពាក់ & កាបូប (Fashion & Bags)',
     cost_price: 15.00,
     price: 24.50,
+    discount_percent: 0,
     wholesale_price: 20.00,
     wholesale_min_qty: 5,
     stock_qty: 18,
@@ -144,6 +162,7 @@ const SEED_PRODUCTS = [
     category: 'ប្រើប្រាស់ប្រចាំថ្ងៃ (Lifestyle)',
     cost_price: 7.00,
     price: 12.00,
+    discount_percent: 0,
     wholesale_price: 9.50,
     wholesale_min_qty: 6,
     stock_qty: 30,
@@ -152,12 +171,20 @@ const SEED_PRODUCTS = [
   }
 ];
 
+function normalizeDiscountPercent(val) {
+  if (val === null || val === undefined || val === '') return 0;
+  const num = Number(val);
+  if (!Number.isFinite(num)) return 0;
+  return Math.max(0, Math.min(100, Math.round(num)));
+}
+
 function normalizeProductRow(r) {
   const retail = Number(r.price || 0);
   const cost =
     r.cost_price !== null && r.cost_price !== undefined && Number.isFinite(Number(r.cost_price))
       ? Number(r.cost_price)
       : 0;
+  const discountPercent = normalizeDiscountPercent(r.discount_percent);
   const wholesale =
     r.wholesale_price !== null && r.wholesale_price !== undefined
       ? Number(r.wholesale_price)
@@ -179,6 +206,7 @@ function normalizeProductRow(r) {
     ...r,
     cost_price: cost,
     price: retail,
+    discount_percent: discountPercent,
     wholesale_price: wholesale,
     wholesale_min_qty: wholesaleMinQty,
     stock_qty: stockQty,
@@ -186,7 +214,30 @@ function normalizeProductRow(r) {
   };
 }
 
+function normalizeCategoryRow(r) {
+  return {
+    id: r.id,
+    name: String(r.name || ''),
+    image_url: String(r.image_url || ''),
+    created_at: r.created_at
+  };
+}
+
 async function initDatabase() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS shop_categories (
+      id SERIAL PRIMARY KEY,
+      name VARCHAR(160) UNIQUE NOT NULL,
+      image_url TEXT DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+
+  await pool.query(`
+    ALTER TABLE shop_categories
+      ADD COLUMN IF NOT EXISTS image_url TEXT DEFAULT '';
+  `);
+
   await pool.query(`
     CREATE TABLE IF NOT EXISTS shop_products (
       id SERIAL PRIMARY KEY,
@@ -194,6 +245,7 @@ async function initDatabase() {
       category VARCHAR(120) NOT NULL DEFAULT 'ប្រើប្រាស់ប្រចាំថ្ងៃ (Lifestyle)',
       cost_price NUMERIC(10, 2) NOT NULL DEFAULT 0,
       price NUMERIC(10, 2) NOT NULL DEFAULT 0,
+      discount_percent INTEGER NOT NULL DEFAULT 0,
       wholesale_price NUMERIC(10, 2) NOT NULL DEFAULT 0,
       wholesale_min_qty INTEGER NOT NULL DEFAULT 5,
       stock_qty INTEGER NOT NULL DEFAULT 20,
@@ -206,6 +258,7 @@ async function initDatabase() {
   await pool.query(`
     ALTER TABLE shop_products
       ADD COLUMN IF NOT EXISTS cost_price NUMERIC(10, 2) NOT NULL DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS discount_percent INTEGER NOT NULL DEFAULT 0,
       ADD COLUMN IF NOT EXISTS wholesale_price NUMERIC(10, 2) NOT NULL DEFAULT 0,
       ADD COLUMN IF NOT EXISTS wholesale_min_qty INTEGER NOT NULL DEFAULT 5,
       ADD COLUMN IF NOT EXISTS stock_qty INTEGER NOT NULL DEFAULT 20,
@@ -275,18 +328,31 @@ async function initDatabase() {
     );
   `);
 
+  const catCountRes = await pool.query('SELECT COUNT(*)::int AS cnt FROM shop_categories');
+  if (catCountRes.rows[0].cnt === 0) {
+    for (const c of SEED_CATEGORIES) {
+      await pool.query(
+        `INSERT INTO shop_categories (name, image_url)
+         VALUES ($1, $2)
+         ON CONFLICT (name) DO NOTHING`,
+        [c.name, c.image_url]
+      );
+    }
+  }
+
   const countRes = await pool.query('SELECT COUNT(*)::int AS cnt FROM shop_products');
   if (countRes.rows[0].cnt === 0) {
     for (const p of SEED_PRODUCTS) {
       await pool.query(
         `INSERT INTO shop_products
-          (name, category, cost_price, price, wholesale_price, wholesale_min_qty, stock_qty, low_stock_alert, image_url)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+          (name, category, cost_price, price, discount_percent, wholesale_price, wholesale_min_qty, stock_qty, low_stock_alert, image_url)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
         [
           p.name,
           p.category,
           p.cost_price,
           p.price,
+          p.discount_percent,
           p.wholesale_price,
           p.wholesale_min_qty,
           p.stock_qty,
@@ -353,6 +419,96 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
+// --- CATEGORIES API ---
+app.get('/api/categories', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM shop_categories ORDER BY id ASC');
+    const rows = result.rows.map(normalizeCategoryRow);
+    res.json({ success: true, data: rows });
+  } catch (err) {
+    console.error('GET /api/categories error:', err);
+    res.status(500).json({ success: false, error: 'មិនអាចទាញបញ្ជី Category បានទេ' });
+  }
+});
+
+app.post('/api/categories', async (req, res) => {
+  try {
+    const name = String(req.body.name || '').trim();
+    const imageUrl = String(req.body.image_url || req.body.imageUrl || '').trim();
+
+    if (!name) {
+      return res.status(400).json({ success: false, error: 'សូមបញ្ចូលឈ្មោះ Category' });
+    }
+
+    const upserted = await pool.query(
+      `INSERT INTO shop_categories (name, image_url)
+       VALUES ($1, $2)
+       ON CONFLICT (name)
+       DO UPDATE SET
+         image_url = CASE
+           WHEN EXCLUDED.image_url <> '' THEN EXCLUDED.image_url
+           ELSE shop_categories.image_url
+         END
+       RETURNING *`,
+      [name, imageUrl]
+    );
+
+    res.status(201).json({ success: true, data: normalizeCategoryRow(upserted.rows[0]) });
+  } catch (err) {
+    console.error('POST /api/categories error:', err);
+    res.status(500).json({ success: false, error: 'មិនអាចរក្សាទុក Category ទៅ Neon បានទេ' });
+  }
+});
+
+app.patch('/api/categories/:id', async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ success: false, error: 'ID មិនត្រឹមត្រូវ' });
+    }
+    const existingRes = await pool.query('SELECT * FROM shop_categories WHERE id = $1', [id]);
+    if (existingRes.rowCount === 0) {
+      return res.status(404).json({ success: false, error: 'រកមិនឃើញ Category' });
+    }
+    const existing = existingRes.rows[0];
+    const name = req.body.name !== undefined ? String(req.body.name || '').trim() : existing.name;
+    const imageUrl =
+      req.body.image_url !== undefined || req.body.imageUrl !== undefined
+        ? String(req.body.image_url ?? req.body.imageUrl ?? '').trim()
+        : String(existing.image_url || '');
+
+    if (!name) {
+      return res.status(400).json({ success: false, error: 'សូមបញ្ចូលឈ្មោះ Category' });
+    }
+
+    const updated = await pool.query(
+      `UPDATE shop_categories
+       SET name = $1, image_url = $2
+       WHERE id = $3
+       RETURNING *`,
+      [name, imageUrl, id]
+    );
+    res.json({ success: true, data: normalizeCategoryRow(updated.rows[0]) });
+  } catch (err) {
+    console.error('PATCH /api/categories/:id error:', err);
+    res.status(500).json({ success: false, error: 'មិនអាចកែសម្រួល Category បានទេ' });
+  }
+});
+
+app.delete('/api/categories/:id', async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ success: false, error: 'ID មិនត្រឹមត្រូវ' });
+    }
+    await pool.query('DELETE FROM shop_categories WHERE id = $1', [id]);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('DELETE /api/categories/:id error:', err);
+    res.status(500).json({ success: false, error: 'មិនអាចលុប Category បានទេ' });
+  }
+});
+
 // --- PRODUCTS API ---
 app.get('/api/products', async (req, res) => {
   try {
@@ -389,6 +545,7 @@ app.post('/api/products', async (req, res) => {
         ? Number(req.body.cost_price)
         : 0;
     const price = Number(req.body.price);
+    const discountPercent = normalizeDiscountPercent(req.body.discount_percent);
     const wholesalePrice =
       req.body.wholesale_price !== undefined && req.body.wholesale_price !== ''
         ? Number(req.body.wholesale_price)
@@ -422,14 +579,15 @@ app.post('/api/products', async (req, res) => {
 
     const inserted = await pool.query(
       `INSERT INTO shop_products
-        (name, category, cost_price, price, wholesale_price, wholesale_min_qty, stock_qty, low_stock_alert, image_url)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        (name, category, cost_price, price, discount_percent, wholesale_price, wholesale_min_qty, stock_qty, low_stock_alert, image_url)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
        RETURNING *`,
       [
         name,
         category,
         Number(costPrice.toFixed(2)),
         Number(price.toFixed(2)),
+        discountPercent,
         Number(wholesalePrice.toFixed(2)),
         wholesaleMinQty,
         stockQty,
@@ -480,6 +638,10 @@ app.patch('/api/products/:id', async (req, res) => {
         : Number(existing.cost_price ?? 0);
     const price =
       req.body.price !== undefined ? Number(req.body.price) : Number(existing.price);
+    const discountPercent =
+      req.body.discount_percent !== undefined
+        ? normalizeDiscountPercent(req.body.discount_percent)
+        : normalizeDiscountPercent(existing.discount_percent);
     const wholesalePrice =
       req.body.wholesale_price !== undefined
         ? Number(req.body.wholesale_price)
@@ -520,18 +682,20 @@ app.patch('/api/products/:id', async (req, res) => {
            category = $2,
            cost_price = $3,
            price = $4,
-           wholesale_price = $5,
-           wholesale_min_qty = $6,
-           stock_qty = $7,
-           low_stock_alert = $8,
-           image_url = $9
-       WHERE id = $10
+           discount_percent = $5,
+           wholesale_price = $6,
+           wholesale_min_qty = $7,
+           stock_qty = $8,
+           low_stock_alert = $9,
+           image_url = $10
+       WHERE id = $11
        RETURNING *`,
       [
         name,
         category,
         Number(costPrice.toFixed(2)),
         Number(price.toFixed(2)),
+        discountPercent,
         Number(wholesalePrice.toFixed(2)),
         wholesaleMinQty,
         stockQty,
