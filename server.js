@@ -177,7 +177,6 @@ function normalizeProductRow(r) {
 
   return {
     ...r,
-    category_image: String(r.category_image || ''),
     cost_price: cost,
     price: retail,
     wholesale_price: wholesale,
@@ -188,14 +187,6 @@ function normalizeProductRow(r) {
 }
 
 async function initDatabase() {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS shop_categories (
-      name VARCHAR(120) PRIMARY KEY,
-      image_url TEXT NOT NULL DEFAULT '',
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-  `);
-
   await pool.query(`
     CREATE TABLE IF NOT EXISTS shop_products (
       id SERIAL PRIMARY KEY,
@@ -309,30 +300,6 @@ async function initDatabase() {
   console.log('✅ Connected to Neon PostgreSQL & ensured tables exist.');
 }
 
-async function upsertCategoryImage(categoryName, imageUrl) {
-  const name = String(categoryName || '').trim();
-  const cleanUrl = String(imageUrl || '').trim();
-  if (!name || !cleanUrl) return;
-  await pool.query(
-    `INSERT INTO shop_categories (name, image_url, updated_at)
-     VALUES ($1, $2, NOW())
-     ON CONFLICT (name)
-     DO UPDATE SET image_url = EXCLUDED.image_url, updated_at = NOW()`,
-    [name, cleanUrl]
-  );
-}
-
-async function getCategoryImageMap() {
-  const res = await pool.query('SELECT name, image_url FROM shop_categories');
-  const map = new Map();
-  for (const r of res.rows) {
-    const key = String(r.name || '').trim().toLowerCase();
-    const url = String(r.image_url || '').trim();
-    if (key && url) map.set(key, url);
-  }
-  return map;
-}
-
 function formatOrderCode(id) {
   return `ORD-${String(id).padStart(5, '0')}`;
 }
@@ -386,34 +353,14 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
-// --- CATEGORIES API ---
-app.get('/api/categories', async (req, res) => {
-  try {
-    const result = await pool.query('SELECT name, image_url FROM shop_categories ORDER BY name ASC');
-    res.json({ success: true, data: result.rows });
-  } catch (err) {
-    console.error('GET /api/categories error:', err);
-    res.status(500).json({ success: false, error: 'មិនអាចទាញបញ្ជី Category បានទេ' });
-  }
-});
-
 // --- PRODUCTS API ---
 app.get('/api/products', async (req, res) => {
   try {
     const category = String(req.query.category || 'ALL').trim();
     const search = String(req.query.search || '').trim().toLowerCase();
 
-    const [result, catMap] = await Promise.all([
-      pool.query('SELECT * FROM shop_products ORDER BY id DESC'),
-      getCategoryImageMap()
-    ]);
-
-    let rows = result.rows.map((r) =>
-      normalizeProductRow({
-        ...r,
-        category_image: catMap.get(String(r.category || '').trim().toLowerCase()) || ''
-      })
-    );
+    const result = await pool.query('SELECT * FROM shop_products ORDER BY id DESC');
+    let rows = result.rows.map(normalizeProductRow);
 
     if (category && category !== 'ALL') {
       rows = rows.filter((r) => String(r.category) === category);
@@ -437,7 +384,6 @@ app.post('/api/products', async (req, res) => {
   try {
     const name = String(req.body.name || '').trim();
     const category = String(req.body.category || '').trim() || 'ប្រើប្រាស់ប្រចាំថ្ងៃ (Lifestyle)';
-    const categoryImage = String(req.body.category_image || '').trim();
     const costPrice =
       req.body.cost_price !== undefined && req.body.cost_price !== ''
         ? Number(req.body.cost_price)
@@ -474,10 +420,6 @@ app.post('/api/products', async (req, res) => {
       return res.status(400).json({ success: false, error: 'តម្លៃលក់ដុំមិនត្រឹមត្រូវ' });
     }
 
-    if (categoryImage) {
-      await upsertCategoryImage(category, categoryImage);
-    }
-
     const inserted = await pool.query(
       `INSERT INTO shop_products
         (name, category, cost_price, price, wholesale_price, wholesale_min_qty, stock_qty, low_stock_alert, image_url)
@@ -496,12 +438,7 @@ app.post('/api/products', async (req, res) => {
       ]
     );
 
-    const catMap = await getCategoryImageMap();
-    const created = normalizeProductRow({
-      ...inserted.rows[0],
-      category_image: catMap.get(String(category).trim().toLowerCase()) || ''
-    });
-
+    const created = normalizeProductRow(inserted.rows[0]);
     if (stockQty > 0) {
       await pool.query(
         `INSERT INTO shop_stock_movements
@@ -537,8 +474,6 @@ app.patch('/api/products/:id', async (req, res) => {
       req.body.category !== undefined
         ? (String(req.body.category || '').trim() || String(existing.category || ''))
         : String(existing.category || '');
-    const categoryImage =
-      req.body.category_image !== undefined ? String(req.body.category_image || '').trim() : '';
     const costPrice =
       req.body.cost_price !== undefined && req.body.cost_price !== ''
         ? Number(req.body.cost_price)
@@ -579,10 +514,6 @@ app.patch('/api/products/:id', async (req, res) => {
       return res.status(400).json({ success: false, error: 'តម្លៃលក់ដុំមិនត្រឹមត្រូវ' });
     }
 
-    if (categoryImage) {
-      await upsertCategoryImage(category, categoryImage);
-    }
-
     const updated = await pool.query(
       `UPDATE shop_products
        SET name = $1,
@@ -610,14 +541,7 @@ app.patch('/api/products/:id', async (req, res) => {
       ]
     );
 
-    const catMap = await getCategoryImageMap();
-    res.json({
-      success: true,
-      data: normalizeProductRow({
-        ...updated.rows[0],
-        category_image: catMap.get(String(category).trim().toLowerCase()) || ''
-      })
-    });
+    res.json({ success: true, data: normalizeProductRow(updated.rows[0]) });
   } catch (err) {
     console.error('PATCH /api/products/:id error:', err);
     res.status(500).json({ success: false, error: 'មិនអាចកែសម្រួលទំនិញបានទេ' });
@@ -887,6 +811,7 @@ async function handleGetOrdersList(req, res) {
 app.get('/api/orders', handleGetOrdersList);
 app.get('/api/orders/search', handleGetOrdersList);
 
+// GET /api/orders/track?q=ORD-123 ឬ 012345678 (ទាញស្ថានភាព Order ផ្ទាល់ពី shop_orders)
 app.get('/api/orders/track', async (req, res) => {
   try {
     const q = String(req.query.q || '').trim();
@@ -1052,6 +977,7 @@ app.post('/api/orders', async (req, res) => {
       [finalCode, createdRow.id]
     );
 
+    // Deduct stock automatically upon Invoice/Order creation
     for (const item of cleanItems) {
       await applyStockChangeInDb({
         productId: item.id,
