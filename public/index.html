@@ -110,6 +110,15 @@
       white-space: nowrap;
       transition: all 0.18s ease;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cat-chip img {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      object-fit: cover;
     }
     .cat-chip:hover { border-color: #93c5fd; }
     .cat-chip.active {
@@ -1125,7 +1134,7 @@
       <div class="modal-content border-0 shadow rounded-4">
         <div class="modal-header bg-primary text-white">
           <h6 class="modal-title fw-bold mb-0">
-            <i class="fa-solid fa-plus-circle me-1"></i> បញ្ចូលទំនិញថ្មី • តម្លៃដើម/រាយ/ដុំ & ស្តុកដើម
+            <i class="fa-solid fa-plus-circle me-1"></i> បញ្ចូលទំនិញថ្មី • តម្លៃដើម/រាយ/ដុំ & Discount (%)
           </h6>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
@@ -1147,6 +1156,24 @@
             </div>
           </div>
 
+          <div class="mb-2.5 p-2.5 rounded-3 border bg-light">
+            <label class="form-label small fw-bold text-primary mb-1">
+              <i class="fa-solid fa-image me-1"></i> រូបភាពសម្រាប់ Category (Choose File)
+            </label>
+            <input type="file" id="catImageFileInput" class="form-control form-control-sm rounded-3" accept="image/*" />
+            <input type="hidden" id="catImageDataInput" />
+            <div id="catImagePreviewWrap" class="mt-2 hidden d-flex align-items-center justify-content-between gap-2">
+              <div class="d-flex align-items-center gap-2">
+                <img id="catImagePreview" src="" alt="Category Preview"
+                  style="width: 42px; height: 42px; object-fit: cover; border-radius: 10px; border: 1px solid #93c5fd; background: #fff;" />
+                <span class="small text-muted">រូបភាព Category បានជ្រើស</span>
+              </div>
+              <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 rounded-pill" onclick="clearCategoryImage()">
+                លុប
+              </button>
+            </div>
+          </div>
+
           <div class="row g-2 mb-2.5">
             <div class="col-4">
               <label class="form-label small fw-bold">តម្លៃរាយ ($ USD) *</label>
@@ -1163,15 +1190,19 @@
               <input type="number" id="prodWholesaleMinQtyInput" min="1" step="1" class="form-control rounded-3 fw-bold" value="5" />
             </div>
             <div class="col-2">
-              <label class="form-label small fw-bold">ស្តុក</label>
-              <input type="number" id="prodStockQtyInput" min="0" step="1" class="form-control rounded-3 fw-bold"
-                value="20" oninput="updateNewProductProfitCalc()" />
+              <label class="form-label small fw-bold text-danger">Discount (%)</label>
+              <input type="number" id="prodDiscountPctInput" min="0" max="100" step="0.1" class="form-control rounded-3 fw-bold text-danger"
+                value="0" oninput="updateNewProductProfitCalc()" />
             </div>
           </div>
 
           <div class="profit-calc-box mb-2.5" id="newProductProfitCalc">
             <div class="d-flex justify-content-between">
-              <span>ចំណេញរាយ / ឯកតា (រាយ - ដើម):</span>
+              <span>តម្លៃរាយក្រោយ Discount:</span>
+              <strong id="calcDiscountedRetailPrice" class="text-danger">$0.00</strong>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span>ចំណេញរាយ / ឯកតា (ក្រោយ Discount - ដើម):</span>
               <strong id="calcRetailProfitUnit" class="text-success">$0.00</strong>
             </div>
             <div class="d-flex justify-content-between">
@@ -1179,7 +1210,7 @@
               <strong id="calcWholesaleProfitUnit" class="text-primary">$0.00</strong>
             </div>
             <div class="d-flex justify-content-between border-top pt-1 mt-1">
-              <span>ចំណេញប៉ាន់ស្មានសរុប (តាមស្តុកដើម & រាយ):</span>
+              <span>ចំណេញប៉ាន់ស្មានសរុប (តាមស្តុកដើម & Discount):</span>
               <strong id="calcTotalStockProfit" class="text-dark">$0.00</strong>
             </div>
           </div>
@@ -1255,8 +1286,6 @@
   <script>
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
     const INVOICE_QR_IMAGE_URL = '/images/khqr.png';
-    const EXPENSES_STORAGE_KEY = 'online_shop_daily_expenses_v2';
-    const STOCK_MOVEMENTS_STORAGE_KEY = 'online_shop_stock_movements_v1';
     const STOCK_PAGE_SIZE = 10;
     const ORDER_POLL_INTERVAL_MS = 20000;
     const ORDER_POLL_LIMIT = 50;
@@ -1265,6 +1294,12 @@
       '10 min', '15 min', '20 min', '25 min', '30 min',
       '35 min', '40 min', '45 min', '50 min', '55 min', '60 min'
     ];
+
+    // In-memory state only (no localStorage)
+    const categoryImagesMap = new Map();
+    const productDiscountsMap = new Map();
+    let memoryStockMovements = [];
+    let memoryExpenses = [];
 
     let activeTab = 'shop';
     let productsCache = [];
@@ -1479,10 +1514,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
     }
 
     function buildPaginationHtml({ totalItems, currentPage, pageSize, onPageChangeFn }) {
@@ -1579,21 +1614,43 @@
       }
     }
 
+    function clearCategoryImage() {
+      document.getElementById('catImageFileInput').value = '';
+      document.getElementById('catImageDataInput').value = '';
+      document.getElementById('catImagePreview').src = '';
+      document.getElementById('catImagePreviewWrap').classList.add('hidden');
+    }
+
+    document.getElementById('catImageFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      compressImageFile(file, 400, 0.82, (dataUrl) => {
+        document.getElementById('catImageDataInput').value = dataUrl;
+        document.getElementById('catImagePreview').src = dataUrl;
+        document.getElementById('catImagePreviewWrap').classList.remove('hidden');
+      });
+    });
+
     function updateNewProductProfitCalc() {
       const cost = Math.max(0, parseFloat(document.getElementById('prodCostPriceInput')?.value) || 0);
       const retail = Math.max(0, parseFloat(document.getElementById('prodPriceInput')?.value) || 0);
       const wholesaleInput = parseFloat(document.getElementById('prodWholesalePriceInput')?.value);
       const wholesale = Number.isFinite(wholesaleInput) && wholesaleInput >= 0 ? wholesaleInput : retail;
-      const stock = Math.max(0, parseInt(document.getElementById('prodStockQtyInput')?.value, 10) || 0);
+      const discountPct = Math.min(100, Math.max(0, parseFloat(document.getElementById('prodDiscountPctInput')?.value) || 0));
+      const discountedRetail = retail * (1 - discountPct / 100);
 
-      const retailProfitUnit = retail - cost;
+      const retailProfitUnit = discountedRetail - cost;
       const wholesaleProfitUnit = wholesale - cost;
-      const totalStockProfit = retailProfitUnit * stock;
+      const totalStockProfit = retailProfitUnit;
 
+      const dEl = document.getElementById('calcDiscountedRetailPrice');
       const rEl = document.getElementById('calcRetailProfitUnit');
       const wEl = document.getElementById('calcWholesaleProfitUnit');
       const tEl = document.getElementById('calcTotalStockProfit');
 
+      if (dEl) {
+        dEl.textContent = `$${discountedRetail.toFixed(2)} (-${discountPct}%)`;
+      }
       if (rEl) {
         rEl.textContent = `${retailProfitUnit < 0 ? '-' : ''}$${Math.abs(retailProfitUnit).toFixed(2)}`;
         rEl.className = retailProfitUnit >= 0 ? 'text-success' : 'text-danger';
@@ -1630,11 +1687,20 @@
         p.low_stock_alert !== undefined && p.low_stock_alert !== null
           ? Math.max(0, parseInt(p.low_stock_alert, 10) || 5)
           : 5;
+      const discountPct =
+        p.discount_pct !== undefined && p.discount_pct !== null
+          ? Math.min(100, Math.max(0, Number(p.discount_pct) || 0))
+          : (productDiscountsMap.get(Number(p.id)) || 0);
+
+      if (p.category && p.category_image_url) {
+        categoryImagesMap.set(String(p.category).trim(), p.category_image_url);
+      }
 
       return {
         ...p,
         cost_price: costPrice,
         price: retailPrice,
+        discount_pct: discountPct,
         wholesale_price: wholesalePrice,
         wholesale_min_qty: wholesaleMinQty,
         stock_qty: stockQty,
@@ -1684,17 +1750,11 @@
     }
 
     function getStockMovements() {
-      try {
-        const raw = localStorage.getItem(STOCK_MOVEMENTS_STORAGE_KEY);
-        const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-      } catch {
-        return [];
-      }
+      return memoryStockMovements;
     }
 
     function saveStockMovements(arr) {
-      localStorage.setItem(STOCK_MOVEMENTS_STORAGE_KEY, JSON.stringify(arr));
+      memoryStockMovements = Array.isArray(arr) ? arr : [];
     }
 
     function filterLocalMovementsByDate(list, fromDate, toDate) {
@@ -2011,13 +2071,7 @@
     }
 
     function getAllExpenses() {
-      try {
-        const raw = localStorage.getItem(EXPENSES_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
+      return memoryExpenses;
     }
 
     function renderAccountLedger() {
@@ -2238,6 +2292,9 @@
         const cat = String(p.category || '').trim();
         if (cat) set.add(cat);
       });
+      categoryImagesMap.forEach((_, cat) => {
+        if (cat) set.add(cat);
+      });
       return Array.from(set);
     }
 
@@ -2257,9 +2314,11 @@
         const active = selectedCategory === cat ? 'active' : '';
         const label = cat === 'ALL' ? 'ទាំងអស់ (All)' : cat;
         const safeCat = encodeURIComponent(cat);
+        const catImg = cat !== 'ALL' ? categoryImagesMap.get(cat) : '';
+        const imgHtml = catImg ? `<img src="${escapeHtml(catImg)}" alt="${escapeHtml(label)}" />` : '';
         return `
           <button type="button" class="cat-chip ${active}" onclick="selectCategory('${safeCat}')">
-            ${escapeHtml(label)}
+            ${imgHtml}<span>${escapeHtml(label)}</span>
           </button>
         `;
       }).join('');
@@ -2409,6 +2468,7 @@
       const res = await fetch(`/api/products/${productId}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.success) {
+        productDiscountsMap.delete(Number(productId));
         cart = cart.filter((c) => Number(c.id) !== Number(productId));
         renderCart();
         await loadProducts();
@@ -2442,8 +2502,12 @@
         const isFood = catLabel.toLowerCase() === 'food';
         const stock = Number(p.stock_qty ?? 0);
         const isLow = stock <= Number(p.low_stock_alert ?? 5);
-        const shownPrice = displayMode === 'WHOLESALE' ? Number(p.wholesale_price) : Number(p.price);
-        const shownLabel = displayMode === 'WHOLESALE' ? 'ដុំ' : 'រាយ';
+        const discountPct = Number(p.discount_pct || productDiscountsMap.get(Number(p.id)) || 0);
+        const baseShownPrice = displayMode === 'WHOLESALE' ? Number(p.wholesale_price) : Number(p.price);
+        const shownPrice = displayMode === 'WHOLESALE'
+          ? baseShownPrice
+          : baseShownPrice * (1 - discountPct / 100);
+        const shownLabel = displayMode === 'WHOLESALE' ? 'ដុំ' : (discountPct > 0 ? `រាយ -${discountPct}%` : 'រាយ');
         const isOut = stock <= 0;
         const imgClickAttr = isOut ? '' : `onclick="addToCart(${p.id})" title="ចុចលើរូបដើម្បីដាក់កន្ត្រក"`;
 
@@ -2523,7 +2587,8 @@
       document.getElementById('addProductForm').reset();
       document.getElementById('prodCostPriceInput').value = '0.00';
       document.getElementById('prodWholesaleMinQtyInput').value = '5';
-      document.getElementById('prodStockQtyInput').value = '20';
+      document.getElementById('prodDiscountPctInput').value = '0';
+      clearCategoryImage();
       document.getElementById('addProductFeedback').textContent = '';
       document.getElementById('customCategoryWrap').classList.add('hidden');
       document.getElementById('prodImagePreview').src = FALLBACK_IMG;
@@ -2578,13 +2643,18 @@
       const wholesaleRaw = parseFloat(document.getElementById('prodWholesalePriceInput').value);
       const wholesalePrice = Number.isFinite(wholesaleRaw) && wholesaleRaw >= 0 ? wholesaleRaw : price;
       const wholesaleMinQty = Math.max(1, parseInt(document.getElementById('prodWholesaleMinQtyInput').value, 10) || 5);
-      const stockQty = Math.max(0, parseInt(document.getElementById('prodStockQtyInput').value, 10) || 0);
+      const discountPct = Math.min(100, Math.max(0, parseFloat(document.getElementById('prodDiscountPctInput').value) || 0));
+      const categoryImageUrl = document.getElementById('catImageDataInput').value.trim();
       const imageUrl = document.getElementById('prodImageUrlInput').value.trim();
 
       if (!name || !category || !Number.isFinite(price)) {
         fb.className = 'small fw-bold mb-2 text-center text-danger';
         fb.textContent = 'សូមបំពេញឈ្មោះ Category និងតម្លៃឱ្យបានត្រឹមត្រូវ!';
         return;
+      }
+
+      if (categoryImageUrl) {
+        categoryImagesMap.set(category, categoryImageUrl);
       }
 
       const btn = document.getElementById('btnSaveProduct');
@@ -2597,27 +2667,21 @@
           body: JSON.stringify({
             name,
             category,
+            category_image_url: categoryImageUrl,
             cost_price: costPrice,
             price,
+            discount_pct: discountPct,
             wholesale_price: wholesalePrice,
             wholesale_min_qty: wholesaleMinQty,
-            stock_qty: stockQty,
+            stock_qty: 0,
             image_url: imageUrl
           })
         });
         const data = await res.json();
         if (data.success) {
           const createdId = data.data && data.data.id;
-          if (createdId && stockQty > 0) {
-            await recordStockMovement({
-              productId: createdId,
-              productName: name,
-              type: 'IN',
-              qty: stockQty,
-              reason: 'ស្តុកដើមពេលបញ្ចូលទំនិញ',
-              remainingStock: stockQty,
-              skipServerPost: true
-            });
+          if (createdId) {
+            productDiscountsMap.set(Number(createdId), discountPct);
           }
           selectedCategory = category;
           await loadProducts();
@@ -2688,6 +2752,9 @@
       if (maxStock <= 0) return;
 
       const modePref = document.getElementById('defaultPriceModeSelect')?.value || 'AUTO';
+      const discountPct = Number(prod.discount_pct || productDiscountsMap.get(Number(prod.id)) || 0);
+      const effectiveRetail = Number(prod.price) * (1 - discountPct / 100);
+
       const found = cart.find((c) => Number(c.id) === Number(prod.id));
       if (found) {
         if (found.qty + 1 > maxStock) {
@@ -2703,7 +2770,7 @@
           category: prod.category,
           image_url: prod.image_url || FALLBACK_IMG,
           cost_price: Number(prod.cost_price || 0),
-          retail_price: Number(prod.price),
+          retail_price: Number(effectiveRetail.toFixed(2)),
           wholesale_price: Number(prod.wholesale_price ?? prod.price),
           wholesale_min_qty: Math.max(1, Number(prod.wholesale_min_qty || 5)),
           stock_qty: maxStock,
