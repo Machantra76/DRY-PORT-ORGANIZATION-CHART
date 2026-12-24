@@ -1213,7 +1213,7 @@
             <input type="tel" id="custPhone" class="form-control rounded-3 bg-white fw-bold" required placeholder="012 345 678" />
           </div>
 
-          <div id="gpsFieldGroup" class="mb-2.5 hidden">
+          <div id="gpsFieldGroup" class="mb-2.5">
             <label class="form-label small fw-bold mb-1">ទីតាំងដឹកជញ្ជូន (GPS)</label>
             <div id="locationBox" class="p-2.5 rounded-3 border bg-white small text-muted">
               ប្រព័ន្ធនឹងទាញ Location ស្វ័យប្រវត្តិពេលចុច «ផ្ញើ Order ឥឡូវនេះ»
@@ -1295,10 +1295,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
     }
 
     function escapeJsSingleQuote(str) {
@@ -2310,12 +2310,12 @@
       renderDrawerQuickProducts();
     }
 
-    function acquireLocationForOrder() {
+    function acquireLocationForOrder(forceRefresh = false) {
       const box = document.getElementById('locationBox');
       const existingLat = document.getElementById('latInput').value;
       const existingLng = document.getElementById('lngInput').value;
 
-      if (existingLat && existingLng) {
+      if (!forceRefresh && existingLat && existingLng) {
         return Promise.resolve({
           lat: existingLat,
           lng: existingLng,
@@ -2324,13 +2324,25 @@
       }
 
       if (!navigator.geolocation) {
-        box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
-        box.textContent = 'Browser នេះមិនគាំទ្រ GPS ទេ — កំពុងផ្ញើ Order ដោយគ្មាន GPS។';
+        if (box) {
+          box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
+          box.textContent = 'Browser នេះមិនគាំទ្រ GPS ទេ — កំពុងផ្ញើ Order ដោយគ្មាន GPS។';
+        }
         return Promise.resolve(null);
       }
 
-      box.className = 'p-2.5 rounded-3 border bg-info-subtle text-dark small';
-      box.textContent = 'កំពុងទាញ Location ស្វ័យប្រវត្តិ...';
+      if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        if (box) {
+          box.className = 'p-2.5 rounded-3 border bg-danger-subtle text-danger small fw-bold';
+          box.textContent = 'GPS ត្រូវការ HTTPS (ឬ localhost) ទើប Browser អនុញ្ញាត។';
+        }
+        return Promise.resolve(null);
+      }
+
+      if (box) {
+        box.className = 'p-2.5 rounded-3 border bg-info-subtle text-dark small';
+        box.textContent = 'កំពុងទាញ Location GPS ស្វ័យប្រវត្តិ...';
+      }
 
       return new Promise((resolve) => {
         navigator.geolocation.getCurrentPosition(
@@ -2344,20 +2356,29 @@
             document.getElementById('lngInput').value = lng;
             document.getElementById('accInput').value = acc;
 
-            box.className = 'p-2.5 rounded-3 border bg-success-subtle text-success small fw-bold';
-            box.innerHTML = `
-              <div><i class="fa-solid fa-location-dot me-1"></i> បានទាញ Location រួចរាល់ (±${acc}m)</div>
-              <div class="text-dark fw-normal mt-0.5">${lat.toFixed(6)}, ${lng.toFixed(6)}</div>
-              <a href="${mapsUrl}" target="_blank" rel="noopener" class="small text-primary">មើលលើ Google Maps</a>
-            `;
+            if (box) {
+              box.className = 'p-2.5 rounded-3 border bg-success-subtle text-success small fw-bold';
+              box.innerHTML = `
+                <div><i class="fa-solid fa-location-dot me-1"></i> បានទាញ Location រួចរាល់ (±${acc}m)</div>
+                <div class="text-dark fw-normal mt-0.5">${lat.toFixed(6)}, ${lng.toFixed(6)}</div>
+                <a href="${mapsUrl}" target="_blank" rel="noopener" class="small text-primary">មើលលើ Google Maps</a>
+              `;
+            }
             resolve({ lat, lng, acc });
           },
           (err) => {
-            box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
-            box.textContent = `មិនអាចទាញ GPS បាន (${err.message}) — កំពុងផ្ញើ Order...`;
+            let reason = err.message || 'មិនអាចទាញ GPS បានទេ';
+            if (err.code === 1) reason = 'អ្នកបានបដិសេធ Location — សូម Allow ក្នុង Browser Settings';
+            else if (err.code === 2) reason = 'រកសញ្ញា GPS មិនឃើញ — សូមបើក Location/GPS លើឧបករណ៍';
+            else if (err.code === 3) reason = 'ទាញ GPS យឺតពេក (Timeout) — សូមសាកល្បងម្ដងទៀត';
+
+            if (box) {
+              box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
+              box.textContent = `${reason} — កំពុងផ្ញើ Order...`;
+            }
             resolve(null);
           },
-          { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
         );
       });
     }
@@ -2387,7 +2408,7 @@
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1.5"></i> កំពុងទាញ Location & ផ្ញើ Order...';
 
-      await acquireLocationForOrder();
+      await acquireLocationForOrder(true);
 
       const normalizedItems = cart.map((c) => {
         const { unitPrice, appliedType } = getUnitPriceForItem(c);
@@ -2543,4 +2564,3 @@
   </script>
 </body>
 </html>
-
