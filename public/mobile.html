@@ -277,7 +277,7 @@
       color: var(--ink-main);
       border-radius: 16px;
       padding: 8px 12px;
-      min-width: 72px;
+      min-width: 76px;
       font-size: 0.74rem;
       font-weight: 700;
       white-space: nowrap;
@@ -285,22 +285,22 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       box-shadow: 0 4px 10px rgba(17, 24, 39, 0.04);
       transition: all 0.18s ease;
+    }
+    .cat-chip img {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(239, 35, 60, 0.18);
+      background: #ffffff;
+      flex-shrink: 0;
     }
     .cat-chip i {
       font-size: 1.05rem;
       color: var(--accent);
-    }
-    .cat-chip img.cat-chip-img {
-      width: 30px;
-      height: 30px;
-      object-fit: cover;
-      border-radius: 9px;
-      border: 1px solid rgba(239, 35, 60, 0.16);
-      background: #fff5f5;
-      display: block;
     }
     .cat-chip.active {
       background: var(--accent-soft);
@@ -388,6 +388,14 @@
       line-height: 1.2;
       box-shadow: 0 6px 16px rgba(239, 35, 60, 0.2);
       pointer-events: none;
+    }
+
+    .price-strike {
+      text-decoration: line-through;
+      color: #9ca3af;
+      font-size: 0.72rem;
+      margin-right: 4px;
+      font-weight: 600;
     }
 
     .p-img-box {
@@ -1275,15 +1283,12 @@
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
     const LAST_TRACK_KEY = 'kimly_last_track_query_v1';
     const ORDER_SYNC_KEY = 'kimly_order_sync_v1';
-
-    // Map រូបភាព Category (បើ Server មិនបានផ្ញើ category_image ពី /api/categories ឬ /api/products)
-    const CATEGORY_IMAGES = {
-      'food': '/icons/foodgo-logo.png',
-      'drink': '/icons/foodgo-logo.png'
+    const CATEGORY_DEFAULT_IMAGES = {
+      'Food': '/images/cat-food.png'
     };
 
     let productsCache = [];
-    let categoryImagesCache = {};
+    let categoryImagesMap = {};
     let selectedCategory = 'ALL';
     let cart = [];
     let showSadToyOnEmpty = false;
@@ -1342,21 +1347,34 @@
       return 'fa-utensils';
     }
 
-    function getCategoryImageUrl(cat) {
-      const key = String(cat || '').trim().toLowerCase();
-      if (cat === 'ALL') return '/icons/foodgo-logo.png';
+    async function loadCategoriesFromServer() {
+      try {
+        const res = await fetch('/api/categories?_t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const rows = Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []);
+        const nextMap = {};
+        rows.forEach((r) => {
+          const name = String(r.name ?? r.category ?? '').trim();
+          const img = String(r.image_url ?? r.image ?? '').trim();
+          if (name && img) nextMap[name] = img;
+        });
+        categoryImagesMap = nextMap;
+      } catch {}
+    }
 
-      if (categoryImagesCache[key]) return categoryImagesCache[key];
-
-      const foundProd = productsCache.find((p) => {
-        const sameCat = String(p.category || '').trim().toLowerCase() === key;
-        return sameCat && (p.category_image || p.category_icon || p.category_image_url);
-      });
-      if (foundProd) {
-        return foundProd.category_image || foundProd.category_icon || foundProd.category_image_url;
+    function getCategoryImageUrl(catName) {
+      if (catName === 'ALL') {
+        return categoryImagesMap['ALL'] || '';
       }
-
-      return CATEGORY_IMAGES[key] || '';
+      if (categoryImagesMap && categoryImagesMap[catName]) {
+        return categoryImagesMap[catName];
+      }
+      if (CATEGORY_DEFAULT_IMAGES[catName]) {
+        return CATEGORY_DEFAULT_IMAGES[catName];
+      }
+      const matchProd = productsCache.find((p) => String(p.category || '').trim() === catName && p.image_url);
+      return matchProd?.image_url || '';
     }
 
     function getSadToySvgHtml() {
@@ -1928,6 +1946,10 @@
         p.wholesale_min_qty !== undefined && p.wholesale_min_qty !== null
           ? Math.max(1, Number(p.wholesale_min_qty))
           : 5;
+      const discountPercent =
+        p.discount_percent !== undefined && p.discount_percent !== null
+          ? Math.min(100, Math.max(0, Number(p.discount_percent) || 0))
+          : 0;
       const stockQty =
         p.stock_qty !== undefined && p.stock_qty !== null
           ? Math.max(0, Number(p.stock_qty))
@@ -1942,9 +1964,20 @@
         price: retail,
         wholesale_price: wholesale,
         wholesale_min_qty: minQty,
+        discount_percent: discountPercent,
         stock_qty: stockQty,
         low_stock_alert: lowStockAlert
       };
+    }
+
+    function getProductPricing(prod) {
+      const basePrice = Number(prod.retail_price ?? prod.price ?? 0);
+      const discountPct = Math.min(100, Math.max(0, Number(prod.discount_percent ?? 0)));
+      const hasDiscount = discountPct > 0;
+      const finalPrice = hasDiscount
+        ? Number((basePrice * (1 - discountPct / 100)).toFixed(2))
+        : basePrice;
+      return { basePrice, finalPrice, discountPct, hasDiscount };
     }
 
     function getUnitPriceForItem(item) {
@@ -1953,13 +1986,27 @@
       const minQty = Math.max(1, Number(item.wholesale_min_qty || 5));
       const qty = Math.max(1, Number(item.qty || 1));
       const mode = item.price_mode || 'AUTO';
+      const discountPct = Math.min(100, Math.max(0, Number(item.discount_percent ?? 0)));
 
-      if (mode === 'WHOLESALE') return { unitPrice: wholesale, appliedType: 'WHOLESALE' };
-      if (mode === 'RETAIL') return { unitPrice: retail, appliedType: 'RETAIL' };
-      if (qty >= minQty && wholesale > 0 && wholesale < retail) {
-        return { unitPrice: wholesale, appliedType: 'WHOLESALE' };
+      let rawUnit = retail;
+      let appliedType = 'RETAIL';
+
+      if (mode === 'WHOLESALE') {
+        rawUnit = wholesale;
+        appliedType = 'WHOLESALE';
+      } else if (mode === 'RETAIL') {
+        rawUnit = retail;
+        appliedType = 'RETAIL';
+      } else if (qty >= minQty && wholesale > 0 && wholesale < retail) {
+        rawUnit = wholesale;
+        appliedType = 'WHOLESALE';
       }
-      return { unitPrice: retail, appliedType: 'RETAIL' };
+
+      const unitPrice = discountPct > 0
+        ? Number((rawUnit * (1 - discountPct / 100)).toFixed(2))
+        : rawUnit;
+
+      return { unitPrice, rawUnit, discountPct, appliedType };
     }
 
     function getActiveCategories() {
@@ -1967,6 +2014,10 @@
       productsCache.forEach((p) => {
         const cat = String(p.category || '').trim();
         if (cat) set.add(cat);
+      });
+      Object.keys(categoryImagesMap || {}).forEach((cat) => {
+        const c = String(cat || '').trim();
+        if (c && c !== 'ALL') set.add(c);
       });
       return Array.from(set);
     }
@@ -1987,12 +2038,12 @@
         const safeCat = encodeURIComponent(cat);
         const iconCls = getCategoryIconClass(cat);
         const imgUrl = getCategoryImageUrl(cat);
-        const mediaHtml = imgUrl
-          ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(label)}" class="cat-chip-img" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fa-solid ${iconCls}'}))" />`
+        const visualHtml = imgUrl
+          ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(label)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" /><i class="fa-solid ${iconCls}" style="display:none;"></i>`
           : `<i class="fa-solid ${iconCls}"></i>`;
         return `
           <button type="button" class="cat-chip ${active}" onclick="selectCategory('${safeCat}')">
-            ${mediaHtml}
+            ${visualHtml}
             <span>${escapeHtml(label)}</span>
           </button>
         `;
@@ -2005,25 +2056,9 @@
       renderProducts();
     }
 
-    async function loadCategoryImages() {
-      try {
-        const res = await fetch('/api/categories?_t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        const list = Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : []);
-        const map = {};
-        list.forEach((c) => {
-          const name = String(c?.name || c?.category || '').trim().toLowerCase();
-          const img = c?.image_url || c?.image || c?.icon_url || c?.icon || '';
-          if (name && img) map[name] = img;
-        });
-        categoryImagesCache = map;
-        renderCategoryTabs();
-      } catch {}
-    }
-
     async function loadProducts() {
       try {
+        await loadCategoriesFromServer();
         const res = await fetch('/api/products?_t=' + Date.now(), { cache: 'no-store' });
         const data = await res.json();
         const rawList = Array.isArray(data.data) ? data.data : [];
@@ -2057,6 +2092,7 @@
         const isOut = stock <= 0;
         const inCart = cart.find((c) => Number(c.id) === Number(p.id));
         const inCartQty = inCart ? Number(inCart.qty || 0) : 0;
+        const { basePrice, finalPrice, discountPct, hasDiscount } = getProductPricing(p);
         const safeNameForJs = escapeJsSingleQuote(p.name);
         const safeImgForJs = escapeJsSingleQuote(p.image_url || FALLBACK_IMG);
         const clickAttr = isOut
@@ -2069,6 +2105,9 @@
               <div class="position-relative">
                 <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
                   class="quick-prod-img" onerror="this.src='${FALLBACK_IMG}'" />
+                ${hasDiscount
+                  ? `<span class="badge bg-danger position-absolute top-0 start-0 m-1 rounded-pill" style="font-size: 0.6rem;">-${discountPct}%</span>`
+                  : ''}
                 ${inCartQty > 0
                   ? `<span class="badge bg-danger position-absolute top-0 end-0 m-1 rounded-pill" style="font-size: 0.65rem;">+${inCartQty}</span>`
                   : ''}
@@ -2076,7 +2115,9 @@
               <div class="p-1.5">
                 <div class="fw-bold text-truncate" style="font-size: 0.72rem;" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
                 <div class="d-flex justify-content-between align-items-center mt-0.5">
-                  <span class="text-danger fw-bold" style="font-size: 0.72rem;">$${Number(p.price).toFixed(2)}</span>
+                  <span class="text-danger fw-bold" style="font-size: 0.72rem;">
+                    ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
+                  </span>
                   <span class="${isOut ? 'text-danger' : 'text-muted'}" style="font-size: 0.64rem;">${isOut ? 'អស់' : `ស្តុក ${stock}`}</span>
                 </div>
               </div>
@@ -2121,9 +2162,7 @@
           ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"`
           : `onclick="selectProductImageToOrder(${p.id})" title="ចុចលើរូបភាពដើម្បីដាក់កន្ត្រក & បើកផ្ទាំង Order"`;
 
-        const discountPct = Number(p.wholesale_price) < Number(p.price) && Number(p.price) > 0
-          ? Math.round(((Number(p.price) - Number(p.wholesale_price)) / Number(p.price)) * 100)
-          : 0;
+        const { basePrice, finalPrice, discountPct, hasDiscount } = getProductPricing(p);
         const ratingVal = p.rating ? Number(p.rating).toFixed(1) : '4.8';
 
         if (isFood) {
@@ -2131,10 +2170,13 @@
             <div class="col-12">
               <div class="p-card food-card">
                 <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
+                  ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
                   <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
                     onerror="this.src='${FALLBACK_IMG}'" />
                 </div>
-                <span class="food-price-badge">$${Number(p.price).toFixed(2)}</span>
+                <span class="food-price-badge">
+                  ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
+                </span>
               </div>
             </div>
           `;
@@ -2145,7 +2187,7 @@
             <div class="p-card">
               <div>
                 <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
-                  ${discountPct > 0 ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
+                  ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
                   <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
                     onerror="this.src='${FALLBACK_IMG}'" />
                   <span class="rating-pill"><i class="fa-solid fa-star"></i> ${ratingVal}</span>
@@ -2162,7 +2204,10 @@
                 </div>
               </div>
               <div class="px-2.5 pb-2.5 pt-1 d-flex justify-content-between align-items-center">
-                <span class="text-danger fw-bold" style="font-size: 0.96rem;">$${Number(p.price).toFixed(2)}</span>
+                <div>
+                  ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}
+                  <span class="text-danger fw-bold" style="font-size: 0.96rem;">$${finalPrice.toFixed(2)}</span>
+                </div>
                 <button type="button" class="quick-plus-btn"
                   ${isOut ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"` : `onclick="selectProductImageToOrder(${p.id})"`}
                   aria-label="បន្ថែម & បើក Order">+</button>
@@ -2192,6 +2237,7 @@
           found.qty += 1;
         }
         found.stock_qty = maxStock;
+        found.discount_percent = Number(prod.discount_percent ?? 0);
       } else {
         cart.push({
           id: prod.id,
@@ -2200,6 +2246,7 @@
           image_url: prod.image_url || '',
           retail_price: Number(prod.price),
           wholesale_price: Number(prod.wholesale_price ?? prod.price),
+          discount_percent: Number(prod.discount_percent ?? 0),
           wholesale_min_qty: Math.max(1, Number(prod.wholesale_min_qty || 5)),
           stock_qty: maxStock,
           price_mode: 'AUTO',
@@ -2272,12 +2319,13 @@
       let total = 0;
       let totalQty = 0;
       box.innerHTML = cart.map((item, idx) => {
-        const { unitPrice, appliedType } = getUnitPriceForItem(item);
+        const { unitPrice, rawUnit, discountPct, appliedType } = getUnitPriceForItem(item);
         const line = unitPrice * item.qty;
         total += line;
         totalQty += item.qty;
         const badgeText = appliedType === 'WHOLESALE' ? 'ដុំ' : 'រាយ';
         const badgeCls = appliedType === 'WHOLESALE' ? 'bg-primary text-white' : 'bg-danger-subtle text-danger';
+        const discTag = discountPct > 0 ? `<span class="badge bg-danger ms-1" style="font-size:0.62rem;">-${discountPct}%</span>` : '';
 
         return `
           <div class="cart-item-card">
@@ -2288,8 +2336,10 @@
                 <div class="fw-bold text-truncate" style="font-size: 0.94rem;">
                   ${escapeHtml(item.name)}
                   <span class="badge ${badgeCls} ms-1" style="font-size: 0.65rem;">${badgeText}</span>
+                  ${discTag}
                 </div>
                 <div class="mt-1" style="font-size: 0.8rem;">
+                  ${discountPct > 0 ? `<span class="price-strike">$${rawUnit.toFixed(2)}</span>` : ''}
                   <span class="text-muted">$${unitPrice.toFixed(2)}</span>
                   <span class="text-muted mx-1">× ${item.qty}</span>
                   <span class="fw-bold text-success fs-6">$${line.toFixed(2)}</span>
@@ -2399,10 +2449,11 @@
       await acquireLocationForOrder();
 
       const normalizedItems = cart.map((c) => {
-        const { unitPrice, appliedType } = getUnitPriceForItem(c);
+        const { unitPrice, discountPct, appliedType } = getUnitPriceForItem(c);
         return {
           ...c,
           price: unitPrice,
+          discount_percent: discountPct,
           price_type: appliedType,
           lineTotal: Number((unitPrice * c.qty).toFixed(2))
         };
@@ -2541,7 +2592,6 @@
 
     renderCategoryTabs();
     renderCart();
-    loadCategoryImages();
     loadProducts();
     if (activeTrackQuery) {
       fetchOrderStatuses(activeTrackQuery, true);
