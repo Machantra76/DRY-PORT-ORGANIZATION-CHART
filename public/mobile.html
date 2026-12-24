@@ -340,6 +340,7 @@
       flex-direction: column;
       justify-content: space-between;
       height: 100%;
+      min-width: 0;
       transition: transform 0.16s ease;
     }
     .p-card:active { transform: scale(0.98); }
@@ -355,6 +356,8 @@
       padding: 6px;
     }
     .p-card.food-card .p-img-box {
+      flex: 1 1 auto;
+      min-width: 0;
       width: 100%;
       max-width: 900px;
       aspect-ratio: 16 / 6;
@@ -398,6 +401,7 @@
     .p-img-box {
       position: relative;
       aspect-ratio: 4 / 3;
+      min-height: 84px;
       background: linear-gradient(180deg, #ffffff 0%, #fff1f2 100%);
       border-radius: 14px;
       margin: 6px;
@@ -979,12 +983,20 @@
       padding: 0 3px;
     }
 
+    /* Galaxy Z Fold 3 Cover Screen & Ultra-Narrow Screens */
     @media (max-width: 380px) {
       .mobile-topbar { padding: calc(8px + var(--safe-top)) 10px 8px; gap: 6px; }
       .top-actions-group { gap: 10px; }
       .top-bell-btn { width: 40px; height: 40px; font-size: 1.08rem; }
       .top-cart-btn { padding: 7px 10px; font-size: 0.72rem; }
       .brand-tagline-fg { display: none; }
+      .p-card.food-card .p-img-box {
+        aspect-ratio: 16 / 9;
+        min-height: 112px;
+      }
+      .p-img-box {
+        min-height: 78px;
+      }
     }
 
     @media (min-width: 480px) {
@@ -1006,7 +1018,10 @@
         src="/icons/foodgo-logo.png"
         alt="FoodGo Logo"
         class="brand-logo-img"
-        onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80'"
+        loading="eager"
+        decoding="async"
+        referrerpolicy="no-referrer"
+        onerror="handleImgError(this, '/icons/foodgo-logo.png')"
       />
       <div class="min-w-0">
         <div class="brand-title-fg text-truncate">Food<span>Go</span></div>
@@ -1127,7 +1142,10 @@
         src="/icons/foodgo-logo.png"
         alt="FoodGo Logo"
         class="welcome-logo-img"
-        onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80'"
+        loading="eager"
+        decoding="async"
+        referrerpolicy="no-referrer"
+        onerror="handleImgError(this, '/icons/foodgo-logo.png')"
       />
       <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 mb-2 fw-bold" style="font-size: 0.72rem;">
         FOODGO • KIMLY FOODS ONLINE
@@ -1151,7 +1169,7 @@
       </span>
 
       <div class="oos-img-frame">
-        <img id="oosModalImg" src="" alt="Out of Stock Product" onerror="this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80'" />
+        <img id="oosModalImg" src="" alt="Out of Stock Product" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="handleImgError(this)" />
       </div>
 
       <div id="oosModalName" class="fw-bold text-dark mb-1" style="font-size: 1rem;">ឈ្មោះទំនិញ</div>
@@ -1344,6 +1362,7 @@
 
   <script>
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
+    const FOODGO_FALLBACK_IMG = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80';
     const LAST_TRACK_KEY = 'kimly_last_track_query_v1';
     const ORDER_SYNC_KEY = 'kimly_order_sync_v1';
     const CATEGORY_DEFAULT_IMAGES = {
@@ -1369,6 +1388,45 @@
     const orderBroadcastChannel = ('BroadcastChannel' in window)
       ? new BroadcastChannel('kimly_orders_channel')
       : null;
+
+    function normalizeImageUrl(rawUrl, fallback = FALLBACK_IMG) {
+      let url = String(rawUrl || '').trim();
+      if (!url) return fallback;
+      if (url.startsWith('data:image/') || url.startsWith('blob:')) return url;
+      if (url.startsWith('//')) {
+        return (location.protocol === 'http:' ? 'http:' : 'https:') + url;
+      }
+      if (location.protocol === 'https:' && /^http:\/\//i.test(url)) {
+        url = url.replace(/^http:\/\//i, 'https://');
+      }
+      if (!/^https?:\/\//i.test(url) && !url.startsWith('/')) {
+        url = '/' + url.replace(/^\.?\//, '');
+      }
+      return url;
+    }
+
+    function handleImgError(imgEl, customFallback) {
+      if (!imgEl) return;
+      const retryCount = Number(imgEl.dataset.retryCount || 0);
+      const primarySrc = imgEl.dataset.origSrc || imgEl.getAttribute('src') || '';
+
+      if (retryCount === 0 && primarySrc && !primarySrc.includes('unsplash.com')) {
+        imgEl.dataset.retryCount = '1';
+        const sep = primarySrc.includes('?') ? '&' : '?';
+        imgEl.src = `${primarySrc}${sep}_zf=${Date.now()}`;
+        return;
+      }
+
+      if (customFallback && imgEl.dataset.usedCustomFallback !== '1') {
+        imgEl.dataset.usedCustomFallback = '1';
+        imgEl.src = customFallback;
+        return;
+      }
+
+      if (imgEl.src !== FALLBACK_IMG) {
+        imgEl.src = FALLBACK_IMG;
+      }
+    }
 
     function openOrderNoticeModal(productName) {
       const modal = document.getElementById('orderNoticeModal');
@@ -1438,7 +1496,7 @@
         rows.forEach((r) => {
           const name = String(r.name ?? r.category ?? '').trim();
           const img = String(r.image_url ?? r.image ?? '').trim();
-          if (name && img) nextMap[name] = img;
+          if (name && img) nextMap[name] = normalizeImageUrl(img, '');
         });
         categoryImagesMap = nextMap;
       } catch {}
@@ -1646,12 +1704,17 @@
 
     function notifyOutOfStock(productName, imageUrl) {
       const cleanName = String(productName || 'ទំនិញនេះ').trim();
-      const cleanImg = String(imageUrl || '').trim() || FALLBACK_IMG;
+      const cleanImg = normalizeImageUrl(imageUrl, FALLBACK_IMG);
       const modal = document.getElementById('outOfStockModal');
       const imgEl = document.getElementById('oosModalImg');
       const nameEl = document.getElementById('oosModalName');
 
-      if (imgEl) { imgEl.src = cleanImg; imgEl.alt = cleanName; }
+      if (imgEl) {
+        imgEl.dataset.retryCount = '0';
+        imgEl.dataset.origSrc = cleanImg;
+        imgEl.src = cleanImg;
+        imgEl.alt = cleanName;
+      }
       if (nameEl) nameEl.textContent = cleanName;
       if (modal) modal.classList.add('open');
     }
@@ -2050,8 +2113,10 @@
           ? Math.max(0, Number(p.low_stock_alert))
           : 5;
 
+      const rawImg = p.image_url ?? p.image ?? p.photo_url ?? p.thumbnail ?? '';
       return {
         ...p,
+        image_url: normalizeImageUrl(rawImg, FALLBACK_IMG),
         price: retail,
         wholesale_price: wholesale,
         wholesale_min_qty: minQty,
@@ -2128,9 +2193,9 @@
         const label = cat === 'ALL' ? 'ទាំងអស់' : cat;
         const safeCat = encodeURIComponent(cat);
         const iconCls = getCategoryIconClass(cat);
-        const imgUrl = getCategoryImageUrl(cat);
+        const imgUrl = normalizeImageUrl(getCategoryImageUrl(cat), '');
         const visualHtml = imgUrl
-          ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(label)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" /><i class="fa-solid ${iconCls}" style="display:none;"></i>`
+          ? `<img src="${escapeHtml(imgUrl)}" data-orig-src="${escapeHtml(imgUrl)}" alt="${escapeHtml(label)}" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" /><i class="fa-solid ${iconCls}" style="display:none;"></i>`
           : `<i class="fa-solid ${iconCls}"></i>`;
         return `
           <button type="button" class="cat-chip ${active}" onclick="selectCategory('${safeCat}')">
@@ -2152,7 +2217,7 @@
         await loadCategoriesFromServer();
         const res = await fetch('/api/products?_t=' + Date.now(), { cache: 'no-store' });
         const data = await res.json();
-        const rawList = Array.isArray(data.data) ? data.data : [];
+        const rawList = Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []);
         productsCache = rawList.map(enrichProduct);
         renderCategoryTabs();
         renderProducts();
@@ -2185,7 +2250,8 @@
         const inCartQty = inCart ? Number(inCart.qty || 0) : 0;
         const { basePrice, finalPrice, discountPct, hasDiscount } = getProductPricing(p);
         const safeNameForJs = escapeJsSingleQuote(p.name);
-        const safeImgForJs = escapeJsSingleQuote(p.image_url || FALLBACK_IMG);
+        const imgUrl = normalizeImageUrl(p.image_url, FALLBACK_IMG);
+        const safeImgForJs = escapeJsSingleQuote(imgUrl);
         const clickAttr = isOut
           ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"`
           : `onclick="quickAddFromDrawer(${p.id})"`;
@@ -2194,8 +2260,8 @@
           <div class="col-4">
             <div class="quick-prod-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
               <div class="position-relative">
-                <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
-                  class="quick-prod-img" onerror="this.src='${FALLBACK_IMG}'" />
+                <img src="${escapeHtml(imgUrl)}" data-orig-src="${escapeHtml(imgUrl)}" alt="${escapeHtml(p.name)}"
+                  class="quick-prod-img" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="handleImgError(this)" />
                 ${hasDiscount
                   ? `<span class="badge bg-danger position-absolute top-0 start-0 m-1 rounded-pill" style="font-size: 0.6rem;">-${discountPct}%</span>`
                   : ''}
@@ -2248,7 +2314,8 @@
               : 'bg-success-subtle text-success border border-success-subtle');
         const stockLabel = isOut ? 'អស់ស្តុក' : `ស្តុក: ${stock}`;
         const safeNameForJs = escapeJsSingleQuote(p.name);
-        const safeImgForJs = escapeJsSingleQuote(p.image_url || FALLBACK_IMG);
+        const imgUrl = normalizeImageUrl(p.image_url, FALLBACK_IMG);
+        const safeImgForJs = escapeJsSingleQuote(imgUrl);
         const imgClickAttr = isOut
           ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"`
           : `onclick="selectProductImageToOrder(${p.id})" title="ចុចលើរូបភាពដើម្បីដាក់កន្ត្រក & បើកផ្ទាំង Order"`;
@@ -2262,8 +2329,8 @@
               <div class="p-card food-card">
                 <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
                   ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
-                  <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
-                    onerror="this.src='${FALLBACK_IMG}'" />
+                  <img src="${escapeHtml(imgUrl)}" data-orig-src="${escapeHtml(imgUrl)}" alt="${escapeHtml(p.name)}"
+                    loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="handleImgError(this)" />
                 </div>
                 <span class="food-price-badge">
                   ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
@@ -2279,8 +2346,8 @@
               <div>
                 <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
                   ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
-                  <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
-                    onerror="this.src='${FALLBACK_IMG}'" />
+                  <img src="${escapeHtml(imgUrl)}" data-orig-src="${escapeHtml(imgUrl)}" alt="${escapeHtml(p.name)}"
+                    loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="handleImgError(this)" />
                   <span class="rating-pill"><i class="fa-solid fa-star"></i> ${ratingVal}</span>
                 </div>
                 <div class="p-2.5 pb-1.5">
@@ -2334,7 +2401,7 @@
           id: prod.id,
           name: prod.name,
           category: prod.category,
-          image_url: prod.image_url || '',
+          image_url: normalizeImageUrl(prod.image_url, FALLBACK_IMG),
           retail_price: Number(prod.price),
           wholesale_price: Number(prod.wholesale_price ?? prod.price),
           discount_percent: Number(prod.discount_percent ?? 0),
@@ -2417,12 +2484,13 @@
         const badgeText = appliedType === 'WHOLESALE' ? 'ដុំ' : 'រាយ';
         const badgeCls = appliedType === 'WHOLESALE' ? 'bg-primary text-white' : 'bg-danger-subtle text-danger';
         const discTag = discountPct > 0 ? `<span class="badge bg-danger ms-1" style="font-size:0.62rem;">-${discountPct}%</span>` : '';
+        const itemImg = normalizeImageUrl(item.image_url, FALLBACK_IMG);
 
         return `
           <div class="cart-item-card">
             <div class="d-flex align-items-center gap-3 min-w-0">
-              <img src="${escapeHtml(item.image_url || FALLBACK_IMG)}" alt="${escapeHtml(item.name)}"
-                class="cart-item-img" onerror="this.src='${FALLBACK_IMG}'" />
+              <img src="${escapeHtml(itemImg)}" data-orig-src="${escapeHtml(itemImg)}" alt="${escapeHtml(item.name)}"
+                class="cart-item-img" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="handleImgError(this)" />
               <div class="min-w-0">
                 <div class="fw-bold text-truncate" style="font-size: 0.94rem;">
                   ${escapeHtml(item.name)}
@@ -2688,9 +2756,9 @@
       fetchOrderStatuses(activeTrackQuery, true);
       ensureTrackTimersRunning();
     }
-    //window.addEventListener('DOMContentLoaded', () => {
-      //openWelcomeModal();
-    //});
+    window.addEventListener('DOMContentLoaded', () => {
+      openWelcomeModal();
+    });
   </script>
 </body>
 </html>
