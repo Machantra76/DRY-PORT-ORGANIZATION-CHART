@@ -660,7 +660,7 @@
     let photoPreviewModalObj = null, invoiceModalObj = null, stockMovementModalObj = null;
 
     function escapeHtml(str) {
-      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      return String(str || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
     }
     function formatDisplayInvoiceCode(seqNumber) { return String(Math.max(1, Number(seqNumber) || 1)).padStart(2, '0'); }
     function getOrderDisplayCode(o) {
@@ -1072,14 +1072,72 @@
     }
 
     function fetchCurrentLocation() {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition((pos) => {
-        document.getElementById('latInput').value = pos.coords.latitude;
-        document.getElementById('lngInput').value = pos.coords.longitude;
-        document.getElementById('accInput').value = Math.round(pos.coords.accuracy || 0);
-        document.getElementById('locationBox').textContent = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
+      const box = document.getElementById('locationBox');
+      const btn = document.getElementById('btnGetLocation');
+
+      if (!navigator.geolocation) {
+        if (box) {
+          box.className = 'p-2 rounded-3 border bg-warning-subtle text-dark small';
+          box.textContent = 'Browser នេះមិនគាំទ្រ GPS ទេ។';
+        }
+        return Promise.resolve(null);
+      }
+
+      if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        if (box) {
+          box.className = 'p-2 rounded-3 border bg-danger-subtle text-danger small fw-bold';
+          box.textContent = 'GPS ត្រូវការ HTTPS (ឬ localhost) ទើប Browser អនុញ្ញាត។';
+        }
+        return Promise.resolve(null);
+      }
+
+      if (btn) btn.disabled = true;
+      if (box) {
+        box.className = 'p-2 rounded-3 border bg-info-subtle text-dark small';
+        box.textContent = 'កំពុងទាញ Location GPS...';
+      }
+
+      return new Promise((resolve) => {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            const acc = Math.round(pos.coords.accuracy || 0);
+            const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+
+            document.getElementById('latInput').value = lat;
+            document.getElementById('lngInput').value = lng;
+            document.getElementById('accInput').value = acc;
+
+            if (box) {
+              box.className = 'p-2 rounded-3 border bg-success-subtle text-success small fw-bold';
+              box.innerHTML = `
+                <div><i class="fa-solid fa-location-dot me-1"></i> បានទាញ Location (±${acc}m)</div>
+                <div class="text-dark fw-normal">${lat.toFixed(6)}, ${lng.toFixed(6)}</div>
+                <a href="${mapsUrl}" target="_blank" rel="noopener" class="small text-primary">បើកលើ Google Maps</a>
+              `;
+            }
+            if (btn) btn.disabled = false;
+            resolve({ lat, lng, acc });
+          },
+          (err) => {
+            let msg = err.message || 'មិនអាចទាញ GPS បានទេ';
+            if (err.code === 1) msg = 'អ្នកបានបដិសេធ Location — សូម Allow ក្នុង Browser Settings';
+            else if (err.code === 2) msg = 'រកសញ្ញា GPS មិនឃើញ — សូមបើក Location/GPS លើឧបករណ៍';
+            else if (err.code === 3) msg = 'ទាញ GPS យឺតពេក (Timeout) — សូមសាកល្បងម្ដងទៀត';
+
+            if (box) {
+              box.className = 'p-2 rounded-3 border bg-danger-subtle text-danger small fw-bold';
+              box.textContent = msg;
+            }
+            if (btn) btn.disabled = false;
+            resolve(null);
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
       });
     }
+
     function clearCustomerPhoto() {
       document.getElementById('customerPhotoFile').value = '';
       document.getElementById('customerPhotoData').value = '';
@@ -1097,6 +1155,9 @@
     async function submitOrder(e) {
       e.preventDefault();
       if (!cart.length) return;
+      if (!document.getElementById('latInput').value || !document.getElementById('lngInput').value) {
+        await fetchCurrentLocation();
+      }
       const items = cart.map((c) => {
         const uPrice = (c.qty >= c.wholesale_min_qty && c.wholesale_price < c.retail_price) ? c.wholesale_price : c.retail_price;
         return { ...c, price: uPrice, lineTotal: Number((uPrice * c.qty).toFixed(2)) };
@@ -1120,6 +1181,11 @@
       const data = await res.json();
       if (data.success) {
         cart = []; renderCart(); clearCustomerPhoto(); document.getElementById('orderForm').reset();
+        const locBox = document.getElementById('locationBox');
+        if (locBox) {
+          locBox.className = 'p-2 rounded-3 border bg-light small text-muted';
+          locBox.textContent = 'ចុច «ទាញ Location» ដើម្បីផ្ញើទីតាំង GPS ពិតប្រាកដ';
+        }
         await loadProducts();
         if (activeTab === 'orders') await loadOrders();
       }
