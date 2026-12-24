@@ -191,7 +191,7 @@
       width: 100%;
       min-height: clamp(165px, 34vw, 250px);
       border-radius: 0;
-      background: url('/icons/foodgo-banner.png') center / cover no-repeat;
+      background: url('/icons/foodgo-banner.png') center / cover no-repeat, linear-gradient(135deg, #ffe4e6 0%, #fff1f2 100%);
       padding: 16px 14px;
       margin: 0 0 10px 0;
       display: flex;
@@ -1285,10 +1285,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
     }
 
     function escapeJsSingleQuote(str) {
@@ -1756,8 +1756,9 @@
         const res = await fetch(`/api/orders/track?q=${encodeURIComponent(q)}&_t=${Date.now()}`, {
           cache: 'no-store'
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        const rows = Array.isArray(data.data) ? data.data : (Array.isArray(data.orders) ? data.orders : []);
+        const rows = Array.isArray(data.data) ? data.data : (Array.isArray(data.orders) ? data.orders : (Array.isArray(data) ? data : []));
 
         if (bellBadge) bellBadge.textContent = String(rows.length);
 
@@ -1844,7 +1845,8 @@
         }).join('');
 
         ensureTrackTimersRunning();
-      } catch {
+      } catch (err) {
+        console.error('fetchOrderStatuses error:', err);
         if (!isSilent && box) {
           box.innerHTML = '<div class="small text-danger text-center py-3">មិនអាចទាញស្ថានភាព Order បានទេ</div>';
         }
@@ -1947,6 +1949,7 @@
     function renderCategoryTabs() {
       syncSelectedCategory();
       const bar = document.getElementById('categoryTabsBar');
+      if (!bar) return;
       const cats = ['ALL', ...getActiveCategories()];
       bar.innerHTML = cats.map((cat) => {
         const active = selectedCategory === cat ? 'active' : '';
@@ -1969,17 +1972,30 @@
     }
 
     async function loadProducts() {
+      const grid = document.getElementById('productsGrid');
       try {
         const res = await fetch('/api/products?_t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        const rawList = Array.isArray(data.data) ? data.data : [];
+        const rawList = Array.isArray(data)
+          ? data
+          : (Array.isArray(data?.data) ? data.data : (Array.isArray(data?.products) ? data.products : []));
         productsCache = rawList.map(enrichProduct);
         renderCategoryTabs();
         renderProducts();
         renderDrawerQuickProducts();
-      } catch {
-        document.getElementById('productsGrid').innerHTML =
-          '<div class="col-12 text-center text-danger py-4">មិនអាចទាញបញ្ជីទំនិញបានទេ</div>';
+      } catch (err) {
+        console.error('loadProducts error:', err);
+        if (grid) {
+          grid.innerHTML = `
+            <div class="col-12 text-center text-danger py-4">
+              <div class="mb-2">មិនអាចទាញបញ្ជីទំនិញបានទេ (${escapeHtml(err?.message || 'Network Error')})</div>
+              <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="loadProducts()">
+                <i class="fa-solid fa-rotate-right me-1"></i> ព្យាយាមម្តងទៀត
+              </button>
+            </div>
+          `;
+        }
       }
     }
 
@@ -2035,6 +2051,7 @@
     function renderProducts() {
       syncSelectedCategory();
       const grid = document.getElementById('productsGrid');
+      if (!grid) return;
       const q = (document.getElementById('productSearchInput')?.value || '').trim().toLowerCase();
 
       const filtered = productsCache.filter((p) => {
@@ -2077,7 +2094,7 @@
             <div class="col-12">
               <div class="p-card food-card">
                 <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
-                  <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
+                  <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
                     onerror="this.src='${FALLBACK_IMG}'" />
                 </div>
                 <span class="food-price-badge">$${Number(p.price).toFixed(2)}</span>
@@ -2092,7 +2109,7 @@
               <div>
                 <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
                   ${discountPct > 0 ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
-                  <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
+                  <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
                     onerror="this.src='${FALLBACK_IMG}'" />
                   <span class="rating-pill"><i class="fa-solid fa-star"></i> ${ratingVal}</span>
                 </div>
@@ -2498,4 +2515,3 @@
   </script>
 </body>
 </html>
-
