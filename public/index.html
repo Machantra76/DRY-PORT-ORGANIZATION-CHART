@@ -1295,7 +1295,7 @@
       '35 min', '40 min', '45 min', '50 min', '55 min', '60 min'
     ];
 
-    // In-memory state only (no localStorage)
+    // In-memory state only (no localStorage) + hydrated from /api/categories
     const categoryImagesMap = new Map();
     const productDiscountsMap = new Map();
     let memoryStockMovements = [];
@@ -1325,6 +1325,41 @@
     let photoPreviewModalObj = null;
     let invoiceModalObj = null;
     let stockMovementModalObj = null;
+
+    function normalizeCatKey(cat) {
+      return String(cat || '').trim();
+    }
+
+    async function loadCategories() {
+      try {
+        const res = await fetch('/api/categories');
+        if (!res.ok) return;
+        const data = await res.json();
+        const rows = Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []);
+
+        rows.forEach((row) => {
+          const name = normalizeCatKey(row.name || row.category);
+          const imgUrl = String(row.image_url || row.category_image_url || '').trim();
+          if (name && imgUrl) {
+            categoryImagesMap.set(name, imgUrl);
+          }
+        });
+      } catch {}
+    }
+
+    async function persistCategoryImageToServer(categoryName, imageUrl) {
+      const name = normalizeCatKey(categoryName);
+      const url = String(imageUrl || '').trim();
+      if (!name || !url) return;
+      categoryImagesMap.set(name, url);
+      try {
+        await fetch('/api/categories', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, image_url: url })
+        });
+      } catch {}
+    }
 
     function formatDisplayInvoiceCode(seqNumber) {
       const n = Math.max(1, Number(seqNumber) || 1);
@@ -1692,12 +1727,15 @@
           ? Math.min(100, Math.max(0, Number(p.discount_pct) || 0))
           : (productDiscountsMap.get(Number(p.id)) || 0);
 
-      if (p.category && p.category_image_url) {
-        categoryImagesMap.set(String(p.category).trim(), p.category_image_url);
+      const normCat = normalizeCatKey(p.category);
+      const catImg = String(p.category_image_url || '').trim();
+      if (normCat && catImg) {
+        categoryImagesMap.set(normCat, catImg);
       }
 
       return {
         ...p,
+        category: normCat,
         cost_price: costPrice,
         price: retailPrice,
         discount_pct: discountPct,
@@ -2289,20 +2327,24 @@
     function getActiveCategories() {
       const set = new Set();
       productsCache.forEach((p) => {
-        const cat = String(p.category || '').trim();
+        const cat = normalizeCatKey(p.category);
         if (cat) set.add(cat);
       });
       categoryImagesMap.forEach((_, cat) => {
-        if (cat) set.add(cat);
+        const norm = normalizeCatKey(cat);
+        if (norm) set.add(norm);
       });
       return Array.from(set);
     }
 
     function syncSelectedCategory() {
       if (selectedCategory === 'ALL') return;
+      const normSelected = normalizeCatKey(selectedCategory);
       const activeCats = getActiveCategories();
-      if (!activeCats.includes(selectedCategory)) {
+      if (!activeCats.includes(normSelected)) {
         selectedCategory = 'ALL';
+      } else {
+        selectedCategory = normSelected;
       }
     }
 
@@ -2314,8 +2356,11 @@
         const active = selectedCategory === cat ? 'active' : '';
         const label = cat === 'ALL' ? 'ទាំងអស់ (All)' : cat;
         const safeCat = encodeURIComponent(cat);
-        const catImg = cat !== 'ALL' ? categoryImagesMap.get(cat) : '';
-        const imgHtml = catImg ? `<img src="${escapeHtml(catImg)}" alt="${escapeHtml(label)}" />` : '';
+        const catKey = normalizeCatKey(cat);
+        const catImg = cat !== 'ALL' ? (categoryImagesMap.get(catKey) || '') : '';
+        const imgHtml = catImg
+          ? `<img src="${escapeHtml(catImg)}" alt="${escapeHtml(label)}" onerror="this.remove()" />`
+          : '';
         return `
           <button type="button" class="cat-chip ${active}" onclick="selectCategory('${safeCat}')">
             ${imgHtml}<span>${escapeHtml(label)}</span>
@@ -2326,13 +2371,14 @@
     }
 
     function selectCategory(encodedCat) {
-      selectedCategory = decodeURIComponent(encodedCat);
+      selectedCategory = normalizeCatKey(decodeURIComponent(encodedCat)) || 'ALL';
       renderCategoryTabs();
       renderProducts();
     }
 
     async function loadProducts() {
       try {
+        await loadCategories();
         const res = await fetch('/api/products');
         const data = await res.json();
         const rawList = Array.isArray(data.data) ? data.data : [];
@@ -2388,7 +2434,7 @@
 
       const id = Number(document.getElementById('editProdIdInput').value);
       const name = document.getElementById('editProdNameInput').value.trim();
-      const category = document.getElementById('editProdCategoryInput').value.trim();
+      const category = normalizeCatKey(document.getElementById('editProdCategoryInput').value);
       const costRaw = parseFloat(document.getElementById('editProdCostPriceInput').value);
       const costPrice = Number.isFinite(costRaw) && costRaw >= 0 ? costRaw : 0;
       const price = parseFloat(document.getElementById('editProdPriceInput').value);
@@ -2482,7 +2528,7 @@
       const displayMode = document.getElementById('defaultPriceModeSelect')?.value || 'AUTO';
 
       const filtered = productsCache.filter((p) => {
-        const cat = String(p.category || '').trim();
+        const cat = normalizeCatKey(p.category);
         const matchCat = selectedCategory === 'ALL' || cat === selectedCategory;
         const matchQ =
           !q ||
@@ -2498,7 +2544,7 @@
 
       grid.innerHTML = filtered.map((p) => {
         const imgSrc = String(p.image_url || '').trim() || FALLBACK_IMG;
-        const catLabel = String(p.category || '').trim();
+        const catLabel = normalizeCatKey(p.category);
         const isFood = catLabel.toLowerCase() === 'food';
         const stock = Number(p.stock_qty ?? 0);
         const isLow = stock <= Number(p.low_stock_alert ?? 5);
@@ -2637,6 +2683,8 @@
       if (category === '__NEW__') {
         category = document.getElementById('prodCustomCategoryInput').value.trim();
       }
+      category = normalizeCatKey(category);
+
       const costRaw = parseFloat(document.getElementById('prodCostPriceInput').value);
       const costPrice = Number.isFinite(costRaw) && costRaw >= 0 ? costRaw : 0;
       const price = parseFloat(document.getElementById('prodPriceInput').value);
@@ -2682,6 +2730,9 @@
           const createdId = data.data && data.data.id;
           if (createdId) {
             productDiscountsMap.set(Number(createdId), discountPct);
+          }
+          if (categoryImageUrl) {
+            await persistCategoryImageToServer(category, categoryImageUrl);
           }
           selectedCategory = category;
           await loadProducts();
