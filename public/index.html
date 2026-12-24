@@ -25,7 +25,6 @@
       background-color: var(--bg-app);
       color: var(--ink-main);
       margin: 0;
-      overflow-x: hidden;
     }
 
     .hidden { display: none !important; }
@@ -77,10 +76,20 @@
       scrollbar-color: #94a3b8 transparent;
     }
 
-    .products-scroll-box::-webkit-scrollbar { width: 7px; }
-    .products-scroll-box::-webkit-scrollbar-track { background: rgba(148, 163, 184, 0.15); border-radius: 999px; }
-    .products-scroll-box::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
-    .products-scroll-box::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    .products-scroll-box::-webkit-scrollbar {
+      width: 7px;
+    }
+    .products-scroll-box::-webkit-scrollbar-track {
+      background: rgba(148, 163, 184, 0.15);
+      border-radius: 999px;
+    }
+    .products-scroll-box::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+    }
+    .products-scroll-box::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
 
     .category-wrap {
       display: flex;
@@ -94,14 +103,11 @@
       background: #ffffff;
       color: var(--ink-main);
       border-radius: 999px;
-      padding: 6px 14px;
+      padding: 7px 15px;
       font-size: 0.84rem;
       font-weight: 600;
       line-height: 1.35;
       white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
       transition: all 0.18s ease;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
     }
@@ -111,15 +117,6 @@
       color: #ffffff;
       border-color: transparent;
       box-shadow: 0 6px 14px rgba(29, 78, 216, 0.25);
-    }
-    .cat-chip-thumb {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      background: #f8fafc;
-      flex-shrink: 0;
     }
 
     .p-card {
@@ -226,8 +223,9 @@
       display: block;
       transition: transform 0.22s ease;
     }
-    .p-img-box:not(.out-of-stock):hover img { transform: scale(1.04); }
-
+    .p-img-box:not(.out-of-stock):hover img {
+      transform: scale(1.04);
+    }
     .p-cat-badge {
       display: inline-block;
       background: #eff6ff;
@@ -280,6 +278,8 @@
       color: #334155;
       font-weight: 700;
       font-size: 0.78rem;
+      text-transform: none;
+      letter-spacing: 0.1px;
       padding: 12px 10px;
       border-bottom: 2px solid #e2e8f0;
       white-space: nowrap;
@@ -291,7 +291,9 @@
       border-bottom: 1px solid #f1f5f9;
     }
 
-    .orders-table tbody tr:hover { background-color: #f8fbff; }
+    .orders-table tbody tr:hover {
+      background-color: #f8fbff;
+    }
 
     .inv-code-badge {
       display: inline-flex;
@@ -308,8 +310,15 @@
       letter-spacing: 0.4px;
     }
 
-    .order-item-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .order-item-row:last-child { margin-bottom: 0; }
+    .order-item-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .order-item-row:last-child {
+      margin-bottom: 0;
+    }
     .order-thumb {
       width: 38px;
       height: 38px;
@@ -358,9 +367,25 @@
       font-size: 0.8rem;
     }
 
-    .invoice-80mm { width: 100%; max-width: 320px; margin: 0 auto; color: #0f172a; font-size: 12px; line-height: 1.45; }
-    .inv-dashed { border-top: 1px dashed #334155; margin: 8px 0; }
-    .inv-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+    .invoice-80mm {
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
+      color: #0f172a;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .inv-dashed {
+      border-top: 1px dashed #334155;
+      margin: 8px 0;
+    }
+    .inv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
     .inv-qr-box {
       display: flex;
       flex-direction: column;
@@ -373,35 +398,59 @@
       background: #ffffff;
       width: fit-content;
     }
-    .inv-qr-box img, .inv-qr-box canvas {
+    .inv-qr-box img,
+    .inv-qr-box canvas {
       display: block;
       width: 128px !important;
       height: 128px !important;
       object-fit: contain;
     }
 
-    @media (max-width: 767.98px) {
-      .app-topbar { padding: 10px 12px; }
-      .products-scroll-box { height: auto; max-height: 62vh; overflow-y: auto; }
-      .checkout-panel { position: static; padding: 14px; }
-      .category-wrap { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-      .category-wrap::-webkit-scrollbar { display: none; }
+    @page {
+      size: 80mm auto;
+      margin: 3mm;
     }
-
-    @page { size: 80mm auto; margin: 3mm; }
 
     @media print {
       body * { visibility: hidden !important; }
+
       body.printing-invoice #invoicePrintableArea,
-      body.printing-invoice #invoicePrintableArea * { visibility: visible !important; }
+      body.printing-invoice #invoicePrintableArea * {
+        visibility: visible !important;
+      }
       body.printing-invoice #invoicePrintableArea {
-        position: fixed; left: 0; top: 0; width: 74mm; max-width: 74mm; padding: 0 !important; margin: 0 !important; background: #ffffff !important;
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 74mm;
+        max-width: 74mm;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
       }
+      body.printing-invoice .invoice-80mm {
+        width: 74mm !important;
+        max-width: 74mm !important;
+        font-size: 11px !important;
+      }
+      body.printing-invoice .inv-no-print-img {
+        display: none !important;
+      }
+
       body.printing-qr #qrPrintableArea,
-      body.printing-qr #qrPrintableArea * { visibility: visible !important; }
-      body.printing-qr #qrPrintableArea {
-        position: fixed; left: 50%; top: 20px; transform: translateX(-50%); text-align: center; background: #ffffff !important; padding: 12px !important;
+      body.printing-qr #qrPrintableArea * {
+        visibility: visible !important;
       }
+      body.printing-qr #qrPrintableArea {
+        position: fixed;
+        left: 50%;
+        top: 20px;
+        transform: translateX(-50%);
+        text-align: center;
+        background: #ffffff !important;
+        padding: 12px !important;
+      }
+
       .no-print { display: none !important; }
     }
   </style>
@@ -707,7 +756,7 @@
                 <th class="text-end">តម្លៃដើម</th>
                 <th class="text-end">តម្លៃរាយ</th>
                 <th class="text-end">តម្លៃដុំ (≥Qty)</th>
-                <th class="text-center">Discount (%)</th>
+                <th class="text-center">ស្តុកបច្ចុប្បន្ន</th>
                 <th class="text-end">សកម្មភាពស្តុក</th>
               </tr>
             </thead>
@@ -741,10 +790,14 @@
               <input type="date" id="stockLogToDate" class="form-control form-control-sm rounded-3" onchange="stockLogPage = 1; renderStockMovements()" />
             </div>
             <div class="col-6 col-sm-2 col-md-2">
-              <button type="button" class="btn btn-outline-primary btn-sm w-100 fw-bold rounded-3" onclick="setTodayStockLogRange()">ថ្ងៃនេះ</button>
+              <button type="button" class="btn btn-outline-primary btn-sm w-100 fw-bold rounded-3" onclick="setTodayStockLogRange()">
+                ថ្ងៃនេះ
+              </button>
             </div>
             <div class="col-6 col-sm-2 col-md-2">
-              <button type="button" class="btn btn-outline-secondary btn-sm w-100 fw-bold rounded-3" onclick="clearStockLogRange()">ទាំងអស់</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm w-100 fw-bold rounded-3" onclick="clearStockLogRange()">
+                ទាំងអស់
+              </button>
             </div>
             <div class="col-12 col-md-2 text-md-end">
               <span id="stockLogFilteredCount" class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1.5">0 កំណត់ត្រា</span>
@@ -779,11 +832,13 @@
         <div class="row g-2 align-items-end">
           <div class="col-12 col-md-4">
             <label class="form-label small fw-bold mb-1">ជ្រើសថ្ងៃ (Daily Date)</label>
-            <input type="date" id="reportDateInput" class="form-control form-control-sm rounded-3 fw-bold" onchange="renderDailyReport()" />
+            <input type="date" id="reportDateInput" class="form-control form-control-sm rounded-3 fw-bold"
+              onchange="renderDailyReport()" />
           </div>
           <div class="col-6 col-md-3">
             <label class="form-label small fw-bold mb-1">Exchange Rate (៛ / $1)</label>
-            <input type="number" id="reportRateInput" class="form-control form-control-sm rounded-3 fw-bold" value="4100" min="1" step="1" oninput="renderDailyReport()" />
+            <input type="number" id="reportRateInput" class="form-control form-control-sm rounded-3 fw-bold"
+              value="4100" min="1" step="1" oninput="renderDailyReport()" />
           </div>
           <div class="col-6 col-md-2">
             <button type="button" class="btn btn-outline-primary btn-sm w-100 fw-bold rounded-3" onclick="setTodayReportDate()">
@@ -999,7 +1054,7 @@
       <div class="modal-content border-0 shadow rounded-4">
         <div class="modal-header bg-info text-dark">
           <h6 class="modal-title fw-bold mb-0">
-            <i class="fa-solid fa-pen-to-square me-1"></i> កែសម្រួលទំនិញ • តម្លៃដើម/រាយ/ដុំ & Discount (%)
+            <i class="fa-solid fa-pen-to-square me-1"></i> កែសម្រួលទំនិញ • តម្លៃដើម/រាយ/ដុំ & ស្តុក
           </h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
@@ -1014,22 +1069,12 @@
           <div class="row g-2 mb-2.5">
             <div class="col-6">
               <label class="form-label small fw-bold">Category *</label>
-              <input type="text" id="editProdCategoryInput" class="form-control rounded-3" required oninput="updateEditCategoryPreview()" />
+              <input type="text" id="editProdCategoryInput" class="form-control rounded-3" required />
             </div>
             <div class="col-6">
               <label class="form-label small fw-bold">តម្លៃដើម ($ USD) *</label>
               <input type="number" id="editProdCostPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-secondary" />
             </div>
-          </div>
-
-          <div class="mb-2.5">
-            <label class="form-label small fw-bold">រូបភាព Category (Choose File)</label>
-            <div class="d-flex align-items-center gap-2">
-              <input type="file" id="editProdCategoryImageFileInput" class="form-control form-control-sm rounded-3" accept="image/*" />
-              <img id="editProdCategoryImagePreview" src="" alt="Category Preview"
-                style="width: 40px; height: 40px; border-radius: 10px; object-fit: cover; border: 1px solid #cbd5e1; background: #fff;" />
-            </div>
-            <input type="hidden" id="editProdCategoryImageUrlInput" />
           </div>
 
           <div class="row g-2 mb-2.5">
@@ -1046,8 +1091,8 @@
               <input type="number" id="editProdWholesaleMinQtyInput" min="1" step="1" class="form-control rounded-3 fw-bold" />
             </div>
             <div class="col-2">
-              <label class="form-label small fw-bold">Discount (%)</label>
-              <input type="number" id="editProdDiscountPctInput" min="0" max="100" step="0.01" class="form-control rounded-3 fw-bold text-danger" />
+              <label class="form-label small fw-bold">ស្តុក</label>
+              <input type="number" id="editProdStockQtyInput" min="0" step="1" class="form-control rounded-3 fw-bold" />
             </div>
           </div>
 
@@ -1080,7 +1125,7 @@
       <div class="modal-content border-0 shadow rounded-4">
         <div class="modal-header bg-primary text-white">
           <h6 class="modal-title fw-bold mb-0">
-            <i class="fa-solid fa-plus-circle me-1"></i> បញ្ចូលទំនិញថ្មី • តម្លៃដើម/រាយ/ដុំ & Discount (%)
+            <i class="fa-solid fa-plus-circle me-1"></i> បញ្ចូលទំនិញថ្មី • តម្លៃដើម/រាយ/ដុំ & ស្តុកដើម
           </h6>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
@@ -1093,25 +1138,13 @@
           <div class="row g-2 mb-2.5">
             <div class="col-6">
               <label class="form-label small fw-bold">ជ្រើស Category *</label>
-              <select id="prodCategorySelect" class="form-select rounded-3" onchange="toggleCustomCategoryInput(); updateAddCategoryPreview();"></select>
+              <select id="prodCategorySelect" class="form-select rounded-3" onchange="toggleCustomCategoryInput()"></select>
             </div>
             <div class="col-6">
               <label class="form-label small fw-bold">តម្លៃដើម ($ USD) *</label>
               <input type="number" id="prodCostPriceInput" step="0.01" min="0" class="form-control rounded-3 fw-bold text-secondary"
                 placeholder="8.00" oninput="updateNewProductProfitCalc()" />
             </div>
-          </div>
-
-          <div class="mb-2.5 p-2.5 rounded-3 border bg-light">
-            <label class="form-label small fw-bold text-primary mb-1">រូបភាព Category (Choose File)</label>
-            <div class="d-flex align-items-center gap-2">
-              <input type="file" id="prodCategoryImageFileInput" class="form-control form-control-sm rounded-3" accept="image/*" />
-              <img id="prodCategoryImagePreview" src="" alt="Category Image Preview" class="hidden"
-                style="width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1px solid #93c5fd; background: #fff;" />
-              <button type="button" id="clearProdCategoryImgBtn" class="btn btn-outline-danger btn-sm py-0 px-2 rounded-pill hidden"
-                onclick="clearAddCategoryImage()">លុប</button>
-            </div>
-            <input type="hidden" id="prodCategoryImageUrlInput" />
           </div>
 
           <div class="row g-2 mb-2.5">
@@ -1130,9 +1163,9 @@
               <input type="number" id="prodWholesaleMinQtyInput" min="1" step="1" class="form-control rounded-3 fw-bold" value="5" />
             </div>
             <div class="col-2">
-              <label class="form-label small fw-bold">Discount (%)</label>
-              <input type="number" id="prodDiscountPctInput" min="0" max="100" step="0.01" class="form-control rounded-3 fw-bold text-danger"
-                value="0" oninput="updateNewProductProfitCalc()" />
+              <label class="form-label small fw-bold">ស្តុក</label>
+              <input type="number" id="prodStockQtyInput" min="0" step="1" class="form-control rounded-3 fw-bold"
+                value="20" oninput="updateNewProductProfitCalc()" />
             </div>
           </div>
 
@@ -1146,8 +1179,8 @@
               <strong id="calcWholesaleProfitUnit" class="text-primary">$0.00</strong>
             </div>
             <div class="d-flex justify-content-between border-top pt-1 mt-1">
-              <span>តម្លៃក្រោយ Discount (%):</span>
-              <strong id="calcDiscountedPrice" class="text-danger">$0.00</strong>
+              <span>ចំណេញប៉ាន់ស្មានសរុប (តាមស្តុកដើម & រាយ):</span>
+              <strong id="calcTotalStockProfit" class="text-dark">$0.00</strong>
             </div>
           </div>
 
@@ -1222,6 +1255,8 @@
   <script>
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
     const INVOICE_QR_IMAGE_URL = '/images/khqr.png';
+    const EXPENSES_STORAGE_KEY = 'online_shop_daily_expenses_v2';
+    const STOCK_MOVEMENTS_STORAGE_KEY = 'online_shop_stock_movements_v1';
     const STOCK_PAGE_SIZE = 10;
     const ORDER_POLL_INTERVAL_MS = 20000;
     const ORDER_POLL_LIMIT = 50;
@@ -1230,11 +1265,6 @@
       '10 min', '15 min', '20 min', '25 min', '30 min',
       '35 min', '40 min', '45 min', '50 min', '55 min', '60 min'
     ];
-
-    // In-memory state (NO localStorage)
-    let memoryExpensesCache = [];
-    let memoryStockMovementsCache = [];
-    let categoryImagesCache = {};
 
     let activeTab = 'shop';
     let productsCache = [];
@@ -1253,7 +1283,6 @@
     let isStockLogOpen = false;
     let stockOverviewPage = 1;
     let stockLogPage = 1;
-    let lastAlertedMaxId = null;
 
     let addProductModalObj = null;
     let editProductModalObj = null;
@@ -1277,8 +1306,12 @@
     function unlockAudio() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
-      if (!notifyAudioCtx) notifyAudioCtx = new AudioCtx();
-      if (notifyAudioCtx.state === 'suspended') notifyAudioCtx.resume().catch(() => {});
+      if (!notifyAudioCtx) {
+        notifyAudioCtx = new AudioCtx();
+      }
+      if (notifyAudioCtx.state === 'suspended') {
+        notifyAudioCtx.resume().catch(() => {});
+      }
     }
 
     function playNewOrderSound() {
@@ -1286,7 +1319,8 @@
         unlockAudio();
         if (!notifyAudioCtx) return;
         const now = notifyAudioCtx.currentTime;
-        [880, 1174.66].forEach((freq, idx) => {
+        const notes = [880, 1174.66];
+        notes.forEach((freq, idx) => {
           const osc = notifyAudioCtx.createOscillator();
           const gain = notifyAudioCtx.createGain();
           osc.type = 'sine';
@@ -1317,10 +1351,19 @@
       return (Array.isArray(rows) ? rows : [])
         .map((o) => {
           const items = Array.isArray(o.items_json) ? o.items_json : [];
-          const itemsSig = items.map((i) => `${i.id || ''}:${i.name || ''}:${i.qty || 0}:${i.price || 0}:${i.price_type || ''}`).join('|');
+          const itemsSig = items
+            .map((i) => `${i.id || ''}:${i.name || ''}:${i.qty || 0}:${i.price || 0}:${i.price_type || ''}`)
+            .join('|');
           return [
-            o.id ?? '', o.order_code ?? '', o.status ?? '', o.total_usd ?? '',
-            o.total_cost_usd ?? '', o.account_name ?? '', o.address_text ?? '', o.notes ?? '', itemsSig
+            o.id ?? '',
+            o.order_code ?? '',
+            o.status ?? '',
+            o.total_usd ?? '',
+            o.total_cost_usd ?? '',
+            o.account_name ?? '',
+            o.address_text ?? '',
+            o.notes ?? '',
+            itemsSig
           ].join('~');
         })
         .join('##');
@@ -1345,17 +1388,26 @@
     }
 
     function stopOrdersAutoSync() {
-      if (orderPollTimer) { clearInterval(orderPollTimer); orderPollTimer = null; }
+      if (orderPollTimer) {
+        clearInterval(orderPollTimer);
+        orderPollTimer = null;
+      }
       updateLiveSyncBadgeState();
     }
 
     function startOrdersAutoSync(intervalMs = ORDER_POLL_INTERVAL_MS) {
       stopOrdersAutoSync();
-      if (activeTab !== 'orders') return;
+      if (activeTab !== 'orders') {
+        return;
+      }
       orderPollTimer = setInterval(() => {
-        if (activeTab === 'orders' && !document.hidden) loadOrders(true);
+        if (activeTab === 'orders' && !document.hidden) {
+          loadOrders(true);
+        }
       }, intervalMs);
     }
+
+    let lastAlertedMaxId = null;
 
     async function checkLatestOrderAlert() {
       if (document.hidden) return;
@@ -1368,13 +1420,16 @@
         const maxId = Number(data.max_id || 0);
         const totalCount = Number(data.count || 0);
         const countBadge = document.getElementById('orderCountBadge');
-        if (countBadge && activeTab !== 'orders') countBadge.textContent = totalCount;
+        if (countBadge && activeTab !== 'orders') {
+          countBadge.textContent = totalCount;
+        }
 
         if (lastSeenOrderId === null) {
           lastSeenOrderId = maxId;
           lastAlertedMaxId = maxId;
           return;
         }
+
         if (maxId > lastSeenOrderId) {
           const baseline = lastAlertedMaxId ?? lastSeenOrderId;
           const diff = Math.max(1, maxId - baseline);
@@ -1391,7 +1446,10 @@
     }
 
     function startGlobalOrderAlertPolling(intervalMs = ORDER_POLL_INTERVAL_MS) {
-      if (globalAlertTimer) { clearInterval(globalAlertTimer); globalAlertTimer = null; }
+      if (globalAlertTimer) {
+        clearInterval(globalAlertTimer);
+        globalAlertTimer = null;
+      }
       checkLatestOrderAlert();
       globalAlertTimer = setInterval(checkLatestOrderAlert, intervalMs);
     }
@@ -1400,7 +1458,9 @@
       updateLiveSyncBadgeState();
       if (document.hidden) {
         const syncLbl = document.getElementById('lastSyncedLabel');
-        if (syncLbl && activeTab === 'orders') syncLbl.textContent = `Paused (Tab hidden) • ${new Date().toLocaleTimeString()}`;
+        if (syncLbl && activeTab === 'orders') {
+          syncLbl.textContent = `Paused (Tab hidden) • ${new Date().toLocaleTimeString()}`;
+        }
         return;
       }
       checkLatestOrderAlert();
@@ -1412,12 +1472,17 @@
 
     function syncTopbarHeightVar() {
       const topbar = document.querySelector('.app-topbar');
-      if (topbar) document.documentElement.style.setProperty('--topbar-h', `${topbar.offsetHeight}px`);
+      if (topbar) {
+        document.documentElement.style.setProperty('--topbar-h', `${topbar.offsetHeight}px`);
+      }
     }
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function buildPaginationHtml({ totalItems, currentPage, pageSize, onPageChangeFn }) {
@@ -1425,17 +1490,29 @@
       const safePage = Math.min(Math.max(1, currentPage), totalPages);
       const startIdx = totalItems === 0 ? 0 : (safePage - 1) * pageSize + 1;
       const endIdx = Math.min(totalItems, safePage * pageSize);
+
       const pageButtons = [];
       for (let p = 1; p <= totalPages; p++) {
         const activeCls = p === safePage ? 'btn-primary text-white' : 'btn-outline-secondary';
-        pageButtons.push(`<button type="button" class="btn ${activeCls} btn-sm fw-bold px-2.5 py-1 rounded-2" onclick="${onPageChangeFn}(${p})">${p}</button>`);
+        pageButtons.push(
+          `<button type="button" class="btn ${activeCls} btn-sm fw-bold px-2.5 py-1 rounded-2" onclick="${onPageChangeFn}(${p})">${p}</button>`
+        );
       }
+
       return `
-        <div class="text-muted">បង្ហាញ <strong>${startIdx}-${endIdx}</strong> នៃ <strong>${totalItems}</strong> បន្ទាត់ (ទំព័រ ${safePage} / ${totalPages})</div>
+        <div class="text-muted">
+          បង្ហាញ <strong>${startIdx}-${endIdx}</strong> នៃ <strong>${totalItems}</strong> បន្ទាត់ (ទំព័រ ${safePage} / ${totalPages})
+        </div>
         <div class="d-flex align-items-center gap-1 flex-wrap">
-          <button type="button" class="btn btn-outline-primary btn-sm fw-bold px-2.5 py-1 rounded-2" ${safePage <= 1 ? 'disabled' : ''} onclick="${onPageChangeFn}(${safePage - 1})">Previous</button>
+          <button type="button" class="btn btn-outline-primary btn-sm fw-bold px-2.5 py-1 rounded-2"
+            ${safePage <= 1 ? 'disabled' : ''} onclick="${onPageChangeFn}(${safePage - 1})">
+            <i class="fa-solid fa-chevron-left me-1"></i> Previous
+          </button>
           ${pageButtons.join('')}
-          <button type="button" class="btn btn-outline-primary btn-sm fw-bold px-2.5 py-1 rounded-2" ${safePage >= totalPages ? 'disabled' : ''} onclick="${onPageChangeFn}(${safePage + 1})">Next</button>
+          <button type="button" class="btn btn-outline-primary btn-sm fw-bold px-2.5 py-1 rounded-2"
+            ${safePage >= totalPages ? 'disabled' : ''} onclick="${onPageChangeFn}(${safePage + 1})">
+            Next <i class="fa-solid fa-chevron-right ms-1"></i>
+          </button>
         </div>
       `;
     }
@@ -1452,20 +1529,31 @@
     }
 
     function parseMinuteValue(status) {
-      const match = String(status || '').trim().match(/^(10|15|20|25|30|35|40|45|50|55|60)(?:\s*(?:min|mins|minute|minutes|នាទី))?$/i);
+      const raw = String(status || '').trim();
+      const match = raw.match(/^(10|15|20|25|30|35|40|45|50|55|60)(?:\s*(?:min|mins|minute|minutes|នាទី))?$/i);
       return match ? Number(match[1]) : null;
     }
 
     function getStatusKhmerMeta(status) {
       const s = String(status || 'New').trim();
       const mins = parseMinuteValue(s);
-      if (mins !== null) return { label: `រង់ចាំ / ប្រមាណ ${mins} នាទី (${mins} min)`, badgeClass: 'bg-secondary text-white' };
+      if (mins !== null) {
+        return {
+          label: `រង់ចាំ / ប្រមាណ ${mins} នាទី (${mins} min)`,
+          badgeClass: 'bg-secondary text-white'
+        };
+      }
       switch (s.toLowerCase()) {
-        case 'confirmed': return { label: 'បានបញ្ជាក់ (Confirmed)', badgeClass: 'bg-primary text-white' };
-        case 'delivering': return { label: 'កំពុងដឹកជញ្ជូន (Delivering)', badgeClass: 'bg-info text-dark' };
-        case 'completed': return { label: 'ដឹកជញ្ជូនរួចរាល់ (Completed)', badgeClass: 'bg-success text-white' };
-        case 'cancelled': return { label: 'បានបោះបង់ (Cancelled)', badgeClass: 'bg-danger text-white' };
-        default: return { label: 'រង់ចាំបញ្ជាក់ (New)', badgeClass: 'bg-warning text-dark' };
+        case 'confirmed':
+          return { label: 'បានបញ្ជាក់ (Confirmed)', badgeClass: 'bg-primary text-white' };
+        case 'delivering':
+          return { label: 'កំពុងដឹកជញ្ជូន (Delivering)', badgeClass: 'bg-info text-dark' };
+        case 'completed':
+          return { label: 'ដឹកជញ្ជូនរួចរាល់ (Completed)', badgeClass: 'bg-success text-white' };
+        case 'cancelled':
+          return { label: 'បានបោះបង់ (Cancelled)', badgeClass: 'bg-danger text-white' };
+        default:
+          return { label: 'រង់ចាំបញ្ជាក់ (New)', badgeClass: 'bg-warning text-dark' };
       }
     }
 
@@ -1477,12 +1565,18 @@
     function toLocalDateInputValue(dateObj) {
       const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
       if (Number.isNaN(d.getTime())) return '';
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
     }
 
     function setTodayReportDate() {
       const el = document.getElementById('reportDateInput');
-      if (el) { el.value = toLocalDateInputValue(new Date()); renderDailyReport(); }
+      if (el) {
+        el.value = toLocalDateInputValue(new Date());
+        renderDailyReport();
+      }
     }
 
     function updateNewProductProfitCalc() {
@@ -1490,15 +1584,15 @@
       const retail = Math.max(0, parseFloat(document.getElementById('prodPriceInput')?.value) || 0);
       const wholesaleInput = parseFloat(document.getElementById('prodWholesalePriceInput')?.value);
       const wholesale = Number.isFinite(wholesaleInput) && wholesaleInput >= 0 ? wholesaleInput : retail;
-      const discountPct = Math.min(100, Math.max(0, parseFloat(document.getElementById('prodDiscountPctInput')?.value) || 0));
+      const stock = Math.max(0, parseInt(document.getElementById('prodStockQtyInput')?.value, 10) || 0);
 
       const retailProfitUnit = retail - cost;
       const wholesaleProfitUnit = wholesale - cost;
-      const discountedPrice = retail * (1 - discountPct / 100);
+      const totalStockProfit = retailProfitUnit * stock;
 
       const rEl = document.getElementById('calcRetailProfitUnit');
       const wEl = document.getElementById('calcWholesaleProfitUnit');
-      const dEl = document.getElementById('calcDiscountedPrice');
+      const tEl = document.getElementById('calcTotalStockProfit');
 
       if (rEl) {
         rEl.textContent = `${retailProfitUnit < 0 ? '-' : ''}$${Math.abs(retailProfitUnit).toFixed(2)}`;
@@ -1508,22 +1602,34 @@
         wEl.textContent = `${wholesaleProfitUnit < 0 ? '-' : ''}$${Math.abs(wholesaleProfitUnit).toFixed(2)}`;
         wEl.className = wholesaleProfitUnit >= 0 ? 'text-primary' : 'text-danger';
       }
-      if (dEl) dEl.textContent = `$${discountedPrice.toFixed(2)} (-${discountPct}%)`;
+      if (tEl) {
+        tEl.textContent = `${totalStockProfit < 0 ? '-' : ''}$${Math.abs(totalStockProfit).toFixed(2)}`;
+        tEl.className = totalStockProfit >= 0 ? 'text-dark' : 'text-danger';
+      }
     }
 
     function normalizeProductFromServer(p) {
       const retailPrice = Number(p.price || 0);
-      const costPrice = (p.cost_price !== undefined && p.cost_price !== null && Number.isFinite(Number(p.cost_price))) ? Number(p.cost_price) : 0;
-      const wholesalePrice = (p.wholesale_price !== undefined && p.wholesale_price !== null) ? Number(p.wholesale_price) : Number((retailPrice * 0.85).toFixed(2));
-      const wholesaleMinQty = (p.wholesale_min_qty !== undefined && p.wholesale_min_qty !== null) ? Math.max(1, parseInt(p.wholesale_min_qty, 10) || 5) : 5;
-      const stockQty = (p.stock_qty !== undefined && p.stock_qty !== null) ? Math.max(0, parseInt(p.stock_qty, 10) || 0) : 0;
-      const lowStockAlert = (p.low_stock_alert !== undefined && p.low_stock_alert !== null) ? Math.max(0, parseInt(p.low_stock_alert, 10) || 5) : 5;
-      const discountPct = (p.discount_pct !== undefined && p.discount_pct !== null && Number.isFinite(Number(p.discount_pct)))
-        ? Math.min(100, Math.max(0, Number(p.discount_pct)))
-        : 0;
-      const catName = String(p.category || '').trim();
-      const catImg = String(p.category_image_url || categoryImagesCache[catName] || '').trim();
-      if (catName && catImg) categoryImagesCache[catName] = catImg;
+      const costPrice =
+        p.cost_price !== undefined && p.cost_price !== null && Number.isFinite(Number(p.cost_price))
+          ? Number(p.cost_price)
+          : 0;
+      const wholesalePrice =
+        p.wholesale_price !== undefined && p.wholesale_price !== null
+          ? Number(p.wholesale_price)
+          : Number((retailPrice * 0.85).toFixed(2));
+      const wholesaleMinQty =
+        p.wholesale_min_qty !== undefined && p.wholesale_min_qty !== null
+          ? Math.max(1, parseInt(p.wholesale_min_qty, 10) || 5)
+          : 5;
+      const stockQty =
+        p.stock_qty !== undefined && p.stock_qty !== null
+          ? Math.max(0, parseInt(p.stock_qty, 10) || 0)
+          : 0;
+      const lowStockAlert =
+        p.low_stock_alert !== undefined && p.low_stock_alert !== null
+          ? Math.max(0, parseInt(p.low_stock_alert, 10) || 5)
+          : 5;
 
       return {
         ...p,
@@ -1532,9 +1638,7 @@
         wholesale_price: wholesalePrice,
         wholesale_min_qty: wholesaleMinQty,
         stock_qty: stockQty,
-        low_stock_alert: lowStockAlert,
-        discount_pct: discountPct,
-        category_image_url: catImg
+        low_stock_alert: lowStockAlert
       };
     }
 
@@ -1544,16 +1648,17 @@
       const minQty = Math.max(1, Number(item.wholesale_min_qty || 5));
       const qty = Math.max(1, Number(item.qty || 1));
       const mode = item.price_mode || 'AUTO';
-      const discountPct = Math.min(100, Math.max(0, Number(item.discount_pct || 0)));
 
-      let basePrice = retail;
-      let appliedType = 'RETAIL';
-      if (mode === 'WHOLESALE') { basePrice = wholesale; appliedType = 'WHOLESALE'; }
-      else if (mode === 'RETAIL') { basePrice = retail; appliedType = 'RETAIL'; }
-      else if (qty >= minQty && wholesale > 0 && wholesale < retail) { basePrice = wholesale; appliedType = 'WHOLESALE'; }
-
-      const unitPrice = discountPct > 0 ? Number((basePrice * (1 - discountPct / 100)).toFixed(2)) : basePrice;
-      return { unitPrice, appliedType };
+      if (mode === 'WHOLESALE') {
+        return { unitPrice: wholesale, appliedType: 'WHOLESALE' };
+      }
+      if (mode === 'RETAIL') {
+        return { unitPrice: retail, appliedType: 'RETAIL' };
+      }
+      if (qty >= minQty && wholesale > 0 && wholesale < retail) {
+        return { unitPrice: wholesale, appliedType: 'WHOLESALE' };
+      }
+      return { unitPrice: retail, appliedType: 'RETAIL' };
     }
 
     function resolveOrderCostUsd(order) {
@@ -1562,19 +1667,35 @@
         if (dbCost > 0) return dbCost;
       }
       const items = Array.isArray(order.items_json) ? order.items_json : [];
-      return items.reduce((sumCost, it) => {
+      let sumCost = 0;
+      items.forEach((it) => {
         const qty = Math.max(1, Number(it.qty || 1));
         let unitCost = Number(it.cost_price);
         if (!Number.isFinite(unitCost) || unitCost === 0) {
-          const matchedProd = productsCache.find((p) => Number(p.id) === Number(it.id) || String(p.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase());
+          const matchedProd = productsCache.find((p) =>
+            Number(p.id) === Number(it.id) ||
+            String(p.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase()
+          );
           unitCost = matchedProd && Number.isFinite(Number(matchedProd.cost_price)) ? Number(matchedProd.cost_price) : 0;
         }
-        return sumCost + unitCost * qty;
-      }, 0);
+        sumCost += unitCost * qty;
+      });
+      return sumCost;
     }
 
-    function getStockMovements() { return memoryStockMovementsCache; }
-    function saveStockMovements(arr) { memoryStockMovementsCache = Array.isArray(arr) ? arr : []; }
+    function getStockMovements() {
+      try {
+        const raw = localStorage.getItem(STOCK_MOVEMENTS_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveStockMovements(arr) {
+      localStorage.setItem(STOCK_MOVEMENTS_STORAGE_KEY, JSON.stringify(arr));
+    }
 
     function filterLocalMovementsByDate(list, fromDate, toDate) {
       return (Array.isArray(list) ? list : []).filter((m) => {
@@ -1591,7 +1712,8 @@
       const params = new URLSearchParams();
       if (fromDate) params.set('from', fromDate);
       if (toDate) params.set('to', toDate);
-      const res = await fetch(`/api/stock-movements${params.toString() ? `?${params.toString()}` : ''}`);
+      const query = params.toString() ? `?${params.toString()}` : '';
+      const res = await fetch(`/api/stock-movements${query}`);
       if (!res.ok) throw new Error('Failed to fetch stock movements');
       const data = await res.json();
       return Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []);
@@ -1608,8 +1730,10 @@
         reason: reason || '',
         remaining_stock: Number(remainingStock ?? 0)
       };
-      memoryStockMovementsCache.unshift(entry);
-      memoryStockMovementsCache = memoryStockMovementsCache.slice(0, 300);
+
+      const list = getStockMovements();
+      list.unshift(entry);
+      saveStockMovements(list.slice(0, 300));
       stockLogPage = 1;
 
       if (!skipServerPost) {
@@ -1621,7 +1745,10 @@
           });
         } catch {}
       }
-      if (isStockLogOpen) await renderStockMovements();
+
+      if (isStockLogOpen) {
+        await renderStockMovements();
+      }
     }
 
     async function toggleStockLogPanel() {
@@ -1644,15 +1771,19 @@
 
     function setTodayStockLogRange() {
       const today = toLocalDateInputValue(new Date());
-      document.getElementById('stockLogFromDate').value = today;
-      document.getElementById('stockLogToDate').value = today;
+      const fromEl = document.getElementById('stockLogFromDate');
+      const toEl = document.getElementById('stockLogToDate');
+      if (fromEl) fromEl.value = today;
+      if (toEl) toEl.value = today;
       stockLogPage = 1;
       renderStockMovements();
     }
 
     function clearStockLogRange() {
-      document.getElementById('stockLogFromDate').value = '';
-      document.getElementById('stockLogToDate').value = '';
+      const fromEl = document.getElementById('stockLogFromDate');
+      const toEl = document.getElementById('stockLogToDate');
+      if (fromEl) fromEl.value = '';
+      if (toEl) toEl.value = '';
       stockLogPage = 1;
       renderStockMovements();
     }
@@ -1665,36 +1796,63 @@
 
       const fromDate = document.getElementById('stockLogFromDate')?.value || '';
       const toDate = document.getElementById('stockLogToDate')?.value || '';
+
       let moves = [];
       try {
         const serverRows = await fetchStockMovementsFromServer(fromDate, toDate);
         moves = filterLocalMovementsByDate(serverRows, fromDate, toDate);
-        if (!fromDate && !toDate && serverRows.length > 0) saveStockMovements(serverRows.slice(0, 300));
+        if (!fromDate && !toDate && serverRows.length > 0) {
+          saveStockMovements(serverRows.slice(0, 300));
+        }
       } catch {
         moves = filterLocalMovementsByDate(getStockMovements(), fromDate, toDate);
       }
 
-      if (countBadge) countBadge.textContent = `${moves.length} កំណត់ត្រា`;
+      if (countBadge) {
+        countBadge.textContent = `${moves.length} កំណត់ត្រា`;
+      }
+
       const totalPages = Math.max(1, Math.ceil(moves.length / STOCK_PAGE_SIZE));
       if (stockLogPage > totalPages) stockLogPage = totalPages;
-      const pageMoves = moves.slice((stockLogPage - 1) * STOCK_PAGE_SIZE, stockLogPage * STOCK_PAGE_SIZE);
+      const startIdx = (stockLogPage - 1) * STOCK_PAGE_SIZE;
+      const pageMoves = moves.slice(startIdx, startIdx + STOCK_PAGE_SIZE);
 
       movBody.innerHTML = pageMoves.length === 0
         ? '<tr><td colspan="6" class="text-center text-muted py-3">មិនមានប្រវត្តិចលនាស្តុកតាមថ្ងៃដែលបានជ្រើសទេ</td></tr>'
         : pageMoves.map((m) => {
-            const badge = m.type === 'IN' ? '<span class="badge bg-success">Stock In (+)</span>' : m.type === 'RETURN' ? '<span class="badge bg-info text-dark">Return (+)</span>' : '<span class="badge bg-danger">Stock Out (-)</span>';
+            const badge = m.type === 'IN'
+              ? '<span class="badge bg-success">Stock In (+)</span>'
+              : m.type === 'RETURN'
+                ? '<span class="badge bg-info text-dark">Return (+)</span>'
+                : '<span class="badge bg-danger">Stock Out (-)</span>';
             const sign = (m.type === 'IN' || m.type === 'RETURN') ? '+' : '-';
-            return `<tr><td class="text-muted">${escapeHtml(m.created_at ? new Date(m.created_at).toLocaleString() : '')}</td><td>${badge}</td><td class="fw-bold">${escapeHtml(m.product_name)}</td><td class="text-center fw-bold ${sign === '+' ? 'text-success' : 'text-danger'}">${sign}${m.qty}</td><td>${escapeHtml(m.reason || '-')}</td><td class="text-center fw-bold">${m.remaining_stock}</td></tr>`;
+            return `
+              <tr>
+                <td class="text-muted">${escapeHtml(m.created_at ? new Date(m.created_at).toLocaleString() : '')}</td>
+                <td>${badge}</td>
+                <td class="fw-bold">${escapeHtml(m.product_name)}</td>
+                <td class="text-center fw-bold ${sign === '+' ? 'text-success' : 'text-danger'}">${sign}${m.qty}</td>
+                <td>${escapeHtml(m.reason || '-')}</td>
+                <td class="text-center fw-bold">${m.remaining_stock}</td>
+              </tr>
+            `;
           }).join('');
 
       if (pagBox) {
-        pagBox.innerHTML = buildPaginationHtml({ totalItems: moves.length, currentPage: stockLogPage, pageSize: STOCK_PAGE_SIZE, onPageChangeFn: 'goToStockLogPage' });
+        pagBox.innerHTML = buildPaginationHtml({
+          totalItems: moves.length,
+          currentPage: stockLogPage,
+          pageSize: STOCK_PAGE_SIZE,
+          onPageChangeFn: 'goToStockLogPage'
+        });
       }
     }
 
     function openStockMovementModal(productId = null, defaultType = 'IN') {
       const sel = document.getElementById('stockProdSelect');
-      sel.innerHTML = productsCache.map((p) => `<option value="${p.id}" ${Number(p.id) === Number(productId) ? 'selected' : ''}>${escapeHtml(p.name)} (Discount: ${Number(p.discount_pct || 0)}%)</option>`).join('');
+      sel.innerHTML = productsCache.map((p) =>
+        `<option value="${p.id}" ${Number(p.id) === Number(productId) ? 'selected' : ''}>${escapeHtml(p.name)} (ស្តុក: ${p.stock_qty})</option>`
+      ).join('');
       document.getElementById('stockTypeSelect').value = defaultType;
       document.getElementById('stockQtyInput').value = '1';
       document.getElementById('stockNoteInput').value = '';
@@ -1706,43 +1864,84 @@
       e.preventDefault();
       const fb = document.getElementById('stockModalFeedback');
       fb.textContent = '';
+
       const productId = Number(document.getElementById('stockProdSelect').value);
       const type = document.getElementById('stockTypeSelect').value;
       const qty = parseInt(document.getElementById('stockQtyInput').value, 10);
       const reason = document.getElementById('stockNoteInput').value.trim();
+
       const prod = productsCache.find((x) => Number(x.id) === productId);
-      if (!prod || !Number.isFinite(qty) || qty <= 0) { fb.textContent = 'សូមជ្រើសទំនិញ និងចំនួនឱ្យបានត្រឹមត្រូវ!'; return; }
-      if (type === 'OUT' && prod.stock_qty < qty) { fb.textContent = `ស្តុកមិនគ្រប់គ្រាន់ទេ! (ស្តុកបច្ចុប្បន្នមានតែ ${prod.stock_qty})`; return; }
+      if (!prod || !Number.isFinite(qty) || qty <= 0) {
+        fb.textContent = 'សូមជ្រើសទំនិញ និងចំនួនឱ្យបានត្រឹមត្រូវ!';
+        return;
+      }
+
+      if (type === 'OUT' && prod.stock_qty < qty) {
+        fb.textContent = `ស្តុកមិនគ្រប់គ្រាន់ទេ! (ស្តុកបច្ចុប្បន្នមានតែ ${prod.stock_qty})`;
+        return;
+      }
+
       const newStock = type === 'IN' ? prod.stock_qty + qty : Math.max(0, prod.stock_qty - qty);
 
       try {
         const res = await fetch(`/api/products/${productId}/stock`, {
-          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ movement_type: type, qty, reason })
         });
         const data = await res.json();
-        if (!res.ok || !data.success) { fb.textContent = data.error || 'មិនអាចរក្សាទុកស្តុកបានទេ'; return; }
+        if (!res.ok || !data.success) {
+          fb.textContent = data.error || 'មិនអាចរក្សាទុកស្តុកបានទេ';
+          return;
+        }
+
+        const updatedStock = data.data?.stock_qty ?? newStock;
         await recordStockMovement({
-          productId, productName: prod.name, type, qty,
+          productId,
+          productName: prod.name,
+          type,
+          qty,
           reason: reason || (type === 'IN' ? 'បញ្ចូលស្តុកចូល' : 'កាត់ស្តុកចេញ'),
-          remainingStock: data.data?.stock_qty ?? newStock, skipServerPost: true
+          remainingStock: updatedStock,
+          skipServerPost: true
         });
+
         stockMovementModalObj.hide();
         await loadProducts();
-      } catch { fb.textContent = 'មិនអាចតភ្ជាប់ទៅ Server បានទេ'; }
+      } catch {
+        fb.textContent = 'មិនអាចតភ្ជាប់ទៅ Server បានទេ';
+      }
     }
 
     async function applyOrderStockDelta(items, mode) {
-      for (const it of (Array.isArray(items) ? items : [])) {
+      const list = Array.isArray(items) ? items : [];
+      for (const it of list) {
         const prod = productsCache.find((p) => Number(p.id) === Number(it.id));
         const qty = Math.max(0, Number(it.qty || 0));
         if (!prod || qty <= 0) continue;
+
         if (mode === 'DEDUCT') {
           prod.stock_qty = Math.max(0, Number(prod.stock_qty || 0) - qty);
-          await recordStockMovement({ productId: prod.id, productName: prod.name, type: 'OUT', qty, reason: 'កាត់ស្តុកតាម Invoice / Order', remainingStock: prod.stock_qty, skipServerPost: true });
+          await recordStockMovement({
+            productId: prod.id,
+            productName: prod.name,
+            type: 'OUT',
+            qty,
+            reason: 'កាត់ស្តុកតាម Invoice / Order',
+            remainingStock: prod.stock_qty,
+            skipServerPost: true
+          });
         } else if (mode === 'RESTORE') {
           prod.stock_qty = Number(prod.stock_qty || 0) + qty;
-          await recordStockMovement({ productId: prod.id, productName: prod.name, type: 'RETURN', qty, reason: 'បង្វិលស្តុកចូល (Order Cancelled/Deleted)', remainingStock: prod.stock_qty, skipServerPost: true });
+          await recordStockMovement({
+            productId: prod.id,
+            productName: prod.name,
+            type: 'RETURN',
+            qty,
+            reason: 'បង្វិលស្តុកចូល (Order Cancelled/Deleted)',
+            remainingStock: prod.stock_qty,
+            skipServerPost: true
+          });
         }
       }
       renderProducts();
@@ -1765,14 +1964,17 @@
 
       const overviewBody = document.getElementById('stockOverviewTableBody');
       const overviewPagBox = document.getElementById('stockOverviewPagination');
+
       if (overviewBody) {
         const totalPages = Math.max(1, Math.ceil(productsCache.length / STOCK_PAGE_SIZE));
         if (stockOverviewPage > totalPages) stockOverviewPage = totalPages;
-        const pageProducts = productsCache.slice((stockOverviewPage - 1) * STOCK_PAGE_SIZE, stockOverviewPage * STOCK_PAGE_SIZE);
+        const startIdx = (stockOverviewPage - 1) * STOCK_PAGE_SIZE;
+        const pageProducts = productsCache.slice(startIdx, startIdx + STOCK_PAGE_SIZE);
+
         overviewBody.innerHTML = pageProducts.length === 0
           ? '<tr><td colspan="7" class="text-center text-muted py-3">មិនមានទំនិញទេ</td></tr>'
           : pageProducts.map((p) => {
-              const disc = Number(p.discount_pct || 0);
+              const isLow = Number(p.stock_qty) <= Number(p.low_stock_alert ?? 5);
               return `
                 <tr>
                   <td class="fw-bold">${escapeHtml(p.name)}</td>
@@ -1780,7 +1982,11 @@
                   <td class="text-end text-secondary fw-bold">$${Number(p.cost_price || 0).toFixed(2)}</td>
                   <td class="text-end text-success fw-bold">$${Number(p.price).toFixed(2)}</td>
                   <td class="text-end text-primary fw-bold">$${Number(p.wholesale_price).toFixed(2)} <span class="text-muted fw-normal">(≥${p.wholesale_min_qty})</span></td>
-                  <td class="text-center"><span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1">-${disc}%</span></td>
+                  <td class="text-center">
+                    <span class="badge ${isLow ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-success-subtle text-success border border-success-subtle'} px-2.5 py-1">
+                      ${p.stock_qty} ឯកតា
+                    </span>
+                  </td>
                   <td class="text-end">
                     <button type="button" class="btn btn-success btn-sm py-0 px-2 fw-bold me-1" onclick="openStockMovementModal(${p.id}, 'IN')">+ ចូល</button>
                     <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 fw-bold" onclick="openStockMovementModal(${p.id}, 'OUT')">- កាត់</button>
@@ -1788,53 +1994,89 @@
                 </tr>
               `;
             }).join('');
+
         if (overviewPagBox) {
-          overviewPagBox.innerHTML = buildPaginationHtml({ totalItems: productsCache.length, currentPage: stockOverviewPage, pageSize: STOCK_PAGE_SIZE, onPageChangeFn: 'goToStockOverviewPage' });
+          overviewPagBox.innerHTML = buildPaginationHtml({
+            totalItems: productsCache.length,
+            currentPage: stockOverviewPage,
+            pageSize: STOCK_PAGE_SIZE,
+            onPageChangeFn: 'goToStockOverviewPage'
+          });
         }
       }
-      if (isStockLogOpen) renderStockMovements();
+
+      if (isStockLogOpen) {
+        renderStockMovements();
+      }
     }
 
-    function getAllExpenses() { return memoryExpensesCache; }
+    function getAllExpenses() {
+      try {
+        const raw = localStorage.getItem(EXPENSES_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
 
     function renderAccountLedger() {
       const tbody = document.getElementById('accountLedgerTableBody');
       if (!tbody) return;
+
       const rate = Math.max(1, Number(document.getElementById('reportRateInput')?.value) || 4100);
       const accFilter = document.getElementById('ledgerAccountFilter')?.value || 'ALL';
+
       const entries = [];
 
       ordersCache.forEach((o) => {
         if (String(o.status || '').toLowerCase() === 'cancelled') return;
+        const acc = o.account_name || 'Cash';
         const sellUsd = Number(o.total_usd || 0);
         const costUsd = resolveOrderCostUsd(o);
+        const profitUsd = sellUsd - costUsd;
+        const displayCode = getOrderDisplayCode(o);
         entries.push({
           ts: o.created_at ? new Date(o.created_at).getTime() : 0,
           dateText: o.created_at ? new Date(o.created_at).toLocaleString() : '-',
-          account: o.account_name || 'Cash',
-          ref: `Invoice ${getOrderDisplayCode(o)}`,
-          desc: `លក់ $${sellUsd.toFixed(2)} • ដើម $${costUsd.toFixed(2)} • ចំណេញ $${(sellUsd - costUsd).toFixed(2)}`,
-          inUsd: sellUsd, outUsd: 0
+          account: acc,
+          ref: `Invoice ${displayCode}`,
+          desc: `លក់ $${sellUsd.toFixed(2)} • ដើម $${costUsd.toFixed(2)} • ចំណេញ $${profitUsd.toFixed(2)}`,
+          inUsd: sellUsd,
+          outUsd: 0
         });
       });
 
       getAllExpenses().forEach((exp) => {
         const amt = Number(exp.amount || 0);
         const usdVal = exp.currency === 'KHR' ? amt / rate : amt;
+        const expTime = exp.date ? new Date(`${exp.date}T12:00:00`).getTime() : Number(exp.id || 0);
         entries.push({
-          ts: exp.date ? new Date(`${exp.date}T12:00:00`).getTime() : Number(exp.id || 0),
-          dateText: exp.date || '-', account: exp.account || 'Cash', ref: 'ចំណាយ', desc: exp.title || '', inUsd: 0, outUsd: usdVal
+          ts: expTime,
+          dateText: exp.date || '-',
+          account: exp.account || 'Cash',
+          ref: 'ចំណាយ',
+          desc: exp.title || '',
+          inUsd: 0,
+          outUsd: usdVal
         });
       });
 
-      const filtered = entries.filter((en) => accFilter === 'ALL' || en.account === accFilter).sort((a, b) => a.ts - b.ts);
+      const filtered = entries
+        .filter((en) => accFilter === 'ALL' || en.account === accFilter)
+        .sort((a, b) => a.ts - b.ts);
+
       if (filtered.length === 0) {
         tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">មិនទាន់មានប្រតិបត្តិការអែកកត្តាទេ</td></tr>';
         return;
       }
 
       let runningBalance = 0;
-      const rowsWithBalance = filtered.map((en) => { runningBalance += (en.inUsd - en.outUsd); return { ...en, balanceUsd: runningBalance }; }).reverse();
+      const rowsWithBalance = filtered.map((en) => {
+        runningBalance += (en.inUsd - en.outUsd);
+        return { ...en, balanceUsd: runningBalance };
+      }).reverse();
+
       tbody.innerHTML = rowsWithBalance.map((r) => `
         <tr>
           <td class="text-muted">${escapeHtml(r.dateText)}</td>
@@ -1851,44 +2093,86 @@
     function renderDailyReport() {
       const dateStr = document.getElementById('reportDateInput')?.value || toLocalDateInputValue(new Date());
       const rate = Math.max(1, Number(document.getElementById('reportRateInput')?.value) || 4100);
-      const dayOrders = ordersCache.filter((o) => o.created_at && String(o.status || '').toLowerCase() !== 'cancelled' && toLocalDateInputValue(o.created_at) === dateStr);
+
+      const dayOrders = ordersCache.filter((o) => {
+        if (!o.created_at) return false;
+        if (String(o.status || '').toLowerCase() === 'cancelled') return false;
+        return toLocalDateInputValue(o.created_at) === dateStr;
+      });
+
       const revenueUsd = dayOrders.reduce((sum, o) => sum + (Number(o.total_usd) || 0), 0);
-      const totalCostUsd = dayOrders.reduce((sum, o) => sum + resolveOrderCostUsd(o), 0);
-      const expenseUsd = getAllExpenses().filter((item) => item.date === dateStr).reduce((sum, item) => sum + ((Number(item.amount) || 0) / (item.currency === 'KHR' ? rate : 1)), 0);
+      const revenueKhr = revenueUsd * rate;
+
+      let totalCostUsd = 0;
+      dayOrders.forEach((o) => {
+        totalCostUsd += resolveOrderCostUsd(o);
+      });
+      const totalCostKhr = totalCostUsd * rate;
+
+      const dayExpenses = getAllExpenses().filter((item) => item.date === dateStr);
+      const expenseUsd = dayExpenses.reduce((sum, item) => {
+        const amt = Number(item.amount) || 0;
+        return sum + (item.currency === 'KHR' ? amt / rate : amt);
+      }, 0);
+
       const profitUsd = revenueUsd - totalCostUsd - expenseUsd;
+      const profitKhr = profitUsd * rate;
 
       document.getElementById('dailyRevenueUsd').textContent = `$${revenueUsd.toFixed(2)}`;
-      document.getElementById('dailyRevenueKhr').textContent = formatKhr(revenueUsd * rate);
+      document.getElementById('dailyRevenueKhr').textContent = formatKhr(revenueKhr);
       document.getElementById('dailyOrdersCountText').textContent = `${dayOrders.length} Invoices`;
+
       document.getElementById('dailyCostUsd').textContent = `$${totalCostUsd.toFixed(2)}`;
-      document.getElementById('dailyCostKhr').textContent = formatKhr(totalCostUsd * rate);
+      document.getElementById('dailyCostKhr').textContent = formatKhr(totalCostKhr);
       document.getElementById('dailyCostHint').textContent = `តម្លៃដើមទំនិញក្នុង ${dayOrders.length} Invoice`;
 
       const profitUsdEl = document.getElementById('dailyProfitUsd');
       const profitKhrEl = document.getElementById('dailyProfitKhr');
+      const profitHintEl = document.getElementById('dailyProfitHint');
+
       profitUsdEl.textContent = `${profitUsd < 0 ? '-' : ''}$${Math.abs(profitUsd).toFixed(2)}`;
-      profitKhrEl.textContent = `${profitUsd < 0 ? '-' : ''}${formatKhr(Math.abs(profitUsd * rate))}`;
+      profitKhrEl.textContent = `${profitKhr < 0 ? '-' : ''}${formatKhr(Math.abs(profitKhr))}`;
+
       const colorClass = profitUsd >= 0 ? 'text-primary' : 'text-danger';
       profitUsdEl.className = `fs-4 fw-bold mt-1 ${colorClass}`;
       profitKhrEl.className = `small fw-bold ${colorClass}`;
-      document.getElementById('dailyProfitHint').textContent = `លក់ $${revenueUsd.toFixed(2)} - ដើម $${totalCostUsd.toFixed(2)}`;
+      profitHintEl.textContent = `លក់ $${revenueUsd.toFixed(2)} - ដើម $${totalCostUsd.toFixed(2)}`;
 
       const breakdownBody = document.getElementById('profitBreakdownTableBody');
       if (breakdownBody) {
-        breakdownBody.innerHTML = dayOrders.length === 0
-          ? '<tr><td colspan="6" class="text-center text-muted py-3">មិនទាន់មានទិន្នន័យ Invoice នៅថ្ងៃនេះទេ</td></tr>'
-          : dayOrders.map((o) => {
-              const sellVal = Number(o.total_usd || 0);
-              const costVal = resolveOrderCostUsd(o);
-              const profVal = sellVal - costVal;
-              const itemsText = (Array.isArray(o.items_json) ? o.items_json : []).map((it) => {
-                const matchedProd = productsCache.find((p) => Number(p.id) === Number(it.id));
-                const uCost = Number.isFinite(Number(it.cost_price)) ? Number(it.cost_price) : Number(matchedProd?.cost_price || 0);
-                return `<div>${escapeHtml(it.name)} (x${Number(it.qty || 1)}): ដើម $${uCost.toFixed(2)} → លក់ $${Number(it.price || 0).toFixed(2)}</div>`;
-              }).join('');
-              return `<tr><td class="fw-bold text-primary">${escapeHtml(getOrderDisplayCode(o))}</td><td>${escapeHtml(o.customer_name)}</td><td>${itemsText || '-'}</td><td class="text-end fw-bold text-warning">$${costVal.toFixed(2)}</td><td class="text-end fw-bold text-success">$${sellVal.toFixed(2)}</td><td class="text-end fw-bold ${profVal >= 0 ? 'text-primary' : 'text-danger'}">${profVal < 0 ? '-' : ''}$${Math.abs(profVal).toFixed(2)}</td></tr>`;
+        if (dayOrders.length === 0) {
+          breakdownBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">មិនទាន់មានទិន្នន័យ Invoice នៅថ្ងៃនេះទេ</td></tr>';
+        } else {
+          breakdownBody.innerHTML = dayOrders.map((o) => {
+            const sellVal = Number(o.total_usd || 0);
+            const costVal = resolveOrderCostUsd(o);
+            const profVal = sellVal - costVal;
+            const displayCode = getOrderDisplayCode(o);
+            const items = Array.isArray(o.items_json) ? o.items_json : [];
+            const itemsText = items.map((it) => {
+              const q = Number(it.qty || 1);
+              const uSell = Number(it.price || 0);
+              const matchedProd = productsCache.find((p) => Number(p.id) === Number(it.id));
+              const uCost = Number.isFinite(Number(it.cost_price))
+                ? Number(it.cost_price)
+                : Number(matchedProd?.cost_price || 0);
+              return `<div>${escapeHtml(it.name)} (x${q}): ដើម $${uCost.toFixed(2)} → លក់ $${uSell.toFixed(2)}</div>`;
             }).join('');
+
+            return `
+              <tr>
+                <td class="fw-bold text-primary">${escapeHtml(displayCode)}</td>
+                <td>${escapeHtml(o.customer_name)}</td>
+                <td>${itemsText || '-'}</td>
+                <td class="text-end fw-bold text-warning">$${costVal.toFixed(2)}</td>
+                <td class="text-end fw-bold text-success">$${sellVal.toFixed(2)}</td>
+                <td class="text-end fw-bold ${profVal >= 0 ? 'text-primary' : 'text-danger'}">${profVal < 0 ? '-' : ''}$${Math.abs(profVal).toFixed(2)}</td>
+              </tr>
+            `;
+          }).join('');
+        }
       }
+
       renderAccountLedger();
     }
 
@@ -1950,12 +2234,19 @@
 
     function getActiveCategories() {
       const set = new Set();
-      productsCache.forEach((p) => { const cat = String(p.category || '').trim(); if (cat) set.add(cat); });
+      productsCache.forEach((p) => {
+        const cat = String(p.category || '').trim();
+        if (cat) set.add(cat);
+      });
       return Array.from(set);
     }
 
     function syncSelectedCategory() {
-      if (selectedCategory !== 'ALL' && !getActiveCategories().includes(selectedCategory)) selectedCategory = 'ALL';
+      if (selectedCategory === 'ALL') return;
+      const activeCats = getActiveCategories();
+      if (!activeCats.includes(selectedCategory)) {
+        selectedCategory = 'ALL';
+      }
     }
 
     function renderCategoryTabs() {
@@ -1965,11 +2256,12 @@
       bar.innerHTML = cats.map((cat) => {
         const active = selectedCategory === cat ? 'active' : '';
         const label = cat === 'ALL' ? 'ទាំងអស់ (All)' : cat;
-        const catImg = cat !== 'ALL' ? (categoryImagesCache[cat] || '') : '';
-        const thumbHtml = catImg
-          ? `<img src="${escapeHtml(catImg)}" alt="${escapeHtml(cat)}" class="cat-chip-thumb" onerror="this.style.display='none'" />`
-          : '';
-        return `<button type="button" class="cat-chip ${active}" onclick="selectCategory('${encodeURIComponent(cat)}')">${thumbHtml}<span>${escapeHtml(label)}</span></button>`;
+        const safeCat = encodeURIComponent(cat);
+        return `
+          <button type="button" class="cat-chip ${active}" onclick="selectCategory('${safeCat}')">
+            ${escapeHtml(label)}
+          </button>
+        `;
       }).join('');
       syncTopbarHeightVar();
     }
@@ -1984,52 +2276,35 @@
       try {
         const res = await fetch('/api/products');
         const data = await res.json();
-        productsCache = (Array.isArray(data.data) ? data.data : []).map(normalizeProductFromServer);
+        const rawList = Array.isArray(data.data) ? data.data : [];
+        productsCache = rawList.map(normalizeProductFromServer);
         renderCategoryTabs();
         renderProducts();
         renderStockTab();
         renderDailyReport();
       } catch {
-        document.getElementById('productsGrid').innerHTML = '<div class="col-12 text-center text-danger py-4">មិនអាចទាញបញ្ជីទំនិញពី Server បានទេ</div>';
+        document.getElementById('productsGrid').innerHTML =
+          '<div class="col-12 text-center text-danger py-4">មិនអាចទាញបញ្ជីទំនិញពី Server បានទេ</div>';
       }
     }
-
-    function updateEditCategoryPreview() {
-      const cat = document.getElementById('editProdCategoryInput').value.trim();
-      const imgUrl = document.getElementById('editProdCategoryImageUrlInput').value.trim() || categoryImagesCache[cat] || '';
-      const imgEl = document.getElementById('editProdCategoryImagePreview');
-      if (imgEl) {
-        if (imgUrl) { imgEl.src = imgUrl; imgEl.classList.remove('hidden'); }
-        else { imgEl.src = ''; imgEl.classList.add('hidden'); }
-      }
-    }
-
-    document.getElementById('editProdCategoryImageFileInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      compressImageFile(file, 240, 0.82, (dataUrl) => {
-        document.getElementById('editProdCategoryImageUrlInput').value = dataUrl;
-        updateEditCategoryPreview();
-      });
-    });
 
     function openEditProductModal(productId) {
       const prod = productsCache.find((x) => Number(x.id) === Number(productId));
       if (!prod) return;
+
       document.getElementById('editProductForm').reset();
       document.getElementById('editProductFeedback').textContent = '';
       document.getElementById('editProdIdInput').value = prod.id;
       document.getElementById('editProdNameInput').value = prod.name || '';
       document.getElementById('editProdCategoryInput').value = prod.category || '';
-      document.getElementById('editProdCategoryImageUrlInput').value = prod.category_image_url || categoryImagesCache[prod.category] || '';
-      updateEditCategoryPreview();
       document.getElementById('editProdCostPriceInput').value = Number(prod.cost_price || 0).toFixed(2);
       document.getElementById('editProdPriceInput').value = Number(prod.price || 0).toFixed(2);
       document.getElementById('editProdWholesalePriceInput').value = Number(prod.wholesale_price ?? prod.price ?? 0).toFixed(2);
       document.getElementById('editProdWholesaleMinQtyInput').value = Number(prod.wholesale_min_qty || 5);
-      document.getElementById('editProdDiscountPctInput').value = Number(prod.discount_pct ?? 0);
+      document.getElementById('editProdStockQtyInput').value = Number(prod.stock_qty ?? 0);
       document.getElementById('editProdImageUrlInput').value = prod.image_url || '';
       document.getElementById('editProdImagePreview').src = String(prod.image_url || '').trim() || FALLBACK_IMG;
+
       editProductModalObj.show();
     }
 
@@ -2055,13 +2330,12 @@
       const id = Number(document.getElementById('editProdIdInput').value);
       const name = document.getElementById('editProdNameInput').value.trim();
       const category = document.getElementById('editProdCategoryInput').value.trim();
-      const categoryImageUrl = document.getElementById('editProdCategoryImageUrlInput').value.trim();
       const costRaw = parseFloat(document.getElementById('editProdCostPriceInput').value);
       const costPrice = Number.isFinite(costRaw) && costRaw >= 0 ? costRaw : 0;
       const price = parseFloat(document.getElementById('editProdPriceInput').value);
       const wholesalePrice = parseFloat(document.getElementById('editProdWholesalePriceInput').value);
       const wholesaleMinQty = Math.max(1, parseInt(document.getElementById('editProdWholesaleMinQtyInput').value, 10) || 5);
-      const discountPct = Math.min(100, Math.max(0, parseFloat(document.getElementById('editProdDiscountPctInput').value) || 0));
+      const stockQty = Math.max(0, parseInt(document.getElementById('editProdStockQtyInput').value, 10) || 0);
       const imageUrl = document.getElementById('editProdImageUrlInput').value.trim();
 
       if (!name || !category || !Number.isFinite(price) || price < 0) {
@@ -2070,27 +2344,52 @@
         return;
       }
 
-      if (categoryImageUrl) categoryImagesCache[category] = categoryImageUrl;
       const finalWholesale = Number.isFinite(wholesalePrice) && wholesalePrice >= 0 ? wholesalePrice : price;
       const btn = document.getElementById('btnUpdateProduct');
       btn.disabled = true;
 
       try {
-        const res = await fetch(`/api/products/${id}`, {
+        let res = await fetch(`/api/products/${id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            name, category, category_image_url: categoryImageUrl,
-            cost_price: costPrice, price, wholesale_price: finalWholesale,
-            wholesale_min_qty: wholesaleMinQty, discount_pct: discountPct, image_url: imageUrl
+            name,
+            category,
+            cost_price: costPrice,
+            price,
+            wholesale_price: finalWholesale,
+            wholesale_min_qty: wholesaleMinQty,
+            stock_qty: stockQty,
+            image_url: imageUrl
           })
         });
+
+        if (res.status === 404) {
+          res = await fetch(`/api/products/${id}/image`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image_url: imageUrl })
+          });
+        }
+
         const data = await res.json();
         if (data.success) {
-          cart = cart.map((c) => Number(c.id) === id ? {
-            ...c, name, category, cost_price: costPrice, price: Number(price), retail_price: Number(price),
-            wholesale_price: finalWholesale, wholesale_min_qty: wholesaleMinQty, discount_pct: discountPct, image_url: imageUrl || FALLBACK_IMG
-          } : c);
+          cart = cart.map((c) =>
+            Number(c.id) === id
+              ? {
+                  ...c,
+                  name,
+                  category,
+                  cost_price: costPrice,
+                  price: Number(price),
+                  retail_price: Number(price),
+                  wholesale_price: finalWholesale,
+                  wholesale_min_qty: wholesaleMinQty,
+                  stock_qty: stockQty,
+                  image_url: imageUrl || FALLBACK_IMG
+                }
+              : c
+          );
           renderCart();
           await loadProducts();
           editProductModalObj.hide();
@@ -2124,7 +2423,12 @@
 
       const filtered = productsCache.filter((p) => {
         const cat = String(p.category || '').trim();
-        return (selectedCategory === 'ALL' || cat === selectedCategory) && (!q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q));
+        const matchCat = selectedCategory === 'ALL' || cat === selectedCategory;
+        const matchQ =
+          !q ||
+          String(p.name).toLowerCase().includes(q) ||
+          cat.toLowerCase().includes(q);
+        return matchCat && matchQ;
       });
 
       if (filtered.length === 0) {
@@ -2136,21 +2440,31 @@
         const imgSrc = String(p.image_url || '').trim() || FALLBACK_IMG;
         const catLabel = String(p.category || '').trim();
         const isFood = catLabel.toLowerCase() === 'food';
-        const discPct = Math.min(100, Math.max(0, Number(p.discount_pct || 0)));
-        const baseShownPrice = displayMode === 'WHOLESALE' ? Number(p.wholesale_price) : Number(p.price);
-        const shownPrice = discPct > 0 ? baseShownPrice * (1 - discPct / 100) : baseShownPrice;
+        const stock = Number(p.stock_qty ?? 0);
+        const isLow = stock <= Number(p.low_stock_alert ?? 5);
+        const shownPrice = displayMode === 'WHOLESALE' ? Number(p.wholesale_price) : Number(p.price);
         const shownLabel = displayMode === 'WHOLESALE' ? 'ដុំ' : 'រាយ';
-        const imgClickAttr = `onclick="addToCart(${p.id})" title="ចុចលើរូបដើម្បីដាក់កន្ត្រក"`;
+        const isOut = stock <= 0;
+        const imgClickAttr = isOut ? '' : `onclick="addToCart(${p.id})" title="ចុចលើរូបដើម្បីដាក់កន្ត្រក"`;
 
         if (isFood) {
           return `
             <div class="col-12">
               <div class="p-card food-card">
                 <div class="food-card-actions">
-                  <button type="button" class="btn btn-light btn-sm py-1 px-2 fw-bold text-primary rounded-3" onclick="openEditProductModal(${p.id})"><i class="fa-solid fa-pen-to-square me-1"></i> Edit</button>
-                  <button type="button" class="btn btn-danger btn-sm py-1 px-2 fw-bold rounded-3" onclick="deleteProductCard(${p.id})"><i class="fa-solid fa-trash-can me-1"></i> លុប</button>
+                  <button type="button" class="btn btn-light btn-sm py-1 px-2 fw-bold text-primary rounded-3"
+                    onclick="openEditProductModal(${p.id})" title="កែសម្រួលទំនិញនេះ">
+                    <i class="fa-solid fa-pen-to-square me-1"></i> Edit
+                  </button>
+                  <button type="button" class="btn btn-danger btn-sm py-1 px-2 fw-bold rounded-3"
+                    onclick="deleteProductCard(${p.id})" title="លុបកាតទំនិញនេះ">
+                    <i class="fa-solid fa-trash-can me-1"></i> លុប
+                  </button>
                 </div>
-                <div class="p-img-box" ${imgClickAttr}><img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.name)}" onerror="this.src='${FALLBACK_IMG}'" /></div>
+                <div class="p-img-box ${isOut ? 'out-of-stock' : ''}" ${imgClickAttr}>
+                  <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.name)}"
+                    onerror="this.src='${FALLBACK_IMG}'" />
+                </div>
                 <span class="food-price-badge">$${shownPrice.toFixed(2)}</span>
               </div>
             </div>
@@ -2161,22 +2475,33 @@
           <div class="col-6 col-sm-4 col-md-3">
             <div class="p-card">
               <div>
-                <div class="p-img-box" ${imgClickAttr}><img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.name)}" onerror="this.src='${FALLBACK_IMG}'" /></div>
+                <div class="p-img-box ${isOut ? 'out-of-stock' : ''}" ${imgClickAttr}>
+                  <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.name)}"
+                    onerror="this.src='${FALLBACK_IMG}'" />
+                </div>
                 <div class="p-2 pb-1">
                   <div class="d-flex justify-content-between align-items-start gap-1 mb-1">
                     <div class="d-flex flex-column gap-1 min-w-0">
                       ${catLabel ? `<span class="p-cat-badge" title="${escapeHtml(catLabel)}">${escapeHtml(catLabel)}</span>` : ''}
-                      <span class="badge ${discPct > 0 ? 'bg-danger text-white' : 'bg-secondary-subtle text-dark border'}" style="font-size: 0.62rem; width: fit-content;">
-                        Discount: ${discPct > 0 ? `-${discPct}%` : '0%'}
+                      <span class="badge ${isOut ? 'bg-danger' : (isLow ? 'bg-warning text-dark' : 'bg-success-subtle text-success border border-success-subtle')}" style="font-size: 0.62rem; width: fit-content;">
+                        ស្តុក: ${stock}
                       </span>
                     </div>
                     <div class="card-action-stack">
-                      <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1" style="font-size: 0.63rem; line-height: 1.25;" onclick="deleteProductCard(${p.id})"><i class="fa-solid fa-trash-can"></i></button>
-                      <button type="button" class="btn btn-outline-primary btn-sm py-0 px-1" style="font-size: 0.63rem; line-height: 1.25;" onclick="openEditProductModal(${p.id})"><i class="fa-solid fa-pen-to-square"></i></button>
+                      <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1"
+                        style="font-size: 0.63rem; line-height: 1.25;" onclick="deleteProductCard(${p.id})" title="លុបកាតទំនិញនេះ">
+                        <i class="fa-solid fa-trash-can"></i>
+                      </button>
+                      <button type="button" class="btn btn-outline-primary btn-sm py-0 px-1"
+                        style="font-size: 0.63rem; line-height: 1.25;" onclick="openEditProductModal(${p.id})" title="កែសម្រួលទំនិញនេះ">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                      </button>
                     </div>
                   </div>
                   <div class="fw-bold text-truncate" style="font-size: 0.8rem;" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
-                  <div class="text-muted mt-0.5 text-truncate" style="font-size: 0.65rem;">ដើម $${Number(p.cost_price || 0).toFixed(2)} • ដុំ $${Number(p.wholesale_price).toFixed(2)}</div>
+                  <div class="text-muted mt-0.5 text-truncate" style="font-size: 0.65rem;">
+                    ដើម $${Number(p.cost_price || 0).toFixed(2)} • ដុំ $${Number(p.wholesale_price).toFixed(2)}
+                  </div>
                 </div>
               </div>
               <div class="px-2 pb-2 pt-1 d-flex justify-content-between align-items-center gap-1">
@@ -2184,7 +2509,9 @@
                   <div style="font-size: 0.62rem; color: #64748b; line-height: 1;">${shownLabel}</div>
                   <span class="text-success fw-bold" style="font-size: 0.88rem;">$${shownPrice.toFixed(2)}</span>
                 </div>
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.62rem;">ចុចលើរូប</span>
+                <span class="badge ${isOut ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-primary-subtle text-primary border border-primary-subtle'}" style="font-size: 0.62rem;">
+                  ${isOut ? 'អស់ស្តុក' : 'ចុចលើរូប'}
+                </span>
               </div>
             </div>
           </div>
@@ -2192,60 +2519,23 @@
       }).join('');
     }
 
-    function clearAddCategoryImage() {
-      document.getElementById('prodCategoryImageFileInput').value = '';
-      document.getElementById('prodCategoryImageUrlInput').value = '';
-      const img = document.getElementById('prodCategoryImagePreview');
-      img.src = '';
-      img.classList.add('hidden');
-      document.getElementById('clearProdCategoryImgBtn').classList.add('hidden');
-    }
-
-    function updateAddCategoryPreview() {
-      const selVal = document.getElementById('prodCategorySelect').value;
-      const customVal = document.getElementById('prodCustomCategoryInput').value.trim();
-      const catName = selVal === '__NEW__' ? customVal : selVal;
-      const currentUrl = document.getElementById('prodCategoryImageUrlInput').value.trim() || categoryImagesCache[catName] || '';
-      const img = document.getElementById('prodCategoryImagePreview');
-      const clrBtn = document.getElementById('clearProdCategoryImgBtn');
-      if (currentUrl) {
-        img.src = currentUrl;
-        img.classList.remove('hidden');
-        clrBtn.classList.remove('hidden');
-      } else {
-        img.src = '';
-        img.classList.add('hidden');
-        clrBtn.classList.add('hidden');
-      }
-    }
-
-    document.getElementById('prodCategoryImageFileInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      compressImageFile(file, 240, 0.82, (dataUrl) => {
-        document.getElementById('prodCategoryImageUrlInput').value = dataUrl;
-        updateAddCategoryPreview();
-      });
-    });
-
     function openAddProductModal() {
       document.getElementById('addProductForm').reset();
       document.getElementById('prodCostPriceInput').value = '0.00';
       document.getElementById('prodWholesaleMinQtyInput').value = '5';
-      document.getElementById('prodDiscountPctInput').value = '0';
+      document.getElementById('prodStockQtyInput').value = '20';
       document.getElementById('addProductFeedback').textContent = '';
       document.getElementById('customCategoryWrap').classList.add('hidden');
       document.getElementById('prodImagePreview').src = FALLBACK_IMG;
-      clearAddCategoryImage();
 
       const sel = document.getElementById('prodCategorySelect');
       const cats = getActiveCategories();
       const defaultSelected = selectedCategory !== 'ALL' ? selectedCategory : (cats[0] || '__NEW__');
-      sel.innerHTML = cats.map((c) => `<option value="${escapeHtml(c)}" ${c === defaultSelected ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('') +
+      sel.innerHTML =
+        cats.map((c) => `<option value="${escapeHtml(c)}" ${c === defaultSelected ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('') +
         `<option value="__NEW__" ${defaultSelected === '__NEW__' ? 'selected' : ''}>+ បង្កើត Category ថ្មី...</option>`;
 
       toggleCustomCategoryInput();
-      updateAddCategoryPreview();
       updateNewProductProfitCalc();
       addProductModalObj.show();
     }
@@ -2253,7 +2543,9 @@
     function toggleCustomCategoryInput() {
       const isNew = document.getElementById('prodCategorySelect').value === '__NEW__';
       document.getElementById('customCategoryWrap').classList.toggle('hidden', !isNew);
-      if (isNew) document.getElementById('prodCustomCategoryInput').focus();
+      if (isNew) {
+        document.getElementById('prodCustomCategoryInput').focus();
+      }
     }
 
     function updateProdPreview() {
@@ -2277,16 +2569,16 @@
 
       const name = document.getElementById('prodNameInput').value.trim();
       let category = document.getElementById('prodCategorySelect').value;
-      if (category === '__NEW__') category = document.getElementById('prodCustomCategoryInput').value.trim();
-
-      const categoryImageUrl = document.getElementById('prodCategoryImageUrlInput').value.trim();
+      if (category === '__NEW__') {
+        category = document.getElementById('prodCustomCategoryInput').value.trim();
+      }
       const costRaw = parseFloat(document.getElementById('prodCostPriceInput').value);
       const costPrice = Number.isFinite(costRaw) && costRaw >= 0 ? costRaw : 0;
       const price = parseFloat(document.getElementById('prodPriceInput').value);
       const wholesaleRaw = parseFloat(document.getElementById('prodWholesalePriceInput').value);
       const wholesalePrice = Number.isFinite(wholesaleRaw) && wholesaleRaw >= 0 ? wholesaleRaw : price;
       const wholesaleMinQty = Math.max(1, parseInt(document.getElementById('prodWholesaleMinQtyInput').value, 10) || 5);
-      const discountPct = Math.min(100, Math.max(0, parseFloat(document.getElementById('prodDiscountPctInput').value) || 0));
+      const stockQty = Math.max(0, parseInt(document.getElementById('prodStockQtyInput').value, 10) || 0);
       const imageUrl = document.getElementById('prodImageUrlInput').value.trim();
 
       if (!name || !category || !Number.isFinite(price)) {
@@ -2295,7 +2587,6 @@
         return;
       }
 
-      if (categoryImageUrl) categoryImagesCache[category] = categoryImageUrl;
       const btn = document.getElementById('btnSaveProduct');
       btn.disabled = true;
 
@@ -2304,13 +2595,30 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            name, category, category_image_url: categoryImageUrl,
-            cost_price: costPrice, price, wholesale_price: wholesalePrice,
-            wholesale_min_qty: wholesaleMinQty, discount_pct: discountPct, stock_qty: 20, image_url: imageUrl
+            name,
+            category,
+            cost_price: costPrice,
+            price,
+            wholesale_price: wholesalePrice,
+            wholesale_min_qty: wholesaleMinQty,
+            stock_qty: stockQty,
+            image_url: imageUrl
           })
         });
         const data = await res.json();
         if (data.success) {
+          const createdId = data.data && data.data.id;
+          if (createdId && stockQty > 0) {
+            await recordStockMovement({
+              productId: createdId,
+              productName: name,
+              type: 'IN',
+              qty: stockQty,
+              reason: 'ស្តុកដើមពេលបញ្ចូលទំនិញ',
+              remainingStock: stockQty,
+              skipServerPost: true
+            });
+          }
           selectedCategory = category;
           await loadProducts();
           addProductModalObj.hide();
@@ -2331,10 +2639,18 @@
       document.getElementById('shopShareLinkInput').value = shareUrl;
       document.getElementById('qrPrintLinkLabel').textContent = shareUrl;
       document.getElementById('copyLinkMsg').textContent = '';
+
       const box = document.getElementById('qrCanvasBox');
       box.innerHTML = '';
       if (typeof QRCode !== 'undefined') {
-        new QRCode(box, { text: shareUrl, width: 196, height: 196, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+        new QRCode(box, {
+          text: shareUrl,
+          width: 196,
+          height: 196,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
       }
       qrOrderModalObj.show();
     }
@@ -2342,8 +2658,15 @@
     async function copyShopLink() {
       const val = document.getElementById('shopShareLinkInput').value;
       const msg = document.getElementById('copyLinkMsg');
-      try { await navigator.clipboard.writeText(val); } catch { const inp = document.getElementById('shopShareLinkInput'); inp.select(); document.execCommand('copy'); }
-      msg.textContent = '✅ បានចម្លង Link រួចរាល់!';
+      try {
+        await navigator.clipboard.writeText(val);
+        msg.textContent = '✅ បានចម្លង Link រួចរាល់!';
+      } catch {
+        const inp = document.getElementById('shopShareLinkInput');
+        inp.select();
+        document.execCommand('copy');
+        msg.textContent = '✅ បានចម្លង Link រួចរាល់!';
+      }
     }
 
     function downloadQrPng() {
@@ -2352,25 +2675,40 @@
       const img = box.querySelector('img');
       const href = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
       if (!href) return;
-      const a = document.createElement('a'); a.href = href; a.download = 'shop-order-qr.png'; a.click();
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = 'shop-order-qr.png';
+      a.click();
     }
 
     function addToCart(productId) {
       const prod = productsCache.find((x) => Number(x.id) === Number(productId));
       if (!prod) return;
+      const maxStock = Math.max(0, Number(prod.stock_qty ?? 0));
+      if (maxStock <= 0) return;
+
       const modePref = document.getElementById('defaultPriceModeSelect')?.value || 'AUTO';
       const found = cart.find((c) => Number(c.id) === Number(prod.id));
       if (found) {
+        if (found.qty + 1 > maxStock) {
+          alert(`ស្តុកមានត្រឹមតែ ${maxStock} ឯកតាប៉ុណ្ណោះ!`);
+          return;
+        }
         found.qty += 1;
-        found.discount_pct = Number(prod.discount_pct || 0);
+        found.stock_qty = maxStock;
       } else {
         cart.push({
-          id: prod.id, name: prod.name, category: prod.category, image_url: prod.image_url || FALLBACK_IMG,
-          cost_price: Number(prod.cost_price || 0), retail_price: Number(prod.price),
+          id: prod.id,
+          name: prod.name,
+          category: prod.category,
+          image_url: prod.image_url || FALLBACK_IMG,
+          cost_price: Number(prod.cost_price || 0),
+          retail_price: Number(prod.price),
           wholesale_price: Number(prod.wholesale_price ?? prod.price),
           wholesale_min_qty: Math.max(1, Number(prod.wholesale_min_qty || 5)),
-          discount_pct: Number(prod.discount_pct || 0),
-          price_mode: modePref, qty: 1
+          stock_qty: maxStock,
+          price_mode: modePref,
+          qty: 1
         });
       }
       renderCart();
@@ -2380,8 +2718,15 @@
       const item = cart[idx];
       if (!item) return;
       const nextQty = item.qty + delta;
-      if (nextQty <= 0) cart.splice(idx, 1);
-      else item.qty = nextQty;
+      if (nextQty <= 0) {
+        cart.splice(idx, 1);
+      } else {
+        if (nextQty > Number(item.stock_qty ?? 999999)) {
+          alert(`ស្តុកមានត្រឹមតែ ${item.stock_qty} ឯកតាប៉ុណ្ណោះ!`);
+          return;
+        }
+        item.qty = nextQty;
+      }
       renderCart();
     }
 
@@ -2394,6 +2739,7 @@
     function renderCart() {
       const box = document.getElementById('cartList');
       const qtyPill = document.getElementById('cartQtyPill');
+
       if (cart.length === 0) {
         box.innerHTML = '<div class="small text-muted text-center py-2">មិនទាន់មានទំនិញក្នុងកន្ត្រក</div>';
         document.getElementById('cartCostUsd').textContent = '$0.00';
@@ -2403,21 +2749,36 @@
         return;
       }
 
-      let totalCost = 0, totalSell = 0, totalQty = 0;
+      let totalCost = 0;
+      let totalSell = 0;
+      let totalQty = 0;
+
       box.innerHTML = cart.map((item, idx) => {
         const { unitPrice, appliedType } = getUnitPriceForItem(item);
         const unitCost = Number(item.cost_price || 0);
-        totalSell += unitPrice * item.qty;
-        totalCost += unitCost * item.qty;
+        const lineSell = unitPrice * item.qty;
+        const lineCost = unitCost * item.qty;
+        totalSell += lineSell;
+        totalCost += lineCost;
         totalQty += item.qty;
-        const discBadge = Number(item.discount_pct || 0) > 0 ? `<span class="badge bg-danger text-white ms-1" style="font-size:0.62rem;">-${item.discount_pct}%</span>` : '';
+
+        const imgSrc = item.image_url || FALLBACK_IMG;
+        const badgeText = appliedType === 'WHOLESALE' ? 'ដុំ' : 'រាយ';
+        const badgeCls = appliedType === 'WHOLESALE' ? 'bg-primary text-white' : 'bg-secondary-subtle text-dark';
+
         return `
           <div class="d-flex justify-content-between align-items-center border-bottom py-2 small gap-1.5">
-            <img src="${escapeHtml(item.image_url || FALLBACK_IMG)}" alt="${escapeHtml(item.name)}" style="width: 36px; height: 36px; border-radius: 8px; object-fit: contain; background: #ffffff; padding: 2px; border: 1px solid #e2e8f0; flex-shrink: 0;" onerror="this.src='${FALLBACK_IMG}'" />
+            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.name)}"
+              style="width: 36px; height: 36px; border-radius: 8px; object-fit: contain; background: #ffffff; padding: 2px; border: 1px solid #e2e8f0; flex-shrink: 0;"
+              onerror="this.src='${FALLBACK_IMG}'" />
             <div class="flex-grow-1 min-w-0">
-              <div class="text-truncate"><strong>${escapeHtml(item.name)}</strong><span class="badge ${appliedType === 'WHOLESALE' ? 'bg-primary text-white' : 'bg-secondary-subtle text-dark'} ms-1" style="font-size: 0.65rem;">${appliedType === 'WHOLESALE' ? 'ដុំ' : 'រាយ'}</span>${discBadge}</div>
+              <div class="text-truncate">
+                <strong>${escapeHtml(item.name)}</strong>
+                <span class="badge ${badgeCls} ms-1" style="font-size: 0.65rem;">${badgeText}</span>
+              </div>
               <div class="text-muted" style="font-size: 0.72rem;">ដើម $${unitCost.toFixed(2)} • លក់ $${unitPrice.toFixed(2)} x ${item.qty}</div>
-              <select class="form-select form-select-sm py-0.5 px-2 mt-1" style="font-size: 0.72rem; width: 100%; max-width: 165px;" onchange="setCartItemPriceMode(${idx}, this.value)">
+              <select class="form-select form-select-sm py-0.5 px-2 mt-1" style="font-size: 0.72rem; width: 100%; max-width: 165px;"
+                onchange="setCartItemPriceMode(${idx}, this.value)">
                 <option value="AUTO" ${item.price_mode === 'AUTO' ? 'selected' : ''}>Auto (≥${item.wholesale_min_qty} ដុំ)</option>
                 <option value="RETAIL" ${item.price_mode === 'RETAIL' ? 'selected' : ''}>រាយ ($${Number(item.retail_price).toFixed(2)})</option>
                 <option value="WHOLESALE" ${item.price_mode === 'WHOLESALE' ? 'selected' : ''}>ដុំ ($${Number(item.wholesale_price).toFixed(2)})</option>
@@ -2429,7 +2790,7 @@
                 <span class="fw-bold px-0.5">${item.qty}</span>
                 <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1.5" onclick="changeQty(${idx}, 1)">+</button>
               </div>
-              <span class="fw-bold text-success">$${(unitPrice * item.qty).toFixed(2)}</span>
+              <span class="fw-bold text-success">$${lineSell.toFixed(2)}</span>
             </div>
           </div>
         `;
@@ -2445,21 +2806,44 @@
     function fetchCurrentLocation() {
       const box = document.getElementById('locationBox');
       const btn = document.getElementById('btnGetLocation');
-      if (!navigator.geolocation) { box.className = 'p-2 rounded-3 border bg-danger-subtle text-danger small'; box.textContent = 'Browser នេះមិនគាំទ្រ GPS Geolocation ទេ។'; return; }
+
+      if (!navigator.geolocation) {
+        box.className = 'p-2 rounded-3 border bg-danger-subtle text-danger small';
+        box.textContent = 'Browser នេះមិនគាំទ្រ GPS Geolocation ទេ។';
+        return;
+      }
+
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> កំពុងទាញ...';
+      box.className = 'p-2 rounded-3 border bg-info-subtle text-dark small';
+      box.textContent = 'សូមចុច Allow នៅលើ Browser ដើម្បីផ្ញើទីតាំង...';
+
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          const lat = pos.coords.latitude, lng = pos.coords.longitude, acc = Math.round(pos.coords.accuracy || 0);
-          document.getElementById('latInput').value = lat; document.getElementById('lngInput').value = lng; document.getElementById('accInput').value = acc;
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const acc = Math.round(pos.coords.accuracy || 0);
+          const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+
+          document.getElementById('latInput').value = lat;
+          document.getElementById('lngInput').value = lng;
+          document.getElementById('accInput').value = acc;
+
           box.className = 'p-2 rounded-3 border bg-success-subtle text-success small fw-bold';
-          box.innerHTML = `<div><i class="fa-solid fa-location-dot me-1"></i> បានទាញ Location រួចរាល់ (±${acc}m)</div><div class="text-dark fw-normal mt-0.5">${lat.toFixed(6)}, ${lng.toFixed(6)}</div><a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener" class="small text-primary">មើលលើ Google Maps</a>`;
-          btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-location-crosshairs me-1"></i> ទាញម្តងទៀត';
+          box.innerHTML = `
+            <div><i class="fa-solid fa-location-dot me-1"></i> បានទាញ Location រួចរាល់ (±${acc}m)</div>
+            <div class="text-dark fw-normal mt-0.5">${lat.toFixed(6)}, ${lng.toFixed(6)}</div>
+            <a href="${mapsUrl}" target="_blank" rel="noopener" class="small text-primary">មើលលើ Google Maps</a>
+          `;
+
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-location-crosshairs me-1"></i> ទាញម្តងទៀត';
         },
         (err) => {
           box.className = 'p-2 rounded-3 border bg-warning-subtle text-dark small';
-          box.textContent = `មិនអាចទាញ GPS បាន (${err.message})`;
-          btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-location-crosshairs me-1"></i> ទាញ Location';
+          box.textContent = `មិនអាចទាញ GPS បាន (${err.message}) — បំពេញអាសយដ្ឋានខាងក្រោមបាន។`;
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-location-crosshairs me-1"></i> ទាញ Location';
         },
         { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
       );
@@ -2469,60 +2853,130 @@
       e.preventDefault();
       const fb = document.getElementById('orderFeedback');
       fb.textContent = '';
-      if (cart.length === 0) { fb.className = 'small fw-bold mt-2 text-center text-danger'; fb.textContent = 'សូមដាក់ទំនិញចូលកន្ត្រកជាមុនសិន!'; return; }
 
+      if (cart.length === 0) {
+        fb.className = 'small fw-bold mt-2 text-center text-danger';
+        fb.textContent = 'សូមដាក់ទំនិញចូលកន្ត្រកជាមុនសិន!';
+        return;
+      }
+
+      for (const item of cart) {
+        const prod = productsCache.find((p) => Number(p.id) === Number(item.id));
+        const avail = prod ? Number(prod.stock_qty ?? 0) : Number(item.stock_qty ?? 0);
+        if (item.qty > avail) {
+          fb.className = 'small fw-bold mt-2 text-center text-danger';
+          fb.textContent = `ទំនិញ "${item.name}" មានស្តុកត្រឹមតែ ${avail} ឯកតាប៉ុណ្ណោះ!`;
+          return;
+        }
+      }
+
+      const accountName = document.getElementById('orderAccountSelect')?.value || 'Cash';
       const normalizedItems = cart.map((c) => {
         const { unitPrice, appliedType } = getUnitPriceForItem(c);
-        return { ...c, cost_price: Number(c.cost_price || 0), price: unitPrice, price_type: appliedType, lineTotal: Number((unitPrice * c.qty).toFixed(2)) };
+        return {
+          ...c,
+          cost_price: Number(c.cost_price || 0),
+          price: unitPrice,
+          price_type: appliedType,
+          lineTotal: Number((unitPrice * c.qty).toFixed(2))
+        };
       });
+
+      const computedTotal = normalizedItems.reduce((s, x) => s + x.lineTotal, 0);
+
       const payload = {
         customer_name: document.getElementById('custName').value.trim(),
         phone: document.getElementById('custPhone').value.trim(),
         address_text: document.getElementById('addressInput').value.trim(),
         notes: document.getElementById('notesInput').value.trim(),
-        account_name: document.getElementById('orderAccountSelect')?.value || 'Cash',
-        total_usd: Number(normalizedItems.reduce((s, x) => s + x.lineTotal, 0).toFixed(2)),
+        account_name: accountName,
+        total_usd: Number(computedTotal.toFixed(2)),
         customer_photo_url: document.getElementById('customerPhotoData').value.trim(),
-        latitude: document.getElementById('latInput').value, longitude: document.getElementById('lngInput').value, accuracy_m: document.getElementById('accInput').value,
+        latitude: document.getElementById('latInput').value,
+        longitude: document.getElementById('lngInput').value,
+        accuracy_m: document.getElementById('accInput').value,
         items: normalizedItems
       };
 
       const btn = document.getElementById('btnSubmitOrder');
       btn.disabled = true;
+
       try {
-        const res = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
         const data = await res.json();
+
         if (data.success) {
-          if (data.data?.id) lastSeenOrderId = Math.max(Number(lastSeenOrderId || 0), Number(data.data.id));
+          if (data.data?.id) {
+            lastSeenOrderId = Math.max(Number(lastSeenOrderId || 0), Number(data.data.id));
+          }
           await applyOrderStockDelta(normalizedItems, 'DEDUCT');
           fb.className = 'small fw-bold mt-2 text-center text-success';
           fb.textContent = `✅ ផ្ញើ Invoice ${data.data.order_code} • កាត់ស្តុក & គណនាប្រាក់ចំណេញរួចរាល់!`;
-          cart = []; renderCart(); clearCustomerPhoto(); document.getElementById('orderForm').reset();
-          if (activeTab === 'orders') await loadOrders();
+          cart = [];
+          renderCart();
+          clearCustomerPhoto();
+          document.getElementById('orderForm').reset();
+          document.getElementById('latInput').value = '';
+          document.getElementById('lngInput').value = '';
+          document.getElementById('accInput').value = '';
+          document.getElementById('locationBox').className = 'p-2 rounded-3 border bg-light small text-muted';
+          document.getElementById('locationBox').textContent = 'ចុច «ទាញ Location» ដើម្បីផ្ញើទីតាំង GPS ពិតប្រាកដ';
+          if (activeTab === 'orders') {
+            await loadOrders();
+          }
         } else {
-          fb.className = 'small fw-bold mt-2 text-center text-danger'; fb.textContent = data.error || 'បរាជ័យក្នុងការផ្ញើ Order';
+          fb.className = 'small fw-bold mt-2 text-center text-danger';
+          fb.textContent = data.error || 'បរាជ័យក្នុងការផ្ញើ Order';
         }
-      } catch { fb.className = 'small fw-bold mt-2 text-center text-danger'; fb.textContent = 'មិនអាចតភ្ជាប់ទៅ Server បានទេ'; }
-      finally { btn.disabled = false; }
+      } catch {
+        fb.className = 'small fw-bold mt-2 text-center text-danger';
+        fb.textContent = 'មិនអាចតភ្ជាប់ទៅ Server បានទេ';
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function switchTab(tab) {
       activeTab = tab;
+
       document.getElementById('shopSection').classList.toggle('hidden', tab !== 'shop');
       document.getElementById('ordersSection').classList.toggle('hidden', tab !== 'orders');
       document.getElementById('stockSection').classList.toggle('hidden', tab !== 'stock');
       document.getElementById('reportSection').classList.toggle('hidden', tab !== 'report');
+
       const activeCls = 'btn btn-light btn-sm fw-bold text-primary rounded-pill px-3';
       const idleCls = 'btn btn-outline-light btn-sm fw-bold rounded-pill px-3';
+
       document.getElementById('tabShopBtn').className = tab === 'shop' ? activeCls : idleCls;
       document.getElementById('tabOrdersBtn').className = tab === 'orders' ? activeCls : idleCls;
       document.getElementById('tabStockBtn').className = tab === 'stock' ? activeCls : idleCls;
       document.getElementById('tabReportBtn').className = tab === 'report' ? activeCls : idleCls;
+
       syncTopbarHeightVar();
-      if (tab === 'orders') { pendingAlertCount = 0; renderAlertBadge(); updateLiveSyncBadgeState(); loadOrders(); startOrdersAutoSync(ORDER_POLL_INTERVAL_MS); }
-      else { stopOrdersAutoSync(); renderAlertBadge(); }
+
+      if (tab === 'orders') {
+        pendingAlertCount = 0;
+        renderAlertBadge();
+        updateLiveSyncBadgeState();
+        loadOrders();
+        startOrdersAutoSync(ORDER_POLL_INTERVAL_MS);
+      } else {
+        stopOrdersAutoSync();
+        renderAlertBadge();
+      }
+
       if (tab === 'stock') renderStockTab();
-      if (tab === 'report') { if (!document.getElementById('reportDateInput').value) setTodayReportDate(); else renderDailyReport(); }
+      if (tab === 'report') {
+        if (!document.getElementById('reportDateInput').value) {
+          setTodayReportDate();
+        } else {
+          renderDailyReport();
+        }
+      }
     }
 
     function openInvoiceModal(orderId) {
@@ -2536,51 +2990,139 @@
     }
 
     function buildInvoiceQrPayload(orderObj, displayCode, finalUsd, finalKhr, accountName) {
-      return JSON.stringify({ shop: 'LOLA Online Shop', invoice: displayCode, order_code: orderObj.order_code || '', customer: orderObj.customer_name || '', phone: orderObj.phone || '', account: accountName || 'Cash', total_usd: Number(finalUsd.toFixed(2)), total_khr: Math.round(finalKhr / 100) * 100, status: orderObj.status || 'New' });
+      return JSON.stringify({
+        shop: 'LOLA Online Shop',
+        invoice: displayCode,
+        order_code: orderObj.order_code || '',
+        customer: orderObj.customer_name || '',
+        phone: orderObj.phone || '',
+        account: accountName || 'Cash',
+        total_usd: Number(finalUsd.toFixed(2)),
+        total_khr: Math.round(finalKhr / 100) * 100,
+        status: orderObj.status || 'New'
+      });
     }
 
     function renderInvoiceDetails() {
       const o = activeInvoiceOrder;
       if (!o) return;
+
       const rate = Math.max(1, Number(document.getElementById('invExchangeRateInput')?.value) || 4100);
       const discRaw = Math.max(0, Number(document.getElementById('invDiscountValInput')?.value) || 0);
       const discType = document.getElementById('invDiscountTypeSelect')?.value || 'USD';
       const displayCode = getOrderDisplayCode(o);
       const accountName = o.account_name || 'Cash';
+
       const items = Array.isArray(o.items_json) ? o.items_json : [];
       let subtotalUsd = 0;
+
       const itemsBlock = items.map((it) => {
-        const qty = Number(it.qty) || 1, price = Number(it.price) || 0;
+        const qty = Number(it.qty) || 1;
+        const price = Number(it.price) || 0;
         const line = Number(it.lineTotal !== undefined ? it.lineTotal : qty * price);
         subtotalUsd += line;
-        return `<div class="inv-row"><div class="d-flex align-items-center gap-1.5" style="max-width: 68%;"><img src="${escapeHtml(String(it.image_url || '').trim() || FALLBACK_IMG)}" alt="${escapeHtml(it.name)}" class="inv-no-print-img" style="width: 26px; height: 26px; border-radius: 5px; object-fit: contain; background: #ffffff; flex-shrink: 0;" onerror="this.src='${FALLBACK_IMG}'" /><div><div class="fw-bold">${escapeHtml(it.name)}${it.price_type === 'WHOLESALE' ? ' [ដុំ]' : ''}</div><div style="font-size: 10.5px; color: #475569;">${qty} x $${price.toFixed(2)}</div></div></div><div class="fw-bold text-end">$${line.toFixed(2)}</div></div>`;
+        const imgSrc = String(it.image_url || '').trim() || FALLBACK_IMG;
+        const pTag = it.price_type === 'WHOLESALE' ? ' [ដុំ]' : '';
+
+        return `
+          <div class="inv-row">
+            <div class="d-flex align-items-center gap-1.5" style="max-width: 68%;">
+              <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(it.name)}" class="inv-no-print-img"
+                style="width: 26px; height: 26px; border-radius: 5px; object-fit: contain; background: #ffffff; flex-shrink: 0;"
+                onerror="this.src='${FALLBACK_IMG}'" />
+              <div>
+                <div class="fw-bold">${escapeHtml(it.name)}${escapeHtml(pTag)}</div>
+                <div style="font-size: 10.5px; color: #475569;">${qty} x $${price.toFixed(2)}</div>
+              </div>
+            </div>
+            <div class="fw-bold text-end">$${line.toFixed(2)}</div>
+          </div>
+        `;
       }).join('');
-      if (subtotalUsd === 0 && Number(o.total_usd) > 0) subtotalUsd = Number(o.total_usd);
-      const discountUsd = discType === 'PCT' ? Math.min(subtotalUsd, (subtotalUsd * Math.min(100, discRaw)) / 100) : Math.min(subtotalUsd, discRaw);
+
+      if (subtotalUsd === 0 && Number(o.total_usd) > 0) {
+        subtotalUsd = Number(o.total_usd);
+      }
+
+      const discountUsd = discType === 'PCT'
+        ? Math.min(subtotalUsd, (subtotalUsd * Math.min(100, discRaw)) / 100)
+        : Math.min(subtotalUsd, discRaw);
+
       const finalUsd = Math.max(0, subtotalUsd - discountUsd);
       const finalKhr = finalUsd * rate;
+      const createdAtStr = o.created_at ? new Date(o.created_at).toLocaleString() : '';
 
       document.getElementById('invoiceContent').innerHTML = `
         <div class="invoice-80mm">
-          <div class="text-center"><div class="fw-bold fs-6">INVOICE / វិក្កយបត្រ</div><div style="font-size: 11px;">Invoice: <strong>${escapeHtml(displayCode)}</strong> • ${escapeHtml(o.status || 'New')}</div><div style="font-size: 10.5px; color: #475569;">${escapeHtml(o.created_at ? new Date(o.created_at).toLocaleString() : '')}</div></div>
+          <div class="text-center">
+            <div class="fw-bold fs-6">INVOICE / វិក្កយបត្រ</div>
+            <div style="font-size: 11px;">Invoice: <strong>${escapeHtml(displayCode)}</strong> • ${escapeHtml(o.status || 'New')}</div>
+            <div style="font-size: 10.5px; color: #475569;">${escapeHtml(createdAtStr)}</div>
+          </div>
+
           <div class="inv-dashed"></div>
+
           <div class="inv-row"><span>ភ្ញៀវ:</span><strong>${escapeHtml(o.customer_name)}</strong></div>
           <div class="inv-row"><span>ទូរស័ព្ទ:</span><strong>${escapeHtml(o.phone)}</strong></div>
           <div class="inv-row"><span>អែកកត្តា:</span><strong>${escapeHtml(accountName)}</strong></div>
-          <div class="inv-dashed"></div>${itemsBlock}<div class="inv-dashed"></div>
-          <div class="inv-row"><span>Subtotal:</span><strong>$${subtotalUsd.toFixed(2)}</strong></div>
-          <div class="inv-row"><span>Discount:</span><strong class="text-danger">-$${discountUsd.toFixed(2)}</strong></div>
-          <div class="inv-row" style="font-size: 13.5px;"><span class="fw-bold">សរុប (USD):</span><span class="fw-bold text-success">$${finalUsd.toFixed(2)}</span></div>
-          <div class="inv-row" style="font-size: 14px;"><span class="fw-bold">ប្រាក់រៀល (KHR):</span><span class="fw-bold text-primary">${formatKhr(finalKhr)}</span></div>
+          ${o.address_text ? `<div class="inv-row"><span>អាសយដ្ឋាន:</span><span class="text-end">${escapeHtml(o.address_text)}</span></div>` : ''}
+          ${o.notes ? `<div class="inv-row"><span>កំណត់សម្គាល់:</span><span class="text-end">${escapeHtml(o.notes)}</span></div>` : ''}
+
           <div class="inv-dashed"></div>
-          <div class="text-center"><div class="inv-qr-box" id="invoiceQrBox"><img src="${escapeHtml(INVOICE_QR_IMAGE_URL)}" alt="Payment QR" onerror="this.remove(); renderInvoiceFallbackQr();" /></div></div>
+          ${itemsBlock}
+          <div class="inv-dashed"></div>
+
+          <div class="inv-row">
+            <span>សរុបមុនបញ្ចុះ (Subtotal):</span>
+            <strong>$${subtotalUsd.toFixed(2)}</strong>
+          </div>
+          <div class="inv-row">
+            <span>Discount ${discType === 'PCT' ? `(${discRaw}%)` : ''}:</span>
+            <strong class="text-danger">-$${discountUsd.toFixed(2)}</strong>
+          </div>
+          <div class="inv-row">
+            <span>Exchange Rate:</span>
+            <strong>$1 = ${rate.toLocaleString('en-US')} ៛</strong>
+          </div>
+
+          <div class="inv-dashed"></div>
+
+          <div class="inv-row" style="font-size: 13.5px;">
+            <span class="fw-bold">សរុប (USD):</span>
+            <span class="fw-bold text-success">$${finalUsd.toFixed(2)}</span>
+          </div>
+          <div class="inv-row" style="font-size: 14px;">
+            <span class="fw-bold">ប្រាក់រៀល (KHR):</span>
+            <span class="fw-bold text-primary">${formatKhr(finalKhr)}</span>
+          </div>
+
+          <div class="inv-dashed"></div>
+          <div class="text-center">
+            <div style="font-size: 10.5px; font-weight: 700;">QR ទូទាត់ (KHQR)</div>
+            <div class="inv-qr-box" id="invoiceQrBox">
+              <img src="${escapeHtml(INVOICE_QR_IMAGE_URL)}" alt="Payment QR"
+                onerror="this.remove(); renderInvoiceFallbackQr();" />
+            </div>
+            <div style="font-size: 10px; color: #475569;">#${escapeHtml(displayCode)} • $${finalUsd.toFixed(2)}</div>
+          </div>
+
+          <div class="inv-dashed"></div>
+          <div class="text-center" style="font-size: 10.5px; color: #475569;">សូមអរគុណសម្រាប់ការបញ្ជាទិញ!</div>
         </div>
       `;
+
       window.renderInvoiceFallbackQr = () => {
         const box = document.getElementById('invoiceQrBox');
         if (!box || typeof QRCode === 'undefined') return;
         box.innerHTML = '';
-        new QRCode(box, { text: buildInvoiceQrPayload(o, displayCode, finalUsd, finalKhr, accountName), width: 128, height: 128, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+        new QRCode(box, {
+          text: buildInvoiceQrPayload(o, displayCode, finalUsd, finalKhr, accountName),
+          width: 128,
+          height: 128,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
       };
     }
 
@@ -2589,61 +3131,193 @@
       const res = await fetch(`/api/orders/${orderId}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.success) {
-        if (target && String(target.status || '').toLowerCase() !== 'cancelled') await applyOrderStockDelta(target.items_json, 'RESTORE');
+        if (target && String(target.status || '').toLowerCase() !== 'cancelled') {
+          await applyOrderStockDelta(target.items_json, 'RESTORE');
+        }
         await loadOrders();
       }
     }
 
     async function loadOrders(isBackgroundPoll = false) {
-      if (isBackgroundPoll && (activeTab !== 'orders' || document.hidden)) return;
+      if (isBackgroundPoll && (activeTab !== 'orders' || document.hidden)) {
+        return;
+      }
+
       try {
         const rawSearch = document.getElementById('orderSearchInput').value.trim();
         const rawStatus = document.getElementById('orderStatusFilter').value;
-        const limitVal = (isBackgroundPoll && !rawSearch && rawStatus === 'ALL') ? ORDER_POLL_LIMIT : ORDER_FETCH_LIMIT;
-        const res = await fetch(`/api/orders?search=${encodeURIComponent(rawSearch)}&status=${encodeURIComponent(rawStatus)}&limit=${limitVal}`);
+        const search = encodeURIComponent(rawSearch);
+        const status = encodeURIComponent(rawStatus);
+        const limitVal = (isBackgroundPoll && !rawSearch && rawStatus === 'ALL')
+          ? ORDER_POLL_LIMIT
+          : ORDER_FETCH_LIMIT;
+
+        const res = await fetch(`/api/orders?search=${search}&status=${status}&limit=${limitVal}`);
         const data = await res.json();
         const rows = Array.isArray(data.data) ? data.data : [];
+
         const currentMaxId = rows.reduce((maxId, o) => Math.max(maxId, Number(o.id) || 0), 0);
-        if (((lastMaxOrderId !== null && currentMaxId > lastMaxOrderId) || (lastMaxOrderId === null && lastKnownOrderCount !== null && rows.length > lastKnownOrderCount)) && isBackgroundPoll) playNewOrderSound();
-        if (rows.length > 0) { lastMaxOrderId = currentMaxId; lastSeenOrderId = Math.max(Number(lastSeenOrderId || 0), currentMaxId); }
+        const hasNewOrder = (lastMaxOrderId !== null && currentMaxId > lastMaxOrderId) ||
+          (lastMaxOrderId === null && lastKnownOrderCount !== null && rows.length > lastKnownOrderCount);
+
+        if (hasNewOrder && isBackgroundPoll) {
+          playNewOrderSound();
+        }
+        if (rows.length > 0) {
+          lastMaxOrderId = currentMaxId;
+          lastSeenOrderId = Math.max(Number(lastSeenOrderId || 0), currentMaxId);
+        }
         lastKnownOrderCount = rows.length;
         ordersCache = rows;
+
         document.getElementById('orderCountBadge').textContent = rows.length;
         const syncLbl = document.getElementById('lastSyncedLabel');
         if (syncLbl) syncLbl.textContent = `Sync: ${new Date().toLocaleTimeString()}`;
 
         const nextSignature = buildOrdersSignature(rows);
-        if (isBackgroundPoll && nextSignature === lastOrdersSignature) return;
+        const shouldRenderTable = !isBackgroundPoll || nextSignature !== lastOrdersSignature;
         lastOrdersSignature = nextSignature;
 
+        if (!shouldRenderTable) {
+          return;
+        }
+
         renderDailyReport();
+
         const tbody = document.getElementById('ordersTableBody');
-        if (rows.length === 0) { tbody.innerHTML = '<tr><td colspan="11" class="text-center text-muted py-4">មិនមាន Order ទេ</td></tr>'; return; }
+        if (rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="11" class="text-center text-muted py-4">មិនមាន Order ទេ</td></tr>';
+          return;
+        }
 
         tbody.innerHTML = rows.map((o, idx) => {
           const displayCode = formatDisplayInvoiceCode(idx + 1);
           const sellVal = Number(o.total_usd || 0);
           const costVal = resolveOrderCostUsd(o);
           const profitVal = sellVal - costVal;
-          const itemsHtml = (Array.isArray(o.items_json) ? o.items_json : []).map((i) => `<div class="order-item-row"><img src="${escapeHtml(String(i.image_url || '').trim() || FALLBACK_IMG)}" alt="${escapeHtml(i.name)}" class="order-thumb" onclick="openPhotoViewer('${encodeURIComponent(String(i.image_url || '').trim() || FALLBACK_IMG)}', decodeURIComponent('${encodeURIComponent(i.name + ' (Invoice ' + displayCode + ')')}'))" onerror="this.src='${FALLBACK_IMG}'" /><span>${escapeHtml(i.name)} <strong>(${i.qty})</strong></span></div>`).join('');
-          const custPhotoHtml = o.customer_photo_url ? `<img src="${escapeHtml(o.customer_photo_url)}" alt="${escapeHtml(o.customer_name)}" class="customer-photo-thumb" onclick="openPhotoViewer('${encodeURIComponent(o.customer_photo_url)}', decodeURIComponent('${encodeURIComponent('រូបភ្ញៀវ: ' + o.customer_name + ' - ' + displayCode)}'))" />` : '<span class="text-muted">-</span>';
-          const locHtml = o.google_maps_url ? `<a href="${escapeHtml(o.google_maps_url)}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm py-0 px-2 fw-bold rounded-pill"><i class="fa-solid fa-map-location-dot me-1"></i> Maps</a>` : '<span class="text-muted">គ្មាន GPS</span>';
+
+          const itemsHtml = (Array.isArray(o.items_json) ? o.items_json : [])
+            .map((i) => {
+              const imgSrc = String(i.image_url || '').trim() || FALLBACK_IMG;
+              const safeImg = encodeURIComponent(imgSrc);
+              const safeTitle = encodeURIComponent(`${i.name} (Invoice ${displayCode})`);
+              const priceTag = i.price_type === 'WHOLESALE'
+                ? '<span class="badge bg-primary text-white" style="font-size:0.65rem;">ដុំ</span>'
+                : '<span class="badge bg-light text-dark border" style="font-size:0.65rem;">រាយ</span>';
+              return `
+                <div class="order-item-row">
+                  <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(i.name)}" class="order-thumb"
+                    onclick="openPhotoViewer('${safeImg}', decodeURIComponent('${safeTitle}'))"
+                    onerror="this.src='${FALLBACK_IMG}'" />
+                  <span>${escapeHtml(i.name)} <strong>(${i.qty})</strong> ${priceTag}</span>
+                </div>
+              `;
+            })
+            .join('');
+
+          const custPhotoHtml = o.customer_photo_url
+            ? `<img src="${escapeHtml(o.customer_photo_url)}" alt="${escapeHtml(o.customer_name)}" class="customer-photo-thumb"
+                 onclick="openPhotoViewer('${encodeURIComponent(o.customer_photo_url)}', decodeURIComponent('${encodeURIComponent('រូបភ្ញៀវ: ' + o.customer_name + ' - ' + displayCode)}'))" />`
+            : '<span class="text-muted">-</span>';
+
+          const locHtml = o.google_maps_url
+            ? `<a href="${escapeHtml(o.google_maps_url)}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm py-0 px-2 fw-bold rounded-pill">
+                 <i class="fa-solid fa-map-location-dot me-1"></i> Maps
+               </a>
+               ${o.address_text ? `<div class="text-muted mt-1" style="font-size: 0.72rem;">${escapeHtml(o.address_text)}</div>` : ''}`
+            : (o.address_text ? `<span style="font-size: 0.75rem;">${escapeHtml(o.address_text)}</span>` : '<span class="text-muted">គ្មាន GPS</span>');
+
           const stMeta = getStatusKhmerMeta(o.status);
-          const statuses = ['New', 'Confirmed', 'Delivering', 'Completed', 'Cancelled', ...MINUTE_STATUS_OPTIONS];
+          const baseStatuses = ['New', 'Confirmed', 'Delivering', 'Completed', 'Cancelled'];
+          const statuses = [...baseStatuses, ...MINUTE_STATUS_OPTIONS];
           const currentStatus = String(o.status || 'New').trim();
-          const selectHtml = `<div class="d-flex flex-column gap-1"><span class="badge ${stMeta.badgeClass} rounded-pill" style="font-size: 0.68rem; width: fit-content;">${escapeHtml(stMeta.label)}</span><select class="form-select form-select-sm fw-bold rounded-3" style="width: 148px;" onchange="updateStatus(${o.id}, this.value)">${statuses.map((st) => `<option value="${escapeHtml(st)}" ${st.toLowerCase() === currentStatus.toLowerCase() ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}</select></div>`;
-          return `<tr><td class="text-center"><span class="inv-code-badge">${escapeHtml(displayCode)}</span></td><td><div class="fw-bold text-dark">${escapeHtml(o.customer_name)}</div><div class="text-secondary" style="font-size: 0.78rem;">${escapeHtml(o.phone)}</div></td><td class="text-center">${custPhotoHtml}</td><td>${itemsHtml}</td><td class="text-end fw-bold text-warning">$${costVal.toFixed(2)}</td><td class="text-end fw-bold text-success">$${sellVal.toFixed(2)}</td><td class="text-end fw-bold ${profitVal >= 0 ? 'text-primary' : 'text-danger'}">$${Math.abs(profitVal).toFixed(2)}</td><td><div class="badge bg-light text-dark border rounded-pill mb-1">${escapeHtml(o.account_name || 'Cash')}</div><br/>${locHtml}</td><td>${selectHtml}</td><td class="text-muted" style="font-size: 0.75rem;">${escapeHtml(o.created_at ? new Date(o.created_at).toLocaleString() : '')}</td><td class="text-end"><div class="d-inline-flex gap-1"><button type="button" class="btn btn-outline-dark btn-sm py-1 px-2.5 fw-bold rounded-3" onclick="openInvoiceModal(${o.id})"><i class="fa-solid fa-file-invoice me-1"></i> Invoice</button><button type="button" class="btn btn-outline-danger btn-sm py-1 px-2.5 fw-bold rounded-3" onclick="deleteOrder(${o.id})"><i class="fa-solid fa-trash-can"></i> លុប</button></div></td></tr>`;
+          const hasCurrentOption = statuses.some((st) => st.toLowerCase() === currentStatus.toLowerCase());
+          const renderedStatuses = hasCurrentOption ? statuses : [currentStatus, ...statuses];
+
+          const selectHtml = `
+            <div class="d-flex flex-column gap-1">
+              <span class="badge ${stMeta.badgeClass} rounded-pill" style="font-size: 0.68rem; width: fit-content;">${escapeHtml(stMeta.label)}</span>
+              <select class="form-select form-select-sm fw-bold rounded-3" style="width: 148px;" onchange="updateStatus(${o.id}, this.value)">
+                ${renderedStatuses.map((st) => {
+                  const isSel = st.toLowerCase() === currentStatus.toLowerCase();
+                  const mins = parseMinuteValue(st);
+                  const optLabel = mins !== null ? `${mins} min (${mins} នាទី)` : st;
+                  return `<option value="${escapeHtml(st)}" ${isSel ? 'selected' : ''}>${escapeHtml(optLabel)}</option>`;
+                }).join('')}
+              </select>
+            </div>
+          `;
+
+          const timeText = o.created_at ? new Date(o.created_at).toLocaleString() : '';
+
+          return `
+            <tr>
+              <td class="text-center">
+                <span class="inv-code-badge" title="${escapeHtml(o.order_code || '')}">${escapeHtml(displayCode)}</span>
+              </td>
+              <td>
+                <div class="fw-bold text-dark">${escapeHtml(o.customer_name)}</div>
+                <a href="tel:${escapeHtml(o.phone)}" class="text-decoration-none fw-bold text-secondary" style="font-size: 0.78rem;">
+                  <i class="fa-solid fa-phone text-success me-1"></i>${escapeHtml(o.phone)}
+                </a>
+              </td>
+              <td class="text-center">${custPhotoHtml}</td>
+              <td>${itemsHtml}</td>
+              <td class="text-end fw-bold text-warning">$${costVal.toFixed(2)}</td>
+              <td class="text-end fw-bold text-success">$${sellVal.toFixed(2)}</td>
+              <td class="text-end fw-bold ${profitVal >= 0 ? 'text-primary' : 'text-danger'}">${profitVal < 0 ? '-' : ''}$${Math.abs(profitVal).toFixed(2)}</td>
+              <td>
+                <div class="badge bg-light text-dark border rounded-pill mb-1">${escapeHtml(o.account_name || 'Cash')}</div><br/>
+                ${locHtml}
+              </td>
+              <td>${selectHtml}</td>
+              <td class="text-muted" style="font-size: 0.75rem;">${escapeHtml(timeText)}</td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-1">
+                  <button type="button" class="btn btn-outline-dark btn-sm py-1 px-2.5 fw-bold rounded-3" onclick="openInvoiceModal(${o.id})">
+                    <i class="fa-solid fa-file-invoice me-1"></i> Invoice
+                  </button>
+                  <button type="button" class="btn btn-outline-danger btn-sm py-1 px-2.5 fw-bold rounded-3" onclick="deleteOrder(${o.id})" title="លុប Order">
+                    <i class="fa-solid fa-trash-can"></i> លុប
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
         }).join('');
       } catch {}
     }
 
     async function updateStatus(id, status) {
       const prevOrder = ordersCache.find((x) => Number(x.id) === Number(id));
-      const res = await fetch(`/api/orders/${id}/status`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) });
-      if (prevOrder && String(prevOrder.status || '').toLowerCase() !== 'cancelled' && String(status).toLowerCase() === 'cancelled') {
-        await applyOrderStockDelta(prevOrder.items_json, 'RESTORE');
+      const prevStatus = String(prevOrder?.status || '').toLowerCase();
+      const nextStatus = String(status || '').toLowerCase();
+      const stFb = document.getElementById('orderStatusFeedback');
+      const displayCode = getOrderDisplayCode(prevOrder);
+
+      const res = await fetch(`/api/orders/${id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+
+      if (prevOrder) {
+        if (prevStatus !== 'cancelled' && nextStatus === 'cancelled') {
+          await applyOrderStockDelta(prevOrder.items_json, 'RESTORE');
+        } else if (prevStatus === 'cancelled' && nextStatus !== 'cancelled') {
+          await applyOrderStockDelta(prevOrder.items_json, 'DEDUCT');
+        }
       }
-      if (res.ok) await loadOrders();
+
+      if (stFb) {
+        const meta = getStatusKhmerMeta(status);
+        stFb.className = 'small fw-bold mt-2 text-success';
+        stFb.textContent = `✅ បានធ្វើបច្ចុប្បន្នភាពស្ថានភាព Order ${displayCode} ទៅ «${meta.label}» — ភ្ញៀវលើទូរស័ព្ទនឹងឃើញភ្លាមៗ!`;
+      }
+
+      if (res.ok) {
+        await loadOrders();
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
