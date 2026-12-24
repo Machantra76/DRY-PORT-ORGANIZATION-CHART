@@ -30,16 +30,8 @@
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
 
     body {
       font-family: 'Kantumruy Pro', sans-serif;
@@ -53,961 +45,310 @@
       flex-direction: column;
       overflow: hidden;
     }
-
     .hidden { display: none !important; }
 
-    /* FoodGo-inspired Header */
+    /* Header */
     .mobile-topbar {
-      position: sticky;
-      top: 0;
-      z-index: 1020;
+      position: sticky; top: 0; z-index: 1020;
       background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       padding: calc(10px + var(--safe-top)) 14px 10px;
       color: var(--ink-main);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       border-bottom: 1px solid rgba(239, 35, 60, 0.1);
-      flex-shrink: 0;
-      width: 100%;
+      flex-shrink: 0; width: 100%;
     }
-
     .brand-logo-img {
-      width: clamp(38px, 10vw, 44px);
-      height: clamp(38px, 10vw, 44px);
-      border-radius: 12px;
-      object-fit: cover;
-      flex-shrink: 0;
+      width: clamp(38px, 10vw, 44px); height: clamp(38px, 10vw, 44px);
+      border-radius: 12px; object-fit: cover; flex-shrink: 0;
       border: 1.5px solid rgba(239, 35, 60, 0.22);
-      box-shadow: 0 4px 10px rgba(239, 35, 60, 0.16);
-      background: #ffffff;
+      box-shadow: 0 4px 10px rgba(239, 35, 60, 0.16); background: #fff;
     }
-
-    .brand-title-fg {
-      font-size: clamp(1rem, 4.2vw, 1.18rem);
-      font-weight: 800;
-      letter-spacing: -0.4px;
-      color: var(--ink-main);
-      line-height: 1.05;
-    }
+    .brand-title-fg { font-size: clamp(1rem, 4.2vw, 1.18rem); font-weight: 800; letter-spacing: -0.4px; line-height: 1.05; }
     .brand-title-fg span { color: var(--accent); }
-    .brand-tagline-fg {
-      font-size: 0.65rem;
-      font-weight: 600;
-      color: #374151;
-      letter-spacing: 0.2px;
-      line-height: 1.15;
-      margin-top: 1px;
-    }
+    .brand-tagline-fg { font-size: 0.65rem; font-weight: 600; color: #374151; line-height: 1.15; margin-top: 1px; }
 
-    .top-actions-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-shrink: 0;
+    .top-actions-group { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .top-account-btn {
+      border: 1.5px solid rgba(239, 35, 60, 0.22); background: #fff; color: var(--ink-main);
+      border-radius: 999px; padding: 6px 10px; font-size: 0.72rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px; max-width: 118px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-
     .top-bell-btn {
-      position: relative;
-      width: 44px;
-      height: 44px;
-      border-radius: 999px;
-      border: 1.5px solid rgba(239, 35, 60, 0.2);
-      background: #ffffff;
-      color: var(--ink-main);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.18rem;
-      box-shadow: 0 5px 14px rgba(17, 24, 39, 0.08);
-      transition: transform 0.16s ease, border-color 0.16s ease;
-      flex-shrink: 0;
-    }
-    .top-bell-btn:active {
-      transform: scale(0.95);
-      border-color: var(--accent);
+      position: relative; width: 40px; height: 40px; border-radius: 999px;
+      border: 1.5px solid rgba(239, 35, 60, 0.2); background: #fff; color: var(--ink-main);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 1.08rem;
+      box-shadow: 0 5px 14px rgba(17, 24, 39, 0.08); flex-shrink: 0;
     }
     .top-bell-badge {
-      position: absolute;
-      top: -4px;
-      right: -4px;
-      min-width: 20px;
-      height: 20px;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #ffffff;
-      font-size: 0.68rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 5px;
-      border: 2px solid #ffffff;
+      position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px;
+      border-radius: 999px; background: var(--accent); color: #fff; font-size: 0.66rem;
+      font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+      padding: 0 4px; border: 2px solid #fff;
     }
-
     .top-cart-btn {
-      position: relative;
-      border: 1.5px solid rgba(239, 35, 60, 0.22);
-      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
-      color: #ffffff;
-      border-radius: 999px;
-      padding: 8px 13px;
-      font-size: clamp(0.74rem, 3.1vw, 0.82rem);
-      font-weight: 700;
-      white-space: nowrap;
-      box-shadow: 0 6px 14px rgba(239, 35, 60, 0.26);
-      transition: transform 0.16s ease;
+      position: relative; border: 1.5px solid rgba(239, 35, 60, 0.22);
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #fff;
+      border-radius: 999px; padding: 8px 12px; font-size: clamp(0.72rem, 3vw, 0.8rem);
+      font-weight: 700; white-space: nowrap; box-shadow: 0 6px 14px rgba(239, 35, 60, 0.26);
       flex-shrink: 0;
     }
-    .top-cart-btn:active { transform: scale(0.96); }
-
     .top-install-btn {
-      border: 1px solid rgba(239, 35, 60, 0.35);
-      background: var(--accent-soft);
-      color: var(--accent-dark);
-      border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      white-space: nowrap;
+      border: 1px solid rgba(239, 35, 60, 0.35); background: var(--accent-soft);
+      color: var(--accent-dark); border-radius: 999px; padding: 6px 9px;
+      font-size: 0.7rem; font-weight: 700; white-space: nowrap;
     }
 
-    .mobile-main-shell {
-      flex: 1 1 auto;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      width: 100%;
-    }
+    .mobile-main-shell { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; width: 100%; }
 
-    .promo-hero-banner {
-      position: relative;
-      overflow: hidden;
-      width: 100%;
-      min-height: clamp(165px, 34vw, 250px);
-      border-radius: 0;
-      background: url('/icons/foodgo-banner.png') center / cover no-repeat;
-      padding: 16px 14px;
-      margin: 0 0 10px 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      align-items: flex-start;
-      text-align: left;
-      flex-shrink: 0;
-      box-shadow: 0 10px 24px rgba(17, 24, 39, 0.14);
+    /* Big Auto-Sliding Hero Banner (foodpanda style) */
+    .hero-slider-wrap {
+      position: relative; width: 100%; overflow: hidden; flex-shrink: 0;
+      background: #111827; border-bottom: 1px solid rgba(239, 35, 60, 0.14);
     }
-
-    .promo-hero-cta {
-      border: none;
-      background: var(--accent);
-      color: #ffffff;
-      border-radius: 999px;
-      padding: 9px 18px;
-      font-size: clamp(0.8rem, 3.4vw, 0.88rem);
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 8px 18px rgba(239, 35, 60, 0.35);
+    .hero-slider-track {
+      display: flex; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      touch-action: pan-y;
     }
+    .hero-slide {
+      position: relative; min-width: 100%; height: clamp(160px, 31vw, 225px);
+      background-size: cover; background-position: center;
+      display: flex; align-items: flex-end; padding: 14px 16px;
+    }
+    .hero-slide::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(17,24,39,0.08) 25%, rgba(17,24,39,0.72) 100%);
+      pointer-events: none;
+    }
+    .hero-slide-content { position: relative; z-index: 2; color: #fff; max-width: 85%; }
+    .hero-slide-badge {
+      display: inline-block; background: var(--accent); color: #fff;
+      font-size: 0.68rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; margin-bottom: 5px;
+    }
+    .hero-slide-title { font-size: clamp(0.96rem, 4vw, 1.2rem); font-weight: 800; line-height: 1.2; }
+    .hero-slide-sub { font-size: 0.76rem; opacity: 0.92; margin-top: 2px; }
+    .hero-dots {
+      position: absolute; right: 12px; bottom: 12px; z-index: 3;
+      display: flex; gap: 5px;
+    }
+    .hero-dot {
+      width: 7px; height: 7px; border-radius: 999px; border: none;
+      background: rgba(255,255,255,0.45); padding: 0; cursor: pointer;
+    }
+    .hero-dot.active { width: 20px; background: #fff; }
 
     .fixed-top-controls {
-      flex-shrink: 0;
-      background: var(--bg-app);
-      z-index: 1010;
-      padding-top: 0;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(17, 24, 39, 0.05);
-      width: 100%;
+      flex-shrink: 0; background: var(--bg-app); z-index: 1010;
+      padding-top: 8px; padding-bottom: 6px;
+      border-bottom: 1px solid rgba(17, 24, 39, 0.05); width: 100%;
     }
 
     .cards-scroll-area {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
+      flex: 1 1 auto; min-height: 0; overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding-top: 8px;
-      padding-bottom: calc(96px + var(--safe-bottom));
-      width: 100%;
+      padding-top: 8px; padding-bottom: calc(96px + var(--safe-bottom)); width: 100%;
     }
 
     .search-pill-wrap { position: relative; }
-    .search-pill-wrap i {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--ink-muted);
-      font-size: 0.88rem;
-    }
+    .search-pill-wrap i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-muted); font-size: 0.88rem; }
     .search-pill-input {
-      width: 100%;
-      border: 1px solid rgba(17, 24, 39, 0.1);
-      background: #ffffff;
-      border-radius: 999px;
-      padding: 10px 16px 10px 38px;
-      font-size: 0.88rem;
-      outline: none;
+      width: 100%; border: 1px solid rgba(17, 24, 39, 0.1); background: #fff;
+      border-radius: 999px; padding: 9px 16px 9px 38px; font-size: 0.86rem; outline: none;
       box-shadow: 0 4px 12px rgba(17, 24, 39, 0.04);
     }
-    .search-pill-input:focus {
+    .search-pill-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(239, 35, 60, 0.14); }
+
+    /* Small Auto-Sliding Promo Strip (800x150 style) */
+    .mini-promo-slider {
+      display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 6px;
+      scrollbar-width: none; scroll-snap-type: x mandatory;
+    }
+    .mini-promo-slider::-webkit-scrollbar { display: none; }
+    .mini-promo-card {
+      position: relative; min-width: 245px; height: 74px; border-radius: 16px;
+      overflow: hidden; flex-shrink: 0; scroll-snap-align: start;
+      background-size: cover; background-position: center;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; color: #fff; border: 1px solid rgba(239, 35, 60, 0.18);
+      cursor: pointer;
+    }
+    .mini-promo-card::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(90deg, rgba(17,24,39,0.78) 0%, rgba(239,35,60,0.45) 100%);
+    }
+    .mini-promo-card > * { position: relative; z-index: 2; }
+
+    /* Banner-style Category Strip (foodpanda style) */
+    .category-banner-strip {
+      display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 6px; scrollbar-width: none;
+    }
+    .category-banner-strip::-webkit-scrollbar { display: none; }
+    .cat-banner-chip {
+      position: relative; overflow: hidden;
+      min-width: 118px; height: 68px; border-radius: 16px;
+      border: 2px solid rgba(17, 24, 39, 0.08); background: #fff;
+      padding: 0; flex-shrink: 0; cursor: pointer;
+      display: flex; align-items: flex-end; justify-content: flex-start;
+      box-shadow: 0 5px 12px rgba(17, 24, 39, 0.06); transition: all 0.18s ease;
+    }
+    .cat-banner-chip img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    }
+    .cat-banner-chip::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(17,24,39,0.06) 10%, rgba(17,24,39,0.78) 100%);
+    }
+    .cat-banner-label {
+      position: relative; z-index: 2; color: #fff; font-size: 0.76rem; font-weight: 800;
+      padding: 6px 9px; width: 100%; text-align: left; text-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .cat-banner-chip.active {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(239, 35, 60, 0.14);
+      box-shadow: 0 7px 16px rgba(239, 35, 60, 0.25);
+      transform: translateY(-1px);
     }
 
-    .category-strip {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding: 4px 2px 6px;
-      scrollbar-width: none;
-    }
-    .category-strip::-webkit-scrollbar { display: none; }
-
-    .cat-chip {
-      border: 1.5px solid rgba(17, 24, 39, 0.07);
-      background: #ffffff;
-      color: var(--ink-main);
-      border-radius: 16px;
-      padding: 8px 12px;
-      min-width: 76px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      white-space: nowrap;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      box-shadow: 0 4px 10px rgba(17, 24, 39, 0.04);
-      transition: all 0.18s ease;
-    }
-    .cat-chip img {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 1px solid rgba(239, 35, 60, 0.18);
-      background: #ffffff;
-      flex-shrink: 0;
-    }
-    .cat-chip i {
-      font-size: 1.05rem;
-      color: var(--accent);
-    }
-    .cat-chip.active {
-      background: var(--accent-soft);
-      color: var(--accent-dark);
-      border-color: var(--accent);
-      box-shadow: 0 6px 14px rgba(239, 35, 60, 0.16);
-    }
-
-    .section-heading-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-    .section-heading-title {
-      font-size: 0.98rem;
-      font-weight: 800;
-      color: var(--ink-main);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .section-heading-link {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--accent);
-      background: none;
-      border: none;
-      padding: 0;
-    }
+    .section-heading-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .section-heading-title { font-size: 0.98rem; font-weight: 800; color: var(--ink-main); display: inline-flex; align-items: center; gap: 6px; }
+    .section-heading-link { font-size: 0.78rem; font-weight: 700; color: var(--accent); background: none; border: none; padding: 0; }
 
     .p-card {
-      background: var(--surface);
-      border: 1px solid var(--border-soft);
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 6px 16px rgba(17, 24, 39, 0.05);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      height: 100%;
-      transition: transform 0.16s ease;
+      background: var(--surface); border: 1px solid var(--border-soft); border-radius: 18px;
+      overflow: hidden; box-shadow: 0 6px 16px rgba(17, 24, 39, 0.05);
+      display: flex; flex-direction: column; justify-content: space-between; height: 100%;
     }
-    .p-card:active { transform: scale(0.98); }
-
     .p-card.food-card {
-      position: relative;
-      flex-direction: row;
-      align-items: center;
-      justify-content: center;
-      background: #ffffff;
-      border: 1.5px solid rgba(239, 35, 60, 0.22);
-      box-shadow: 0 8px 20px rgba(17, 24, 39, 0.06);
-      padding: 6px;
+      position: relative; flex-direction: row; align-items: center; justify-content: center;
+      background: #fff; border: 1.5px solid rgba(239, 35, 60, 0.22); padding: 6px;
     }
     .p-card.food-card .p-img-box {
-      width: 100%;
-      max-width: 900px;
-      aspect-ratio: 16 / 6;
-      min-height: 100px;
-      max-height: 200px;
-      margin: 0 auto;
-      background: #ffffff;
-      border: 3px solid #ffffff;
-      border-radius: 15px;
-      box-shadow:
-        0 0 0 2px var(--accent),
-        0 0 0 4px rgba(239, 35, 60, 0.18),
-        0 6px 14px rgba(17, 24, 39, 0.1);
+      width: 100%; max-width: 900px; aspect-ratio: 16 / 6; min-height: 100px; max-height: 200px;
+      margin: 0 auto; background: #fff; border: 3px solid #fff; border-radius: 15px;
+      box-shadow: 0 0 0 2px var(--accent), 0 0 0 4px rgba(239, 35, 60, 0.18), 0 6px 14px rgba(17, 24, 39, 0.1);
     }
-
     .food-price-badge {
-      position: absolute;
-      right: 14px;
-      bottom: 12px;
-      z-index: 2;
-      background: rgba(255, 255, 255, 0.96);
-      color: var(--accent-dark);
-      border: 1.5px solid var(--accent);
-      border-radius: 999px;
-      padding: 3px 12px;
-      font-size: 0.96rem;
-      font-weight: 800;
-      line-height: 1.2;
-      box-shadow: 0 6px 16px rgba(239, 35, 60, 0.2);
-      pointer-events: none;
+      position: absolute; right: 14px; bottom: 12px; z-index: 2;
+      background: rgba(255, 255, 255, 0.96); color: var(--accent-dark);
+      border: 1.5px solid var(--accent); border-radius: 999px; padding: 3px 12px;
+      font-size: 0.96rem; font-weight: 800; pointer-events: none;
     }
-
-    .price-strike {
-      text-decoration: line-through;
-      color: #9ca3af;
-      font-size: 0.72rem;
-      margin-right: 4px;
-      font-weight: 600;
-    }
+    .price-strike { text-decoration: line-through; color: #9ca3af; font-size: 0.72rem; margin-right: 4px; font-weight: 600; }
 
     .p-img-box {
-      position: relative;
-      aspect-ratio: 4 / 3;
+      position: relative; aspect-ratio: 4 / 3;
       background: linear-gradient(180deg, #ffffff 0%, #fff1f2 100%);
-      border-radius: 14px;
-      margin: 6px;
-      width: calc(100% - 12px);
-      overflow: hidden;
-      cursor: pointer;
-      transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 14px; margin: 6px; width: calc(100% - 12px); overflow: hidden; cursor: pointer;
     }
-    .p-img-box.disabled-img {
-      cursor: pointer;
-      opacity: 0.55;
-    }
-    .p-img-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .p-img-box:not(.disabled-img):active img { transform: scale(1.08); }
+    .p-img-box.disabled-img { cursor: pointer; opacity: 0.55; }
+    .p-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .discount-ribbon {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      z-index: 2;
-      background: var(--accent);
-      color: #ffffff;
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      box-shadow: 0 4px 10px rgba(239, 35, 60, 0.3);
+      position: absolute; top: 8px; left: 8px; z-index: 2; background: var(--accent);
+      color: #fff; font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
     }
-
     .rating-pill {
-      position: absolute;
-      bottom: 8px;
-      left: 8px;
-      z-index: 2;
-      background: rgba(17, 24, 39, 0.78);
-      color: #fbbf24;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
+      position: absolute; bottom: 8px; left: 8px; z-index: 2; background: rgba(17, 24, 39, 0.78);
+      color: #fbbf24; font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
     }
-
     .quick-plus-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: none;
-      background: var(--accent);
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 1.05rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      cursor: pointer;
-      box-shadow: 0 4px 10px rgba(239, 35, 60, 0.28);
-      transition: transform 0.14s ease, background 0.14s ease;
+      width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--accent);
+      color: #fff; font-weight: 800; font-size: 1.05rem; display: inline-flex;
+      align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer;
     }
-    .quick-plus-btn:active {
-      transform: scale(0.9);
-      background: var(--accent-dark);
-    }
+    .p-stock-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 0.66rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
 
-    .p-stock-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.66rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    /* Modern Slide-Up Cart & Order Drawer */
+    /* Drawers & Modals */
     .order-drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 1050;
-      background: rgba(15, 23, 42, 0.56);
-      backdrop-filter: blur(4px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease;
+      position: fixed; inset: 0; z-index: 1050; background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
     }
-    .order-drawer-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
+    .order-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
     .order-drawer {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 1060;
-      max-height: 92dvh;
-      background: var(--surface);
-      border-top-left-radius: 26px;
-      border-top-right-radius: 26px;
-      box-shadow: 0 -16px 40px rgba(15, 23, 42, 0.24);
-      transform: translateY(100%);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      display: flex;
-      flex-direction: column;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 1060; max-height: 92dvh;
+      background: var(--surface); border-top-left-radius: 26px; border-top-right-radius: 26px;
+      box-shadow: 0 -16px 40px rgba(15, 23, 42, 0.24); transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); display: flex; flex-direction: column;
     }
-    .order-drawer.fullscreen-drawer {
-      top: 0;
-      bottom: 0;
-      height: 100dvh;
-      max-height: 100dvh;
-      border-radius: 0;
-    }
+    .order-drawer.fullscreen-drawer { top: 0; bottom: 0; height: 100dvh; max-height: 100dvh; border-radius: 0; }
     .order-drawer.open { transform: translateY(0); }
+    .drawer-handle-wrap { padding: calc(10px + var(--safe-top)) 0 4px; display: flex; justify-content: center; cursor: pointer; }
+    .drawer-handle { width: 42px; height: 5px; border-radius: 999px; background: #cbd5e1; }
+    .drawer-header { padding: 6px 18px 12px; border-bottom: 1px solid var(--border-soft); display: flex; align-items: center; justify-content: space-between; }
+    .drawer-body { padding: 14px 18px calc(24px + var(--safe-bottom)); overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; }
 
-    .drawer-handle-wrap {
-      padding: calc(10px + var(--safe-top)) 0 4px;
-      display: flex;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .drawer-handle {
-      width: 42px;
-      height: 5px;
-      border-radius: 999px;
-      background: #cbd5e1;
-    }
-
-    .drawer-header {
-      padding: 6px 18px 12px;
-      border-bottom: 1px solid var(--border-soft);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .drawer-body {
-      padding: 14px 18px calc(24px + var(--safe-bottom));
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      flex: 1 1 auto;
-      min-height: 0;
-    }
-
-    .cart-section-card {
-      background: #ffffff;
-      border: 1px solid rgba(239, 35, 60, 0.14);
-      border-radius: 24px;
-      padding: 14px;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
-      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .empty-cart-sad-panel {
-      position: relative;
-      overflow: hidden;
-      min-height: 310px;
-      border-radius: 22px;
-      padding: 24px 18px 22px;
-      background: radial-gradient(circle at 50% 18%, rgba(254, 205, 211, 0.68) 0%, rgba(255, 241, 242, 0.92) 55%, #ffffff 100%);
-      border: 1.5px dashed rgba(239, 35, 60, 0.28);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      animation: sadPanelExpand 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes sadPanelExpand {
-      0% { opacity: 0; min-height: 92px; transform: scale(0.95) translateY(8px); }
-      100% { opacity: 1; min-height: 310px; transform: scale(1) translateY(0); }
-    }
-
-    .sad-toy-stage {
-      position: relative;
-      width: 170px;
-      height: 156px;
-      margin: 0 auto 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: toySighFloat 3.2s ease-in-out infinite;
-    }
-    @keyframes toySighFloat {
-      0%, 100% { transform: translateY(0px) rotate(-1.2deg); }
-      50% { transform: translateY(6px) rotate(1.2deg); }
-    }
-    .sad-toy-shadow {
-      width: 108px;
-      height: 14px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.12);
-      filter: blur(4px);
-      margin: -4px auto 12px;
-      animation: shadowPulse 3.2s ease-in-out infinite;
-    }
-    @keyframes shadowPulse {
-      0%, 100% { transform: scale(1); opacity: 0.7; }
-      50% { transform: scale(0.84); opacity: 0.45; }
-    }
-    .tear-drop { animation: tearFall 1.85s ease-in infinite; transform-origin: center; }
-    .tear-drop.tear-right { animation-delay: 0.75s; }
-    @keyframes tearFall {
-      0% { opacity: 0; transform: translateY(-2px) scale(0.7); }
-      25% { opacity: 0.95; transform: translateY(4px) scale(1); }
-      85% { opacity: 0.85; transform: translateY(20px) scale(0.95); }
-      100% { opacity: 0; transform: translateY(26px) scale(0.6); }
-    }
-
-    .happy-toy-panel {
-      position: relative;
-      overflow: hidden;
-      min-height: 325px;
-      border-radius: 22px;
-      padding: 24px 18px 22px;
-      background: radial-gradient(circle at 50% 18%, rgba(167, 243, 208, 0.78) 0%, rgba(255, 241, 242, 0.88) 55%, #ffffff 100%);
-      border: 1.5px solid rgba(16, 185, 129, 0.34);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.14);
-      animation: happyPanelExpand 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    @keyframes happyPanelExpand {
-      0% { opacity: 0; min-height: 92px; transform: scale(0.93) translateY(10px); }
-      100% { opacity: 1; min-height: 325px; transform: scale(1) translateY(0); }
-    }
-    .happy-toy-stage {
-      position: relative;
-      width: 184px;
-      height: 162px;
-      margin: 0 auto 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: happyBounce 2.2s ease-in-out infinite;
-    }
-    @keyframes happyBounce {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-7px) scale(1.03); }
-    }
-    .namaste-hands { transform-origin: 90px 118px; animation: namasteBow 1.9s ease-in-out infinite; }
-    @keyframes namasteBow {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-4px) scale(1.05); }
-    }
-    .sparkle-dot { animation: sparkleTwinkle 1.6s ease-in-out infinite; }
-    .sparkle-dot.s2 { animation-delay: 0.55s; }
-    .sparkle-dot.s3 { animation-delay: 1.05s; }
-    @keyframes sparkleTwinkle {
-      0%, 100% { opacity: 0.25; transform: scale(0.75); }
-      50% { opacity: 1; transform: scale(1.25); }
-    }
-
-    .cart-live-timer-card {
-      background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
-      border: 1px solid rgba(239, 35, 60, 0.25);
-      border-radius: 16px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-    }
-    .cart-live-timer-card.expired {
-      background: #fef2f2;
-      border-color: rgba(239, 68, 68, 0.35);
-    }
-
-    .cart-item-card {
-      background: linear-gradient(180deg, #ffffff 0%, #fff8f8 100%);
-      border: 1px solid rgba(17, 24, 39, 0.09);
-      border-radius: 20px;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 10px;
-      box-shadow: 0 6px 16px rgba(17, 24, 39, 0.05);
-    }
-
-    .cart-item-img {
-      width: 68px;
-      height: 68px;
-      border-radius: 16px;
-      object-fit: cover;
-      flex-shrink: 0;
-      border: 2px solid #ffe4e6;
-      box-shadow: 0 6px 14px rgba(239, 35, 60, 0.14);
-    }
-
-    .qty-stepper {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #fff1f2;
-      border: 1px solid rgba(239, 35, 60, 0.15);
-      border-radius: 999px;
-      padding: 4px 8px;
-    }
-
-    .qty-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: none;
-      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 1rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1;
-      box-shadow: 0 4px 10px rgba(239, 35, 60, 0.25);
-    }
-
-    .cart-summary-banner {
-      background: linear-gradient(135deg, #1f2937 0%, var(--accent-dark) 100%);
-      color: #ffffff;
-      border-radius: 14px;
-      padding: 10px 16px;
-      margin-top: 12px;
-      min-height: 52px;
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 8px 18px rgba(200, 16, 46, 0.22);
-    }
-
-    .order-form-card {
-      background: #fff8f8;
-      border: 1px solid var(--border-soft);
-      border-radius: 22px;
-      padding: 16px;
-      margin-top: 14px;
-    }
-
-    .order-submit-zone {
-      margin-top: 24px;
-      padding-top: 16px;
-      border-top: 1px dashed rgba(17, 24, 39, 0.14);
-    }
-
-    .drawer-quick-add {
-      background: #fff8f8;
-      border: 1px solid var(--border-soft);
-      border-radius: 20px;
-      padding: 14px;
-      margin-top: 14px;
-    }
-    .quick-prod-card {
-      background: #ffffff;
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      overflow: hidden;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-      transition: transform 0.15s ease;
-      box-shadow: 0 4px 10px rgba(17, 24, 39, 0.04);
-    }
-    .quick-prod-card:active { transform: scale(0.96); }
+    .cart-section-card { background: #fff; border: 1px solid rgba(239, 35, 60, 0.14); border-radius: 24px; padding: 14px; }
+    .cart-item-card { background: linear-gradient(180deg, #ffffff 0%, #fff8f8 100%); border: 1px solid rgba(17, 24, 39, 0.09); border-radius: 20px; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .cart-item-img { width: 68px; height: 68px; border-radius: 16px; object-fit: cover; flex-shrink: 0; border: 2px solid #ffe4e6; }
+    .qty-stepper { display: inline-flex; align-items: center; gap: 8px; background: #fff1f2; border-radius: 999px; padding: 4px 8px; }
+    .qty-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #fff; font-weight: 700; }
+    .cart-summary-banner { background: linear-gradient(135deg, #1f2937 0%, var(--accent-dark) 100%); color: #fff; border-radius: 14px; padding: 10px 16px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .order-form-card { background: #fff8f8; border: 1px solid var(--border-soft); border-radius: 22px; padding: 16px; margin-top: 14px; }
+    .order-submit-zone { margin-top: 24px; padding-top: 16px; border-top: 1px dashed rgba(17, 24, 39, 0.14); }
+    .drawer-quick-add { background: #fff8f8; border: 1px solid var(--border-soft); border-radius: 20px; padding: 14px; margin-top: 14px; }
+    .quick-prod-card { background: #fff; border: 1px solid var(--border-soft); border-radius: 16px; overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
     .quick-prod-card.disabled-card { opacity: 0.55; }
-    .quick-prod-img {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      object-fit: cover;
-      display: block;
-      background: #f1f5f9;
-    }
+    .quick-prod-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+    .track-order-card { background: #fff8f8; border: 1px solid var(--border-soft); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+    .countdown-box { background: linear-gradient(135deg, #fff1f2, #ffe4e6); border: 1px solid rgba(239, 35, 60, 0.25); border-radius: 12px; padding: 8px 10px; margin: 8px 0; }
+    .countdown-digits { font-variant-numeric: tabular-nums; }
 
-    .track-order-card {
-      background: #fff8f8;
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .countdown-box {
-      background: linear-gradient(135deg, #fff1f2, #ffe4e6);
-      border: 1px solid rgba(239, 35, 60, 0.25);
-      border-radius: 12px;
-      padding: 8px 10px;
-      margin: 8px 0;
-    }
-    .countdown-box.expired {
-      background: #fef2f2;
-      border-color: rgba(239, 68, 68, 0.28);
-    }
-    .countdown-digits {
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.5px;
-    }
-
-    .welcome-backdrop, .oos-backdrop, .notice-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 1090;
-      background: rgba(15, 23, 42, 0.68);
-      backdrop-filter: blur(7px);
-      -webkit-backdrop-filter: blur(7px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease;
+    .welcome-backdrop, .oos-backdrop, .notice-backdrop, .account-backdrop {
+      position: fixed; inset: 0; z-index: 1090; background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(7px); display: flex; align-items: center; justify-content: center;
+      padding: 18px; opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
     }
     .oos-backdrop { z-index: 1080; }
+    .account-backdrop { z-index: 1110; }
     .notice-backdrop { z-index: 1120; }
-    .welcome-backdrop.open, .oos-backdrop.open, .notice-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .welcome-card, .oos-modal-card, .notice-modal-card {
-      width: 100%;
-      max-width: min(380px, 92vw);
+    .welcome-backdrop.open, .oos-backdrop.open, .notice-backdrop.open, .account-backdrop.open { opacity: 1; pointer-events: auto; }
+    .welcome-card, .oos-modal-card, .notice-modal-card, .account-modal-card {
+      width: 100%; max-width: min(390px, 92vw);
       background: linear-gradient(180deg, #ffffff 0%, #fff8f8 100%);
-      border-radius: 26px;
-      padding: 22px 20px 20px;
-      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.36);
-      border: 1px solid rgba(239, 35, 60, 0.16);
-      text-align: center;
-      transform: scale(0.92) translateY(14px);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 26px; padding: 22px 20px 20px;
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.36); text-align: center;
     }
-    .welcome-backdrop.open .welcome-card,
-    .oos-backdrop.open .oos-modal-card,
-    .notice-backdrop.open .notice-modal-card {
-      transform: scale(1) translateY(0);
-    }
-
     .notice-date-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
-      color: #ffffff;
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.84rem;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      box-shadow: 0 8px 18px rgba(239, 35, 60, 0.28);
-      margin-bottom: 12px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #fff;
+      border-radius: 999px; padding: 6px 14px; font-size: 0.84rem; font-weight: 800; margin-bottom: 12px;
     }
-
-    .notice-lang-box {
-      background: #ffffff;
-      border: 1px solid rgba(239, 35, 60, 0.14);
-      border-radius: 18px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      text-align: left;
-      box-shadow: 0 6px 16px rgba(17, 24, 39, 0.04);
-    }
-
-    .notice-lang-tag {
-      font-size: 0.68rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--accent-dark);
-      margin-bottom: 4px;
-    }
-
-    .welcome-logo-img {
-      width: 72px;
-      height: 72px;
-      margin: 0 auto 12px;
-      border-radius: 20px;
-      object-fit: cover;
-      border: 2px solid rgba(239, 35, 60, 0.24);
-      box-shadow: 0 12px 24px rgba(239, 35, 60, 0.24);
-      background: #ffffff;
-    }
-    .oos-img-frame {
-      position: relative;
-      width: 132px;
-      height: 112px;
-      margin: 0 auto 12px;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 3px solid #fee2e2;
-      box-shadow: 0 10px 20px rgba(239, 68, 68, 0.16);
-      background: #f8fafc;
-    }
-    .oos-img-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      filter: grayscale(35%);
-    }
+    .notice-lang-box { background: #fff; border: 1px solid rgba(239, 35, 60, 0.14); border-radius: 18px; padding: 12px 14px; margin-bottom: 10px; text-align: left; }
+    .notice-lang-tag { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--accent-dark); margin-bottom: 4px; }
+    .welcome-logo-img { width: 72px; height: 72px; margin: 0 auto 12px; border-radius: 20px; object-fit: cover; }
+    .oos-img-frame { width: 132px; height: 112px; margin: 0 auto 12px; border-radius: 18px; overflow: hidden; border: 3px solid #fee2e2; }
+    .oos-img-frame img { width: 100%; height: 100%; object-fit: cover; }
 
     /* Bottom Pill Nav */
     .mobile-pill-nav-wrap {
-      position: fixed;
-      left: 12px;
-      right: 12px;
-      bottom: calc(10px + var(--safe-bottom));
-      z-index: 1030;
-      display: flex;
-      justify-content: center;
-      pointer-events: none;
+      position: fixed; left: 12px; right: 12px; bottom: calc(10px + var(--safe-bottom));
+      z-index: 1030; display: flex; justify-content: center; pointer-events: none;
     }
     .mobile-pill-nav {
-      pointer-events: auto;
-      width: 100%;
-      max-width: min(520px, 100%);
-      background: #ffffff;
-      border-radius: 22px;
-      padding: 6px 8px;
-      box-shadow: 0 12px 30px rgba(17, 24, 39, 0.16);
-      border: 1px solid rgba(17, 24, 39, 0.08);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      align-items: center;
-      gap: 4px;
+      pointer-events: auto; width: 100%; max-width: min(520px, 100%); background: #fff;
+      border-radius: 22px; padding: 6px 8px; box-shadow: 0 12px 30px rgba(17, 24, 39, 0.16);
+      border: 1px solid rgba(17, 24, 39, 0.08); display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
     }
     .pill-nav-item {
-      position: relative;
-      border: none;
-      background: transparent;
-      color: #6b7280;
-      border-radius: 14px;
-      padding: 6px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      font-size: clamp(0.62rem, 2.5vw, 0.72rem);
-      font-weight: 600;
-      line-height: 1.1;
-      transition: all 0.18s ease;
+      position: relative; border: none; background: transparent; color: #6b7280;
+      border-radius: 14px; padding: 6px 4px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px; font-size: clamp(0.62rem, 2.5vw, 0.72rem); font-weight: 600;
     }
-    .pill-nav-item i { font-size: 1.05rem; }
-    .pill-nav-item.active {
-      color: var(--accent);
-      font-weight: 800;
-    }
-    .pill-nav-item.active::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      width: 28px;
-      height: 3px;
-      border-radius: 999px;
-      background: var(--accent);
-    }
+    .pill-nav-item.active { color: var(--accent); font-weight: 800; }
+    .pill-nav-item.active::after { content: ''; position: absolute; bottom: 0; width: 28px; height: 3px; border-radius: 999px; background: var(--accent); }
     .pill-cart-badge {
-      position: absolute;
-      top: 1px;
-      right: 18%;
-      background: var(--accent);
-      color: #ffffff;
-      font-size: 0.58rem;
-      font-weight: 800;
-      min-width: 16px;
-      height: 16px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 3px;
-    }
-
-    @media (max-width: 380px) {
-      .mobile-topbar { padding: calc(8px + var(--safe-top)) 10px 8px; gap: 6px; }
-      .top-actions-group { gap: 10px; }
-      .top-bell-btn { width: 40px; height: 40px; font-size: 1.08rem; }
-      .top-cart-btn { padding: 7px 10px; font-size: 0.72rem; }
-      .brand-tagline-fg { display: none; }
-    }
-
-    @media (min-width: 480px) {
-      .fixed-top-controls.container,
-      .cards-scroll-area.container {
-        max-width: 720px;
-      }
-      .promo-hero-banner {
-        min-height: 240px;
-        padding: 22px 24px;
-      }
+      position: absolute; top: 1px; right: 18%; background: var(--accent); color: #fff;
+      font-size: 0.58rem; font-weight: 800; min-width: 16px; height: 16px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0 3px;
     }
   </style>
 </head>
 <body>
   <header class="mobile-topbar">
     <div class="d-flex align-items-center gap-2 min-w-0">
-      <img
-        src="/icons/foodgo-logo.png"
-        alt="FoodGo Logo"
-        class="brand-logo-img"
-        onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80'"
-      />
+      <img src="/icons/foodgo-logo.png" alt="FoodGo Logo" class="brand-logo-img"
+        onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80'" />
       <div class="min-w-0">
         <div class="brand-title-fg text-truncate">Food<span>Go</span></div>
         <div class="brand-tagline-fg text-truncate">Order • Enjoy • Happy</div>
@@ -1016,7 +357,11 @@
 
     <div class="top-actions-group">
       <button type="button" id="btnInstallApp" class="top-install-btn hidden" onclick="triggerInstallApp()">
-        <i class="fa-solid fa-download me-1"></i> Install
+        <i class="fa-solid fa-download"></i>
+      </button>
+      <button type="button" class="top-account-btn" onclick="openAccountModal()" id="topAccountBtn">
+        <i class="fa-regular fa-user text-danger"></i>
+        <span id="topAccountLabel">Account</span>
       </button>
       <button type="button" class="top-bell-btn" onclick="openTrackDrawer()" aria-label="ស្ថានភាព Order">
         <i class="fa-regular fa-bell"></i>
@@ -1030,10 +375,10 @@
   </header>
 
   <main class="mobile-main-shell">
-    <div class="promo-hero-banner" id="promoHeroBanner">
-      <button type="button" class="promo-hero-cta" onclick="openOrderDrawer()">
-        បញ្ជាទិញឥឡូវនេះ <i class="fa-solid fa-arrow-right"></i>
-      </button>
+    <!-- Big Auto-Sliding Hero Banner -->
+    <div class="hero-slider-wrap" id="heroSliderWrap">
+      <div class="hero-slider-track" id="heroSliderTrack"></div>
+      <div class="hero-dots" id="heroSliderDots"></div>
     </div>
 
     <div class="fixed-top-controls container px-3">
@@ -1047,18 +392,20 @@
           placeholder="ស្វែងរកម្ហូបដែលអ្នកចង់បាន..." oninput="renderProducts()" />
       </div>
 
-      <div class="category-strip" id="categoryTabsBar"></div>
+      <!-- Small Auto-Sliding Promo Banners -->
+      <div class="mini-promo-slider mb-2" id="miniPromoSlider"></div>
+
+      <!-- Banner-style Category Strip -->
+      <div class="category-banner-strip" id="categoryTabsBar"></div>
     </div>
 
     <div class="cards-scroll-area container px-3" id="cardsScrollArea">
       <div class="section-heading-row">
         <div class="section-heading-title">
           <i class="fa-solid fa-fire text-danger"></i>
-          <span>ម្ហូបលក់ល្អបំផុត</span>
+          <span id="productsSectionTitle">ម្ហូបលក់ល្អបំផុត</span>
         </div>
-        <button type="button" class="section-heading-link" onclick="resetToAllProducts()">
-          មើលទាំងអស់ →
-        </button>
+        <button type="button" class="section-heading-link" onclick="resetToAllProducts()">មើលទាំងអស់ →</button>
       </div>
 
       <div class="row g-2.5" id="productsGrid">
@@ -1083,52 +430,70 @@
         <span>រទេះទិញ</span>
       </button>
       <button type="button" id="navAccountBtn" class="pill-nav-item" onclick="handleBottomNav('account')">
-        <i class="fa-solid fa-clipboard-check"></i>
-        <span>Check Order</span>
+        <i class="fa-solid fa-user-check"></i>
+        <span>Account</span>
       </button>
     </div>
   </nav>
 
-  <!-- Bilingual Pre-Order Notice Popup (Shows on clicking image or +) -->
+  <!-- Account Modal (Name + Phone) -->
+  <div class="account-backdrop" id="accountModal" onclick="closeAccountModal()">
+    <div class="account-modal-card" onclick="event.stopPropagation()">
+      <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 mb-2 fw-bold">
+        <i class="fa-solid fa-user-circle me-1"></i> Account • ឈ្មោះ & លេខទូរស័ព្ទ
+      </span>
+      <h6 class="fw-bold mb-1">បង្កើត / ចូលគណនី Order</h6>
+      <p class="text-muted small mb-3">ប្រើសម្រាប់បំពេញ Order ស្វ័យប្រវត្តិ និង Check Order</p>
+      <form onsubmit="saveCustomerAccount(event)">
+        <div class="mb-2 text-start">
+          <label class="form-label small fw-bold mb-1">ឈ្មោះភ្ញៀវ *</label>
+          <input type="text" id="accNameInput" class="form-control rounded-3" required placeholder="ឧ. សុខ វិចិត្រ" />
+        </div>
+        <div class="mb-3 text-start">
+          <label class="form-label small fw-bold mb-1">លេខទូរស័ព្ទ *</label>
+          <input type="tel" id="accPhoneInput" class="form-control rounded-3 fw-bold" required placeholder="012 345 678" />
+        </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-danger flex-fill fw-bold rounded-pill py-2">រក្សាទុក Account</button>
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="closeAccountModal()">បិទ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bilingual Pre-Order Notice Popup -->
   <div class="notice-backdrop" id="orderNoticeModal" onclick="closeOrderNoticeModal()">
     <div class="notice-modal-card" onclick="event.stopPropagation()">
       <div class="notice-date-pill">
         <i class="fa-solid fa-calendar-days"></i>
         <span>OPENING: 11-1-2027</span>
       </div>
-
       <div id="noticeProductBadge" class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 mb-2 fw-bold" style="font-size: 0.74rem;">
         <i class="fa-solid fa-utensils me-1"></i> <span>មុខម្ហូប / Dish</span>
       </div>
-
       <div class="notice-lang-box">
         <div class="notice-lang-tag"><i class="fa-solid fa-language me-1"></i> ភាសាខ្មែរ</div>
         <div class="fw-bold text-dark" style="font-size: 0.95rem; line-height: 1.6;">
           សូមអធ្យាស្រ័យ យើងនឹងទទួល Order គ្រប់មុខម្ហូបទាំងអស់នៅថ្ងៃទី <strong>11-1-2027</strong>។ សូមអរគុណ និងជួយគាំទ្រផង!
         </div>
       </div>
-
       <div class="notice-lang-box mb-3">
         <div class="notice-lang-tag"><i class="fa-solid fa-globe me-1"></i> English</div>
         <div class="fw-semibold text-secondary" style="font-size: 0.86rem; line-height: 1.5;">
           Sorry for the inconvenience. We will accept orders for all dishes starting <strong>11-1-2027</strong>. Thank you for your support!
         </div>
       </div>
-
       <button type="button" class="btn btn-danger w-100 fw-bold rounded-pill py-2.5 shadow-sm" onclick="closeOrderNoticeModal()">
         <i class="fa-solid fa-heart me-1"></i> យល់ព្រម / Got It • Thank You
       </button>
     </div>
   </div>
 
+  <!-- Welcome Modal -->
   <div class="welcome-backdrop" id="welcomeModal" onclick="closeWelcomeModal()">
     <div class="welcome-card" onclick="event.stopPropagation()">
-      <img
-        src="/icons/foodgo-logo.png"
-        alt="FoodGo Logo"
-        class="welcome-logo-img"
-        onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80'"
-      />
+      <img src="/icons/foodgo-logo.png" alt="FoodGo Logo" class="welcome-logo-img"
+        onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80'" />
       <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 mb-2 fw-bold" style="font-size: 0.72rem;">
         FOODGO • KIMLY FOODS ONLINE
       </span>
@@ -1136,7 +501,7 @@
         សូមស្វាគមន៍ចូលមកកាន់ទំព័រមុខម្ហូប និងភេសជ្ជៈគ្រប់មុខ!
       </div>
       <p class="text-muted small mb-3" style="font-size: 0.82rem; line-height: 1.55;">
-        បងប្អូនអាចចុចលើរូបមុខម្ហូបដើម្បី Order ផ្ទាល់នៅលើ App នេះបានតែម្តង។ សូមអរគុណច្រើនដែលបានជួយគាំទ្រ!
+        បងប្អូនអាចបង្កើត Account (ឈ្មោះ & លេខទូរស័ព្ទ) និងចុចលើរូបមុខម្ហូបដើម្បី Order បាន។
       </p>
       <button type="button" class="btn btn-danger w-100 fw-bold rounded-pill py-2.5 shadow-sm" onclick="closeWelcomeModal()">
         <i class="fa-solid fa-check me-1"></i> ចាប់ផ្តើម Order
@@ -1144,176 +509,108 @@
     </div>
   </div>
 
+  <!-- Out of Stock Modal -->
   <div class="oos-backdrop" id="outOfStockModal" onclick="closeOutOfStockModal(event)">
     <div class="oos-modal-card" onclick="event.stopPropagation()">
-      <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1.5 mb-2.5 fw-bold" style="font-size: 0.75rem;">
-        <i class="fa-solid fa-circle-exclamation me-1"></i> អស់ស្តុកបណ្តោះអាសន្ន (Out of Stock)
+      <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1.5 mb-2 fw-bold" style="font-size: 0.75rem;">
+        អស់ស្តុកបណ្តោះអាសន្ន (Out of Stock)
       </span>
-
       <div class="oos-img-frame">
-        <img id="oosModalImg" src="" alt="Out of Stock Product" onerror="this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80'" />
+        <img id="oosModalImg" src="" alt="Out of Stock Product" />
       </div>
-
-      <div id="oosModalName" class="fw-bold text-dark mb-1" style="font-size: 1rem;">ឈ្មោះទំនិញ</div>
-      <p class="text-muted small mb-3" style="font-size: 0.8rem; line-height: 1.45;">
-        សូមអភ័យទោស ទំនិញនេះបានអស់ពីស្តុកហើយ។ សូមជ្រើសរើសទំនិញផ្សេង ឬត្រឡប់មកពិនិត្យម្តងទៀតពេលក្រោយ។
-      </p>
-
-      <button type="button" class="btn btn-dark w-100 fw-bold rounded-pill py-2" onclick="closeOutOfStockModal()">
-        យល់ព្រម / បិទ
-      </button>
+      <div id="oosModalName" class="fw-bold text-dark mb-1">ឈ្មោះទំនិញ</div>
+      <button type="button" class="btn btn-dark w-100 fw-bold rounded-pill py-2 mt-2" onclick="closeOutOfStockModal()">យល់ព្រម / បិទ</button>
     </div>
   </div>
 
+  <!-- Track Order Drawer -->
   <div class="order-drawer-backdrop" id="trackDrawerBackdrop" onclick="closeTrackDrawer()"></div>
   <section class="order-drawer" id="trackDrawer" aria-label="Check Order">
-    <div class="drawer-handle-wrap" onclick="closeTrackDrawer()">
-      <div class="drawer-handle"></div>
-    </div>
-
+    <div class="drawer-handle-wrap" onclick="closeTrackDrawer()"><div class="drawer-handle"></div></div>
     <div class="drawer-header">
-      <div class="d-flex align-items-center gap-2">
-        <span class="badge bg-danger-subtle text-danger rounded-pill px-2.5 py-1.5">
-          <i class="fa-solid fa-truck-fast"></i>
-        </span>
-        <div>
-          <h6 class="fw-bold mb-0" style="font-size: 0.98rem;">Check Order • តាមដានស្ថានភាព</h6>
-          <small class="text-muted" id="trackSyncTimeLabel">ទាញផ្ទាល់ពី Server</small>
-        </div>
+      <div>
+        <h6 class="fw-bold mb-0" style="font-size: 0.98rem;">Check Order • តាមដានស្ថានភាព</h6>
+        <small class="text-muted" id="trackSyncTimeLabel">ទាញផ្ទាល់ពី Server</small>
       </div>
-      <div class="d-flex align-items-center gap-1.5">
-        <button type="button" class="btn btn-outline-danger btn-sm rounded-circle" style="width: 34px; height: 34px;"
-          onclick="fetchOrderStatuses(activeTrackQuery || document.getElementById('trackQueryInput')?.value || '', false)" aria-label="Refresh">
-          <i class="fa-solid fa-rotate-right"></i>
-        </button>
-        <button type="button" class="btn btn-light btn-sm rounded-circle" style="width: 34px; height: 34px;"
-          onclick="closeTrackDrawer()" aria-label="បិទ">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-    </div>
-
-    <div class="drawer-body">
-      <form class="d-flex gap-2 mb-3" onsubmit="handleTrackSearch(event)">
-        <input type="text" id="trackQueryInput" class="form-control form-control-sm rounded-3 fw-bold"
-          placeholder="វាយលេខទូរស័ព្ទ ឬ កូដ Invoice (ឧ. ORD-...)..." />
-        <button type="submit" class="btn btn-danger btn-sm fw-bold rounded-3 px-3 flex-shrink-0">
-          <i class="fa-solid fa-magnifying-glass me-1"></i> ពិនិត្យ
-        </button>
-      </form>
-
-      <div id="trackResultsList">
-        <div class="small text-muted text-center py-3 bg-light rounded-4 border">
-          បញ្ចូលលេខទូរស័ព្ទ ឬកូដ Invoice ដើម្បីមើលស្ថានភាព Order បច្ចុប្បន្ន
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="order-drawer-backdrop" id="orderDrawerBackdrop" onclick="closeOrderDrawer()"></div>
-  <section class="order-drawer fullscreen-drawer" id="orderDrawer" aria-label="កន្ត្រក & ព័ត៌មាន Order">
-    <div class="drawer-handle-wrap" onclick="closeOrderDrawer()">
-      <div class="drawer-handle"></div>
-    </div>
-
-    <div class="drawer-header">
-      <div class="d-flex align-items-center gap-2">
-        <span class="badge bg-danger-subtle text-danger rounded-pill px-2.5 py-1.5">
-          <i class="fa-solid fa-cart-shopping"></i>
-        </span>
-        <div>
-          <h6 class="fw-bold mb-0" style="font-size: 0.98rem;">កន្ត្រក & ព័ត៌មាន Order</h6>
-          <small class="text-muted">ពិនិត្យទំនិញ និងផ្ញើការបញ្ជាទិញ</small>
-        </div>
-      </div>
-      <button type="button" class="btn btn-light btn-sm rounded-circle" style="width: 34px; height: 34px;"
-        onclick="closeOrderDrawer()" aria-label="បិទ">
+      <button type="button" class="btn btn-light btn-sm rounded-circle" style="width: 34px; height: 34px;" onclick="closeTrackDrawer()">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
-
     <div class="drawer-body">
-      <div class="cart-section-card" id="cartSectionCard">
-        <div class="d-flex justify-content-between align-items-center mb-2.5">
-          <span class="fw-bold small text-dark">
-            <i class="fa-solid fa-bag-shopping text-danger me-1"></i> បញ្ជីទំនិញក្នុងកន្ត្រក
-          </span>
+      <form class="d-flex gap-2 mb-3" onsubmit="handleTrackSearch(event)">
+        <input type="text" id="trackQueryInput" class="form-control form-control-sm rounded-3 fw-bold" placeholder="វាយលេខទូរស័ព្ទ ឬ កូដ Invoice..." />
+        <button type="submit" class="btn btn-danger btn-sm fw-bold rounded-3 px-3 flex-shrink-0">ពិនិត្យ</button>
+      </form>
+      <div id="trackResultsList"></div>
+    </div>
+  </section>
+
+  <!-- Cart & Order Drawer -->
+  <div class="order-drawer-backdrop" id="orderDrawerBackdrop" onclick="closeOrderDrawer()"></div>
+  <section class="order-drawer fullscreen-drawer" id="orderDrawer" aria-label="កន្ត្រក & ព័ត៌មាន Order">
+    <div class="drawer-handle-wrap" onclick="closeOrderDrawer()"><div class="drawer-handle"></div></div>
+    <div class="drawer-header">
+      <div>
+        <h6 class="fw-bold mb-0" style="font-size: 0.98rem;">កន្ត្រក & ព័ត៌មាន Order</h6>
+        <small class="text-muted">ពិនិត្យទំនិញ និងផ្ញើការបញ្ជាទិញ</small>
+      </div>
+      <button type="button" class="btn btn-light btn-sm rounded-circle" style="width: 34px; height: 34px;" onclick="closeOrderDrawer()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <div class="cart-section-card">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="fw-bold small">បញ្ជីទំនិញក្នុងកន្ត្រក</span>
           <span class="badge bg-danger-subtle text-danger rounded-pill px-2.5 py-1" id="cartQtyPill">0 មុខក្នុងកន្ត្រក</span>
         </div>
-
-        <div id="cartLiveTimerBox" class="cart-live-timer-card hidden">
+        <div id="cartLiveTimerBox" class="countdown-box hidden">
           <div class="d-flex justify-content-between align-items-center mb-1">
-            <span class="small fw-bold text-dark js-cart-timer-label" style="font-size: 0.76rem;">
-              <i class="fa-solid fa-hourglass-half text-danger me-1"></i> រយៈពេលរង់ចាំ Order
-            </span>
-            <span class="fw-bold text-danger countdown-digits js-cart-timer-digits" style="font-size: 0.94rem;">00:00</span>
+            <span class="small fw-bold js-cart-timer-label">រយៈពេលរង់ចាំ Order</span>
+            <span class="fw-bold text-danger countdown-digits js-cart-timer-digits">00:00</span>
           </div>
-          <div class="progress" style="height: 6px; border-radius: 999px; background: rgba(15,23,42,0.08);">
-            <div class="progress-bar bg-danger js-cart-timer-bar" role="progressbar" style="width: 100%; transition: width 0.4s linear;"></div>
+          <div class="progress" style="height: 6px;">
+            <div class="progress-bar bg-danger js-cart-timer-bar" style="width:100%;"></div>
           </div>
         </div>
-
-        <div id="cartList">
-          <div class="small text-muted text-center py-4 bg-light rounded-4 border">
-            មិនទាន់មានទំនិញក្នុងកន្ត្រក — ចុចលើរូបភាពទំនិញដើម្បីដាក់កន្ត្រក
-          </div>
-        </div>
-
+        <div id="cartList"></div>
         <div class="cart-summary-banner">
-          <div>
-            <div class="small text-white-50" style="font-size: 0.74rem; line-height: 1.15;">ទឹកប្រាក់សរុប (Total)</div>
-            <div class="small fw-semibold" style="line-height: 1.2;">ត្រៀមផ្ញើ Order</div>
-          </div>
+          <span class="small fw-semibold">ទឹកប្រាក់សរុប (Total)</span>
           <span id="cartTotalUsd" class="fs-5 fw-bold text-warning">$0.00</span>
         </div>
       </div>
 
       <div class="order-form-card">
-        <div class="fw-bold small text-danger mb-2">
-          <i class="fa-solid fa-user-check me-1"></i> ព័ត៌មានអ្នកបញ្ជាទិញ
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="fw-bold small text-danger"><i class="fa-solid fa-user-check me-1"></i> ព័ត៌មានអ្នកបញ្ជាទិញ</div>
+          <button type="button" class="btn btn-link btn-sm p-0 text-danger fw-bold" onclick="openAccountModal()">កែ Account</button>
         </div>
-
         <form id="orderForm" onsubmit="submitOrder(event)">
           <div class="mb-2.5">
             <label class="form-label small fw-bold mb-1">ឈ្មោះភ្ញៀវ *</label>
             <input type="text" id="custName" class="form-control rounded-3 bg-white" required placeholder="ឧ. សុខ វិចិត្រ" />
           </div>
-
           <div class="mb-2">
             <label class="form-label small fw-bold mb-1">លេខទូរស័ព្ទ (Phone) *</label>
             <input type="tel" id="custPhone" class="form-control rounded-3 bg-white fw-bold" required placeholder="012 345 678" />
           </div>
-
           <div id="gpsFieldGroup" class="mb-2.5 hidden">
-            <label class="form-label small fw-bold mb-1">ទីតាំងដឹកជញ្ជូន (GPS)</label>
-            <div id="locationBox" class="p-2.5 rounded-3 border bg-white small text-muted">
-              ប្រព័ន្ធនឹងទាញ Location ស្វ័យប្រវត្តិពេលចុច «ផ្ញើ Order ឥឡូវនេះ»
-            </div>
-            <input type="hidden" id="latInput" />
-            <input type="hidden" id="lngInput" />
-            <input type="hidden" id="accInput" />
+            <div id="locationBox" class="p-2.5 rounded-3 border bg-white small text-muted"></div>
+            <input type="hidden" id="latInput" /><input type="hidden" id="lngInput" /><input type="hidden" id="accInput" />
           </div>
-
           <div id="photoFieldGroup" class="mb-2.5 hidden">
-            <label class="form-label small fw-bold mb-1">រូបភាពបន្ថែម (បើមាន)</label>
             <input type="file" id="customerPhotoFile" class="form-control form-control-sm rounded-3 bg-white" accept="image/*" />
             <input type="hidden" id="customerPhotoData" />
-            <div id="customerPhotoPreviewWrap" class="mt-2 hidden d-flex align-items-center gap-2">
-              <img id="customerPhotoPreview" src="" alt="Customer Photo"
-                style="width: 46px; height: 46px; object-fit: cover; border-radius: 10px; border: 1px solid #cbd5e1;" />
-              <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 rounded-pill" onclick="clearCustomerPhoto()">
-                លុបរូប
-              </button>
+            <div id="customerPhotoPreviewWrap" class="mt-2 hidden">
+              <img id="customerPhotoPreview" src="" alt="Customer Photo" style="width:46px;height:46px;object-fit:cover;border-radius:10px;" />
+              <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 rounded-pill" onclick="clearCustomerPhoto()">លុបរូប</button>
             </div>
           </div>
-
           <div id="notesFieldGroup" class="mb-3 hidden">
-            <label class="form-label small fw-bold mb-1">កំណត់សម្គាល់</label>
-            <input type="text" id="notesInput" class="form-control rounded-3 bg-white" placeholder="ខលមុនដល់..." />
+            <input type="text" id="notesInput" class="form-control rounded-3 bg-white" placeholder="កំណត់សម្គាល់..." />
           </div>
-
           <div class="order-submit-zone">
-            <button type="submit" id="btnSubmitOrder" class="btn btn-success w-100 fw-bold rounded-3 shadow-sm" style="min-height: 52px;">
+            <button type="submit" id="btnSubmitOrder" class="btn btn-success w-100 fw-bold rounded-3" style="min-height: 52px;">
               <i class="fa-solid fa-paper-plane me-1.5"></i> ផ្ញើ Order ឥឡូវនេះ
             </button>
             <div id="orderFeedback" class="small fw-bold mt-2 text-center"></div>
@@ -1322,22 +619,12 @@
       </div>
 
       <div class="drawer-quick-add" id="drawerQuickAddSection">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <div class="fw-bold small text-danger">
-            <i class="fa-solid fa-plus-circle me-1"></i> បន្ថែមមុខម្ហូប / ទំនិញថ្មីទៀត
-          </div>
-          <span class="badge bg-danger-subtle text-danger rounded-pill" style="font-size: 0.68rem;">
-            ចុចរូបដើម្បីថែម
-          </span>
-        </div>
+        <div class="fw-bold small text-danger mb-2">បន្ថែមមុខម្ហូប / ទំនិញថ្មីទៀត</div>
         <div class="search-pill-wrap mb-2.5">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" id="drawerQuickSearchInput" class="search-pill-input py-2"
-            placeholder="ស្វែងរកមុខម្ហូបបន្ថែម..." oninput="renderDrawerQuickProducts()" />
+          <input type="text" id="drawerQuickSearchInput" class="search-pill-input py-2" placeholder="ស្វែងរកមុខម្ហូបបន្ថែម..." oninput="renderDrawerQuickProducts()" />
         </div>
-        <div class="row g-2" id="drawerQuickProductsGrid">
-          <div class="col-12 text-center text-muted small py-2">កំពុងផ្ទុករូបភាពទំនិញ...</div>
-        </div>
+        <div class="row g-2" id="drawerQuickProductsGrid"></div>
       </div>
     </div>
   </section>
@@ -1346,12 +633,32 @@
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
     const LAST_TRACK_KEY = 'kimly_last_track_query_v1';
     const ORDER_SYNC_KEY = 'kimly_order_sync_v1';
-    const CATEGORY_DEFAULT_IMAGES = {
-      'Food': '/images/cat-food.png'
-    };
+    const ACCOUNT_KEY = 'kimly_customer_account_v1';
+    const CATEGORY_DEFAULT_IMAGES = { 'Food': '/images/cat-food.png' };
 
-    // បើក/បិទ សាររង់ចាំថ្ងៃ 11-1-2027 ពេលភ្ញៀវចុចរូប ឬ (+)
     const ORDER_PREOPEN_NOTICE_ENABLED = true;
+
+    const HERO_SLIDES = [
+      {
+        badge: 'GRAND OPENING • 11-1-2027',
+        title: 'FoodGo Delivery — ម្ហូប & ភេសជ្ជៈគ្រប់មុខ',
+        sub: 'បង្កើត Account ដោយឈ្មោះ និងលេខទូរស័ព្ទ',
+        image: '/icons/foodgo-banner.png',
+        category: 'ALL'
+      },
+      {
+        badge: 'HOT DEAL',
+        title: 'បញ្ចុះតម្លៃពិសេសលើមុខម្ហូបពេញនិយម',
+        sub: 'ចុចដើម្បីមើលមុខម្ហូបបញ្ចុះតម្លៃ',
+        image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=900&q=80',
+        category: 'Food'
+      }
+    ];
+
+    const MINI_PROMOS = [
+      { title: 'Combo ប្រចាំថ្ងៃ', sub: 'សន្សំរហូតដល់ 20%', image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=80', category: 'ALL' },
+      { title: 'ភេសជ្ជៈត្រជាក់ៗ', sub: 'ដឹកជញ្ជូនរហ័ស', image: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=600&q=80', category: 'ALL' }
+    ];
 
     let productsCache = [];
     let categoryImagesMap = {};
@@ -1365,10 +672,105 @@
     let trackPollTimer = null;
     let trackCountdownTimer = null;
     let serverClockOffsetMs = 0;
+    let heroSlideIndex = 0;
+    let heroSlideTimer = null;
 
-    const orderBroadcastChannel = ('BroadcastChannel' in window)
-      ? new BroadcastChannel('kimly_orders_channel')
-      : null;
+    const orderBroadcastChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('kimly_orders_channel') : null;
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+    }
+    function escapeJsSingleQuote(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    /* Account (Name + Phone) */
+    function loadCustomerAccount() {
+      try {
+        const raw = localStorage.getItem(ACCOUNT_KEY);
+        return raw ? JSON.parse(raw) : { name: '', phone: '' };
+      } catch { return { name: '', phone: '' }; }
+    }
+    function applyAccountToUI() {
+      const acc = loadCustomerAccount();
+      const lbl = document.getElementById('topAccountLabel');
+      if (lbl) lbl.textContent = acc.name ? acc.name : 'Account';
+      const custName = document.getElementById('custName');
+      const custPhone = document.getElementById('custPhone');
+      if (custName && acc.name && !custName.value) custName.value = acc.name;
+      if (custPhone && acc.phone && !custPhone.value) custPhone.value = acc.phone;
+      if (acc.phone && !activeTrackQuery) {
+        activeTrackQuery = acc.phone;
+        const ti = document.getElementById('trackQueryInput');
+        if (ti) ti.value = acc.phone;
+      }
+    }
+    function openAccountModal() {
+      const acc = loadCustomerAccount();
+      document.getElementById('accNameInput').value = acc.name || '';
+      document.getElementById('accPhoneInput').value = acc.phone || '';
+      document.getElementById('accountModal').classList.add('open');
+    }
+    function closeAccountModal() {
+      document.getElementById('accountModal').classList.remove('open');
+    }
+    function saveCustomerAccount(e) {
+      e.preventDefault();
+      const name = document.getElementById('accNameInput').value.trim();
+      const phone = document.getElementById('accPhoneInput').value.trim();
+      localStorage.setItem(ACCOUNT_KEY, JSON.stringify({ name, phone }));
+      activeTrackQuery = phone || activeTrackQuery;
+      if (activeTrackQuery) localStorage.setItem(LAST_TRACK_KEY, activeTrackQuery);
+      applyAccountToUI();
+      closeAccountModal();
+      if (phone) fetchOrderStatuses(phone, true);
+    }
+
+    /* Sliders */
+    function renderHeroSlider() {
+      const track = document.getElementById('heroSliderTrack');
+      const dots = document.getElementById('heroSliderDots');
+      if (!track || !dots) return;
+      track.innerHTML = HERO_SLIDES.map((s) => `
+        <div class="hero-slide" style="background-image:url('${escapeHtml(s.image)}')" onclick="selectCategoryFromBanner('${escapeJsSingleQuote(s.category)}')">
+          <div class="hero-slide-content">
+            <span class="hero-slide-badge">${escapeHtml(s.badge)}</span>
+            <div class="hero-slide-title">${escapeHtml(s.title)}</div>
+            <div class="hero-slide-sub">${escapeHtml(s.sub)}</div>
+          </div>
+        </div>
+      `).join('');
+      dots.innerHTML = HERO_SLIDES.map((_, i) => `
+        <button type="button" class="hero-dot ${i === heroSlideIndex ? 'active' : ''}" onclick="goHeroSlide(${i})"></button>
+      `).join('');
+      goHeroSlide(heroSlideIndex);
+      if (heroSlideTimer) clearInterval(heroSlideTimer);
+      heroSlideTimer = setInterval(() => goHeroSlide((heroSlideIndex + 1) % HERO_SLIDES.length), 4200);
+    }
+    function goHeroSlide(idx) {
+      heroSlideIndex = idx;
+      const track = document.getElementById('heroSliderTrack');
+      if (track) track.style.transform = `translateX(-${idx * 100}%)`;
+      document.querySelectorAll('#heroSliderDots .hero-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+    }
+    function renderMiniPromos() {
+      const box = document.getElementById('miniPromoSlider');
+      if (!box) return;
+      box.innerHTML = MINI_PROMOS.map((m) => `
+        <div class="mini-promo-card" style="background-image:url('${escapeHtml(m.image)}')" onclick="selectCategoryFromBanner('${escapeJsSingleQuote(m.category)}')">
+          <div>
+            <div class="fw-bold small">${escapeHtml(m.title)}</div>
+            <div style="font-size:0.68rem;opacity:0.9;">${escapeHtml(m.sub)}</div>
+          </div>
+          <i class="fa-solid fa-chevron-right"></i>
+        </div>
+      `).join('');
+    }
+    function selectCategoryFromBanner(cat) {
+      selectedCategory = cat || 'ALL';
+      renderCategoryTabs();
+      renderProducts();
+    }
 
     function openOrderNoticeModal(productName) {
       const modal = document.getElementById('orderNoticeModal');
@@ -1379,53 +781,42 @@
       }
       if (modal) modal.classList.add('open');
     }
-
-    function closeOrderNoticeModal() {
-      const modal = document.getElementById('orderNoticeModal');
-      if (modal) modal.classList.remove('open');
+    function closeOrderNoticeModal() { document.getElementById('orderNoticeModal')?.classList.remove('open'); }
+    function openWelcomeModal() { document.getElementById('welcomeModal')?.classList.add('open'); }
+    function closeWelcomeModal() { document.getElementById('welcomeModal')?.classList.remove('open'); }
+    function notifyOutOfStock(productName, imageUrl) {
+      const modal = document.getElementById('outOfStockModal');
+      document.getElementById('oosModalImg').src = imageUrl || FALLBACK_IMG;
+      document.getElementById('oosModalName').textContent = productName || 'ទំនិញនេះ';
+      modal?.classList.add('open');
     }
+    function closeOutOfStockModal() { document.getElementById('outOfStockModal')?.classList.remove('open'); }
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+    function setActiveNavItem(id) {
+      document.querySelectorAll('.pill-nav-item').forEach((btn) => btn.classList.remove('active'));
+      document.getElementById(id)?.classList.add('active');
     }
-
-    function escapeJsSingleQuote(str) {
-      return String(str || '')
-        .replace(/\\/g, '\\\\')
-        .replace(/'/g, "\\'");
-    }
-
-    function notifyOrderCreatedSync(payload) {
-      try {
-        localStorage.setItem(ORDER_SYNC_KEY, JSON.stringify({ ...payload, ts: Date.now() }));
-      } catch {}
-      if (orderBroadcastChannel) {
-        try { orderBroadcastChannel.postMessage({ type: 'ORDER_CREATED', ...payload }); } catch {}
+    function handleBottomNav(tab) {
+      if (tab === 'food') {
+        setActiveNavItem('navFoodBtn');
+        resetToAllProducts();
+      } else if (tab === 'search') {
+        setActiveNavItem('navSearchBtn');
+        document.getElementById('productSearchInput')?.focus();
+      } else if (tab === 'carts') {
+        setActiveNavItem('navCartsBtn');
+        openOrderDrawer();
+      } else if (tab === 'account') {
+        setActiveNavItem('navAccountBtn');
+        openAccountModal();
       }
     }
-
     function resetToAllProducts() {
       selectedCategory = 'ALL';
-      const searchEl = document.getElementById('productSearchInput');
-      if (searchEl) searchEl.value = '';
+      const s = document.getElementById('productSearchInput');
+      if (s) s.value = '';
       renderCategoryTabs();
       renderProducts();
-      document.getElementById('cardsScrollArea')?.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function getCategoryIconClass(cat) {
-      const s = String(cat || '').toLowerCase();
-      if (s === 'all') return 'fa-border-all';
-      if (/food|ម្ហូប|បាយ|គុយទាវ|សាច់/.test(s)) return 'fa-bowl-rice';
-      if (/pizza|ភីហ្សា/.test(s)) return 'fa-pizza-slice';
-      if (/burger|ប៊ឺហ្គឺ/.test(s)) return 'fa-burger';
-      if (/drink|tea|coffee|ភេសជ្ជៈ|កេស/.test(s)) return 'fa-mug-hot';
-      if (/cake|dessert|នំ/.test(s)) return 'fa-cake-candles';
-      return 'fa-utensils';
     }
 
     async function loadCategoriesFromServer() {
@@ -1445,697 +836,30 @@
     }
 
     function getCategoryImageUrl(catName) {
-      if (catName === 'ALL') {
-        return categoryImagesMap['ALL'] || '';
-      }
-      if (categoryImagesMap && categoryImagesMap[catName]) {
-        return categoryImagesMap[catName];
-      }
-      if (CATEGORY_DEFAULT_IMAGES[catName]) {
-        return CATEGORY_DEFAULT_IMAGES[catName];
-      }
-      const matchProd = productsCache.find((p) => String(p.category || '').trim() === catName && p.image_url);
-      return matchProd?.image_url || '';
-    }
-
-    function getSadToySvgHtml() {
-      const headline = 'អូយ! ទំនិញត្រូវបានដកចេញអស់ពីកន្ត្រកហើយ...';
-      const subline = 'តុក្កតា Toy Sad កំពុងអង្គុយស្រងូតចិត្ត។ បងប្អូនអាចចុចជ្រើសរើសមុខម្ហូបបន្ថែមខាងក្រោមបាន។';
-
-      return `
-        <div class="empty-cart-sad-panel" id="emptyCartSadPanel">
-          <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1 mb-2 fw-bold" style="font-size: 0.72rem;">
-            <i class="fa-solid fa-heart-crack me-1"></i> Empty Cart • Toy Sad
-          </span>
-
-          <div class="sad-toy-stage" aria-hidden="true">
-            <svg viewBox="0 0 180 165" width="168" height="154" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="toyBodyGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#fda4af" />
-                  <stop offset="100%" stop-color="#ef233c" />
-                </linearGradient>
-                <linearGradient id="toyEarGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#fbcfe8" />
-                  <stop offset="100%" stop-color="#f472b6" />
-                </linearGradient>
-                <linearGradient id="tearGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#bae6fd" />
-                  <stop offset="100%" stop-color="#0284c7" />
-                </linearGradient>
-              </defs>
-
-              <ellipse cx="44" cy="48" rx="17" ry="26" transform="rotate(-24 44 48)" fill="url(#toyEarGrad)" stroke="#881337" stroke-width="2.5" />
-              <ellipse cx="136" cy="48" rx="17" ry="26" transform="rotate(24 136 48)" fill="url(#toyEarGrad)" stroke="#881337" stroke-width="2.5" />
-              <ellipse cx="90" cy="128" rx="34" ry="27" fill="url(#toyBodyGrad)" stroke="#881337" stroke-width="2.5" />
-              <ellipse cx="90" cy="132" rx="20" ry="16" fill="#fff1f2" opacity="0.85" />
-              <path d="M58 115 Q38 128 45 144" fill="none" stroke="#ef233c" stroke-width="13" stroke-linecap="round" />
-              <path d="M122 115 Q142 128 135 144" fill="none" stroke="#ef233c" stroke-width="13" stroke-linecap="round" />
-              <circle cx="90" cy="76" r="42" fill="url(#toyBodyGrad)" stroke="#881337" stroke-width="2.6" />
-              <path d="M62 61 Q72 54 81 62" fill="none" stroke="#881337" stroke-width="3.2" stroke-linecap="round" />
-              <path d="M118 61 Q108 54 99 62" fill="none" stroke="#881337" stroke-width="3.2" stroke-linecap="round" />
-              <circle cx="72" cy="73" r="6.5" fill="#0f172a" />
-              <circle cx="70" cy="70.5" r="2.2" fill="#ffffff" />
-              <circle cx="108" cy="73" r="6.5" fill="#0f172a" />
-              <circle cx="106" cy="70.5" r="2.2" fill="#ffffff" />
-              <ellipse cx="59" cy="84" rx="7" ry="4.2" fill="#fda4af" opacity="0.7" />
-              <ellipse cx="121" cy="84" rx="7" ry="4.2" fill="#fda4af" opacity="0.7" />
-              <ellipse cx="90" cy="82" rx="6" ry="4.3" fill="#881337" />
-              <path d="M77 98 Q90 88 103 98" fill="none" stroke="#881337" stroke-width="3.2" stroke-linecap="round" />
-              <path class="tear-drop" d="M66 84 C66 84 61 92 61 96 C61 99.5 63.5 102 66 102 C68.5 102 71 99.5 71 96 C71 92 66 84 66 84 Z" fill="url(#tearGrad)" />
-              <path class="tear-drop tear-right" d="M114 84 C114 84 109 92 109 96 C109 99.5 111.5 102 114 102 C116.5 102 119 99.5 119 96 C119 92 114 84 114 84 Z" fill="url(#tearGrad)" />
-              <path d="M90 124 C86 120 81 124 85 130 L90 135 L95 130 C99 124 94 120 90 124 Z" fill="#f43f5e" opacity="0.85" />
-            </svg>
-          </div>
-          <div class="sad-toy-shadow"></div>
-
-          <div class="fw-bold text-dark mb-1" style="font-size: 0.96rem;">${escapeHtml(headline)}</div>
-          <div class="small text-muted mb-3" style="max-width: 280px; line-height: 1.5;">
-            ${escapeHtml(subline)}
-          </div>
-          <button type="button" class="btn btn-danger btn-sm rounded-pill px-4 py-2 fw-bold shadow-sm" onclick="focusDrawerQuickSearch()">
-            <i class="fa-solid fa-plus me-1"></i> ជ្រើសរើសមុខម្ហូបបន្ថែម
-          </button>
-        </div>
-      `;
-    }
-
-    function getHappyToyThankYouHtml(orderCode, customerName) {
-      const safeCode = escapeHtml(orderCode || '');
-      const safeName = escapeHtml(customerName || '');
-
-      return `
-        <div class="happy-toy-panel" id="happyToyThankYouPanel">
-          <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 mb-2 fw-bold" style="font-size: 0.72rem;">
-            <i class="fa-solid fa-hands-praying me-1"></i> សូមអរគុណ • Order Sent
-          </span>
-
-          <div class="happy-toy-stage" aria-hidden="true">
-            <svg viewBox="0 0 190 168" width="182" height="160" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="happyBodyGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#6ee7b7" />
-                  <stop offset="100%" stop-color="#10b981" />
-                </linearGradient>
-                <linearGradient id="happyEarGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#fde68a" />
-                  <stop offset="100%" stop-color="#f59e0b" />
-                </linearGradient>
-                <linearGradient id="handGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#fef3c7" />
-                  <stop offset="100%" stop-color="#fcd34d" />
-                </linearGradient>
-              </defs>
-
-              <circle class="sparkle-dot" cx="28" cy="36" r="5" fill="#f59e0b" />
-              <circle class="sparkle-dot s2" cx="162" cy="32" r="5.5" fill="#10b981" />
-              <circle class="sparkle-dot s3" cx="168" cy="84" r="4" fill="#ef233c" />
-              <ellipse cx="48" cy="44" rx="17" ry="25" transform="rotate(-22 48 44)" fill="url(#happyEarGrad)" stroke="#065f46" stroke-width="2.5" />
-              <ellipse cx="142" cy="44" rx="17" ry="25" transform="rotate(22 142 44)" fill="url(#happyEarGrad)" stroke="#065f46" stroke-width="2.5" />
-              <ellipse cx="95" cy="128" rx="35" ry="26" fill="url(#happyBodyGrad)" stroke="#065f46" stroke-width="2.5" />
-              <ellipse cx="95" cy="133" rx="21" ry="15" fill="#ecfdf5" opacity="0.9" />
-              <circle cx="95" cy="74" r="41" fill="url(#happyBodyGrad)" stroke="#065f46" stroke-width="2.6" />
-              <path d="M65 71 Q74 61 83 71" fill="none" stroke="#064e3b" stroke-width="3.4" stroke-linecap="round" />
-              <path d="M107 71 Q116 61 125 71" fill="none" stroke="#064e3b" stroke-width="3.4" stroke-linecap="round" />
-              <ellipse cx="61" cy="82" rx="7.5" ry="4.5" fill="#fb7185" opacity="0.72" />
-              <ellipse cx="129" cy="82" rx="7.5" ry="4.5" fill="#fb7185" opacity="0.72" />
-              <path d="M78 88 Q95 104 112 88" fill="none" stroke="#064e3b" stroke-width="3.4" stroke-linecap="round" />
-              <g class="namaste-hands">
-                <path d="M95 96 C84 106 80 120 88 130 L95 130 Z" fill="url(#handGrad)" stroke="#065f46" stroke-width="2.2" stroke-linejoin="round" />
-                <path d="M95 96 C106 106 110 120 102 130 L95 130 Z" fill="url(#handGrad)" stroke="#065f46" stroke-width="2.2" stroke-linejoin="round" />
-                <line x1="95" y1="99" x2="95" y2="128" stroke="#065f46" stroke-width="1.6" stroke-dasharray="2 2" />
-              </g>
-            </svg>
-          </div>
-
-          <div class="fw-bold text-dark mb-1" style="font-size: 1rem;">
-            សូមអរគុណច្រើន${safeName ? ` ${safeName}` : ''}! លើកដៃសំពះគោរព 🙏
-          </div>
-          <div class="small text-muted mb-2" style="max-width: 290px; line-height: 1.55;">
-            Order ${safeCode ? `<strong class="text-success">${safeCode}</strong> ` : ''}ត្រូវបានផ្ញើទៅហាងរួចរាល់ហើយ។ យើងកំពុងរៀបចំជូនបងប្អូន។
-          </div>
-          <div class="d-flex flex-wrap justify-content-center gap-2 mt-1">
-            <button type="button" class="btn btn-success btn-sm rounded-pill px-3.5 py-2 fw-bold shadow-sm" onclick="openTrackDrawer()">
-              <i class="fa-solid fa-truck-fast me-1"></i> Check Order
-            </button>
-            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-2 fw-semibold" onclick="dismissHappyOrderBanner()">
-              បិទសារ
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    function dismissHappyOrderBanner() {
-      happyOrderBanner = null;
-      showSadToyOnEmpty = false;
-      renderCart();
-    }
-
-    function focusDrawerQuickSearch() {
-      const section = document.getElementById('drawerQuickAddSection');
-      const input = document.getElementById('drawerQuickSearchInput');
-      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      if (input) setTimeout(() => input.focus(), 260);
-    }
-
-    function setActiveNavItem(id) {
-      document.querySelectorAll('.pill-nav-item').forEach((btn) => btn.classList.remove('active'));
-      const el = document.getElementById(id);
-      if (el) el.classList.add('active');
-    }
-
-    function handleBottomNav(tab) {
-      if (tab === 'food') {
-        setActiveNavItem('navFoodBtn');
-        const cats = getActiveCategories();
-        const foodCat = cats.find((c) => c.toLowerCase() === 'food') || 'ALL';
-        selectedCategory = foodCat;
-        renderCategoryTabs();
-        renderProducts();
-        document.getElementById('cardsScrollArea')?.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (tab === 'search') {
-        setActiveNavItem('navSearchBtn');
-        const input = document.getElementById('productSearchInput');
-        if (input) {
-          input.focus();
-          input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      } else if (tab === 'carts') {
-        setActiveNavItem('navCartsBtn');
-        openOrderDrawer();
-      } else if (tab === 'account') {
-        setActiveNavItem('navAccountBtn');
-        const trackInput = document.getElementById('trackQueryInput');
-        if (trackInput && activeTrackQuery && !trackInput.value) {
-          trackInput.value = activeTrackQuery;
-        }
-        openTrackDrawer();
-      }
-    }
-
-    function openWelcomeModal() {
-      const modal = document.getElementById('welcomeModal');
-      if (modal) modal.classList.add('open');
-    }
-
-    function closeWelcomeModal() {
-      const modal = document.getElementById('welcomeModal');
-      if (modal) modal.classList.remove('open');
-    }
-
-    function notifyOutOfStock(productName, imageUrl) {
-      const cleanName = String(productName || 'ទំនិញនេះ').trim();
-      const cleanImg = String(imageUrl || '').trim() || FALLBACK_IMG;
-      const modal = document.getElementById('outOfStockModal');
-      const imgEl = document.getElementById('oosModalImg');
-      const nameEl = document.getElementById('oosModalName');
-
-      if (imgEl) { imgEl.src = cleanImg; imgEl.alt = cleanName; }
-      if (nameEl) nameEl.textContent = cleanName;
-      if (modal) modal.classList.add('open');
-    }
-
-    function closeOutOfStockModal() {
-      const modal = document.getElementById('outOfStockModal');
-      if (modal) modal.classList.remove('open');
-    }
-
-    function parseMinuteStatus(status) {
-      const match = String(status || '').trim().match(/^(\d+)\s*min$/i);
-      if (!match) return null;
-      const mins = parseInt(match[1], 10);
-      return Number.isFinite(mins) && mins > 0 ? mins : null;
-    }
-
-    function formatCountdownSeconds(totalSec) {
-      const safe = Math.max(0, Math.floor(totalSec));
-      const mm = String(Math.floor(safe / 60)).padStart(2, '0');
-      const ss = String(safe % 60).padStart(2, '0');
-      return `${mm}:${ss}`;
-    }
-
-    function computeRemainingSeconds(totalMinutes, statusUpdatedAt) {
-      const startMs = statusUpdatedAt ? new Date(statusUpdatedAt).getTime() : NaN;
-      const totalSec = totalMinutes * 60;
-      if (!Number.isFinite(startMs)) return totalSec;
-      const estimatedServerNowMs = Date.now() + serverClockOffsetMs;
-      const elapsedSec = Math.max(0, Math.floor((estimatedServerNowMs - startMs) / 1000));
-      return Math.max(0, totalSec - elapsedSec);
-    }
-
-    function getStatusInfo(status, statusUpdatedAt) {
-      const s = String(status || 'New').trim();
-      const mins = parseMinuteStatus(s);
-      if (mins !== null) {
-        const remSec = computeRemainingSeconds(mins, statusUpdatedAt);
-        const formatted = formatCountdownSeconds(remSec);
-        return {
-          text: remSec > 0 ? `រយៈពេលរង់ចាំ (${formatted})` : `ដល់ម៉ោងកំណត់ (${s})`,
-          badge: remSec > 0 ? 'bg-danger text-white' : 'bg-dark text-white',
-          step: 2,
-          isCountdown: true,
-          totalMinutes: mins,
-          remainingSeconds: remSec,
-          formattedCountdown: formatted
-        };
-      }
-
-      switch (s.toLowerCase()) {
-        case 'confirmed':
-          return { text: 'បានបញ្ជាក់ (Confirmed)', badge: 'bg-primary text-white', step: 2 };
-        case 'delivering':
-          return { text: 'កំពុងដឹកជញ្ជូន (Delivering)', badge: 'bg-info text-dark', step: 3 };
-        case 'completed':
-          return { text: 'ដឹកជញ្ជូនរួចរាល់ (Completed)', badge: 'bg-success text-white', step: 4 };
-        case 'cancelled':
-          return { text: 'បានបោះបង់ (Cancelled)', badge: 'bg-danger text-white', step: 0 };
-        default:
-          return { text: 'រង់ចាំបញ្ជាក់ (New)', badge: 'bg-warning text-dark', step: 1 };
-      }
-    }
-
-    function updateCartLiveTimerBox() {
-      const box = document.getElementById('cartLiveTimerBox');
-      if (!box) return;
-
-      if (!latestCountdownOrder || !latestCountdownOrder.mins || !latestCountdownOrder.updatedAt) {
-        box.classList.add('hidden');
-        return;
-      }
-
-      const mins = latestCountdownOrder.mins;
-      const remSec = computeRemainingSeconds(mins, latestCountdownOrder.updatedAt);
-      const totalSec = mins * 60;
-      const pct = totalSec > 0 ? Math.max(0, Math.min(100, Math.round((remSec / totalSec) * 100))) : 0;
-      const formatted = formatCountdownSeconds(remSec);
-
-      box.classList.remove('hidden');
-      const labelEl = box.querySelector('.js-cart-timer-label');
-      const digitsEl = box.querySelector('.js-cart-timer-digits');
-      const barEl = box.querySelector('.js-cart-timer-bar');
-
-      if (digitsEl) digitsEl.textContent = formatted;
-      if (barEl) barEl.style.width = `${pct}%`;
-
-      if (remSec <= 0) {
-        box.classList.add('expired');
-        if (labelEl) labelEl.innerHTML = `<i class="fa-solid fa-bell text-danger me-1"></i> Order ${escapeHtml(latestCountdownOrder.code)} ដល់ម៉ោងកំណត់ហើយ`;
-      } else {
-        box.classList.remove('expired');
-        if (labelEl) labelEl.innerHTML = `<i class="fa-solid fa-hourglass-half text-danger me-1"></i> រយៈពេលរង់ចាំ Order ${escapeHtml(latestCountdownOrder.code)} (${mins} នាទី)`;
-      }
-    }
-
-    function tickTrackCountdowns() {
-      updateCartLiveTimerBox();
-
-      const nodes = document.querySelectorAll('[data-countdown-total-mins]');
-      nodes.forEach((el) => {
-        const mins = parseInt(el.getAttribute('data-countdown-total-mins') || '0', 10);
-        const updatedAt = el.getAttribute('data-status-updated-at') || '';
-        const orderId = el.getAttribute('data-order-id') || '';
-        if (!mins || !updatedAt) return;
-
-        const remSec = computeRemainingSeconds(mins, updatedAt);
-        const formatted = formatCountdownSeconds(remSec);
-        const totalSec = mins * 60;
-        const pct = totalSec > 0 ? Math.max(0, Math.min(100, Math.round((remSec / totalSec) * 100))) : 0;
-
-        const timeTextEl = el.querySelector('.js-countdown-time');
-        const labelTextEl = el.querySelector('.js-countdown-label');
-        const barEl = el.querySelector('.js-countdown-bar');
-        const badgeEl = orderId ? document.getElementById(`track-badge-${orderId}`) : null;
-
-        if (timeTextEl) timeTextEl.textContent = formatted;
-        if (barEl) barEl.style.width = `${pct}%`;
-
-        if (remSec <= 0) {
-          el.classList.add('expired');
-          if (labelTextEl) labelTextEl.textContent = 'ដល់ម៉ោងកំណត់ហើយ';
-          if (badgeEl) {
-            badgeEl.className = 'badge bg-danger text-white countdown-digits';
-            badgeEl.textContent = `ដល់ម៉ោងកំណត់ (${mins} min)`;
-          }
-        } else {
-          el.classList.remove('expired');
-          if (labelTextEl) labelTextEl.textContent = `កំពុងរាប់ថយក្រោយ (ពី ${mins} នាទី)`;
-          if (badgeEl) {
-            badgeEl.className = 'badge bg-danger text-white countdown-digits';
-            badgeEl.textContent = `រយៈពេលរង់ចាំ (${formatted})`;
-          }
-        }
-      });
-    }
-
-    function ensureTrackTimersRunning() {
-      if (!trackCountdownTimer) {
-        trackCountdownTimer = setInterval(() => {
-          const trackOpen = document.getElementById('trackDrawer')?.classList.contains('open');
-          const orderOpen = document.getElementById('orderDrawer')?.classList.contains('open');
-          if (trackOpen || orderOpen) tickTrackCountdowns();
-        }, 1000);
-      }
-      if (!trackPollTimer) {
-        trackPollTimer = setInterval(() => {
-          const trackOpen = document.getElementById('trackDrawer')?.classList.contains('open');
-          const orderOpen = document.getElementById('orderDrawer')?.classList.contains('open');
-          if ((trackOpen || orderOpen) && activeTrackQuery) fetchOrderStatuses(activeTrackQuery, true);
-        }, 4000);
-      }
-    }
-
-    function selectProductImageToOrder(productId) {
-      if (ORDER_PREOPEN_NOTICE_ENABLED) {
-        const prod = productsCache.find((x) => Number(x.id) === Number(productId));
-        openOrderNoticeModal(prod?.name || '');
-        return;
-      }
-      const added = addToCart(productId, true);
-      if (added) openOrderDrawer();
-    }
-
-    function quickAddFromDrawer(productId) {
-      if (ORDER_PREOPEN_NOTICE_ENABLED) {
-        const prod = productsCache.find((x) => Number(x.id) === Number(productId));
-        openOrderNoticeModal(prod?.name || '');
-        return;
-      }
-      const added = addToCart(productId, false);
-      if (added) {
-        const drawerBody = document.querySelector('#orderDrawer .drawer-body');
-        if (drawerBody) drawerBody.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    }
-
-    function openOrderDrawer() {
-      closeTrackDrawer();
-      setActiveNavItem('navCartsBtn');
-      renderDrawerQuickProducts();
-      document.getElementById('orderDrawerBackdrop').classList.add('open');
-      document.getElementById('orderDrawer').classList.add('open');
-      document.body.style.overflow = 'hidden';
-      if (activeTrackQuery) fetchOrderStatuses(activeTrackQuery, true);
-      ensureTrackTimersRunning();
-    }
-
-    function closeOrderDrawer() {
-      document.getElementById('orderDrawerBackdrop').classList.remove('open');
-      document.getElementById('orderDrawer').classList.remove('open');
-      document.body.style.overflow = '';
-      setActiveNavItem('navFoodBtn');
-    }
-
-    function openTrackDrawer() {
-      closeOrderDrawer();
-      setActiveNavItem('navAccountBtn');
-      document.getElementById('trackDrawerBackdrop').classList.add('open');
-      document.getElementById('trackDrawer').classList.add('open');
-      document.body.style.overflow = 'hidden';
-      const q = activeTrackQuery || (document.getElementById('trackQueryInput')?.value || '').trim();
-      if (q) fetchOrderStatuses(q);
-      ensureTrackTimersRunning();
-    }
-
-    function closeTrackDrawer() {
-      document.getElementById('trackDrawerBackdrop').classList.remove('open');
-      document.getElementById('trackDrawer').classList.remove('open');
-      document.body.style.overflow = '';
-      setActiveNavItem('navFoodBtn');
-    }
-
-    function handleTrackSearch(e) {
-      e.preventDefault();
-      const q = (document.getElementById('trackQueryInput')?.value || '').trim();
-      activeTrackQuery = q;
-      if (q) localStorage.setItem(LAST_TRACK_KEY, q);
-      fetchOrderStatuses(q);
-    }
-
-    async function fetchOrderStatuses(queryStr, isSilent = false) {
-      const box = document.getElementById('trackResultsList');
-      const syncLbl = document.getElementById('trackSyncTimeLabel');
-      const bellBadge = document.getElementById('topBellBadge');
-      const q = String(queryStr || '').trim();
-
-      if (!q) {
-        if (bellBadge) bellBadge.textContent = '0';
-        if (box) {
-          box.innerHTML = `
-            <div class="small text-muted text-center py-3 bg-light rounded-4 border">
-              សូមវាយលេខទូរស័ព្ទ ឬកូដ Invoice ដើម្បីពិនិត្យស្ថានភាព
-            </div>
-          `;
-        }
-        return;
-      }
-
-      if (!isSilent && box) {
-        box.innerHTML = '<div class="small text-muted text-center py-3">កំពុងទាញស្ថានភាពពី Server...</div>';
-      }
-
-      try {
-        const res = await fetch(`/api/orders/track?q=${encodeURIComponent(q)}&_t=${Date.now()}`, {
-          cache: 'no-store'
-        });
-        const data = await res.json();
-        const rows = Array.isArray(data.data) ? data.data : (Array.isArray(data.orders) ? data.orders : []);
-
-        if (bellBadge) bellBadge.textContent = String(rows.length);
-
-        if (data.server_now) {
-          const srvMs = new Date(data.server_now).getTime();
-          if (Number.isFinite(srvMs)) serverClockOffsetMs = srvMs - Date.now();
-        }
-
-        const firstTimed = rows.find((row) => parseMinuteStatus(row.status) !== null);
-        latestCountdownOrder = firstTimed
-          ? {
-              code: firstTimed.order_code || firstTimed.invoice_code || '',
-              mins: parseMinuteStatus(firstTimed.status),
-              updatedAt: firstTimed.status_updated_at || firstTimed.created_at || ''
-            }
-          : null;
-        updateCartLiveTimerBox();
-
-        if (syncLbl) syncLbl.textContent = `Sync: ${new Date().toLocaleTimeString()}`;
-
-        if (!box) return;
-        if (rows.length === 0) {
-          box.innerHTML = `
-            <div class="small text-muted text-center py-3 bg-light rounded-4 border">
-              រកមិនឃើញ Order សម្រាប់ «<strong>${escapeHtml(q)}</strong>» ទេ
-            </div>
-          `;
-          return;
-        }
-
-        box.innerHTML = rows.map((o, idx) => {
-          const code = o.order_code || o.invoice_code || o.code || `ORD-${idx + 1}`;
-          const rowId = o.id || code;
-          const statusUpdatedAt = o.status_updated_at || o.created_at || '';
-          const st = getStatusInfo(o.status, statusUpdatedAt);
-          const rawItems = Array.isArray(o.items_json) ? o.items_json : (Array.isArray(o.items) ? o.items : []);
-          const itemsLine = rawItems.map((it) => `${escapeHtml(it.name)} (x${Number(it.qty || 1)})`).join(', ');
-          const timeStr = o.created_at ? new Date(o.created_at).toLocaleString() : '';
-
-          let countdownBlock = '';
-          if (st.isCountdown) {
-            const totalSec = st.totalMinutes * 60;
-            const pct = totalSec > 0 ? Math.max(0, Math.min(100, Math.round((st.remainingSeconds / totalSec) * 100))) : 0;
-            const isExpired = st.remainingSeconds <= 0;
-            countdownBlock = `
-              <div class="countdown-box ${isExpired ? 'expired' : ''}"
-                   data-order-id="${escapeHtml(rowId)}"
-                   data-countdown-total-mins="${st.totalMinutes}"
-                   data-status-updated-at="${escapeHtml(statusUpdatedAt)}">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                  <span class="small fw-semibold text-dark js-countdown-label" style="font-size: 0.74rem;">
-                    <i class="fa-solid fa-hourglass-half text-danger me-1"></i>
-                    ${isExpired ? 'ដល់ម៉ោងកំណត់ហើយ' : `កំពុងរាប់ថយក្រោយ (ពី ${st.totalMinutes} នាទី)`}
-                  </span>
-                  <span class="fw-bold ${isExpired ? 'text-danger' : 'text-danger'} countdown-digits js-countdown-time" style="font-size: 0.95rem;">
-                    ${escapeHtml(st.formattedCountdown)}
-                  </span>
-                </div>
-                <div class="progress" style="height: 6px; border-radius: 999px; background: rgba(15,23,42,0.08);">
-                  <div class="progress-bar ${isExpired ? 'bg-dark' : 'bg-danger'} js-countdown-bar"
-                       role="progressbar" style="width: ${pct}%; transition: width 0.4s linear;"></div>
-                </div>
-              </div>
-            `;
-          }
-
-          return `
-            <div class="track-order-card">
-              <div class="d-flex justify-content-between align-items-center gap-2 mb-1.5">
-                <div>
-                  <span class="fw-bold text-danger small">${escapeHtml(code)}</span>
-                  <span class="text-muted ms-1" style="font-size: 0.72rem;">• ${escapeHtml(o.customer_name || '')}</span>
-                </div>
-                <span id="track-badge-${escapeHtml(rowId)}" class="badge ${st.badge} countdown-digits" style="font-size: 0.72rem;">${escapeHtml(st.text)}</span>
-              </div>
-              ${countdownBlock}
-              <div class="small text-dark mb-1">${itemsLine || '-'}</div>
-              <div class="d-flex justify-content-between align-items-center small text-muted" style="font-size: 0.72rem;">
-                <span>សរុប: <strong class="text-success">$${Number(o.total_usd || 0).toFixed(2)}</strong></span>
-                <span>${escapeHtml(timeStr)}</span>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        ensureTrackTimersRunning();
-      } catch {
-        if (!isSilent && box) {
-          box.innerHTML = '<div class="small text-danger text-center py-3">មិនអាចទាញស្ថានភាព Order បានទេ</div>';
-        }
-      }
-    }
-
-    function compressImageFile(file, maxW, quality, cb) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          cb(canvas.toDataURL('image/jpeg', quality));
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearCustomerPhoto() {
-      document.getElementById('customerPhotoFile').value = '';
-      document.getElementById('customerPhotoData').value = '';
-      document.getElementById('customerPhotoPreview').src = '';
-      document.getElementById('customerPhotoPreviewWrap').classList.add('hidden');
-    }
-
-    document.getElementById('customerPhotoFile').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      compressImageFile(file, 600, 0.8, (dataUrl) => {
-        document.getElementById('customerPhotoData').value = dataUrl;
-        document.getElementById('customerPhotoPreview').src = dataUrl;
-        document.getElementById('customerPhotoPreviewWrap').classList.remove('hidden');
-      });
-    });
-
-    function enrichProduct(p) {
-      const retail = Number(p.price || 0);
-      const wholesale =
-        p.wholesale_price !== undefined && p.wholesale_price !== null
-          ? Number(p.wholesale_price)
-          : Number((retail * 0.85).toFixed(2));
-      const minQty =
-        p.wholesale_min_qty !== undefined && p.wholesale_min_qty !== null
-          ? Math.max(1, Number(p.wholesale_min_qty))
-          : 5;
-      const discountPercent =
-        p.discount_percent !== undefined && p.discount_percent !== null
-          ? Math.min(100, Math.max(0, Number(p.discount_percent) || 0))
-          : 0;
-      const stockQty =
-        p.stock_qty !== undefined && p.stock_qty !== null
-          ? Math.max(0, Number(p.stock_qty))
-          : 20;
-      const lowStockAlert =
-        p.low_stock_alert !== undefined && p.low_stock_alert !== null
-          ? Math.max(0, Number(p.low_stock_alert))
-          : 5;
-
-      return {
-        ...p,
-        price: retail,
-        wholesale_price: wholesale,
-        wholesale_min_qty: minQty,
-        discount_percent: discountPercent,
-        stock_qty: stockQty,
-        low_stock_alert: lowStockAlert
-      };
-    }
-
-    function getProductPricing(prod) {
-      const basePrice = Number(prod.retail_price ?? prod.price ?? 0);
-      const discountPct = Math.min(100, Math.max(0, Number(prod.discount_percent ?? 0)));
-      const hasDiscount = discountPct > 0;
-      const finalPrice = hasDiscount
-        ? Number((basePrice * (1 - discountPct / 100)).toFixed(2))
-        : basePrice;
-      return { basePrice, finalPrice, discountPct, hasDiscount };
-    }
-
-    function getUnitPriceForItem(item) {
-      const retail = Number(item.retail_price ?? item.price ?? 0);
-      const wholesale = Number(item.wholesale_price ?? retail);
-      const minQty = Math.max(1, Number(item.wholesale_min_qty || 5));
-      const qty = Math.max(1, Number(item.qty || 1));
-      const mode = item.price_mode || 'AUTO';
-      const discountPct = Math.min(100, Math.max(0, Number(item.discount_percent ?? 0)));
-
-      let rawUnit = retail;
-      let appliedType = 'RETAIL';
-
-      if (mode === 'WHOLESALE') {
-        rawUnit = wholesale;
-        appliedType = 'WHOLESALE';
-      } else if (mode === 'RETAIL') {
-        rawUnit = retail;
-        appliedType = 'RETAIL';
-      } else if (qty >= minQty && wholesale > 0 && wholesale < retail) {
-        rawUnit = wholesale;
-        appliedType = 'WHOLESALE';
-      }
-
-      const unitPrice = discountPct > 0
-        ? Number((rawUnit * (1 - discountPct / 100)).toFixed(2))
-        : rawUnit;
-
-      return { unitPrice, rawUnit, discountPct, appliedType };
+      if (catName === 'ALL') return categoryImagesMap['ALL'] || '/icons/foodgo-banner.png';
+      if (categoryImagesMap?.[catName]) return categoryImagesMap[catName];
+      if (CATEGORY_DEFAULT_IMAGES[catName]) return CATEGORY_DEFAULT_IMAGES[catName];
+      return productsCache.find((p) => String(p.category || '').trim() === catName && p.image_url)?.image_url || FALLBACK_IMG;
     }
 
     function getActiveCategories() {
       const set = new Set();
-      productsCache.forEach((p) => {
-        const cat = String(p.category || '').trim();
-        if (cat) set.add(cat);
-      });
-      Object.keys(categoryImagesMap || {}).forEach((cat) => {
-        const c = String(cat || '').trim();
-        if (c && c !== 'ALL') set.add(c);
-      });
+      productsCache.forEach((p) => { const c = String(p.category || '').trim(); if (c) set.add(c); });
+      Object.keys(categoryImagesMap || {}).forEach((c) => { if (c && c !== 'ALL') set.add(c); });
       return Array.from(set);
     }
 
-    function syncSelectedCategory() {
-      if (selectedCategory === 'ALL') return;
-      const activeCats = getActiveCategories();
-      if (!activeCats.includes(selectedCategory)) selectedCategory = 'ALL';
-    }
-
     function renderCategoryTabs() {
-      syncSelectedCategory();
       const bar = document.getElementById('categoryTabsBar');
       const cats = ['ALL', ...getActiveCategories()];
       bar.innerHTML = cats.map((cat) => {
         const active = selectedCategory === cat ? 'active' : '';
         const label = cat === 'ALL' ? 'ទាំងអស់' : cat;
-        const safeCat = encodeURIComponent(cat);
-        const iconCls = getCategoryIconClass(cat);
         const imgUrl = getCategoryImageUrl(cat);
-        const visualHtml = imgUrl
-          ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(label)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" /><i class="fa-solid ${iconCls}" style="display:none;"></i>`
-          : `<i class="fa-solid ${iconCls}"></i>`;
         return `
-          <button type="button" class="cat-chip ${active}" onclick="selectCategory('${safeCat}')">
-            ${visualHtml}
-            <span>${escapeHtml(label)}</span>
+          <button type="button" class="cat-banner-chip ${active}" onclick="selectCategory('${encodeURIComponent(cat)}')">
+            <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(label)}" onerror="this.src='${FALLBACK_IMG}'" />
+            <span class="cat-banner-label">${escapeHtml(label)}</span>
           </button>
         `;
       }).join('');
@@ -2147,87 +871,65 @@
       renderProducts();
     }
 
+    function enrichProduct(p) {
+      const retail = Number(p.price || 0);
+      const wholesale = p.wholesale_price !== undefined && p.wholesale_price !== null ? Number(p.wholesale_price) : Number((retail * 0.85).toFixed(2));
+      const minQty = p.wholesale_min_qty !== undefined && p.wholesale_min_qty !== null ? Math.max(1, Number(p.wholesale_min_qty)) : 5;
+      const discountPercent = p.discount_percent !== undefined && p.discount_percent !== null ? Math.min(100, Math.max(0, Number(p.discount_percent) || 0)) : 0;
+      const stockQty = p.stock_qty !== undefined && p.stock_qty !== null ? Math.max(0, Number(p.stock_qty)) : 20;
+      const lowStockAlert = p.low_stock_alert !== undefined && p.low_stock_alert !== null ? Math.max(0, Number(p.low_stock_alert)) : 5;
+      return { ...p, price: retail, wholesale_price: wholesale, wholesale_min_qty: minQty, discount_percent: discountPercent, stock_qty: stockQty, low_stock_alert: lowStockAlert };
+    }
+
+    function getProductPricing(prod) {
+      const basePrice = Number(prod.retail_price ?? prod.price ?? 0);
+      const discountPct = Math.min(100, Math.max(0, Number(prod.discount_percent ?? 0)));
+      const hasDiscount = discountPct > 0;
+      const finalPrice = hasDiscount ? Number((basePrice * (1 - discountPct / 100)).toFixed(2)) : basePrice;
+      return { basePrice, finalPrice, discountPct, hasDiscount };
+    }
+
     async function loadProducts() {
       try {
         await loadCategoriesFromServer();
         const res = await fetch('/api/products?_t=' + Date.now(), { cache: 'no-store' });
         const data = await res.json();
-        const rawList = Array.isArray(data.data) ? data.data : [];
-        productsCache = rawList.map(enrichProduct);
+        productsCache = (Array.isArray(data.data) ? data.data : []).map(enrichProduct);
         renderCategoryTabs();
         renderProducts();
         renderDrawerQuickProducts();
       } catch {
-        document.getElementById('productsGrid').innerHTML =
-          '<div class="col-12 text-center text-danger py-4">មិនអាចទាញបញ្ជីទំនិញបានទេ</div>';
+        document.getElementById('productsGrid').innerHTML = '<div class="col-12 text-center text-danger py-4">មិនអាចទាញបញ្ជីទំនិញបានទេ</div>';
       }
     }
 
-    function renderDrawerQuickProducts() {
-      const grid = document.getElementById('drawerQuickProductsGrid');
-      if (!grid) return;
-
-      const q = (document.getElementById('drawerQuickSearchInput')?.value || '').trim().toLowerCase();
-      const list = productsCache.filter((p) => {
-        const cat = String(p.category || '').trim();
-        return !q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q);
-      });
-
-      if (list.length === 0) {
-        grid.innerHTML = '<div class="col-12 text-center text-muted small py-2">មិនមានទំនិញទេ</div>';
+    function selectProductImageToOrder(productId) {
+      if (ORDER_PREOPEN_NOTICE_ENABLED) {
+        const prod = productsCache.find((x) => Number(x.id) === Number(productId));
+        openOrderNoticeModal(prod?.name || '');
         return;
       }
+      if (addToCart(productId, true)) openOrderDrawer();
+    }
 
-      grid.innerHTML = list.map((p) => {
-        const stock = Number(p.stock_qty ?? 0);
-        const isOut = stock <= 0;
-        const inCart = cart.find((c) => Number(c.id) === Number(p.id));
-        const inCartQty = inCart ? Number(inCart.qty || 0) : 0;
-        const { basePrice, finalPrice, discountPct, hasDiscount } = getProductPricing(p);
-        const safeNameForJs = escapeJsSingleQuote(p.name);
-        const safeImgForJs = escapeJsSingleQuote(p.image_url || FALLBACK_IMG);
-        const clickAttr = isOut
-          ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"`
-          : `onclick="quickAddFromDrawer(${p.id})"`;
-
-        return `
-          <div class="col-4">
-            <div class="quick-prod-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
-              <div class="position-relative">
-                <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
-                  class="quick-prod-img" onerror="this.src='${FALLBACK_IMG}'" />
-                ${hasDiscount
-                  ? `<span class="badge bg-danger position-absolute top-0 start-0 m-1 rounded-pill" style="font-size: 0.6rem;">-${discountPct}%</span>`
-                  : ''}
-                ${inCartQty > 0
-                  ? `<span class="badge bg-danger position-absolute top-0 end-0 m-1 rounded-pill" style="font-size: 0.65rem;">+${inCartQty}</span>`
-                  : ''}
-              </div>
-              <div class="p-1.5">
-                <div class="fw-bold text-truncate" style="font-size: 0.72rem;" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
-                <div class="d-flex justify-content-between align-items-center mt-0.5">
-                  <span class="text-danger fw-bold" style="font-size: 0.72rem;">
-                    ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
-                  </span>
-                  <span class="${isOut ? 'text-danger' : 'text-muted'}" style="font-size: 0.64rem;">${isOut ? 'អស់' : `ស្តុក ${stock}`}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
+    function quickAddFromDrawer(productId) {
+      if (ORDER_PREOPEN_NOTICE_ENABLED) {
+        const prod = productsCache.find((x) => Number(x.id) === Number(productId));
+        openOrderNoticeModal(prod?.name || '');
+        return;
+      }
+      addToCart(productId, false);
     }
 
     function renderProducts() {
-      syncSelectedCategory();
       const grid = document.getElementById('productsGrid');
+      const titleEl = document.getElementById('productsSectionTitle');
+      if (titleEl) titleEl.textContent = selectedCategory === 'ALL' ? 'ម្ហូបលក់ល្អបំផុត' : selectedCategory;
       const q = (document.getElementById('productSearchInput')?.value || '').trim().toLowerCase();
 
       const filtered = productsCache.filter((p) => {
         const cat = String(p.category || '').trim();
-        const matchCat = selectedCategory === 'ALL' || cat === selectedCategory;
-        const matchQ = !q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q);
-        return matchCat && matchQ;
+        return (selectedCategory === 'ALL' || cat === selectedCategory) && (!q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q));
       });
 
       if (filtered.length === 0) {
@@ -2236,38 +938,23 @@
       }
 
       grid.innerHTML = filtered.map((p) => {
-        const catLabel = String(p.category || '').trim();
-        const isFood = catLabel.toLowerCase() === 'food';
+        const isFood = String(p.category || '').trim().toLowerCase() === 'food';
         const stock = Number(p.stock_qty ?? 0);
-        const isLow = stock <= Number(p.low_stock_alert ?? 5);
         const isOut = stock <= 0;
-        const stockClass = isOut
-          ? 'bg-danger text-white'
-          : (isLow
-              ? 'bg-warning-subtle text-dark border border-warning-subtle'
-              : 'bg-success-subtle text-success border border-success-subtle');
-        const stockLabel = isOut ? 'អស់ស្តុក' : `ស្តុក: ${stock}`;
-        const safeNameForJs = escapeJsSingleQuote(p.name);
-        const safeImgForJs = escapeJsSingleQuote(p.image_url || FALLBACK_IMG);
-        const imgClickAttr = isOut
-          ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"`
-          : `onclick="selectProductImageToOrder(${p.id})" title="ចុចលើរូបភាពដើម្បីដាក់កន្ត្រក & បើកផ្ទាំង Order"`;
-
         const { basePrice, finalPrice, discountPct, hasDiscount } = getProductPricing(p);
-        const ratingVal = p.rating ? Number(p.rating).toFixed(1) : '4.8';
+        const safeName = escapeJsSingleQuote(p.name);
+        const safeImg = escapeJsSingleQuote(p.image_url || FALLBACK_IMG);
+        const clickAttr = isOut ? `onclick="notifyOutOfStock('${safeName}','${safeImg}')"` : `onclick="selectProductImageToOrder(${p.id})"`;
 
         if (isFood) {
           return `
             <div class="col-12">
               <div class="p-card food-card">
-                <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
+                <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${clickAttr}>
                   ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
-                  <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
-                    onerror="this.src='${FALLBACK_IMG}'" />
+                  <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" onerror="this.src='${FALLBACK_IMG}'" />
                 </div>
-                <span class="food-price-badge">
-                  ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
-                </span>
+                <span class="food-price-badge">${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}</span>
               </div>
             </div>
           `;
@@ -2276,32 +963,20 @@
         return `
           <div class="col-6">
             <div class="p-card">
-              <div>
-                <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
-                  ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
-                  <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
-                    onerror="this.src='${FALLBACK_IMG}'" />
-                  <span class="rating-pill"><i class="fa-solid fa-star"></i> ${ratingVal}</span>
-                </div>
-                <div class="p-2.5 pb-1.5">
-                  <div class="mb-1">
-                    <span class="p-stock-pill ${stockClass}">
-                      <i class="fa-solid fa-cubes" style="font-size: 0.6rem;"></i> ${stockLabel}
-                    </span>
-                  </div>
-                  <div class="fw-bold text-truncate mb-1" style="font-size: 0.88rem;" title="${escapeHtml(p.name)}">
-                    ${escapeHtml(p.name)}
-                  </div>
-                </div>
+              <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${clickAttr}>
+                ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
+                <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" onerror="this.src='${FALLBACK_IMG}'" />
+                <span class="rating-pill"><i class="fa-solid fa-star"></i> ${p.rating ? Number(p.rating).toFixed(1) : '4.8'}</span>
               </div>
-              <div class="px-2.5 pb-2.5 pt-1 d-flex justify-content-between align-items-center">
-                <div>
-                  ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}
-                  <span class="text-danger fw-bold" style="font-size: 0.96rem;">$${finalPrice.toFixed(2)}</span>
+              <div class="px-2.5 pb-2.5 d-flex justify-content-between align-items-center">
+                <div class="min-w-0">
+                  <div class="fw-bold text-truncate" style="font-size:0.86rem;">${escapeHtml(p.name)}</div>
+                  <div>
+                    ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}
+                    <span class="text-danger fw-bold">$${finalPrice.toFixed(2)}</span>
+                  </div>
                 </div>
-                <button type="button" class="quick-plus-btn"
-                  ${isOut ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"` : `onclick="selectProductImageToOrder(${p.id})"`}
-                  aria-label="បន្ថែម & បើក Order">+</button>
+                <button type="button" class="quick-plus-btn" ${clickAttr}>+</button>
               </div>
             </div>
           </div>
@@ -2309,388 +984,83 @@
       }).join('');
     }
 
-    function addToCart(productId, keepExistingQtyIfPresent = false) {
+    function addToCart(productId, keepExisting = false) {
       const prod = productsCache.find((x) => Number(x.id) === Number(productId));
-      if (!prod) return false;
-      const maxStock = Math.max(0, Number(prod.stock_qty ?? 0));
-      if (maxStock <= 0) {
-        notifyOutOfStock(prod.name, prod.image_url);
-        return false;
-      }
-
+      if (!prod || Number(prod.stock_qty ?? 0) <= 0) return false;
       const found = cart.find((c) => Number(c.id) === Number(prod.id));
       if (found) {
-        if (!keepExistingQtyIfPresent) {
-          if (found.qty + 1 > maxStock) {
-            alert(`ស្តុកមានត្រឹមតែ ${maxStock} ឯកតាប៉ុណ្ណោះ!`);
-            return false;
-          }
-          found.qty += 1;
-        }
-        found.stock_qty = maxStock;
-        found.discount_percent = Number(prod.discount_percent ?? 0);
+        if (!keepExisting) found.qty += 1;
       } else {
-        cart.push({
-          id: prod.id,
-          name: prod.name,
-          category: prod.category,
-          image_url: prod.image_url || '',
-          retail_price: Number(prod.price),
-          wholesale_price: Number(prod.wholesale_price ?? prod.price),
-          discount_percent: Number(prod.discount_percent ?? 0),
-          wholesale_min_qty: Math.max(1, Number(prod.wholesale_min_qty || 5)),
-          stock_qty: maxStock,
-          price_mode: 'AUTO',
-          qty: 1
-        });
+        cart.push({ id: prod.id, name: prod.name, category: prod.category, image_url: prod.image_url || '', retail_price: prod.price, wholesale_price: prod.wholesale_price, discount_percent: prod.discount_percent, wholesale_min_qty: prod.wholesale_min_qty, stock_qty: prod.stock_qty, price_mode: 'AUTO', qty: 1 });
       }
-      showSadToyOnEmpty = false;
-      happyOrderBanner = null;
       renderCart();
       return true;
     }
 
-    function changeQty(idx, delta) {
-      const item = cart[idx];
-      if (!item) return;
-      const nextQty = item.qty + delta;
-      if (nextQty <= 0) {
-        cart.splice(idx, 1);
-        if (cart.length === 0) {
-          showSadToyOnEmpty = true;
-          happyOrderBanner = null;
-        }
-      } else {
-        if (nextQty > Number(item.stock_qty ?? 999999)) {
-          alert(`ស្តុកមានត្រឹមតែ ${item.stock_qty} ឯកតាប៉ុណ្ណោះ!`);
-          return;
-        }
-        item.qty = nextQty;
-      }
-      renderCart();
-    }
-
-    function setCartItemPriceMode(idx, mode) {
-      if (!cart[idx]) return;
-      cart[idx].price_mode = mode;
-      renderCart();
-    }
-
-    function renderCart() {
-      const box = document.getElementById('cartList');
-      const qtyPill = document.getElementById('cartQtyPill');
-      const navBadge = document.getElementById('navCartBadge');
-      const topCartCount = document.getElementById('topCartCount');
-      const topCartTotal = document.getElementById('topCartTotal');
-
-      if (cart.length === 0) {
-        if (happyOrderBanner) {
-          box.innerHTML = getHappyToyThankYouHtml(happyOrderBanner.code, happyOrderBanner.name);
-        } else if (showSadToyOnEmpty) {
-          box.innerHTML = getSadToySvgHtml();
-        } else {
-          box.innerHTML = `
-            <div class="small text-muted text-center py-4 bg-light rounded-4 border">
-              មិនទាន់មានទំនិញក្នុងកន្ត្រក — ចុចលើរូបភាពទំនិញដើម្បីដាក់កន្ត្រក
-            </div>
-          `;
-        }
-        document.getElementById('cartTotalUsd').textContent = '$0.00';
-        qtyPill.textContent = '0 មុខក្នុងកន្ត្រក';
-        if (navBadge) navBadge.textContent = '0';
-        topCartCount.textContent = '0';
-        topCartTotal.textContent = '$0.00';
-        renderDrawerQuickProducts();
-        return;
-      }
-
-      showSadToyOnEmpty = false;
-      happyOrderBanner = null;
-
-      let total = 0;
-      let totalQty = 0;
-      box.innerHTML = cart.map((item, idx) => {
-        const { unitPrice, rawUnit, discountPct, appliedType } = getUnitPriceForItem(item);
-        const line = unitPrice * item.qty;
-        total += line;
-        totalQty += item.qty;
-        const badgeText = appliedType === 'WHOLESALE' ? 'ដុំ' : 'រាយ';
-        const badgeCls = appliedType === 'WHOLESALE' ? 'bg-primary text-white' : 'bg-danger-subtle text-danger';
-        const discTag = discountPct > 0 ? `<span class="badge bg-danger ms-1" style="font-size:0.62rem;">-${discountPct}%</span>` : '';
-
+    function renderDrawerQuickProducts() {
+      const grid = document.getElementById('drawerQuickProductsGrid');
+      if (!grid) return;
+      const q = (document.getElementById('drawerQuickSearchInput')?.value || '').trim().toLowerCase();
+      const list = productsCache.filter((p) => !q || String(p.name).toLowerCase().includes(q));
+      grid.innerHTML = list.map((p) => {
+        const { basePrice, finalPrice, discountPct, hasDiscount } = getProductPricing(p);
         return `
-          <div class="cart-item-card">
-            <div class="d-flex align-items-center gap-3 min-w-0">
-              <img src="${escapeHtml(item.image_url || FALLBACK_IMG)}" alt="${escapeHtml(item.name)}"
-                class="cart-item-img" onerror="this.src='${FALLBACK_IMG}'" />
-              <div class="min-w-0">
-                <div class="fw-bold text-truncate" style="font-size: 0.94rem;">
-                  ${escapeHtml(item.name)}
-                  <span class="badge ${badgeCls} ms-1" style="font-size: 0.65rem;">${badgeText}</span>
-                  ${discTag}
-                </div>
-                <div class="mt-1" style="font-size: 0.8rem;">
-                  ${discountPct > 0 ? `<span class="price-strike">$${rawUnit.toFixed(2)}</span>` : ''}
-                  <span class="text-muted">$${unitPrice.toFixed(2)}</span>
-                  <span class="text-muted mx-1">× ${item.qty}</span>
-                  <span class="fw-bold text-success fs-6">$${line.toFixed(2)}</span>
-                </div>
-                <select class="form-select form-select-sm py-0 px-2 mt-1.5" style="font-size: 0.72rem; width: auto;"
-                  onchange="setCartItemPriceMode(${idx}, this.value)">
-                  <option value="AUTO" ${item.price_mode === 'AUTO' ? 'selected' : ''}>Auto (≥${item.wholesale_min_qty} ដុំ)</option>
-                  <option value="RETAIL" ${item.price_mode === 'RETAIL' ? 'selected' : ''}>រាយ ($${Number(item.retail_price).toFixed(2)})</option>
-                  <option value="WHOLESALE" ${item.price_mode === 'WHOLESALE' ? 'selected' : ''}>ដុំ ($${Number(item.wholesale_price).toFixed(2)})</option>
-                </select>
+          <div class="col-4">
+            <div class="quick-prod-card" onclick="quickAddFromDrawer(${p.id})">
+              <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" class="quick-prod-img" onerror="this.src='${FALLBACK_IMG}'" />
+              <div class="p-1.5">
+                <div class="fw-bold text-truncate" style="font-size:0.7rem;">${escapeHtml(p.name)}</div>
+                <div class="text-danger fw-bold" style="font-size:0.7rem;">${hasDiscount ? `-${discountPct}% ` : ''}$${finalPrice.toFixed(2)}</div>
               </div>
-            </div>
-            <div class="qty-stepper flex-shrink-0">
-              <button type="button" class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
-              <span class="fw-bold px-1" style="font-size: 0.95rem;">${item.qty}</span>
-              <button type="button" class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
             </div>
           </div>
         `;
       }).join('');
+    }
 
+    function renderCart() {
+      const box = document.getElementById('cartList');
+      const total = cart.reduce((s, i) => s + getProductPricing(i).finalPrice * i.qty, 0);
+      const qty = cart.reduce((s, i) => s + i.qty, 0);
+      box.innerHTML = qty === 0 ? '<div class="small text-muted text-center py-3">មិនទាន់មានទំនិញក្នុងកន្ត្រក</div>' : cart.map((i) => `<div class="cart-item-card"><div class="fw-bold">${escapeHtml(i.name)} × ${i.qty}</div><div class="text-success fw-bold">$${(getProductPricing(i).finalPrice * i.qty).toFixed(2)}</div></div>`).join('');
       document.getElementById('cartTotalUsd').textContent = `$${total.toFixed(2)}`;
-      qtyPill.textContent = `${totalQty} មុខក្នុងកន្ត្រក`;
-      if (navBadge) navBadge.textContent = String(totalQty);
-      topCartCount.textContent = String(totalQty);
-      topCartTotal.textContent = `$${total.toFixed(2)}`;
+      document.getElementById('cartQtyPill').textContent = `${qty} មុខក្នុងកន្ត្រក`;
+      document.getElementById('navCartBadge').textContent = String(qty);
+      document.getElementById('topCartCount').textContent = String(qty);
+      document.getElementById('topCartTotal').textContent = `$${total.toFixed(2)}`;
       renderDrawerQuickProducts();
     }
 
-    function acquireLocationForOrder() {
-      const box = document.getElementById('locationBox');
-      const existingLat = document.getElementById('latInput').value;
-      const existingLng = document.getElementById('lngInput').value;
+    function openOrderDrawer() { closeTrackDrawer(); applyAccountToUI(); document.getElementById('orderDrawerBackdrop').classList.add('open'); document.getElementById('orderDrawer').classList.add('open'); }
+    function closeOrderDrawer() { document.getElementById('orderDrawerBackdrop').classList.remove('open'); document.getElementById('orderDrawer').classList.remove('open'); setActiveNavItem('navFoodBtn'); }
+    function openTrackDrawer() { closeOrderDrawer(); document.getElementById('trackDrawerBackdrop').classList.add('open'); document.getElementById('trackDrawer').classList.add('open'); if (activeTrackQuery) fetchOrderStatuses(activeTrackQuery); }
+    function closeTrackDrawer() { document.getElementById('trackDrawerBackdrop').classList.remove('open'); document.getElementById('trackDrawer').classList.remove('open'); setActiveNavItem('navFoodBtn'); }
 
-      if (existingLat && existingLng) {
-        return Promise.resolve({
-          lat: existingLat,
-          lng: existingLng,
-          acc: document.getElementById('accInput').value
-        });
-      }
-
-      if (!navigator.geolocation) {
-        box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
-        box.textContent = 'Browser នេះមិនគាំទ្រ GPS ទេ — កំពុងផ្ញើ Order ដោយគ្មាន GPS។';
-        return Promise.resolve(null);
-      }
-
-      box.className = 'p-2.5 rounded-3 border bg-info-subtle text-dark small';
-      box.textContent = 'កំពុងទាញ Location ស្វ័យប្រវត្តិ...';
-
-      return new Promise((resolve) => {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            const lat = pos.coords.latitude;
-            const lng = pos.coords.longitude;
-            const acc = Math.round(pos.coords.accuracy || 0);
-            const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
-
-            document.getElementById('latInput').value = lat;
-            document.getElementById('lngInput').value = lng;
-            document.getElementById('accInput').value = acc;
-
-            box.className = 'p-2.5 rounded-3 border bg-success-subtle text-success small fw-bold';
-            box.innerHTML = `
-              <div><i class="fa-solid fa-location-dot me-1"></i> បានទាញ Location រួចរាល់ (±${acc}m)</div>
-              <div class="text-dark fw-normal mt-0.5">${lat.toFixed(6)}, ${lng.toFixed(6)}</div>
-              <a href="${mapsUrl}" target="_blank" rel="noopener" class="small text-primary">មើលលើ Google Maps</a>
-            `;
-            resolve({ lat, lng, acc });
-          },
-          (err) => {
-            box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
-            box.textContent = `មិនអាចទាញ GPS បាន (${err.message}) — កំពុងផ្ញើ Order...`;
-            resolve(null);
-          },
-          { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
-        );
-      });
-    }
-
-    async function submitOrder(e) {
-      e.preventDefault();
-      const fb = document.getElementById('orderFeedback');
-      fb.textContent = '';
-
-      if (cart.length === 0) {
-        fb.className = 'small fw-bold mt-2 text-center text-danger';
-        fb.textContent = 'សូមដាក់ទំនិញចូលកន្ត្រកជាមុនសិន!';
-        return;
-      }
-
-      for (const item of cart) {
-        const prod = productsCache.find((p) => Number(p.id) === Number(item.id));
-        const avail = prod ? Number(prod.stock_qty ?? 0) : Number(item.stock_qty ?? 0);
-        if (item.qty > avail) {
-          fb.className = 'small fw-bold mt-2 text-center text-danger';
-          fb.textContent = `ទំនិញ "${item.name}" មានស្តុកត្រឹមតែ ${avail} ឯកតាប៉ុណ្ណោះ!`;
-          return;
-        }
-      }
-
-      const btn = document.getElementById('btnSubmitOrder');
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1.5"></i> កំពុងទាញ Location & ផ្ញើ Order...';
-
-      await acquireLocationForOrder();
-
-      const normalizedItems = cart.map((c) => {
-        const { unitPrice, discountPct, appliedType } = getUnitPriceForItem(c);
-        return {
-          ...c,
-          price: unitPrice,
-          discount_percent: discountPct,
-          price_type: appliedType,
-          lineTotal: Number((unitPrice * c.qty).toFixed(2))
-        };
-      });
-      const computedTotal = normalizedItems.reduce((s, x) => s + x.lineTotal, 0);
-      const customerNameVal = document.getElementById('custName').value.trim();
-      const phoneVal = document.getElementById('custPhone').value.trim();
-
-      const payload = {
-        customer_name: customerNameVal,
-        phone: phoneVal,
-        notes: document.getElementById('notesInput').value.trim(),
-        total_usd: Number(computedTotal.toFixed(2)),
-        customer_photo_url: document.getElementById('customerPhotoData').value.trim(),
-        latitude: document.getElementById('latInput').value,
-        longitude: document.getElementById('lngInput').value,
-        accuracy_m: document.getElementById('accInput').value,
-        items: normalizedItems
-      };
-
+    async function fetchOrderStatuses(q, isSilent = false) {
+      const box = document.getElementById('trackResultsList');
+      if (!q || !box) return;
       try {
-        const res = await fetch('/api/orders', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+        const res = await fetch(`/api/orders/track?q=${encodeURIComponent(q)}&_t=${Date.now()}`, { cache: 'no-store' });
         const data = await res.json();
-
-        if (data.success || data.ok) {
-          const createdOrder = data.data || data.order || data;
-          const createdCode = createdOrder?.order_code || createdOrder?.invoice_code || '';
-          activeTrackQuery = phoneVal || createdCode;
-          if (activeTrackQuery) localStorage.setItem(LAST_TRACK_KEY, activeTrackQuery);
-          const trackInput = document.getElementById('trackQueryInput');
-          if (trackInput) trackInput.value = activeTrackQuery;
-
-          notifyOrderCreatedSync({ order_code: createdCode, phone: phoneVal, customer_name: customerNameVal });
-
-          const bellBadge = document.getElementById('topBellBadge');
-          if (bellBadge) {
-            const cur = parseInt(bellBadge.textContent || '0', 10) || 0;
-            bellBadge.textContent = String(cur + 1);
-          }
-
-          fb.className = 'small fw-bold mt-2 text-center text-success';
-          fb.innerHTML = `✅ ផ្ញើ Order <strong>${escapeHtml(createdCode)}</strong> រួចរាល់! <button type="button" class="btn btn-link btn-sm p-0 fw-bold" onclick="openTrackDrawer()">Check Order</button>`;
-          cart = [];
-          showSadToyOnEmpty = false;
-          happyOrderBanner = { code: createdCode, name: customerNameVal };
-          renderCart();
-          clearCustomerPhoto();
-          document.getElementById('orderForm').reset();
-          document.getElementById('latInput').value = '';
-          document.getElementById('lngInput').value = '';
-          document.getElementById('accInput').value = '';
-          document.getElementById('locationBox').className = 'p-2.5 rounded-3 border bg-white small text-muted';
-          document.getElementById('locationBox').textContent = 'ប្រព័ន្ធនឹងទាញ Location ស្វ័យប្រវត្តិពេលចុច «ផ្ញើ Order ឥឡូវនេះ»';
-          const drawerBody = document.querySelector('#orderDrawer .drawer-body');
-          if (drawerBody) drawerBody.scrollTo({ top: 0, behavior: 'smooth' });
-          await loadProducts();
-          await fetchOrderStatuses(activeTrackQuery, false);
-        } else {
-          fb.className = 'small fw-bold mt-2 text-center text-danger';
-          fb.textContent = data.error || data.message || 'បរាជ័យក្នុងការផ្ញើ Order';
-        }
-      } catch {
-        fb.className = 'small fw-bold mt-2 text-center text-danger';
-        fb.textContent = 'មិនអាចតភ្ជាប់ទៅ Server បានទេ';
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-paper-plane me-1.5"></i> ផ្ញើ Order ឥឡូវនេះ';
-      }
+        const rows = Array.isArray(data.data) ? data.data : [];
+        document.getElementById('topBellBadge').textContent = String(rows.length);
+        box.innerHTML = rows.length ? rows.map((o) => `<div class="track-order-card"><div class="fw-bold text-danger small">${escapeHtml(o.order_code || '')} • ${escapeHtml(o.status || 'New')}</div><div class="small">$${Number(o.total_usd || 0).toFixed(2)}</div></div>`).join('') : '<div class="small text-muted text-center py-3">រកមិនឃើញ Order</div>';
+      } catch { if (!isSilent) box.innerHTML = '<div class="small text-danger text-center py-3">មិនអាចទាញស្ថានភាពបានទេ</div>'; }
     }
 
-    window.addEventListener('storage', (e) => {
-      if (e.key === ORDER_SYNC_KEY && e.newValue) {
-        try {
-          const info = JSON.parse(e.newValue);
-          const q = info.phone || info.order_code || activeTrackQuery;
-          if (q) {
-            activeTrackQuery = q;
-            fetchOrderStatuses(q, true);
-          }
-        } catch {}
-      }
-    });
+    function handleTrackSearch(e) { e.preventDefault(); activeTrackQuery = document.getElementById('trackQueryInput').value.trim(); fetchOrderStatuses(activeTrackQuery); }
+    async function submitOrder(e) { e.preventDefault(); openOrderNoticeModal(loadCustomerAccount().name || ''); }
 
-    if (orderBroadcastChannel) {
-      orderBroadcastChannel.onmessage = (ev) => {
-        if (ev.data?.type === 'ORDER_CREATED') {
-          const q = ev.data.phone || ev.data.order_code || activeTrackQuery;
-          if (q) {
-            activeTrackQuery = q;
-            fetchOrderStatuses(q, true);
-          }
-        }
-      };
-    }
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById('btnInstallApp').classList.remove('hidden'); });
+    async function triggerInstallApp() { if (!deferredInstallPrompt) return; deferredInstallPrompt.prompt(); deferredInstallPrompt = null; document.getElementById('btnInstallApp').classList.add('hidden'); }
 
-    function isIosSafariStandaloneEligible() {
-      const ua = window.navigator.userAgent || '';
-      const isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
-      const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-      return isIos && !isStandalone;
-    }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      document.getElementById('btnInstallApp').classList.remove('hidden');
-    });
-
-    async function triggerInstallApp() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      document.getElementById('btnInstallApp').classList.add('hidden');
-    }
-
-    window.addEventListener('appinstalled', () => {
-      deferredInstallPrompt = null;
-      document.getElementById('btnInstallApp').classList.add('hidden');
-    });
-
-    if (isIosSafariStandaloneEligible()) document.getElementById('iosInstallHint').classList.remove('hidden');
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
-      });
-    }
-
-    const initialTrackInput = document.getElementById('trackQueryInput');
-    if (initialTrackInput && activeTrackQuery) initialTrackInput.value = activeTrackQuery;
-
+    renderHeroSlider();
+    renderMiniPromos();
+    applyAccountToUI();
     renderCategoryTabs();
     renderCart();
     loadProducts();
-    if (activeTrackQuery) {
-      fetchOrderStatuses(activeTrackQuery, true);
-      ensureTrackTimersRunning();
-    }
-    window.addEventListener('DOMContentLoaded', () => {
-      openWelcomeModal();
-    });
+    window.addEventListener('DOMContentLoaded', () => openWelcomeModal());
   </script>
 </body>
 </html>
