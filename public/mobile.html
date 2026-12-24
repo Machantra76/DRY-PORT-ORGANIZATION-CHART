@@ -106,7 +106,7 @@
     .top-actions-group {
       display: flex;
       align-items: center;
-      gap: 12px; /* រក្សាគម្លាតច្បាស់រវាងកណ្តឹង និងកន្ត្រក */
+      gap: 12px;
       flex-shrink: 0;
     }
 
@@ -184,7 +184,6 @@
       width: 100%;
     }
 
-    /* Full-width edge-to-edge Banner using /icons/foodgo-banner.png (no dark overlay) */
     .promo-hero-banner {
       position: relative;
       overflow: hidden;
@@ -197,7 +196,7 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      align-items: flex-start; /* ប៊ូតុងនៅខាងឆ្វេង */
+      align-items: flex-start;
       text-align: left;
       flex-shrink: 0;
       box-shadow: 0 10px 24px rgba(17, 24, 39, 0.14);
@@ -261,7 +260,6 @@
       box-shadow: 0 0 0 3px rgba(239, 35, 60, 0.14);
     }
 
-    /* Icon-style Category Strip like FoodGo */
     .category-strip {
       display: flex;
       gap: 10px;
@@ -346,7 +344,6 @@
     }
     .p-card:active { transform: scale(0.98); }
 
-    /* Food Card */
     .p-card.food-card {
       position: relative;
       flex-direction: row;
@@ -807,7 +804,7 @@
       letter-spacing: 0.5px;
     }
 
-    .welcome-backdrop, .oos-backdrop {
+    .welcome-backdrop, .oos-backdrop, .notice-backdrop {
       position: fixed;
       inset: 0;
       z-index: 1090;
@@ -823,26 +820,63 @@
       transition: opacity 0.22s ease;
     }
     .oos-backdrop { z-index: 1080; }
-    .welcome-backdrop.open, .oos-backdrop.open {
+    .notice-backdrop { z-index: 1120; }
+    .welcome-backdrop.open, .oos-backdrop.open, .notice-backdrop.open {
       opacity: 1;
       pointer-events: auto;
     }
-    .welcome-card, .oos-modal-card {
+    .welcome-card, .oos-modal-card, .notice-modal-card {
       width: 100%;
-      max-width: min(360px, 92vw);
+      max-width: min(380px, 92vw);
       background: linear-gradient(180deg, #ffffff 0%, #fff8f8 100%);
       border-radius: 26px;
       padding: 22px 20px 20px;
       box-shadow: 0 24px 54px rgba(15, 23, 42, 0.36);
       border: 1px solid rgba(239, 35, 60, 0.16);
       text-align: center;
-      transform: scale(0.93) translateY(10px);
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: scale(0.92) translateY(14px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .welcome-backdrop.open .welcome-card,
-    .oos-backdrop.open .oos-modal-card {
+    .oos-backdrop.open .oos-modal-card,
+    .notice-backdrop.open .notice-modal-card {
       transform: scale(1) translateY(0);
     }
+
+    .notice-date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      box-shadow: 0 8px 18px rgba(239, 35, 60, 0.28);
+      margin-bottom: 12px;
+    }
+
+    .notice-lang-box {
+      background: #ffffff;
+      border: 1px solid rgba(239, 35, 60, 0.14);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      text-align: left;
+      box-shadow: 0 6px 16px rgba(17, 24, 39, 0.04);
+    }
+
+    .notice-lang-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent-dark);
+      margin-bottom: 4px;
+    }
+
     .welcome-logo-img {
       width: 72px;
       height: 72px;
@@ -872,7 +906,7 @@
       filter: grayscale(35%);
     }
 
-    /* Bottom Pill Nav with FoodGo red underline indicator (4 items) */
+    /* Bottom Pill Nav */
     .mobile-pill-nav-wrap {
       position: fixed;
       left: 12px;
@@ -945,7 +979,6 @@
       padding: 0 3px;
     }
 
-    /* Small phone screens */
     @media (max-width: 380px) {
       .mobile-topbar { padding: calc(8px + var(--safe-top)) 10px 8px; gap: 6px; }
       .top-actions-group { gap: 10px; }
@@ -954,7 +987,6 @@
       .brand-tagline-fg { display: none; }
     }
 
-    /* Large phone / phablet screens */
     @media (min-width: 480px) {
       .fixed-top-controls.container,
       .cards-scroll-area.container {
@@ -998,7 +1030,6 @@
   </header>
 
   <main class="mobile-main-shell">
-    <!-- Full-width edge-to-edge Banner outside .container so it spans 100% left-to-right on all screen sizes -->
     <div class="promo-hero-banner" id="promoHeroBanner">
       <button type="button" class="promo-hero-cta" onclick="openOrderDrawer()">
         បញ្ជាទិញឥឡូវនេះ <i class="fa-solid fa-arrow-right"></i>
@@ -1057,6 +1088,38 @@
       </button>
     </div>
   </nav>
+
+  <!-- Bilingual Pre-Order Notice Popup (Shows on clicking image or +) -->
+  <div class="notice-backdrop" id="orderNoticeModal" onclick="closeOrderNoticeModal()">
+    <div class="notice-modal-card" onclick="event.stopPropagation()">
+      <div class="notice-date-pill">
+        <i class="fa-solid fa-calendar-days"></i>
+        <span>OPENING: 11-1-2027</span>
+      </div>
+
+      <div id="noticeProductBadge" class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 mb-2 fw-bold" style="font-size: 0.74rem;">
+        <i class="fa-solid fa-utensils me-1"></i> <span>មុខម្ហូប / Dish</span>
+      </div>
+
+      <div class="notice-lang-box">
+        <div class="notice-lang-tag"><i class="fa-solid fa-language me-1"></i> ភាសាខ្មែរ</div>
+        <div class="fw-bold text-dark" style="font-size: 0.95rem; line-height: 1.6;">
+          សូមអធ្យាស្រ័យ យើងនឹងទទួល Order គ្រប់មុខម្ហូបទាំងអស់នៅថ្ងៃទី <strong>11-1-2027</strong>។ សូមអរគុណ និងជួយគាំទ្រផង!
+        </div>
+      </div>
+
+      <div class="notice-lang-box mb-3">
+        <div class="notice-lang-tag"><i class="fa-solid fa-globe me-1"></i> English</div>
+        <div class="fw-semibold text-secondary" style="font-size: 0.86rem; line-height: 1.5;">
+          Sorry for the inconvenience. We will accept orders for all dishes starting <strong>11-1-2027</strong>. Thank you for your support!
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-danger w-100 fw-bold rounded-pill py-2.5 shadow-sm" onclick="closeOrderNoticeModal()">
+        <i class="fa-solid fa-heart me-1"></i> យល់ព្រម / Got It • Thank You
+      </button>
+    </div>
+  </div>
 
   <div class="welcome-backdrop" id="welcomeModal" onclick="closeWelcomeModal()">
     <div class="welcome-card" onclick="event.stopPropagation()">
@@ -1287,6 +1350,9 @@
       'Food': '/images/cat-food.png'
     };
 
+    // បើក/បិទ សាររង់ចាំថ្ងៃ 11-1-2027 ពេលភ្ញៀវចុចរូប ឬ (+)
+    const ORDER_PREOPEN_NOTICE_ENABLED = true;
+
     let productsCache = [];
     let categoryImagesMap = {};
     let selectedCategory = 'ALL';
@@ -1303,6 +1369,21 @@
     const orderBroadcastChannel = ('BroadcastChannel' in window)
       ? new BroadcastChannel('kimly_orders_channel')
       : null;
+
+    function openOrderNoticeModal(productName) {
+      const modal = document.getElementById('orderNoticeModal');
+      const badge = document.getElementById('noticeProductBadge');
+      if (badge) {
+        const label = productName ? `មុខម្ហូប: ${productName}` : 'មុខម្ហូប / Dish';
+        badge.innerHTML = `<i class="fa-solid fa-utensils me-1"></i> <span>${escapeHtml(label)}</span>`;
+      }
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeOrderNoticeModal() {
+      const modal = document.getElementById('orderNoticeModal');
+      if (modal) modal.classList.remove('open');
+    }
 
     function escapeHtml(str) {
       return String(str || '')
@@ -1725,11 +1806,21 @@
     }
 
     function selectProductImageToOrder(productId) {
+      if (ORDER_PREOPEN_NOTICE_ENABLED) {
+        const prod = productsCache.find((x) => Number(x.id) === Number(productId));
+        openOrderNoticeModal(prod?.name || '');
+        return;
+      }
       const added = addToCart(productId, true);
       if (added) openOrderDrawer();
     }
 
     function quickAddFromDrawer(productId) {
+      if (ORDER_PREOPEN_NOTICE_ENABLED) {
+        const prod = productsCache.find((x) => Number(x.id) === Number(productId));
+        openOrderNoticeModal(prod?.name || '');
+        return;
+      }
       const added = addToCart(productId, false);
       if (added) {
         const drawerBody = document.querySelector('#orderDrawer .drawer-body');
