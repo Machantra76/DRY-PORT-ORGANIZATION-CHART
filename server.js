@@ -186,44 +186,7 @@ function normalizeProductRow(r) {
   };
 }
 
-async function ensureCategoryRecord(name, imageUrl = '') {
-  const cleanName = String(name || '').trim();
-  if (!cleanName) return null;
-  const cleanImg = String(imageUrl || '').trim();
-
-  await pool.query(
-    `INSERT INTO shop_categories (name, image_url)
-     VALUES ($1, $2)
-     ON CONFLICT (name) DO UPDATE
-       SET image_url = CASE
-         WHEN (shop_categories.image_url IS NULL OR shop_categories.image_url = '') AND EXCLUDED.image_url <> ''
-         THEN EXCLUDED.image_url
-         ELSE shop_categories.image_url
-       END`,
-    [cleanName, cleanImg]
-  );
-
-  const res = await pool.query('SELECT * FROM shop_categories WHERE name = $1 LIMIT 1', [cleanName]);
-  return res.rows[0] || null;
-}
-
 async function initDatabase() {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS shop_categories (
-      id SERIAL PRIMARY KEY,
-      name VARCHAR(120) UNIQUE NOT NULL,
-      image_url TEXT DEFAULT '',
-      sort_order INTEGER NOT NULL DEFAULT 0,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-  `);
-
-  await pool.query(`
-    ALTER TABLE shop_categories
-      ADD COLUMN IF NOT EXISTS image_url TEXT DEFAULT '',
-      ADD COLUMN IF NOT EXISTS sort_order INTEGER NOT NULL DEFAULT 0;
-  `);
-
   await pool.query(`
     CREATE TABLE IF NOT EXISTS shop_products (
       id SERIAL PRIMARY KEY,
@@ -334,20 +297,6 @@ async function initDatabase() {
     }
   }
 
-  // Seed categories from existing products / SEED_PRODUCTS so images persist across refreshes
-  for (const p of SEED_PRODUCTS) {
-    await ensureCategoryRecord(p.category, p.image_url);
-  }
-  const existingCatsRes = await pool.query(`
-    SELECT DISTINCT category, (ARRAY_AGG(image_url ORDER BY id DESC))[1] AS image_url
-    FROM shop_products
-    WHERE category IS NOT NULL AND category <> ''
-    GROUP BY category
-  `);
-  for (const row of existingCatsRes.rows) {
-    await ensureCategoryRecord(row.category, row.image_url || '');
-  }
-
   console.log('✅ Connected to Neon PostgreSQL & ensured tables exist.');
 }
 
@@ -401,143 +350,6 @@ app.get('/api/health', async (req, res) => {
     res.json({ ok: true, db: 'neon-postgres', serverTime: r.rows[0].now });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
-  }
-});
-
-// --- CATEGORIES API (PERSISTED IN NEON POSTGRESQL) ---
-app.get('/api/categories', async (req, res) => {
-  try {
-    const catsRes = await pool.query(
-      'SELECT * FROM shop_categories ORDER BY sort_order ASC, id ASC'
-    );
-    const prodImgRes = await pool.query(`
-      SELECT category, (ARRAY_AGG(image_url ORDER BY id DESC))[1] AS fallback_image_url
-      FROM shop_products
-      WHERE image_url IS NOT NULL AND image_url <> ''
-      GROUP BY category
-    `);
-    const fallbackMap = new Map(
-      prodImgRes.rows.map((r) => [String(r.category), String(r.fallback_image_url || '')])
-    );
-
-    const rows = catsRes.rows.map((c) => ({
-      ...c,
-      image_url: String(c.image_url || '').trim() || fallbackMap.get(String(c.name)) || ''
-    }));
-
-    res.json({ success: true, data: rows });
-  } catch (err) {
-    console.error('GET /api/categories error:', err);
-    res.status(500).json({ success: false, error: 'មិនអាចទាញបញ្ជី Category បានទេ' });
-  }
-});
-
-app.post('/api/categories', async (req, res) => {
-  try {
-    const name = String(req.body.name || '').trim();
-    const imageUrl = String(req.body.image_url || '').trim();
-    const sortOrder =
-      req.body.sort_order !== undefined ? parseInt(req.body.sort_order, 10) || 0 : 0;
-
-    if (!name) {
-      return res.status(400).json({ success: false, error: 'សូមបញ្ចូលឈ្មោះ Category' });
-    }
-
-    const upserted = await pool.query(
-      `INSERT INTO shop_categories (name, image_url, sort_order)
-       VALUES ($1, $2, $3)
-       ON CONFLICT (name) DO UPDATE
-         SET image_url = CASE
-           WHEN EXCLUDED.image_url <> '' THEN EXCLUDED.image_url
-           ELSE shop_categories.image_url
-         END,
-         sort_order = EXCLUDED.sort_order
-       RETURNING *`,
-      [name, imageUrl, sortOrder]
-    );
-
-    res.status(201).json({ success: true, data: upserted.rows[0] });
-  } catch (err) {
-    console.error('POST /api/categories error:', err);
-    res.status(500).json({ success: false, error: 'មិនអាចរក្សាទុក Category បានទេ' });
-  }
-});
-
-app.patch('/api/categories/:id', async (req, res) => {
-  try {
-    const id = parseInt(req.params.id, 10);
-    if (!Number.isInteger(id)) {
-      return res.status(400).json({ success: false, error: 'ID មិនត្រឹមត្រូវ' });
-    }
-
-    const existingRes = await pool.query('SELECT * FROM shop_categories WHERE id = $1', [id]);
-    if (existingRes.rowCount === 0) {
-      return res.status(404).json({ success: false, error: 'រកមិនឃើញ Category' });
-    }
-    const existing = existingRes.rows[0];
-
-    const name =
-      req.body.name !== undefined ? String(req.body.name || '').trim() : String(existing.name || '');
-    const imageUrl =
-      req.body.image_url !== undefined
-        ? String(req.body.image_url || '').trim()
-        : String(existing.image_url || '');
-    const sortOrder =
-      req.body.sort_order !== undefined
-        ? parseInt(req.body.sort_order, 10) || 0
-        : Number(existing.sort_order || 0);
-
-    if (!name) {
-      return res.status(400).json({ success: false, error: 'សូមបញ្ចូលឈ្មោះ Category' });
-    }
-
-    const updated = await pool.query(
-      `UPDATE shop_categories
-       SET name = $1, image_url = $2, sort_order = $3
-       WHERE id = $4
-       RETURNING *`,
-      [name, imageUrl, sortOrder, id]
-    );
-
-    res.json({ success: true, data: updated.rows[0] });
-  } catch (err) {
-    console.error('PATCH /api/categories/:id error:', err);
-    res.status(500).json({ success: false, error: 'មិនអាចកែសម្រួល Category បានទេ' });
-  }
-});
-
-app.patch('/api/categories/:id/image', async (req, res) => {
-  try {
-    const id = parseInt(req.params.id, 10);
-    if (!Number.isInteger(id)) {
-      return res.status(400).json({ success: false, error: 'ID មិនត្រឹមត្រូវ' });
-    }
-    const imageUrl = String(req.body.image_url || '').trim();
-    const updated = await pool.query(
-      'UPDATE shop_categories SET image_url = $1 WHERE id = $2 RETURNING *',
-      [imageUrl, id]
-    );
-    if (updated.rowCount === 0) {
-      return res.status(404).json({ success: false, error: 'រកមិនឃើញ Category' });
-    }
-    res.json({ success: true, data: updated.rows[0] });
-  } catch (err) {
-    console.error('PATCH /api/categories/:id/image error:', err);
-    res.status(500).json({ success: false, error: 'មិនអាចកែរូបភាព Category បានទេ' });
-  }
-});
-
-app.delete('/api/categories/:id', async (req, res) => {
-  try {
-    const id = parseInt(req.params.id, 10);
-    if (!Number.isInteger(id)) {
-      return res.status(400).json({ success: false, error: 'ID មិនត្រឹមត្រូវ' });
-    }
-    await pool.query('DELETE FROM shop_categories WHERE id = $1', [id]);
-    res.json({ success: true });
-  } catch (err) {
-    console.error('DELETE /api/categories/:id error:', err);
-    res.status(500).json({ success: false, error: 'មិនអាចលុប Category បានទេ' });
   }
 });
 
@@ -627,8 +439,6 @@ app.post('/api/products', async (req, res) => {
     );
 
     const created = normalizeProductRow(inserted.rows[0]);
-    await ensureCategoryRecord(created.category, created.image_url);
-
     if (stockQty > 0) {
       await pool.query(
         `INSERT INTO shop_stock_movements
@@ -731,10 +541,7 @@ app.patch('/api/products/:id', async (req, res) => {
       ]
     );
 
-    const normalized = normalizeProductRow(updated.rows[0]);
-    await ensureCategoryRecord(normalized.category, normalized.image_url);
-
-    res.json({ success: true, data: normalized });
+    res.json({ success: true, data: normalizeProductRow(updated.rows[0]) });
   } catch (err) {
     console.error('PATCH /api/products/:id error:', err);
     res.status(500).json({ success: false, error: 'មិនអាចកែសម្រួលទំនិញបានទេ' });
