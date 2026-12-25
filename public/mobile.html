@@ -177,86 +177,40 @@
       width: 100%;
     }
 
-    /* Multi-Banner Auto-Slider */
-    .banner-slider {
+    .promo-hero-banner {
       position: relative;
-      width: 100%;
       overflow: hidden;
-      background: #111827;
-    }
-    .promo-hero-banner.banner-slider {
+      width: 100%;
       min-height: clamp(165px, 34vw, 250px);
       border-radius: 0;
+      background: url('/icons/foodgo-banner.png') center / cover no-repeat;
+      padding: 16px 14px;
       margin: 0 0 10px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-start;
+      text-align: left;
       flex-shrink: 0;
       box-shadow: 0 10px 24px rgba(17, 24, 39, 0.14);
     }
-    .drawer-promo-banner.banner-slider {
+
+    .drawer-promo-banner {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
       min-height: clamp(145px, 30vw, 210px);
       border-radius: 20px;
+      background: url('/icons/foodgo-banner1.png') center / cover no-repeat;
+      padding: 14px;
       margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-start;
+      text-align: left;
       box-shadow: 0 8px 20px rgba(17, 24, 39, 0.14);
       border: 1.5px solid rgba(239, 35, 60, 0.18);
-    }
-    .banner-track {
-      display: flex;
-      width: 100%;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-    }
-    .banner-track::-webkit-scrollbar { display: none; }
-    .banner-slide {
-      flex: 0 0 100%;
-      width: 100%;
-      min-height: clamp(165px, 34vw, 250px);
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      scroll-snap-align: start;
-      display: flex;
-      align-items: flex-end;
-      padding: 16px 14px;
-      position: relative;
-    }
-    .drawer-promo-banner .banner-slide {
-      min-height: clamp(145px, 30vw, 210px);
-      padding: 14px;
-    }
-    .banner-slide::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, transparent 45%, rgba(17, 24, 39, 0.55) 100%);
-      pointer-events: none;
-    }
-    .banner-slide .promo-hero-cta {
-      position: relative;
-      z-index: 2;
-    }
-    .banner-dots {
-      position: absolute;
-      right: 12px;
-      bottom: 12px;
-      z-index: 3;
-      display: flex;
-      gap: 6px;
-    }
-    .banner-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      border: none;
-      padding: 0;
-      background: rgba(255, 255, 255, 0.45);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .banner-dot.active {
-      width: 22px;
-      background: #ffffff;
     }
 
     .promo-hero-cta {
@@ -416,7 +370,9 @@
       scrollbar-width: none;
       padding: 4px 2px 14px;
     }
-    .food-carousel-track::-webkit-scrollbar { display: none; }
+    .food-carousel-track::-webkit-scrollbar {
+      display: none;
+    }
     .food-slide-item {
       flex: 0 0 86%;
       max-width: 86%;
@@ -793,6 +749,7 @@
       border-color: rgba(239, 68, 68, 0.35);
     }
 
+    /* Aligned Cart Item Card so (+)/(-) stay on one straight column */
     .cart-item-card {
       background: linear-gradient(180deg, #ffffff 0%, #fff8f8 100%);
       border: 1px solid rgba(17, 24, 39, 0.09);
@@ -890,8 +847,12 @@
       box-shadow: 0 6px 16px rgba(239, 35, 60, 0.42);
       transition: transform 0.14s ease, filter 0.14s ease;
     }
-    .btn-submit-red:active { transform: scale(0.96); }
-    .btn-submit-red:disabled { opacity: 0.72; }
+    .btn-submit-red:active {
+      transform: scale(0.96);
+    }
+    .btn-submit-red:disabled {
+      opacity: 0.72;
+    }
 
     .order-form-card {
       background: #fff8f8;
@@ -917,6 +878,7 @@
       margin-top: 14px;
     }
 
+    /* Smooth Horizontal Swipe Carousel for Drawer "food" Items */
     .drawer-food-carousel-wrap {
       position: relative;
       width: 100%;
@@ -933,7 +895,9 @@
       scrollbar-width: none;
       padding: 4px 2px 10px;
     }
-    .drawer-food-carousel-track::-webkit-scrollbar { display: none; }
+    .drawer-food-carousel-track::-webkit-scrollbar {
+      display: none;
+    }
     .drawer-food-slide {
       flex: 0 0 88%;
       max-width: 88%;
@@ -970,6 +934,7 @@
       background: #f1f5f9;
     }
 
+    /* Matching Food Card Size in Drawer Quick-Add */
     .drawer-food-card {
       position: relative;
       display: flex;
@@ -1148,6 +1113,7 @@
       filter: grayscale(35%);
     }
 
+    /* Bottom Pill Nav (5 Items including Account) */
     .mobile-pill-nav-wrap {
       position: fixed;
       left: 10px;
@@ -1257,11 +1223,8 @@
       .cards-scroll-area.container {
         max-width: 720px;
       }
-      .promo-hero-banner.banner-slider,
-      .promo-hero-banner .banner-slide {
+      .promo-hero-banner {
         min-height: 240px;
-      }
-      .promo-hero-banner .banner-slide {
         padding: 22px 24px;
       }
       .cat-chip { min-width: 126px; }
@@ -1300,26 +1263,10 @@
   </header>
 
   <main class="mobile-main-shell">
-    <!-- Home Multi-Banner Auto-Slider -->
-    <div class="promo-hero-banner banner-slider" id="promoHeroBanner">
-      <div class="banner-track" id="homeBannerTrack">
-        <div class="banner-slide" style="background-image: url('/icons/foodgo-banner.png');">
-          <button type="button" class="promo-hero-cta" onclick="openOrderDrawer()">
-            បញ្ជាទិញឥឡូវនេះ <i class="fa-solid fa-arrow-right"></i>
-          </button>
-        </div>
-        <div class="banner-slide" style="background-image: url('/icons/foodgo-banner-2.png');">
-          <button type="button" class="promo-hero-cta" onclick="openOrderDrawer()">
-            ប្រូម៉ូសិនពិសេស <i class="fa-solid fa-arrow-right"></i>
-          </button>
-        </div>
-        <div class="banner-slide" style="background-image: url('/icons/foodgo-banner-3.png');">
-          <button type="button" class="promo-hero-cta" onclick="openOrderDrawer()">
-            ដឹកជញ្ជូនរហ័ស <i class="fa-solid fa-arrow-right"></i>
-          </button>
-        </div>
-      </div>
-      <div class="banner-dots" id="homeBannerDots"></div>
+    <div class="promo-hero-banner" id="promoHeroBanner">
+      <button type="button" class="promo-hero-cta" onclick="openOrderDrawer()">
+        បញ្ជាទិញឥឡូវនេះ <i class="fa-solid fa-arrow-right"></i>
+      </button>
     </div>
 
     <div class="fixed-top-controls container px-3">
@@ -1380,7 +1327,7 @@
     </div>
   </nav>
 
-  <!-- Bilingual Pre-Order Notice Popup -->
+  <!-- Bilingual Pre-Order Notice Popup (Shows on clicking image or +) -->
   <div class="notice-backdrop" id="orderNoticeModal" onclick="closeOrderNoticeModal()">
     <div class="notice-modal-card" onclick="event.stopPropagation()">
       <div class="notice-date-pill">
@@ -1412,7 +1359,7 @@
     </div>
   </div>
 
-  <!-- Welcome & Sign Up Modal -->
+  <!-- Welcome & Sign Up Modal (Shows on QR Scan / First Open) -->
   <div class="welcome-backdrop" id="welcomeModal">
     <div class="welcome-card" onclick="event.stopPropagation()">
       <img
@@ -1431,6 +1378,7 @@
         សូមចុះឈ្មោះ (Sign Up) បង្កើត Account ដើម្បី Order ផ្ទាល់ និងដំឡើង App ដោយស្វ័យប្រវត្តិ។
       </p>
 
+      <!-- Step 1: Welcome Action Buttons -->
       <div id="welcomeIntroActions">
         <button type="button" class="btn btn-danger w-100 fw-bold rounded-pill py-2.5 shadow-sm mb-2" onclick="revealWelcomeSignUpForm()">
           <i class="fa-solid fa-user-plus me-1.5"></i> Sign Up បង្កើត Account
@@ -1440,6 +1388,7 @@
         </button>
       </div>
 
+      <!-- Step 2: Sign Up Form (Name, Phone, Address) -->
       <form id="welcomeSignUpForm" class="signup-form-box mt-2" onsubmit="handleWelcomeSignUp(event)">
         <div class="fw-bold small text-danger mb-2">
           <i class="fa-solid fa-id-card me-1"></i> បង្កើត Account ភ្ញៀវ (Sign Up)
@@ -1485,7 +1434,7 @@
     </div>
   </div>
 
-  <!-- Customer Account Drawer -->
+  <!-- Customer Account Drawer (Bottom Nav: Account) -->
   <div class="order-drawer-backdrop" id="accountDrawerBackdrop" onclick="closeAccountDrawer()"></div>
   <section class="order-drawer" id="accountDrawer" aria-label="Customer Account">
     <div class="drawer-handle-wrap" onclick="closeAccountDrawer()">
@@ -1619,21 +1568,11 @@
     </div>
 
     <div class="drawer-body">
-      <!-- Drawer Multi-Banner Auto-Slider -->
-      <div class="drawer-promo-banner banner-slider" id="drawerPromoBanner">
-        <div class="banner-track" id="drawerBannerTrack">
-          <div class="banner-slide" style="background-image: url('/icons/foodgo-banner.png');">
-            <button type="button" class="promo-hero-cta" onclick="focusDrawerQuickSearch()">
-              បញ្ជាទិញឥឡូវនេះ <i class="fa-solid fa-arrow-right"></i>
-            </button>
-          </div>
-          <div class="banner-slide" style="background-image: url('/icons/foodgo-banner-2.png');">
-            <button type="button" class="promo-hero-cta" onclick="focusDrawerQuickSearch()">
-              ថែមមុខម្ហូបទៀត <i class="fa-solid fa-arrow-right"></i>
-            </button>
-          </div>
-        </div>
-        <div class="banner-dots" id="drawerBannerDots"></div>
+      <!-- Same Promo Banner as Home Page -->
+      <div class="drawer-promo-banner" id="drawerPromoBanner">
+        <button type="button" class="promo-hero-cta" onclick="focusDrawerQuickSearch()">
+          បញ្ជាទិញឥឡូវនេះ <i class="fa-solid fa-arrow-right"></i>
+        </button>
       </div>
 
       <div class="cart-section-card" id="cartSectionCard">
@@ -1678,9 +1617,10 @@
         <div id="orderFeedback" class="small fw-bold mt-2 text-center"></div>
       </div>
 
-      <!-- Hidden Account Info & GPS Form -->
+      <!-- Hidden Account Info & GPS Form (Still auto-loads Account & captures GPS on submit) -->
       <div class="order-form-card hidden">
         <form id="orderForm" onsubmit="submitOrder(event)">
+          <!-- Hidden Account Summary Box -->
           <div id="linkedAccountSummaryBox" class="account-summary-pill mb-2.5 hidden">
             <div class="d-flex justify-content-between align-items-center mb-1">
               <span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1 fw-bold" style="font-size: 0.7rem;">
@@ -1693,6 +1633,7 @@
             <div id="linkedAccountDetailsText" class="small text-dark mt-1.5" style="line-height: 1.55;"></div>
           </div>
 
+          <!-- Hidden GPS Field Group (Inputs kept intact for acquireLocationForOrder) -->
           <div id="gpsFieldGroup" class="mb-2.5 hidden">
             <label class="form-label small fw-bold mb-1">
               <i class="fa-solid fa-location-dot text-danger me-1"></i> ទីតាំងដឹកជញ្ជូន (GPS)
@@ -1756,6 +1697,7 @@
       'Food': '/images/cat-food.png'
     };
 
+    // បើក/បិទ សាររង់ចាំថ្ងៃ 11-1-2027 ពេលភ្ញៀវចុចរូប ឬ (+)
     const ORDER_PREOPEN_NOTICE_ENABLED = false;
 
     let productsCache = [];
@@ -1775,61 +1717,6 @@
     const orderBroadcastChannel = ('BroadcastChannel' in window)
       ? new BroadcastChannel('kimly_orders_channel')
       : null;
-
-    function initBannerSlider(trackId, dotsId, intervalMs = 3500) {
-      const track = document.getElementById(trackId);
-      const dotsEl = document.getElementById(dotsId);
-      if (!track || !dotsEl) return;
-
-      const slides = Array.from(track.querySelectorAll('.banner-slide'));
-      if (slides.length <= 1) return;
-
-      let index = 0;
-      let timer = null;
-
-      dotsEl.innerHTML = slides.map((_, i) =>
-        `<button type="button" class="banner-dot ${i === 0 ? 'active' : ''}" aria-label="Banner ${i + 1}"></button>`
-      ).join('');
-
-      const dots = Array.from(dotsEl.querySelectorAll('.banner-dot'));
-
-      function goTo(i) {
-        index = (i + slides.length) % slides.length;
-        track.scrollTo({ left: index * track.clientWidth, behavior: 'smooth' });
-        dots.forEach((d, idx) => d.classList.toggle('active', idx === index));
-      }
-
-      dots.forEach((dot, i) => dot.addEventListener('click', () => {
-        goTo(i);
-        restart();
-      }));
-
-      track.addEventListener('scroll', () => {
-        const current = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
-        if (current !== index && current >= 0 && current < slides.length) {
-          index = current;
-          dots.forEach((d, idx) => d.classList.toggle('active', idx === index));
-        }
-      }, { passive: true });
-
-      function start() {
-        stop();
-        timer = setInterval(() => goTo(index + 1), intervalMs);
-      }
-      function stop() {
-        if (timer) clearInterval(timer);
-      }
-      function restart() {
-        stop();
-        start();
-      }
-
-      track.addEventListener('touchstart', stop, { passive: true });
-      track.addEventListener('touchend', start, { passive: true });
-      window.addEventListener('resize', () => goTo(index));
-
-      start();
-    }
 
     function loadCustomerAccount() {
       try {
@@ -2101,6 +1988,7 @@
           <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1 mb-2 fw-bold" style="font-size: 0.72rem;">
             <i class="fa-solid fa-heart-crack me-1"></i> Empty Cart • Toy Sad
           </span>
+
           <div class="sad-toy-stage" aria-hidden="true">
             <svg viewBox="0 0 180 165" width="168" height="154" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -2117,6 +2005,7 @@
                   <stop offset="100%" stop-color="#0284c7" />
                 </linearGradient>
               </defs>
+
               <ellipse cx="44" cy="48" rx="17" ry="26" transform="rotate(-24 44 48)" fill="url(#toyEarGrad)" stroke="#881337" stroke-width="2.5" />
               <ellipse cx="136" cy="48" rx="17" ry="26" transform="rotate(24 136 48)" fill="url(#toyEarGrad)" stroke="#881337" stroke-width="2.5" />
               <ellipse cx="90" cy="128" rx="34" ry="27" fill="url(#toyBodyGrad)" stroke="#881337" stroke-width="2.5" />
@@ -2140,8 +2029,11 @@
             </svg>
           </div>
           <div class="sad-toy-shadow"></div>
+
           <div class="fw-bold text-dark mb-1" style="font-size: 0.96rem;">${escapeHtml(headline)}</div>
-          <div class="small text-muted mb-3" style="max-width: 280px; line-height: 1.5;">${escapeHtml(subline)}</div>
+          <div class="small text-muted mb-3" style="max-width: 280px; line-height: 1.5;">
+            ${escapeHtml(subline)}
+          </div>
           <button type="button" class="btn btn-danger btn-sm rounded-pill px-4 py-2 fw-bold shadow-sm" onclick="focusDrawerQuickSearch()">
             <i class="fa-solid fa-plus me-1"></i> ជ្រើសរើសមុខម្ហូបបន្ថែម
           </button>
@@ -2158,6 +2050,7 @@
           <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 mb-2 fw-bold" style="font-size: 0.72rem;">
             <i class="fa-solid fa-hands-praying me-1"></i> សូមអរគុណ • Order Sent
           </span>
+
           <div class="happy-toy-stage" aria-hidden="true">
             <svg viewBox="0 0 190 168" width="182" height="160" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -2174,6 +2067,7 @@
                   <stop offset="100%" stop-color="#fcd34d" />
                 </linearGradient>
               </defs>
+
               <circle class="sparkle-dot" cx="28" cy="36" r="5" fill="#f59e0b" />
               <circle class="sparkle-dot s2" cx="162" cy="32" r="5.5" fill="#10b981" />
               <circle class="sparkle-dot s3" cx="168" cy="84" r="4" fill="#ef233c" />
@@ -2194,6 +2088,7 @@
               </g>
             </svg>
           </div>
+
           <div class="fw-bold text-dark mb-1" style="font-size: 1rem;">
             សូមអរគុណច្រើន${safeName ? ` ${safeName}` : ''}! លើកដៃសំពះគោរព 🙏
           </div>
@@ -3539,8 +3434,6 @@
       ensureTrackTimersRunning();
     }
     window.addEventListener('DOMContentLoaded', () => {
-      initBannerSlider('homeBannerTrack', 'homeBannerDots', 3500);
-      initBannerSlider('drawerBannerTrack', 'drawerBannerDots', 3500);
       if (!customerAccount || !customerAccount.name) {
         openWelcomeModal();
       }
