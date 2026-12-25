@@ -599,7 +599,7 @@
     }
 
     .drawer-body {
-      padding: 14px 18px calc(24px + var(--safe-bottom));
+      padding: 14px 18px calc(98px + var(--safe-bottom));
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       flex: 1 1 auto;
@@ -815,31 +815,6 @@
       padding: 14px;
       margin-top: 14px;
     }
-    .drawer-quick-cat-strip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 2px 2px 8px;
-      scrollbar-width: none;
-    }
-    .drawer-quick-cat-strip::-webkit-scrollbar { display: none; }
-    .drawer-quick-cat-chip {
-      border: 1.5px solid rgba(17, 24, 39, 0.1);
-      background: #ffffff;
-      color: var(--ink-main);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      white-space: nowrap;
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-    .drawer-quick-cat-chip.active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
     .drawer-quick-carousel-track {
       display: flex;
       flex-direction: row;
@@ -1030,13 +1005,13 @@
       filter: grayscale(35%);
     }
 
-    /* Bottom Pill Nav */
+    /* Bottom Pill Nav (Always visible on page & drawers) */
     .mobile-pill-nav-wrap {
       position: fixed;
       left: 12px;
       right: 12px;
       bottom: calc(10px + var(--safe-bottom));
-      z-index: 1030;
+      z-index: 1075;
       display: flex;
       justify-content: center;
       pointer-events: none;
@@ -1048,7 +1023,7 @@
       background: #ffffff;
       border-radius: 22px;
       padding: 6px 8px;
-      box-shadow: 0 12px 30px rgba(17, 24, 39, 0.16);
+      box-shadow: 0 12px 30px rgba(17, 24, 39, 0.18);
       border: 1px solid rgba(17, 24, 39, 0.08);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1449,7 +1424,7 @@
         </form>
       </div>
 
-     <div class="drawer-quick-add" id="drawerQuickAddSection">
+      <div class="drawer-quick-add" id="drawerQuickAddSection">
         <div class="d-flex justify-content-between align-items-center mb-2">
           <div class="fw-bold small text-danger">
             <i class="fa-solid fa-plus-circle me-1"></i> បន្ថែមមុខម្ហូប / ទំនិញថ្មីទៀត
@@ -1463,6 +1438,7 @@
           <input type="text" id="drawerQuickSearchInput" class="search-pill-input py-2"
             placeholder="ស្វែងរកមុខម្ហូប (Food) បន្ថែម..." oninput="renderDrawerQuickProducts()" />
         </div>
+        <div id="drawerQuickCategoryBar" class="hidden"></div>
         <div class="drawer-quick-carousel-track" id="drawerQuickProductsGrid" onscroll="syncDrawerQuickDots()">
           <div class="text-center text-muted small py-2 w-100">កំពុងផ្ទុករូបភាពទំនិញ...</div>
         </div>
@@ -1475,90 +1451,11 @@
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
     const LAST_TRACK_KEY = 'kimly_last_track_query_v1';
     const ORDER_SYNC_KEY = 'kimly_order_sync_v1';
+    const DRAWER_QUICK_CATEGORY = 'food';
     const CATEGORY_DEFAULT_IMAGES = {
       'ALL': '/icons/foodgo-banner.png',
       'Food': '/images/cat-food.png'
     };
-    const DRAWER_QUICK_CATEGORY = 'food';
-    let drawerQuickCategory = DRAWER_QUICK_CATEGORY;
-
-    function selectDrawerQuickCategory() {
-      drawerQuickCategory = DRAWER_QUICK_CATEGORY;
-      renderDrawerQuickCategoryBar();
-      renderDrawerQuickProducts();
-    }
-
-    function renderDrawerQuickCategoryBar() {
-      const bar = document.getElementById('drawerQuickCategoryBar');
-      if (!bar) return;
-      bar.innerHTML = '';
-    }
-
-    function renderDrawerQuickProducts() {
-      const grid = document.getElementById('drawerQuickProductsGrid');
-      const dotsWrap = document.getElementById('drawerQuickDots');
-      if (!grid) return;
-
-      const q = (document.getElementById('drawerQuickSearchInput')?.value || '').trim().toLowerCase();
-      const list = productsCache.filter((p) => {
-        const cat = String(p.category || '').trim().toLowerCase();
-        const matchCat = cat === DRAWER_QUICK_CATEGORY;
-        const matchQ = !q || String(p.name).toLowerCase().includes(q) || cat.includes(q);
-        return matchCat && matchQ;
-      });
-
-      if (list.length === 0) {
-        grid.innerHTML = '<div class="text-center text-muted small py-2 w-100">មិនមានមុខម្ហូបក្នុង category "food" ទេ</div>';
-        if (dotsWrap) dotsWrap.innerHTML = '';
-        return;
-      }
-
-      grid.innerHTML = list.map((p) => {
-        const stock = Number(p.stock_qty ?? 0);
-        const isOut = stock <= 0;
-        const inCart = cart.find((c) => Number(c.id) === Number(p.id));
-        const inCartQty = inCart ? Number(inCart.qty || 0) : 0;
-        const { basePrice, finalPrice, discountPct, hasDiscount } = getProductPricing(p);
-        const safeNameForJs = escapeJsSingleQuote(p.name);
-        const safeImgForJs = escapeJsSingleQuote(p.image_url || FALLBACK_IMG);
-        const clickAttr = isOut
-          ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"`
-          : `onclick="quickAddFromDrawer(${p.id})"`;
-
-        return `
-          <div class="drawer-quick-slide">
-            <div class="quick-prod-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
-              <div class="position-relative">
-                <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
-                  class="quick-prod-img" onerror="this.src='${FALLBACK_IMG}'" />
-                ${hasDiscount
-                  ? `<span class="badge bg-danger position-absolute top-0 start-0 m-1 rounded-pill" style="font-size: 0.62rem;">-${discountPct}%</span>`
-                  : ''}
-                ${inCartQty > 0
-                  ? `<span class="badge bg-danger position-absolute top-0 end-0 m-1 rounded-pill" style="font-size: 0.68rem;">+${inCartQty}</span>`
-                  : ''}
-              </div>
-              <div class="p-2">
-                <div class="fw-bold text-truncate" style="font-size: 0.8rem;" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
-                <div class="d-flex justify-content-between align-items-center mt-1">
-                  <span class="text-danger fw-bold" style="font-size: 0.8rem;">
-                    ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
-                  </span>
-                  <span class="${isOut ? 'text-danger' : 'text-muted'}" style="font-size: 0.68rem;">${isOut ? 'អស់' : `ស្តុក ${stock}`}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      if (dotsWrap) {
-        dotsWrap.innerHTML = list.length > 1
-          ? list.map((_, i) => `<button type="button" class="drawer-quick-dot ${i === 0 ? 'active' : ''}" onclick="slideDrawerQuickTo(${i})" aria-label="ទំនិញទី ${i + 1}"></button>`).join('')
-          : '';
-      }
-      grid.scrollLeft = 0;
-    }
 
     // បើក/បិទ សាររង់ចាំថ្ងៃ 11-1-2027 ពេលភ្ញៀវចុចរូប ឬ (+)
     const ORDER_PREOPEN_NOTICE_ENABLED = false;
@@ -1566,7 +1463,7 @@
     let productsCache = [];
     let categoryImagesMap = {};
     let selectedCategory = 'ALL';
-    let drawerQuickCategory = 'ALL';
+    let drawerQuickCategory = DRAWER_QUICK_CATEGORY;
     let cart = [];
     let showSadToyOnEmpty = false;
     let happyOrderBanner = null;
@@ -1818,6 +1715,8 @@
 
     function handleBottomNav(tab) {
       if (tab === 'food') {
+        closeOrderDrawer();
+        closeTrackDrawer();
         setActiveNavItem('navFoodBtn');
         const cats = getActiveCategories();
         const foodCat = cats.find((c) => c.toLowerCase() === 'food') || 'ALL';
@@ -1826,6 +1725,8 @@
         renderProducts();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (tab === 'search') {
+        closeOrderDrawer();
+        closeTrackDrawer();
         setActiveNavItem('navSearchBtn');
         const input = document.getElementById('productSearchInput');
         if (input) {
@@ -2376,8 +2277,8 @@
       }
     }
 
-    function selectDrawerQuickCategory(encodedCat) {
-      drawerQuickCategory = decodeURIComponent(encodedCat);
+    function selectDrawerQuickCategory() {
+      drawerQuickCategory = DRAWER_QUICK_CATEGORY;
       renderDrawerQuickCategoryBar();
       renderDrawerQuickProducts();
     }
@@ -2385,20 +2286,7 @@
     function renderDrawerQuickCategoryBar() {
       const bar = document.getElementById('drawerQuickCategoryBar');
       if (!bar) return;
-      const cats = ['ALL', ...getActiveCategories()];
-      if (drawerQuickCategory !== 'ALL' && !cats.includes(drawerQuickCategory)) {
-        drawerQuickCategory = 'ALL';
-      }
-      bar.innerHTML = cats.map((cat) => {
-        const active = drawerQuickCategory === cat ? 'active' : '';
-        const label = cat === 'ALL' ? 'ទាំងអស់' : cat;
-        const safeCat = encodeURIComponent(cat);
-        return `
-          <button type="button" class="drawer-quick-cat-chip ${active}" onclick="selectDrawerQuickCategory('${safeCat}')">
-            ${escapeHtml(label)}
-          </button>
-        `;
-      }).join('');
+      bar.innerHTML = '';
     }
 
     function slideDrawerQuickTo(index) {
@@ -2443,14 +2331,14 @@
 
       const q = (document.getElementById('drawerQuickSearchInput')?.value || '').trim().toLowerCase();
       const list = productsCache.filter((p) => {
-        const cat = String(p.category || '').trim();
-        const matchCat = drawerQuickCategory === 'ALL' || cat.toLowerCase() === drawerQuickCategory.toLowerCase();
-        const matchQ = !q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q);
+        const cat = String(p.category || '').trim().toLowerCase();
+        const matchCat = cat === DRAWER_QUICK_CATEGORY;
+        const matchQ = !q || String(p.name).toLowerCase().includes(q) || cat.includes(q);
         return matchCat && matchQ;
       });
 
       if (list.length === 0) {
-        grid.innerHTML = '<div class="text-center text-muted small py-2 w-100">មិនមានទំនិញទេ</div>';
+        grid.innerHTML = '<div class="text-center text-muted small py-2 w-100">មិនមានមុខម្ហូបក្នុង category "food" ទេ</div>';
         if (dotsWrap) dotsWrap.innerHTML = '';
         return;
       }
