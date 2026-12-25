@@ -815,6 +815,72 @@
       padding: 14px;
       margin-top: 14px;
     }
+    .drawer-quick-cat-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 8px;
+      scrollbar-width: none;
+    }
+    .drawer-quick-cat-strip::-webkit-scrollbar { display: none; }
+    .drawer-quick-cat-chip {
+      border: 1.5px solid rgba(17, 24, 39, 0.1);
+      background: #ffffff;
+      color: var(--ink-main);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .drawer-quick-cat-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .drawer-quick-carousel-track {
+      display: flex;
+      flex-direction: row;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 4px 2px 10px;
+    }
+    .drawer-quick-carousel-track::-webkit-scrollbar { display: none; }
+    .drawer-quick-slide {
+      flex: 0 0 82%;
+      max-width: 82%;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+    }
+    .drawer-quick-dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    .drawer-quick-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(239, 35, 60, 0.25);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .drawer-quick-dot.active {
+      width: 20px;
+      background: var(--accent);
+    }
     .quick-prod-card {
       background: #ffffff;
       border: 1px solid var(--border-soft);
@@ -832,7 +898,7 @@
     .quick-prod-card.disabled-card { opacity: 0.55; }
     .quick-prod-img {
       width: 100%;
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 16 / 9;
       object-fit: cover;
       display: block;
       background: #f1f5f9;
@@ -1389,17 +1455,19 @@
             <i class="fa-solid fa-plus-circle me-1"></i> បន្ថែមមុខម្ហូប / ទំនិញថ្មីទៀត
           </div>
           <span class="badge bg-danger-subtle text-danger rounded-pill" style="font-size: 0.68rem;">
-            ចុចរូបដើម្បីថែម
+            ស្លាយឆ្វេង-ស្តាំដើម្បីថែម
           </span>
         </div>
-        <div class="search-pill-wrap mb-2.5">
+        <div class="search-pill-wrap mb-2">
           <i class="fa-solid fa-magnifying-glass"></i>
           <input type="text" id="drawerQuickSearchInput" class="search-pill-input py-2"
             placeholder="ស្វែងរកមុខម្ហូបបន្ថែម..." oninput="renderDrawerQuickProducts()" />
         </div>
-        <div class="row g-2" id="drawerQuickProductsGrid">
-          <div class="col-12 text-center text-muted small py-2">កំពុងផ្ទុករូបភាពទំនិញ...</div>
+        <div class="drawer-quick-cat-strip" id="drawerQuickCategoryBar"></div>
+        <div class="drawer-quick-carousel-track" id="drawerQuickProductsGrid" onscroll="syncDrawerQuickDots()">
+          <div class="text-center text-muted small py-2 w-100">កំពុងផ្ទុករូបភាពទំនិញ...</div>
         </div>
+        <div class="drawer-quick-dots" id="drawerQuickDots"></div>
       </div>
     </div>
   </section>
@@ -1419,6 +1487,7 @@
     let productsCache = [];
     let categoryImagesMap = {};
     let selectedCategory = 'ALL';
+    let drawerQuickCategory = 'ALL';
     let cart = [];
     let showSadToyOnEmpty = false;
     let happyOrderBanner = null;
@@ -1894,6 +1963,7 @@
     function openOrderDrawer() {
       closeTrackDrawer();
       setActiveNavItem('navCartsBtn');
+      renderDrawerQuickCategoryBar();
       renderDrawerQuickProducts();
       document.getElementById('orderDrawerBackdrop').classList.add('open');
       document.getElementById('orderDrawer').classList.add('open');
@@ -2219,6 +2289,7 @@
         productsCache = rawList.map(enrichProduct);
         renderCategoryTabs();
         renderProducts();
+        renderDrawerQuickCategoryBar();
         renderDrawerQuickProducts();
       } catch {
         document.getElementById('productsGrid').innerHTML =
@@ -2226,18 +2297,82 @@
       }
     }
 
+    function selectDrawerQuickCategory(encodedCat) {
+      drawerQuickCategory = decodeURIComponent(encodedCat);
+      renderDrawerQuickCategoryBar();
+      renderDrawerQuickProducts();
+    }
+
+    function renderDrawerQuickCategoryBar() {
+      const bar = document.getElementById('drawerQuickCategoryBar');
+      if (!bar) return;
+      const cats = ['ALL', ...getActiveCategories()];
+      if (drawerQuickCategory !== 'ALL' && !cats.includes(drawerQuickCategory)) {
+        drawerQuickCategory = 'ALL';
+      }
+      bar.innerHTML = cats.map((cat) => {
+        const active = drawerQuickCategory === cat ? 'active' : '';
+        const label = cat === 'ALL' ? 'ទាំងអស់' : cat;
+        const safeCat = encodeURIComponent(cat);
+        return `
+          <button type="button" class="drawer-quick-cat-chip ${active}" onclick="selectDrawerQuickCategory('${safeCat}')">
+            ${escapeHtml(label)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function slideDrawerQuickTo(index) {
+      const track = document.getElementById('drawerQuickProductsGrid');
+      if (!track) return;
+      const slides = track.querySelectorAll('.drawer-quick-slide');
+      const clamped = Math.max(0, Math.min(slides.length - 1, index));
+      const target = slides[clamped];
+      if (target) {
+        track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+      }
+    }
+
+    function syncDrawerQuickDots() {
+      const track = document.getElementById('drawerQuickProductsGrid');
+      const dotsWrap = document.getElementById('drawerQuickDots');
+      if (!track || !dotsWrap) return;
+      const slides = Array.from(track.querySelectorAll('.drawer-quick-slide'));
+      if (slides.length === 0) return;
+
+      const center = track.scrollLeft + track.clientWidth / 2;
+      let activeIdx = 0;
+      let bestDist = Infinity;
+      slides.forEach((slide, i) => {
+        const sCenter = slide.offsetLeft + slide.clientWidth / 2;
+        const dist = Math.abs(center - sCenter);
+        if (dist < bestDist) {
+          bestDist = dist;
+          activeIdx = i;
+        }
+      });
+
+      dotsWrap.querySelectorAll('.drawer-quick-dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i === activeIdx);
+      });
+    }
+
     function renderDrawerQuickProducts() {
       const grid = document.getElementById('drawerQuickProductsGrid');
+      const dotsWrap = document.getElementById('drawerQuickDots');
       if (!grid) return;
 
       const q = (document.getElementById('drawerQuickSearchInput')?.value || '').trim().toLowerCase();
       const list = productsCache.filter((p) => {
         const cat = String(p.category || '').trim();
-        return !q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q);
+        const matchCat = drawerQuickCategory === 'ALL' || cat.toLowerCase() === drawerQuickCategory.toLowerCase();
+        const matchQ = !q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q);
+        return matchCat && matchQ;
       });
 
       if (list.length === 0) {
-        grid.innerHTML = '<div class="col-12 text-center text-muted small py-2">មិនមានទំនិញទេ</div>';
+        grid.innerHTML = '<div class="text-center text-muted small py-2 w-100">មិនមានទំនិញទេ</div>';
+        if (dotsWrap) dotsWrap.innerHTML = '';
         return;
       }
 
@@ -2254,31 +2389,38 @@
           : `onclick="quickAddFromDrawer(${p.id})"`;
 
         return `
-          <div class="col-4">
+          <div class="drawer-quick-slide">
             <div class="quick-prod-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
               <div class="position-relative">
                 <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
                   class="quick-prod-img" onerror="this.src='${FALLBACK_IMG}'" />
                 ${hasDiscount
-                  ? `<span class="badge bg-danger position-absolute top-0 start-0 m-1 rounded-pill" style="font-size: 0.6rem;">-${discountPct}%</span>`
+                  ? `<span class="badge bg-danger position-absolute top-0 start-0 m-1 rounded-pill" style="font-size: 0.62rem;">-${discountPct}%</span>`
                   : ''}
                 ${inCartQty > 0
-                  ? `<span class="badge bg-danger position-absolute top-0 end-0 m-1 rounded-pill" style="font-size: 0.65rem;">+${inCartQty}</span>`
+                  ? `<span class="badge bg-danger position-absolute top-0 end-0 m-1 rounded-pill" style="font-size: 0.68rem;">+${inCartQty}</span>`
                   : ''}
               </div>
-              <div class="p-1.5">
-                <div class="fw-bold text-truncate" style="font-size: 0.72rem;" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
-                <div class="d-flex justify-content-between align-items-center mt-0.5">
-                  <span class="text-danger fw-bold" style="font-size: 0.72rem;">
+              <div class="p-2">
+                <div class="fw-bold text-truncate" style="font-size: 0.8rem;" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                  <span class="text-danger fw-bold" style="font-size: 0.8rem;">
                     ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
                   </span>
-                  <span class="${isOut ? 'text-danger' : 'text-muted'}" style="font-size: 0.64rem;">${isOut ? 'អស់' : `ស្តុក ${stock}`}</span>
+                  <span class="${isOut ? 'text-danger' : 'text-muted'}" style="font-size: 0.68rem;">${isOut ? 'អស់' : `ស្តុក ${stock}`}</span>
                 </div>
               </div>
             </div>
           </div>
         `;
       }).join('');
+
+      if (dotsWrap) {
+        dotsWrap.innerHTML = list.length > 1
+          ? list.map((_, i) => `<button type="button" class="drawer-quick-dot ${i === 0 ? 'active' : ''}" onclick="slideDrawerQuickTo(${i})" aria-label="ទំនិញទី ${i + 1}"></button>`).join('')
+          : '';
+      }
+      grid.scrollLeft = 0;
     }
 
     function slideFoodCarouselTo(index) {
@@ -2545,6 +2687,7 @@
         if (navBadge) navBadge.textContent = '0';
         topCartCount.textContent = '0';
         topCartTotal.textContent = '$0.00';
+        renderDrawerQuickCategoryBar();
         renderDrawerQuickProducts();
         return;
       }
@@ -2602,6 +2745,7 @@
       if (navBadge) navBadge.textContent = String(totalQty);
       topCartCount.textContent = String(totalQty);
       topCartTotal.textContent = `$${total.toFixed(2)}`;
+      renderDrawerQuickCategoryBar();
       renderDrawerQuickProducts();
     }
 
