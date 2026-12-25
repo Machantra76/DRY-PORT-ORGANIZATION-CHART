@@ -56,14 +56,6 @@
 
     .hidden { display: none !important; }
 
-    /* Sharp HD Image Rendering */
-    img {
-      image-rendering: -webkit-optimize-contrast;
-      image-rendering: crisp-edges;
-      transform: translateZ(0);
-      backface-visibility: hidden;
-    }
-
     /* FoodGo-inspired Header */
     .mobile-topbar {
       position: sticky;
@@ -84,8 +76,8 @@
     }
 
     .brand-logo-img {
-      width: clamp(40px, 10.5vw, 48px);
-      height: clamp(40px, 10.5vw, 48px);
+      width: clamp(38px, 10vw, 44px);
+      height: clamp(38px, 10vw, 44px);
       border-radius: 12px;
       object-fit: cover;
       flex-shrink: 0;
@@ -196,7 +188,7 @@
       position: relative;
       overflow: hidden;
       width: 100%;
-      min-height: clamp(185px, 38vw, 280px);
+      min-height: clamp(165px, 34vw, 250px);
       border-radius: 0;
       background: url('/icons/foodgo-banner.png') center / cover no-repeat;
       padding: 16px 14px;
@@ -268,67 +260,76 @@
       box-shadow: 0 0 0 3px rgba(239, 35, 60, 0.14);
     }
 
+    /* Larger & Sharper Category Strip */
     .category-strip {
       display: flex;
-      gap: 14px;
+      gap: 12px;
       overflow-x: auto;
-      padding: 6px 4px 8px;
+      padding: 6px 2px 10px;
       scrollbar-width: none;
-      align-items: flex-end;
     }
     .category-strip::-webkit-scrollbar { display: none; }
 
-    /* Category without card/box/border/shadow */
     .cat-chip {
-      border: none;
-      background: transparent;
+      border: 1.8px solid rgba(17, 24, 39, 0.09);
+      background: #ffffff;
       color: var(--ink-main);
-      border-radius: 0;
-      padding: 2px 4px 6px;
-      min-width: 72px;
-      font-size: 0.78rem;
-      font-weight: 700;
+      border-radius: 20px;
+      padding: 8px 10px 10px;
+      min-width: 112px;
+      font-size: 0.8rem;
+      font-weight: 800;
       white-space: nowrap;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
-      box-shadow: none;
-      transition: transform 0.18s ease, color 0.18s ease;
+      gap: 7px;
+      box-shadow: 0 6px 14px rgba(17, 24, 39, 0.06);
+      transition: all 0.18s ease;
     }
     .cat-chip img {
-      width: 56px;
-      height: 56px;
-      border-radius: 0;
+      width: 92px;
+      height: 64px;
+      border-radius: 14px;
       object-fit: cover;
-      border: none;
-      box-shadow: none;
-      background: transparent;
+      image-rendering: auto;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border: 1.5px solid rgba(239, 35, 60, 0.22);
+      background: #fff1f2;
       flex-shrink: 0;
-      display: block;
+      box-shadow: 0 4px 10px rgba(17, 24, 39, 0.08);
     }
     .cat-chip i {
-      font-size: 1.35rem;
+      width: 92px;
+      height: 64px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #fff1f2, #ffe4e6);
+      border: 1.5px solid rgba(239, 35, 60, 0.2);
+      font-size: 1.45rem;
       color: var(--accent);
     }
     .cat-chip.active {
-      background: transparent;
+      background: linear-gradient(180deg, #fff5f5 0%, var(--accent-soft) 100%);
       color: var(--accent-dark);
-      border: none;
-      box-shadow: none;
-      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 8px 18px rgba(239, 35, 60, 0.22);
+      transform: translateY(-1px);
     }
-    .cat-chip.active span {
-      border-bottom: 2.5px solid var(--accent);
-      padding-bottom: 2px;
+    .cat-chip.active img {
+      border-color: var(--accent);
+      box-shadow: 0 5px 12px rgba(239, 35, 60, 0.24);
     }
 
     .section-heading-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .section-heading-title {
       font-size: 0.98rem;
@@ -347,55 +348,57 @@
       padding: 0;
     }
 
-    /* Cards removed / borderless clean image layout while preserving structure */
     .p-card {
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      overflow: visible;
-      box-shadow: none;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(17, 24, 39, 0.05);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       height: 100%;
       transition: transform 0.16s ease;
     }
-    .p-card:active { transform: scale(0.985); }
+    .p-card:active { transform: scale(0.98); }
 
     .p-card.food-card {
       position: relative;
       flex-direction: row;
       align-items: center;
       justify-content: center;
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      padding: 0;
+      background: #ffffff;
+      border: 1.5px solid rgba(239, 35, 60, 0.22);
+      box-shadow: 0 8px 20px rgba(17, 24, 39, 0.06);
+      padding: 6px;
     }
     .p-card.food-card .p-img-box {
       width: 100%;
-      max-width: 100%;
-      aspect-ratio: 16 / 8;
-      min-height: 155px;
-      max-height: 290px;
+      max-width: 900px;
+      aspect-ratio: 16 / 6;
+      min-height: 100px;
+      max-height: 200px;
       margin: 0 auto;
-      background: transparent;
-      border: none;
-      border-radius: 16px;
-      box-shadow: none;
+      background: #ffffff;
+      border: 3px solid #ffffff;
+      border-radius: 15px;
+      box-shadow:
+        0 0 0 2px var(--accent),
+        0 0 0 4px rgba(239, 35, 60, 0.18),
+        0 6px 14px rgba(17, 24, 39, 0.1);
     }
 
     .food-price-badge {
       position: absolute;
-      right: 10px;
-      bottom: 10px;
+      right: 14px;
+      bottom: 12px;
       z-index: 2;
       background: rgba(255, 255, 255, 0.96);
       color: var(--accent-dark);
       border: 1.5px solid var(--accent);
       border-radius: 999px;
       padding: 3px 12px;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 800;
       line-height: 1.2;
       box-shadow: 0 6px 16px rgba(239, 35, 60, 0.2);
@@ -412,15 +415,14 @@
 
     .p-img-box {
       position: relative;
-      aspect-ratio: 1 / 1;
-      min-height: 165px;
-      background: transparent;
-      border-radius: 16px;
-      margin: 0;
-      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: linear-gradient(180deg, #ffffff 0%, #fff1f2 100%);
+      border-radius: 14px;
+      margin: 6px;
+      width: calc(100% - 12px);
       overflow: hidden;
       cursor: pointer;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .p-img-box.disabled-img {
       cursor: pointer;
@@ -433,7 +435,7 @@
       display: block;
       transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .p-img-box:not(.disabled-img):active img { transform: scale(1.06); }
+    .p-img-box:not(.disabled-img):active img { transform: scale(1.08); }
 
     .discount-ribbon {
       position: absolute;
@@ -463,14 +465,14 @@
     }
 
     .quick-plus-btn {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       border: none;
       background: var(--accent);
       color: #ffffff;
       font-weight: 800;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -488,9 +490,9 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
     }
 
@@ -703,8 +705,8 @@
     }
 
     .cart-item-img {
-      width: 76px;
-      height: 76px;
+      width: 68px;
+      height: 68px;
       border-radius: 16px;
       object-fit: cover;
       flex-shrink: 0;
@@ -774,9 +776,9 @@
       margin-top: 14px;
     }
     .quick-prod-card {
-      background: transparent;
-      border: none;
-      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
       overflow: hidden;
       height: 100%;
       display: flex;
@@ -784,17 +786,16 @@
       justify-content: space-between;
       cursor: pointer;
       transition: transform 0.15s ease;
-      box-shadow: none;
+      box-shadow: 0 4px 10px rgba(17, 24, 39, 0.04);
     }
     .quick-prod-card:active { transform: scale(0.96); }
     .quick-prod-card.disabled-card { opacity: 0.55; }
     .quick-prod-img {
       width: 100%;
-      aspect-ratio: 1 / 1;
+      aspect-ratio: 4 / 3;
       object-fit: cover;
       display: block;
-      border-radius: 12px;
-      background: transparent;
+      background: #f1f5f9;
     }
 
     .track-order-card {
@@ -895,8 +896,8 @@
     }
 
     .welcome-logo-img {
-      width: 78px;
-      height: 78px;
+      width: 72px;
+      height: 72px;
       margin: 0 auto 12px;
       border-radius: 20px;
       object-fit: cover;
@@ -906,8 +907,8 @@
     }
     .oos-img-frame {
       position: relative;
-      width: 148px;
-      height: 128px;
+      width: 132px;
+      height: 112px;
       margin: 0 auto 12px;
       border-radius: 18px;
       overflow: hidden;
@@ -1002,20 +1003,21 @@
       .top-bell-btn { width: 40px; height: 40px; font-size: 1.08rem; }
       .top-cart-btn { padding: 7px 10px; font-size: 0.72rem; }
       .brand-tagline-fg { display: none; }
+      .cat-chip { min-width: 98px; }
+      .cat-chip img, .cat-chip i { width: 80px; height: 56px; }
     }
 
     @media (min-width: 480px) {
       .fixed-top-controls.container,
       .cards-scroll-area.container {
-        max-width: 760px;
+        max-width: 720px;
       }
       .promo-hero-banner {
-        min-height: 270px;
+        min-height: 240px;
         padding: 22px 24px;
       }
-      .p-img-box {
-        min-height: 220px;
-      }
+      .cat-chip { min-width: 126px; }
+      .cat-chip img, .cat-chip i { width: 106px; height: 74px; }
     }
   </style>
 </head>
@@ -1026,7 +1028,7 @@
         src="/icons/foodgo-logo.png"
         alt="FoodGo Logo"
         class="brand-logo-img"
-        onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1200&q=92'"
+        onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80'"
       />
       <div class="min-w-0">
         <div class="brand-title-fg text-truncate">Food<span>Go</span></div>
@@ -1081,7 +1083,7 @@
         </button>
       </div>
 
-      <div class="row g-3" id="productsGrid">
+      <div class="row g-2.5" id="productsGrid">
         <div class="col-12 text-center text-muted py-4">កំពុងទាញបញ្ជីទំនិញ...</div>
       </div>
     </div>
@@ -1147,7 +1149,7 @@
         src="/icons/foodgo-logo.png"
         alt="FoodGo Logo"
         class="welcome-logo-img"
-        onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1200&q=92'"
+        onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80'"
       />
       <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 mb-2 fw-bold" style="font-size: 0.72rem;">
         FOODGO • KIMLY FOODS ONLINE
@@ -1171,7 +1173,7 @@
       </span>
 
       <div class="oos-img-frame">
-        <img id="oosModalImg" src="" alt="Out of Stock Product" onerror="this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1200&q=92'" />
+        <img id="oosModalImg" src="" alt="Out of Stock Product" onerror="this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80'" />
       </div>
 
       <div id="oosModalName" class="fw-bold text-dark mb-1" style="font-size: 1rem;">ឈ្មោះទំនិញ</div>
@@ -1363,10 +1365,11 @@
   </section>
 
   <script>
-    const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1200&q=92';
+    const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
     const LAST_TRACK_KEY = 'kimly_last_track_query_v1';
     const ORDER_SYNC_KEY = 'kimly_order_sync_v1';
     const CATEGORY_DEFAULT_IMAGES = {
+      'ALL': '/icons/foodgo-banner.png',
       'Food': '/images/cat-food.png'
     };
 
@@ -1407,10 +1410,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
     }
 
     function escapeJsSingleQuote(str) {
@@ -1466,7 +1469,7 @@
 
     function getCategoryImageUrl(catName) {
       if (catName === 'ALL') {
-        return categoryImagesMap['ALL'] || '';
+        return categoryImagesMap['ALL'] || CATEGORY_DEFAULT_IMAGES['ALL'] || '';
       }
       if (categoryImagesMap && categoryImagesMap[catName]) {
         return categoryImagesMap[catName];
@@ -2040,7 +2043,7 @@
     document.getElementById('customerPhotoFile').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      compressImageFile(file, 900, 0.88, (dataUrl) => {
+      compressImageFile(file, 600, 0.8, (dataUrl) => {
         document.getElementById('customerPhotoData').value = dataUrl;
         document.getElementById('customerPhotoPreview').src = dataUrl;
         document.getElementById('customerPhotoPreviewWrap').classList.remove('hidden');
@@ -2190,8 +2193,7 @@
       const q = (document.getElementById('drawerQuickSearchInput')?.value || '').trim().toLowerCase();
       const list = productsCache.filter((p) => {
         const cat = String(p.category || '').trim();
-        const matchCat = selectedCategory === 'ALL' || cat === selectedCategory;
-        return matchCat && (!q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q));
+        return !q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q);
       });
 
       if (list.length === 0) {
@@ -2304,21 +2306,21 @@
                     onerror="this.src='${FALLBACK_IMG}'" />
                   <span class="rating-pill"><i class="fa-solid fa-star"></i> ${ratingVal}</span>
                 </div>
-                <div class="pt-2 pb-1">
+                <div class="p-2.5 pb-1.5">
                   <div class="mb-1">
                     <span class="p-stock-pill ${stockClass}">
                       <i class="fa-solid fa-cubes" style="font-size: 0.6rem;"></i> ${stockLabel}
                     </span>
                   </div>
-                  <div class="fw-bold text-truncate mb-1" style="font-size: 0.9rem;" title="${escapeHtml(p.name)}">
+                  <div class="fw-bold text-truncate mb-1" style="font-size: 0.88rem;" title="${escapeHtml(p.name)}">
                     ${escapeHtml(p.name)}
                   </div>
                 </div>
               </div>
-              <div class="pb-1 pt-1 d-flex justify-content-between align-items-center">
+              <div class="px-2.5 pb-2.5 pt-1 d-flex justify-content-between align-items-center">
                 <div>
                   ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}
-                  <span class="text-danger fw-bold" style="font-size: 0.98rem;">$${finalPrice.toFixed(2)}</span>
+                  <span class="text-danger fw-bold" style="font-size: 0.96rem;">$${finalPrice.toFixed(2)}</span>
                 </div>
                 <button type="button" class="quick-plus-btn"
                   ${isOut ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"` : `onclick="selectProductImageToOrder(${p.id})"`}
