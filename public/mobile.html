@@ -335,6 +335,7 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 8px;
+      flex-wrap: wrap;
     }
     .section-heading-title {
       font-size: 0.98rem;
@@ -343,6 +344,27 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+    }
+    .section-heading-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-filter-btn {
+      border: 1px solid rgba(239, 35, 60, 0.25);
+      background: #ffffff;
+      color: var(--accent-dark);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .section-filter-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
     }
     .section-heading-link {
       font-size: 0.78rem;
@@ -1289,9 +1311,14 @@
           <i class="fa-solid fa-fire text-danger"></i>
           <span>ម្ហូបលក់ល្អបំផុត</span>
         </div>
-        <button type="button" class="section-heading-link" onclick="resetToAllProducts()">
-          មើលទាំងអស់ →
-        </button>
+        <div class="section-heading-actions">
+          <button type="button" id="bestSellerFoodFilterBtn" class="section-filter-btn" onclick="toggleBestSellerFoodFilter()">
+            <i class="fa-solid fa-utensils me-1"></i> food
+          </button>
+          <button type="button" class="section-heading-link" onclick="resetToAllProducts()">
+            មើលទាំងអស់ →
+          </button>
+        </div>
       </div>
 
       <div class="row g-2.5" id="productsGrid">
@@ -1667,13 +1694,18 @@
       </div>
 
       <div class="drawer-quick-add" id="drawerQuickAddSection">
-        <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
           <div class="fw-bold small text-danger">
             <i class="fa-solid fa-plus-circle me-1"></i> បន្ថែមមុខម្ហូប / ទំនិញថ្មីទៀត
           </div>
-          <span class="badge bg-danger-subtle text-danger rounded-pill" style="font-size: 0.68rem;">
-            ចុចរូបដើម្បីថែម
-          </span>
+          <div class="d-flex align-items-center gap-1">
+            <button type="button" id="drawerAllFilterBtn" class="section-filter-btn active" onclick="setDrawerCategoryFilter('ALL')">
+              ទាំងអស់
+            </button>
+            <button type="button" id="drawerFoodFilterBtn" class="section-filter-btn" onclick="setDrawerCategoryFilter('FOOD')">
+              <i class="fa-solid fa-utensils me-1"></i> food
+            </button>
+          </div>
         </div>
         <div class="search-pill-wrap mb-2.5">
           <i class="fa-solid fa-magnifying-glass"></i>
@@ -1703,6 +1735,8 @@
     let productsCache = [];
     let categoryImagesMap = {};
     let selectedCategory = 'ALL';
+    let bestSellerFoodOnly = false;
+    let drawerCategoryFilter = 'ALL';
     let cart = [];
     let showSadToyOnEmpty = false;
     let happyOrderBanner = null;
@@ -1713,6 +1747,12 @@
     let trackPollTimer = null;
     let trackCountdownTimer = null;
     let serverClockOffsetMs = 0;
+
+    // Auto-slide timers & pause timestamps for "food" carousels
+    let foodAutoSlideTimer = null;
+    let drawerFoodAutoSlideTimer = null;
+    let foodCarouselPauseUntil = 0;
+    let drawerFoodCarouselPauseUntil = 0;
 
     const orderBroadcastChannel = ('BroadcastChannel' in window)
       ? new BroadcastChannel('kimly_orders_channel')
@@ -1929,8 +1969,37 @@
       }
     }
 
+    function syncBestSellerFilterButton() {
+      const btn = document.getElementById('bestSellerFoodFilterBtn');
+      if (!btn) return;
+      const isFoodActive = bestSellerFoodOnly || selectedCategory.toLowerCase() === 'food';
+      btn.classList.toggle('active', isFoodActive);
+    }
+
+    function toggleBestSellerFoodFilter() {
+      if (bestSellerFoodOnly || selectedCategory.toLowerCase() === 'food') {
+        bestSellerFoodOnly = false;
+        if (selectedCategory.toLowerCase() === 'food') selectedCategory = 'ALL';
+      } else {
+        bestSellerFoodOnly = true;
+        const cats = getActiveCategories();
+        const foodCat = cats.find((c) => c.toLowerCase() === 'food');
+        if (foodCat) selectedCategory = foodCat;
+      }
+      renderCategoryTabs();
+      renderProducts();
+    }
+
+    function setDrawerCategoryFilter(mode) {
+      drawerCategoryFilter = mode === 'FOOD' ? 'FOOD' : 'ALL';
+      document.getElementById('drawerAllFilterBtn')?.classList.toggle('active', drawerCategoryFilter === 'ALL');
+      document.getElementById('drawerFoodFilterBtn')?.classList.toggle('active', drawerCategoryFilter === 'FOOD');
+      renderDrawerQuickProducts();
+    }
+
     function resetToAllProducts() {
       selectedCategory = 'ALL';
+      bestSellerFoodOnly = false;
       const searchEl = document.getElementById('productSearchInput');
       if (searchEl) searchEl.value = '';
       renderCategoryTabs();
@@ -2135,6 +2204,7 @@
         const cats = getActiveCategories();
         const foodCat = cats.find((c) => c.toLowerCase() === 'food') || 'ALL';
         selectedCategory = foodCat;
+        bestSellerFoodOnly = foodCat.toLowerCase() === 'food';
         renderCategoryTabs();
         renderProducts();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2388,6 +2458,7 @@
       document.body.style.overflow = 'hidden';
       if (activeTrackQuery) fetchOrderStatuses(activeTrackQuery, true);
       ensureTrackTimersRunning();
+      startFoodAutoSlideCarousels();
     }
 
     function closeOrderDrawer() {
@@ -2695,6 +2766,7 @@
 
     function selectCategory(encodedCat) {
       selectedCategory = decodeURIComponent(encodedCat);
+      bestSellerFoodOnly = selectedCategory.toLowerCase() === 'food';
       renderCategoryTabs();
       renderProducts();
     }
@@ -2709,6 +2781,7 @@
         renderCategoryTabs();
         renderProducts();
         renderDrawerQuickProducts();
+        startFoodAutoSlideCarousels();
       } catch {
         document.getElementById('productsGrid').innerHTML =
           '<div class="col-12 text-center text-danger py-4">មិនអាចទាញបញ្ជីទំនិញបានទេ</div>';
@@ -2779,20 +2852,18 @@
       const track = document.getElementById('drawerFoodCarouselTrack');
       if (!track) return;
       const slides = track.querySelectorAll('.drawer-food-slide');
-      const clamped = Math.max(0, Math.min(slides.length - 1, index));
-      const target = slides[clamped];
+      if (slides.length === 0) return;
+      const wrapped = ((index % slides.length) + slides.length) % slides.length;
+      const target = slides[wrapped];
       if (target) {
         track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
       }
     }
 
-    function syncDrawerFoodCarouselDots() {
-      const track = document.getElementById('drawerFoodCarouselTrack');
-      const dotsWrap = document.getElementById('drawerFoodCarouselDots');
-      if (!track || !dotsWrap) return;
-      const slides = Array.from(track.querySelectorAll('.drawer-food-slide'));
-      if (slides.length === 0) return;
-
+    function getCarouselActiveIndex(track, slideSelector) {
+      if (!track) return 0;
+      const slides = Array.from(track.querySelectorAll(slideSelector));
+      if (slides.length === 0) return 0;
       const center = track.scrollLeft + track.clientWidth / 2;
       let activeIdx = 0;
       let bestDist = Infinity;
@@ -2804,10 +2875,66 @@
           activeIdx = i;
         }
       });
+      return activeIdx;
+    }
 
+    function syncDrawerFoodCarouselDots() {
+      const track = document.getElementById('drawerFoodCarouselTrack');
+      const dotsWrap = document.getElementById('drawerFoodCarouselDots');
+      if (!track || !dotsWrap) return;
+      const slides = Array.from(track.querySelectorAll('.drawer-food-slide'));
+      if (slides.length === 0) return;
+      const activeIdx = getCarouselActiveIndex(track, '.drawer-food-slide');
       dotsWrap.querySelectorAll('.food-carousel-dot').forEach((dot, i) => {
         dot.classList.toggle('active', i === activeIdx);
       });
+    }
+
+    function bindCarouselInteractionPause(track, kind) {
+      if (!track || track.dataset.autoPauseBound === '1') return;
+      track.dataset.autoPauseBound = '1';
+      const pauseFn = () => {
+        if (kind === 'main') foodCarouselPauseUntil = Date.now() + 4500;
+        else drawerFoodCarouselPauseUntil = Date.now() + 4500;
+      };
+      track.addEventListener('pointerdown', pauseFn, { passive: true });
+      track.addEventListener('touchstart', pauseFn, { passive: true });
+      track.addEventListener('mouseenter', pauseFn, { passive: true });
+    }
+
+    function startFoodAutoSlideCarousels() {
+      if (foodAutoSlideTimer) clearInterval(foodAutoSlideTimer);
+      if (drawerFoodAutoSlideTimer) clearInterval(drawerFoodAutoSlideTimer);
+
+      const mainTrack = document.getElementById('foodCarouselTrack');
+      if (mainTrack) bindCarouselInteractionPause(mainTrack, 'main');
+
+      const drawerTrack = document.getElementById('drawerFoodCarouselTrack');
+      if (drawerTrack) bindCarouselInteractionPause(drawerTrack, 'drawer');
+
+      foodAutoSlideTimer = setInterval(() => {
+        if (document.hidden) return;
+        if (Date.now() < foodCarouselPauseUntil) return;
+        const track = document.getElementById('foodCarouselTrack');
+        if (!track) return;
+        const slides = track.querySelectorAll('.food-slide-item');
+        if (slides.length <= 1) return;
+        const cur = getCarouselActiveIndex(track, '.food-slide-item');
+        slideFoodCarouselTo((cur + 1) % slides.length);
+      }, 3200);
+
+      drawerFoodAutoSlideTimer = setInterval(() => {
+        if (document.hidden) return;
+        if (Date.now() < drawerFoodCarouselPauseUntil) return;
+        const drawerOpen = document.getElementById('orderDrawer')?.classList.contains('open');
+        if (!drawerOpen) return;
+        const track = document.getElementById('drawerFoodCarouselTrack');
+        if (!track) return;
+        const slides = track.querySelectorAll('.drawer-food-slide');
+        if (slides.length <= 1) return;
+        const cur = getCarouselActiveIndex(track, '.drawer-food-slide');
+        slideDrawerFoodCarouselTo((cur + 1) % slides.length);
+      }, 3200);
     }
 
     function renderDrawerQuickProducts() {
@@ -2817,7 +2944,8 @@
       const q = (document.getElementById('drawerQuickSearchInput')?.value || '').trim().toLowerCase();
       const list = productsCache.filter((p) => {
         const cat = String(p.category || '').trim();
-        return !q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q);
+        const matchCat = drawerCategoryFilter === 'ALL' || cat.toLowerCase() === 'food';
+        return matchCat && (!q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q));
       });
 
       if (list.length === 0) {
@@ -2826,7 +2954,9 @@
       }
 
       const foodItems = list.filter((p) => String(p.category || '').trim().toLowerCase() === 'food');
-      const otherItems = list.filter((p) => String(p.category || '').trim().toLowerCase() !== 'food');
+      const otherItems = drawerCategoryFilter === 'FOOD'
+        ? []
+        : list.filter((p) => String(p.category || '').trim().toLowerCase() !== 'food');
 
       let html = '';
       if (foodItems.length > 0) {
@@ -2849,14 +2979,18 @@
       }
       html += otherItems.map((p) => buildDrawerQuickCardHtml(p, { isFoodSlide: false })).join('');
       grid.innerHTML = html;
+
+      const drawerTrack = document.getElementById('drawerFoodCarouselTrack');
+      if (drawerTrack) bindCarouselInteractionPause(drawerTrack, 'drawer');
     }
 
     function slideFoodCarouselTo(index) {
       const track = document.getElementById('foodCarouselTrack');
       if (!track) return;
       const slides = track.querySelectorAll('.food-slide-item');
-      const clamped = Math.max(0, Math.min(slides.length - 1, index));
-      const target = slides[clamped];
+      if (slides.length === 0) return;
+      const wrapped = ((index % slides.length) + slides.length) % slides.length;
+      const target = slides[wrapped];
       if (target) {
         track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
       }
@@ -2868,19 +3002,7 @@
       if (!track || !dotsWrap) return;
       const slides = Array.from(track.querySelectorAll('.food-slide-item'));
       if (slides.length === 0) return;
-
-      const center = track.scrollLeft + track.clientWidth / 2;
-      let activeIdx = 0;
-      let bestDist = Infinity;
-      slides.forEach((slide, i) => {
-        const sCenter = slide.offsetLeft + slide.clientWidth / 2;
-        const dist = Math.abs(center - sCenter);
-        if (dist < bestDist) {
-          bestDist = dist;
-          activeIdx = i;
-        }
-      });
-
+      const activeIdx = getCarouselActiveIndex(track, '.food-slide-item');
       dotsWrap.querySelectorAll('.food-carousel-dot').forEach((dot, i) => {
         dot.classList.toggle('active', i === activeIdx);
       });
@@ -2963,12 +3085,15 @@
 
     function renderProducts() {
       syncSelectedCategory();
+      syncBestSellerFilterButton();
       const grid = document.getElementById('productsGrid');
       const q = (document.getElementById('productSearchInput')?.value || '').trim().toLowerCase();
 
       const filtered = productsCache.filter((p) => {
         const cat = String(p.category || '').trim();
-        const matchCat = selectedCategory === 'ALL' || cat === selectedCategory;
+        const matchCat = bestSellerFoodOnly
+          ? cat.toLowerCase() === 'food'
+          : (selectedCategory === 'ALL' || cat === selectedCategory);
         const matchQ = !q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q);
         return matchCat && matchQ;
       });
@@ -2978,7 +3103,7 @@
         return;
       }
 
-      if (selectedCategory.toLowerCase() === 'food') {
+      if (bestSellerFoodOnly || selectedCategory.toLowerCase() === 'food') {
         const slidesHtml = filtered.map((p) => buildProductCardHtml(p, { isCarouselSlide: true })).join('');
         const dotsHtml = filtered.length > 1
           ? `<div class="food-carousel-dots" id="foodCarouselDots">${
@@ -2995,6 +3120,8 @@
             </div>
           </div>
         `;
+        const mainTrack = document.getElementById('foodCarouselTrack');
+        if (mainTrack) bindCarouselInteractionPause(mainTrack, 'main');
         return;
       }
 
@@ -3022,6 +3149,9 @@
       }
       html += otherItems.map((p) => buildProductCardHtml(p, { isCarouselSlide: false })).join('');
       grid.innerHTML = html;
+
+      const mainTrack = document.getElementById('foodCarouselTrack');
+      if (mainTrack) bindCarouselInteractionPause(mainTrack, 'main');
     }
 
     function addToCart(productId, keepExistingQtyIfPresent = false) {
@@ -3429,6 +3559,7 @@
     renderCategoryTabs();
     renderCart();
     loadProducts();
+    startFoodAutoSlideCarousels();
     if (activeTrackQuery) {
       fetchOrderStatuses(activeTrackQuery, true);
       ensureTrackTimersRunning();
