@@ -823,9 +823,17 @@
       margin-top: 14px;
     }
 
+    .account-summary-pill {
+      background: #ffffff;
+      border: 1.5px solid rgba(239, 35, 60, 0.2);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 4px 12px rgba(17, 24, 39, 0.04);
+    }
+
     .order-submit-zone {
-      margin-top: 24px;
-      padding-top: 16px;
+      margin-top: 16px;
+      padding-top: 12px;
       border-top: 1px dashed rgba(17, 24, 39, 0.14);
     }
 
@@ -969,10 +977,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s ease;
+      overflow-y: auto;
     }
     .oos-backdrop { z-index: 1080; }
     .notice-backdrop { z-index: 1120; }
@@ -982,20 +991,30 @@
     }
     .welcome-card, .oos-modal-card, .notice-modal-card {
       width: 100%;
-      max-width: min(380px, 92vw);
+      max-width: min(400px, 94vw);
       background: linear-gradient(180deg, #ffffff 0%, #fff8f8 100%);
       border-radius: 26px;
-      padding: 22px 20px 20px;
+      padding: 20px 18px 18px;
       box-shadow: 0 24px 54px rgba(15, 23, 42, 0.36);
       border: 1px solid rgba(239, 35, 60, 0.16);
       text-align: center;
       transform: scale(0.92) translateY(14px);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      margin: auto;
     }
     .welcome-backdrop.open .welcome-card,
     .oos-backdrop.open .oos-modal-card,
     .notice-backdrop.open .notice-modal-card {
       transform: scale(1) translateY(0);
+    }
+
+    .signup-form-box {
+      background: #ffffff;
+      border: 1.5px solid rgba(239, 35, 60, 0.16);
+      border-radius: 18px;
+      padding: 12px;
+      text-align: left;
+      box-shadow: 0 6px 16px rgba(17, 24, 39, 0.04);
     }
 
     .notice-date-pill {
@@ -1033,10 +1052,10 @@
     }
 
     .welcome-logo-img {
-      width: 72px;
-      height: 72px;
-      margin: 0 auto 12px;
-      border-radius: 20px;
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 10px;
+      border-radius: 18px;
       object-fit: cover;
       border: 2px solid rgba(239, 35, 60, 0.24);
       box-shadow: 0 12px 24px rgba(239, 35, 60, 0.24);
@@ -1061,11 +1080,11 @@
       filter: grayscale(35%);
     }
 
-    /* Bottom Pill Nav (Always visible on page) */
+    /* Bottom Pill Nav (5 Items including Account) */
     .mobile-pill-nav-wrap {
       position: fixed;
-      left: 12px;
-      right: 12px;
+      left: 10px;
+      right: 10px;
       bottom: calc(10px + var(--safe-bottom));
       z-index: 1075;
       display: flex;
@@ -1075,18 +1094,18 @@
     .mobile-pill-nav {
       pointer-events: auto;
       width: 100%;
-      max-width: min(520px, 100%);
+      max-width: min(560px, 100%);
       background: rgba(255, 255, 255, 0.97);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-radius: 22px;
-      padding: 6px 8px;
+      padding: 6px 4px;
       box-shadow: 0 14px 34px rgba(17, 24, 39, 0.2);
       border: 1.5px solid rgba(239, 35, 60, 0.16);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       align-items: center;
-      gap: 4px;
+      gap: 2px;
     }
     .pill-nav-item {
       position: relative;
@@ -1094,18 +1113,19 @@
       background: transparent;
       color: #6b7280;
       border-radius: 14px;
-      padding: 6px 4px;
+      padding: 6px 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: clamp(0.62rem, 2.5vw, 0.72rem);
+      font-size: clamp(0.58rem, 2.3vw, 0.68rem);
       font-weight: 600;
       line-height: 1.1;
       transition: all 0.18s ease;
+      white-space: nowrap;
     }
-    .pill-nav-item i { font-size: 1.05rem; }
+    .pill-nav-item i { font-size: 1.02rem; }
     .pill-nav-item.active {
       color: var(--accent);
       font-weight: 800;
@@ -1114,7 +1134,7 @@
       content: '';
       position: absolute;
       bottom: 0;
-      width: 28px;
+      width: 24px;
       height: 3px;
       border-radius: 999px;
       background: var(--accent);
@@ -1122,13 +1142,13 @@
     .pill-cart-badge {
       position: absolute;
       top: 1px;
-      right: 18%;
+      right: 14%;
       background: var(--accent);
       color: #ffffff;
-      font-size: 0.58rem;
+      font-size: 0.56rem;
       font-weight: 800;
-      min-width: 16px;
-      height: 16px;
+      min-width: 15px;
+      height: 15px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
@@ -1136,10 +1156,24 @@
       padding: 0 3px;
     }
 
+    .account-avatar-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #ffffff;
+      font-size: 1.6rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(239, 35, 60, 0.25);
+    }
+
     @media (max-width: 380px) {
       .mobile-topbar { padding: calc(8px + var(--safe-top)) 10px 8px; gap: 6px; }
-      .top-actions-group { gap: 10px; }
-      .top-bell-btn { width: 40px; height: 40px; font-size: 1.08rem; }
+      .top-actions-group { gap: 8px; }
+      .top-bell-btn { width: 38px; height: 38px; font-size: 1.02rem; }
       .top-cart-btn { padding: 7px 10px; font-size: 0.72rem; }
       .brand-tagline-fg { display: none; }
       .cat-chip { min-width: 98px; }
@@ -1175,7 +1209,7 @@
       />
       <div class="min-w-0">
         <div class="brand-title-fg text-truncate">Food<span>Go</span></div>
-        <div class="brand-tagline-fg text-truncate">Order • Enjoy • Happy</div>
+        <div class="brand-tagline-fg text-truncate" id="headerAccountGreeting">Order • Enjoy • Happy</div>
       </div>
     </div>
 
@@ -1232,6 +1266,7 @@
     </div>
   </main>
 
+  <!-- Bottom Pill Nav (5 Items: Home, Search, Cart, Check Order, Account) -->
   <nav class="mobile-pill-nav-wrap" aria-label="Bottom Navigation">
     <div class="mobile-pill-nav">
       <button type="button" id="navFoodBtn" class="pill-nav-item active" onclick="handleBottomNav('food')">
@@ -1247,9 +1282,13 @@
         <i class="fa-solid fa-cart-shopping"></i>
         <span>រទេះទិញ</span>
       </button>
-      <button type="button" id="navAccountBtn" class="pill-nav-item" onclick="handleBottomNav('account')">
+      <button type="button" id="navCheckOrderBtn" class="pill-nav-item" onclick="handleBottomNav('checkorder')">
         <i class="fa-solid fa-clipboard-check"></i>
         <span>Check Order</span>
+      </button>
+      <button type="button" id="navUserAccountBtn" class="pill-nav-item" onclick="handleBottomNav('useraccount')">
+        <i class="fa-solid fa-user-circle"></i>
+        <span>Account</span>
       </button>
     </div>
   </nav>
@@ -1286,7 +1325,8 @@
     </div>
   </div>
 
-  <div class="welcome-backdrop" id="welcomeModal" onclick="closeWelcomeModal()">
+  <!-- Welcome & Sign Up Modal (Shows on QR Scan / First Open) -->
+  <div class="welcome-backdrop" id="welcomeModal">
     <div class="welcome-card" onclick="event.stopPropagation()">
       <img
         src="/icons/foodgo-logo.png"
@@ -1297,15 +1337,45 @@
       <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 mb-2 fw-bold" style="font-size: 0.72rem;">
         FOODGO • KIMLY FOODS ONLINE
       </span>
-      <div class="fw-bold text-dark mb-2" style="font-size: 0.98rem; line-height: 1.55;">
+      <div class="fw-bold text-dark mb-1.5" style="font-size: 0.98rem; line-height: 1.5;">
         សូមស្វាគមន៍ចូលមកកាន់ទំព័រមុខម្ហូប និងភេសជ្ជៈគ្រប់មុខ!
       </div>
-      <p class="text-muted small mb-3" style="font-size: 0.82rem; line-height: 1.55;">
-        បងប្អូនអាចចុចលើរូបមុខម្ហូបដើម្បី Order ផ្ទាល់នៅលើ App នេះបានតែម្តង។ សូមអរគុណច្រើនដែលបានជួយគាំទ្រ!
+      <p class="text-muted small mb-2.5" style="font-size: 0.78rem; line-height: 1.45;">
+        សូមចុះឈ្មោះ (Sign Up) បង្កើត Account ដើម្បី Order ផ្ទាល់ និងដំឡើង App ដោយស្វ័យប្រវត្តិ។
       </p>
-      <button type="button" class="btn btn-danger w-100 fw-bold rounded-pill py-2.5 shadow-sm" onclick="closeWelcomeModal()">
-        <i class="fa-solid fa-check me-1"></i> ចាប់ផ្តើម Order
-      </button>
+
+      <!-- Step 1: Welcome Action Buttons -->
+      <div id="welcomeIntroActions">
+        <button type="button" class="btn btn-danger w-100 fw-bold rounded-pill py-2.5 shadow-sm mb-2" onclick="revealWelcomeSignUpForm()">
+          <i class="fa-solid fa-user-plus me-1.5"></i> Sign Up បង្កើត Account
+        </button>
+        <button type="button" id="btnWelcomeContinueGuest" class="btn btn-light btn-sm w-100 text-muted fw-semibold rounded-pill py-1.5 hidden" onclick="closeWelcomeModal()">
+          បន្តចូលមើលមុខម្ហូប
+        </button>
+      </div>
+
+      <!-- Step 2: Sign Up Form (Name, Phone, Address) -->
+      <form id="welcomeSignUpForm" class="signup-form-box mt-2" onsubmit="handleWelcomeSignUp(event)">
+        <div class="fw-bold small text-danger mb-2">
+          <i class="fa-solid fa-id-card me-1"></i> បង្កើត Account ភ្ញៀវ (Sign Up)
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-bold mb-0.5" style="font-size: 0.76rem;">ឈ្មោះ (Name) *</label>
+          <input type="text" id="signupNameInput" class="form-control form-control-sm rounded-3" required placeholder="ឧ. សុខ វិចិត្រ" />
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-bold mb-0.5" style="font-size: 0.76rem;">លេខទូរស័ព្ទ (Phone) *</label>
+          <input type="tel" id="signupPhoneInput" class="form-control form-control-sm rounded-3 fw-bold" required placeholder="012 345 678" />
+        </div>
+        <div class="mb-2.5">
+          <label class="form-label small fw-bold mb-0.5" style="font-size: 0.76rem;">អាសយដ្ឋាន (Address) *</label>
+          <textarea id="signupAddressInput" class="form-control form-control-sm rounded-3" rows="2" required placeholder="ផ្ទះលេខ, ផ្លូវ, សង្កាត់/ខណ្ឌ..."></textarea>
+        </div>
+        <div id="signupFeedback" class="small fw-bold text-danger mb-2 text-center"></div>
+        <button type="submit" class="btn btn-danger w-100 fw-bold rounded-pill py-2.5 shadow-sm">
+          <i class="fa-solid fa-check-circle me-1"></i> Sign Up & ចាប់ផ្តើម Order
+        </button>
+      </form>
     </div>
   </div>
 
@@ -1330,6 +1400,71 @@
     </div>
   </div>
 
+  <!-- Customer Account Drawer (Bottom Nav: Account) -->
+  <div class="order-drawer-backdrop" id="accountDrawerBackdrop" onclick="closeAccountDrawer()"></div>
+  <section class="order-drawer" id="accountDrawer" aria-label="Customer Account">
+    <div class="drawer-handle-wrap" onclick="closeAccountDrawer()">
+      <div class="drawer-handle"></div>
+    </div>
+
+    <div class="drawer-header">
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-danger-subtle text-danger rounded-pill px-2.5 py-1.5">
+          <i class="fa-solid fa-user-check"></i>
+        </span>
+        <div>
+          <h6 class="fw-bold mb-0" style="font-size: 0.98rem;">គណនីរបស់ខ្ញុំ (Account)</h6>
+          <small class="text-muted">ព័ត៌មានសម្រាប់ការបញ្ជាទិញ និងដឹកជញ្ជូន</small>
+        </div>
+      </div>
+      <button type="button" class="btn btn-light btn-sm rounded-circle" style="width: 34px; height: 34px;"
+        onclick="closeAccountDrawer()" aria-label="បិទ">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="text-center mb-3">
+        <div class="account-avatar-circle mb-2" id="accountAvatarInitial">
+          <i class="fa-solid fa-user"></i>
+        </div>
+        <div class="fw-bold text-dark fs-6" id="accountDisplayTitle">ភ្ញៀវ (មិនទាន់ចុះឈ្មោះ)</div>
+        <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 mt-1" id="accountStatusBadge">
+          សូមបំពេញព័ត៌មានខាងក្រោម
+        </span>
+      </div>
+
+      <form id="accountEditForm" class="order-form-card mt-0" onsubmit="saveAccountFromDrawer(event)">
+        <div class="mb-2.5">
+          <label class="form-label small fw-bold mb-1">ឈ្មោះ (Name) *</label>
+          <input type="text" id="accEditName" class="form-control rounded-3 bg-white" required placeholder="ឧ. សុខ វិចិត្រ" />
+        </div>
+
+        <div class="mb-2.5">
+          <label class="form-label small fw-bold mb-1">លេខទូរស័ព្ទ (Phone) *</label>
+          <input type="tel" id="accEditPhone" class="form-control rounded-3 bg-white fw-bold" required placeholder="012 345 678" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-bold mb-1">អាសយដ្ឋាន (Address) *</label>
+          <textarea id="accEditAddress" class="form-control rounded-3 bg-white" rows="2" required placeholder="ផ្ទះលេខ, ផ្លូវ, សង្កាត់/ខណ្ឌ..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-danger w-100 fw-bold rounded-pill py-2.5 shadow-sm">
+          <i class="fa-solid fa-floppy-disk me-1.5"></i> រក្សាទុកព័ត៌មាន Account
+        </button>
+        <div id="accountEditFeedback" class="small fw-bold text-success text-center mt-2"></div>
+      </form>
+
+      <div class="mt-3 d-flex gap-2">
+        <button type="button" id="btnDrawerInstallApp" class="btn btn-outline-danger btn-sm w-100 rounded-pill fw-bold py-2 hidden" onclick="triggerInstallApp()">
+          <i class="fa-solid fa-download me-1"></i> Install App លើទូរស័ព្ទ
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Track Order Drawer -->
   <div class="order-drawer-backdrop" id="trackDrawerBackdrop" onclick="closeTrackDrawer()"></div>
   <section class="order-drawer" id="trackDrawer" aria-label="Check Order">
     <div class="drawer-handle-wrap" onclick="closeTrackDrawer()">
@@ -1375,6 +1510,7 @@
     </div>
   </section>
 
+  <!-- Cart & Order Drawer -->
   <div class="order-drawer-backdrop" id="orderDrawerBackdrop" onclick="closeOrderDrawer()"></div>
   <section class="order-drawer fullscreen-drawer" id="orderDrawer" aria-label="កន្ត្រក & ព័ត៌មាន Order">
     <div class="drawer-handle-wrap" onclick="closeOrderDrawer()">
@@ -1433,26 +1569,28 @@
         </div>
       </div>
 
+      <!-- Auto-linked Account Info + GPS & Submit Order -->
       <div class="order-form-card">
-        <div class="fw-bold small text-danger mb-2">
-          <i class="fa-solid fa-user-check me-1"></i> ព័ត៌មានអ្នកបញ្ជាទិញ
-        </div>
-
         <form id="orderForm" onsubmit="submitOrder(event)">
-          <div class="mb-2.5">
-            <label class="form-label small fw-bold mb-1">ឈ្មោះភ្ញៀវ *</label>
-            <input type="text" id="custName" class="form-control rounded-3 bg-white" required placeholder="ឧ. សុខ វិចិត្រ" />
+          <!-- Display Auto-Loaded Account Details -->
+          <div id="linkedAccountSummaryBox" class="account-summary-pill mb-2.5">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1 fw-bold" style="font-size: 0.7rem;">
+                <i class="fa-solid fa-user-check me-1"></i> ព័ត៌មានពី Account របស់អ្នក
+              </span>
+              <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2.5 rounded-pill fw-bold" style="font-size: 0.72rem;" onclick="openAccountDrawer()">
+                <i class="fa-solid fa-pen me-1"></i> កែប្រែ
+              </button>
+            </div>
+            <div id="linkedAccountDetailsText" class="small text-dark mt-1.5" style="line-height: 1.55;"></div>
           </div>
 
-          <div class="mb-2">
-            <label class="form-label small fw-bold mb-1">លេខទូរស័ព្ទ (Phone) *</label>
-            <input type="tel" id="custPhone" class="form-control rounded-3 bg-white fw-bold" required placeholder="012 345 678" />
-          </div>
-
-          <div id="gpsFieldGroup" class="mb-2.5 hidden">
-            <label class="form-label small fw-bold mb-1">ទីតាំងដឹកជញ្ជូន (GPS)</label>
+          <div id="gpsFieldGroup" class="mb-2.5">
+            <label class="form-label small fw-bold mb-1">
+              <i class="fa-solid fa-location-dot text-danger me-1"></i> ទីតាំងដឹកជញ្ជូន (GPS)
+            </label>
             <div id="locationBox" class="p-2.5 rounded-3 border bg-white small text-muted">
-              ប្រព័ន្ធនឹងទាញ Location ស្វ័យប្រវត្តិពេលចុច «ផ្ញើ Order ឥឡូវនេះ»
+              ប្រព័ន្ធនឹងទាញ Location (GPS) ស្វ័យប្រវត្តិពេលចុច «ផ្ញើ Order ឥឡូវនេះ»
             </div>
             <input type="hidden" id="latInput" />
             <input type="hidden" id="lngInput" />
@@ -1511,6 +1649,7 @@
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
     const LAST_TRACK_KEY = 'kimly_last_track_query_v1';
     const ORDER_SYNC_KEY = 'kimly_order_sync_v1';
+    const CUSTOMER_ACCOUNT_KEY = 'kimly_customer_account_v1';
     const CATEGORY_DEFAULT_IMAGES = {
       'ALL': '/icons/foodgo-banner.png',
       'Food': '/images/cat-food.png'
@@ -1526,7 +1665,8 @@
     let showSadToyOnEmpty = false;
     let happyOrderBanner = null;
     let deferredInstallPrompt = null;
-    let activeTrackQuery = localStorage.getItem(LAST_TRACK_KEY) || '';
+    let customerAccount = loadCustomerAccount();
+    let activeTrackQuery = localStorage.getItem(LAST_TRACK_KEY) || (customerAccount ? customerAccount.phone : '');
     let latestCountdownOrder = null;
     let trackPollTimer = null;
     let trackCountdownTimer = null;
@@ -1535,6 +1675,180 @@
     const orderBroadcastChannel = ('BroadcastChannel' in window)
       ? new BroadcastChannel('kimly_orders_channel')
       : null;
+
+    function loadCustomerAccount() {
+      try {
+        const raw = localStorage.getItem(CUSTOMER_ACCOUNT_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.name && parsed.phone) {
+          return {
+            name: String(parsed.name || '').trim(),
+            phone: String(parsed.phone || '').trim(),
+            address: String(parsed.address || '').trim()
+          };
+        }
+      } catch {}
+      return null;
+    }
+
+    function saveCustomerAccount(acc) {
+      customerAccount = {
+        name: String(acc.name || '').trim(),
+        phone: String(acc.phone || '').trim(),
+        address: String(acc.address || '').trim()
+      };
+      try {
+        localStorage.setItem(CUSTOMER_ACCOUNT_KEY, JSON.stringify(customerAccount));
+      } catch {}
+      if (customerAccount.phone) {
+        activeTrackQuery = customerAccount.phone;
+        localStorage.setItem(LAST_TRACK_KEY, customerAccount.phone);
+        const trackInput = document.getElementById('trackQueryInput');
+        if (trackInput && !trackInput.value) trackInput.value = customerAccount.phone;
+      }
+      syncCustomerAccountUI();
+    }
+
+    function syncCustomerAccountUI() {
+      const greetingEl = document.getElementById('headerAccountGreeting');
+      const avatarEl = document.getElementById('accountAvatarInitial');
+      const titleEl = document.getElementById('accountDisplayTitle');
+      const statusBadge = document.getElementById('accountStatusBadge');
+      const linkedBox = document.getElementById('linkedAccountDetailsText');
+
+      const accNameInput = document.getElementById('accEditName');
+      const accPhoneInput = document.getElementById('accEditPhone');
+      const accAddrInput = document.getElementById('accEditAddress');
+
+      if (customerAccount && customerAccount.name) {
+        if (greetingEl) greetingEl.textContent = `សួស្តី, ${customerAccount.name}`;
+        if (avatarEl) avatarEl.textContent = customerAccount.name.charAt(0).toUpperCase();
+        if (titleEl) titleEl.textContent = customerAccount.name;
+        if (statusBadge) {
+          statusBadge.className = 'badge bg-success-subtle text-success rounded-pill px-3 py-1 mt-1';
+          statusBadge.innerHTML = '<i class="fa-solid fa-circle-check me-1"></i> Account សកម្ម (រួចរាល់សម្រាប់ Order)';
+        }
+        if (accNameInput) accNameInput.value = customerAccount.name;
+        if (accPhoneInput) accPhoneInput.value = customerAccount.phone;
+        if (accAddrInput) accAddrInput.value = customerAccount.address;
+
+        if (linkedBox) {
+          linkedBox.innerHTML = `
+            <div><strong><i class="fa-solid fa-user text-danger me-1.5"></i> ឈ្មោះ:</strong> ${escapeHtml(customerAccount.name)}</div>
+            <div><strong><i class="fa-solid fa-phone text-danger me-1.5"></i> លេខទូរស័ព្ទ:</strong> ${escapeHtml(customerAccount.phone)}</div>
+            <div><strong><i class="fa-solid fa-map-pin text-danger me-1.5"></i> Address:</strong> ${escapeHtml(customerAccount.address || '-')}</div>
+          `;
+        }
+      } else {
+        if (greetingEl) greetingEl.textContent = 'Order • Enjoy • Happy';
+        if (avatarEl) avatarEl.innerHTML = '<i class="fa-solid fa-user"></i>';
+        if (titleEl) titleEl.textContent = 'មិនទាន់មាន Account';
+        if (statusBadge) {
+          statusBadge.className = 'badge bg-warning-subtle text-dark rounded-pill px-3 py-1 mt-1';
+          statusBadge.textContent = 'សូម Sign Up បង្កើត Account';
+        }
+        if (linkedBox) {
+          linkedBox.innerHTML = `
+            <div class="text-danger fw-semibold">
+              មិនទាន់មាន Account ទេ — សូមចុច <button type="button" class="btn btn-link btn-sm p-0 fw-bold text-danger" onclick="openWelcomeModal()">Sign Up</button> ដើម្បីបង្កើត Account ជាមុនសិន។
+            </div>
+          `;
+        }
+      }
+    }
+
+    function revealWelcomeSignUpForm() {
+      const form = document.getElementById('welcomeSignUpForm');
+      const actions = document.getElementById('welcomeIntroActions');
+      if (actions) actions.classList.add('hidden');
+      if (form) {
+        form.classList.remove('hidden');
+        if (customerAccount) {
+          document.getElementById('signupNameInput').value = customerAccount.name || '';
+          document.getElementById('signupPhoneInput').value = customerAccount.phone || '';
+          document.getElementById('signupAddressInput').value = customerAccount.address || '';
+        }
+        setTimeout(() => document.getElementById('signupNameInput')?.focus(), 120);
+      }
+    }
+
+    async function handleWelcomeSignUp(e) {
+      e.preventDefault();
+      const name = (document.getElementById('signupNameInput')?.value || '').trim();
+      const phone = (document.getElementById('signupPhoneInput')?.value || '').trim();
+      const address = (document.getElementById('signupAddressInput')?.value || '').trim();
+      const fb = document.getElementById('signupFeedback');
+
+      if (!name || !phone || !address) {
+        if (fb) fb.textContent = 'សូមបំពេញ ឈ្មោះ, លេខទូរស័ព្ទ និង Address ឱ្យបានគ្រប់គ្រាន់!';
+        return;
+      }
+
+      saveCustomerAccount({ name, phone, address });
+      closeWelcomeModal();
+
+      // Auto install app immediately after Sign Up
+      await attemptAutoInstallApp();
+
+      if (cart.length > 0) {
+        openOrderDrawer();
+      }
+    }
+
+    async function attemptAutoInstallApp() {
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          document.getElementById('btnInstallApp')?.classList.add('hidden');
+          document.getElementById('btnDrawerInstallApp')?.classList.add('hidden');
+        } catch {}
+      } else if (isIosSafariStandaloneEligible()) {
+        const hint = document.getElementById('iosInstallHint');
+        if (hint) {
+          hint.classList.remove('hidden');
+          hint.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+
+    function openAccountDrawer() {
+      closeOrderDrawer();
+      closeTrackDrawer();
+      setActiveNavItem('navUserAccountBtn');
+      syncCustomerAccountUI();
+      const fb = document.getElementById('accountEditFeedback');
+      if (fb) fb.textContent = '';
+      document.getElementById('accountDrawerBackdrop').classList.add('open');
+      document.getElementById('accountDrawer').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeAccountDrawer() {
+      document.getElementById('accountDrawerBackdrop').classList.remove('open');
+      document.getElementById('accountDrawer').classList.remove('open');
+      document.body.style.overflow = '';
+      setActiveNavItem('navFoodBtn');
+    }
+
+    function saveAccountFromDrawer(e) {
+      e.preventDefault();
+      const name = (document.getElementById('accEditName')?.value || '').trim();
+      const phone = (document.getElementById('accEditPhone')?.value || '').trim();
+      const address = (document.getElementById('accEditAddress')?.value || '').trim();
+      const fb = document.getElementById('accountEditFeedback');
+
+      if (!name || !phone || !address) return;
+      saveCustomerAccount({ name, phone, address });
+      if (fb) {
+        fb.textContent = '✅ បានរក្សាទុកព័ត៌មាន Account រួចរាល់!';
+      }
+      setTimeout(() => {
+        closeAccountDrawer();
+      }, 750);
+    }
 
     function openOrderNoticeModal(productName) {
       const modal = document.getElementById('orderNoticeModal');
@@ -1553,10 +1867,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function escapeJsSingleQuote(str) {
@@ -1774,6 +2088,9 @@
     function handleBottomNav(tab) {
       if (tab === 'food') {
         setActiveNavItem('navFoodBtn');
+        closeOrderDrawer();
+        closeTrackDrawer();
+        closeAccountDrawer();
         const cats = getActiveCategories();
         const foodCat = cats.find((c) => c.toLowerCase() === 'food') || 'ALL';
         selectedCategory = foodCat;
@@ -1782,6 +2099,9 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (tab === 'search') {
         setActiveNavItem('navSearchBtn');
+        closeOrderDrawer();
+        closeTrackDrawer();
+        closeAccountDrawer();
         const input = document.getElementById('productSearchInput');
         if (input) {
           input.focus();
@@ -1790,18 +2110,35 @@
       } else if (tab === 'carts') {
         setActiveNavItem('navCartsBtn');
         openOrderDrawer();
-      } else if (tab === 'account') {
-        setActiveNavItem('navAccountBtn');
+      } else if (tab === 'checkorder') {
+        setActiveNavItem('navCheckOrderBtn');
         const trackInput = document.getElementById('trackQueryInput');
         if (trackInput && activeTrackQuery && !trackInput.value) {
           trackInput.value = activeTrackQuery;
         }
         openTrackDrawer();
+      } else if (tab === 'useraccount') {
+        setActiveNavItem('navUserAccountBtn');
+        openAccountDrawer();
       }
     }
 
     function openWelcomeModal() {
       const modal = document.getElementById('welcomeModal');
+      const introActions = document.getElementById('welcomeIntroActions');
+      const signUpForm = document.getElementById('welcomeSignUpForm');
+      const guestBtn = document.getElementById('btnWelcomeContinueGuest');
+
+      if (customerAccount && customerAccount.name) {
+        if (introActions) introActions.classList.remove('hidden');
+        if (signUpForm) signUpForm.classList.add('hidden');
+        if (guestBtn) guestBtn.classList.remove('hidden');
+      } else {
+        // Show Sign Up form directly on welcome popup when scanning QR / new user
+        if (introActions) introActions.classList.add('hidden');
+        if (signUpForm) signUpForm.classList.remove('hidden');
+      }
+
       if (modal) modal.classList.add('open');
     }
 
@@ -1978,7 +2315,13 @@
         return;
       }
       const added = addToCart(productId, true);
-      if (added) openOrderDrawer();
+      if (added) {
+        if (!customerAccount || !customerAccount.name || !customerAccount.phone) {
+          openWelcomeModal();
+          return;
+        }
+        openOrderDrawer();
+      }
     }
 
     function quickAddFromDrawer(productId) {
@@ -1996,7 +2339,9 @@
 
     function openOrderDrawer() {
       closeTrackDrawer();
+      closeAccountDrawer();
       setActiveNavItem('navCartsBtn');
+      syncCustomerAccountUI();
       renderDrawerQuickProducts();
       document.getElementById('orderDrawerBackdrop').classList.add('open');
       document.getElementById('orderDrawer').classList.add('open');
@@ -2014,7 +2359,8 @@
 
     function openTrackDrawer() {
       closeOrderDrawer();
-      setActiveNavItem('navAccountBtn');
+      closeAccountDrawer();
+      setActiveNavItem('navCheckOrderBtn');
       document.getElementById('trackDrawerBackdrop').classList.add('open');
       document.getElementById('trackDrawer').classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -2809,7 +3155,7 @@
       }
 
       box.className = 'p-2.5 rounded-3 border bg-info-subtle text-dark small';
-      box.textContent = 'កំពុងទាញ Location ស្វ័យប្រវត្តិ...';
+      box.textContent = 'កំពុងទាញ Location (GPS) ស្វ័យប្រវត្តិ...';
 
       return new Promise((resolve) => {
         navigator.geolocation.getCurrentPosition(
@@ -2825,7 +3171,7 @@
 
             box.className = 'p-2.5 rounded-3 border bg-success-subtle text-success small fw-bold';
             box.innerHTML = `
-              <div><i class="fa-solid fa-location-dot me-1"></i> បានទាញ Location រួចរាល់ (±${acc}m)</div>
+              <div><i class="fa-solid fa-location-dot me-1"></i> បានទាញ Location (GPS) រួចរាល់ (±${acc}m)</div>
               <div class="text-dark fw-normal mt-0.5">${lat.toFixed(6)}, ${lng.toFixed(6)}</div>
               <a href="${mapsUrl}" target="_blank" rel="noopener" class="small text-primary">មើលលើ Google Maps</a>
             `;
@@ -2845,6 +3191,13 @@
       e.preventDefault();
       const fb = document.getElementById('orderFeedback');
       fb.textContent = '';
+
+      if (!customerAccount || !customerAccount.name || !customerAccount.phone) {
+        fb.className = 'small fw-bold mt-2 text-center text-danger';
+        fb.textContent = 'សូម Sign Up បង្កើត Account ជាមុនសិន!';
+        openWelcomeModal();
+        return;
+      }
 
       if (cart.length === 0) {
         fb.className = 'small fw-bold mt-2 text-center text-danger';
@@ -2879,13 +3232,20 @@
         };
       });
       const computedTotal = normalizedItems.reduce((s, x) => s + x.lineTotal, 0);
-      const customerNameVal = document.getElementById('custName').value.trim();
-      const phoneVal = document.getElementById('custPhone').value.trim();
+      const customerNameVal = customerAccount.name;
+      const phoneVal = customerAccount.phone;
+      const addressVal = customerAccount.address || '';
+      const extraNotes = document.getElementById('notesInput').value.trim();
+      const combinedNotes = [
+        addressVal ? `Address: ${addressVal}` : '',
+        extraNotes
+      ].filter(Boolean).join(' | ');
 
       const payload = {
         customer_name: customerNameVal,
         phone: phoneVal,
-        notes: document.getElementById('notesInput').value.trim(),
+        address: addressVal,
+        notes: combinedNotes,
         total_usd: Number(computedTotal.toFixed(2)),
         customer_photo_url: document.getElementById('customerPhotoData').value.trim(),
         latitude: document.getElementById('latInput').value,
@@ -2926,11 +3286,12 @@
           renderCart();
           clearCustomerPhoto();
           document.getElementById('orderForm').reset();
+          syncCustomerAccountUI();
           document.getElementById('latInput').value = '';
           document.getElementById('lngInput').value = '';
           document.getElementById('accInput').value = '';
           document.getElementById('locationBox').className = 'p-2.5 rounded-3 border bg-white small text-muted';
-          document.getElementById('locationBox').textContent = 'ប្រព័ន្ធនឹងទាញ Location ស្វ័យប្រវត្តិពេលចុច «ផ្ញើ Order ឥឡូវនេះ»';
+          document.getElementById('locationBox').textContent = 'ប្រព័ន្ធនឹងទាញ Location (GPS) ស្វ័យប្រវត្តិពេលចុច «ផ្ញើ Order ឥឡូវនេះ»';
           const drawerBody = document.querySelector('#orderDrawer .drawer-body');
           if (drawerBody) drawerBody.scrollTo({ top: 0, behavior: 'smooth' });
           await loadProducts();
@@ -2983,7 +3344,8 @@
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      document.getElementById('btnInstallApp').classList.remove('hidden');
+      document.getElementById('btnInstallApp')?.classList.remove('hidden');
+      document.getElementById('btnDrawerInstallApp')?.classList.remove('hidden');
     });
 
     async function triggerInstallApp() {
@@ -2991,12 +3353,14 @@
       deferredInstallPrompt.prompt();
       await deferredInstallPrompt.userChoice;
       deferredInstallPrompt = null;
-      document.getElementById('btnInstallApp').classList.add('hidden');
+      document.getElementById('btnInstallApp')?.classList.add('hidden');
+      document.getElementById('btnDrawerInstallApp')?.classList.add('hidden');
     }
 
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
-      document.getElementById('btnInstallApp').classList.add('hidden');
+      document.getElementById('btnInstallApp')?.classList.add('hidden');
+      document.getElementById('btnDrawerInstallApp')?.classList.add('hidden');
     });
 
     if (isIosSafariStandaloneEligible()) document.getElementById('iosInstallHint').classList.remove('hidden');
@@ -3010,6 +3374,7 @@
     const initialTrackInput = document.getElementById('trackQueryInput');
     if (initialTrackInput && activeTrackQuery) initialTrackInput.value = activeTrackQuery;
 
+    syncCustomerAccountUI();
     renderCategoryTabs();
     renderCart();
     loadProducts();
@@ -3018,7 +3383,9 @@
       ensureTrackTimersRunning();
     }
     window.addEventListener('DOMContentLoaded', () => {
-      openWelcomeModal();
+      if (!customerAccount || !customerAccount.name) {
+        openWelcomeModal();
+      }
     });
   </script>
 </body>
