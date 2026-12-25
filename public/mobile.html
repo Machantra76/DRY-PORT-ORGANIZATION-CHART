@@ -195,6 +195,24 @@
       box-shadow: 0 10px 24px rgba(17, 24, 39, 0.14);
     }
 
+    .drawer-promo-banner {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      min-height: clamp(145px, 30vw, 210px);
+      border-radius: 20px;
+      background: url('/icons/foodgo-banner.png') center / cover no-repeat;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-start;
+      text-align: left;
+      box-shadow: 0 8px 20px rgba(17, 24, 39, 0.14);
+      border: 1.5px solid rgba(239, 35, 60, 0.18);
+    }
+
     .promo-hero-cta {
       border: none;
       background: var(--accent);
@@ -1550,6 +1568,13 @@
     </div>
 
     <div class="drawer-body">
+      <!-- Same Promo Banner as Home Page -->
+      <div class="drawer-promo-banner" id="drawerPromoBanner">
+        <button type="button" class="promo-hero-cta" onclick="focusDrawerQuickSearch()">
+          បញ្ជាទិញឥឡូវនេះ <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+
       <div class="cart-section-card" id="cartSectionCard">
         <div class="d-flex justify-content-between align-items-center mb-2.5">
           <span class="fw-bold small text-dark">
@@ -1805,7 +1830,6 @@
       saveCustomerAccount({ name, phone, address });
       closeWelcomeModal();
 
-      // Auto install app immediately after Sign Up
       await attemptAutoInstallApp();
 
       if (cart.length > 0) {
