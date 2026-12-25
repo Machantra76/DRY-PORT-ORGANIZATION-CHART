@@ -336,6 +336,61 @@
       white-space: nowrap;
     }
 
+    /* Horizontal Swipe Carousel for Category "food" */
+    .food-carousel-wrapper {
+      position: relative;
+      width: 100%;
+    }
+    .food-carousel-track {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 4px 2px 14px;
+    }
+    .food-carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+    .food-slide-item {
+      flex: 0 0 86%;
+      max-width: 86%;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+    }
+    @media (min-width: 576px) {
+      .food-slide-item {
+        flex: 0 0 72%;
+        max-width: 72%;
+      }
+    }
+    .food-carousel-dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .food-carousel-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(239, 35, 60, 0.25);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .food-carousel-dot.active {
+      width: 22px;
+      background: var(--accent);
+    }
+
     .p-card {
       background: var(--surface);
       border: 1px solid var(--border-soft);
@@ -2226,6 +2281,116 @@
       }).join('');
     }
 
+    function slideFoodCarouselTo(index) {
+      const track = document.getElementById('foodCarouselTrack');
+      if (!track) return;
+      const slides = track.querySelectorAll('.food-slide-item');
+      const clamped = Math.max(0, Math.min(slides.length - 1, index));
+      const target = slides[clamped];
+      if (target) {
+        track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+      }
+    }
+
+    function syncFoodCarouselDots() {
+      const track = document.getElementById('foodCarouselTrack');
+      const dotsWrap = document.getElementById('foodCarouselDots');
+      if (!track || !dotsWrap) return;
+      const slides = Array.from(track.querySelectorAll('.food-slide-item'));
+      if (slides.length === 0) return;
+
+      const center = track.scrollLeft + track.clientWidth / 2;
+      let activeIdx = 0;
+      let bestDist = Infinity;
+      slides.forEach((slide, i) => {
+        const sCenter = slide.offsetLeft + slide.clientWidth / 2;
+        const dist = Math.abs(center - sCenter);
+        if (dist < bestDist) {
+          bestDist = dist;
+          activeIdx = i;
+        }
+      });
+
+      dotsWrap.querySelectorAll('.food-carousel-dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i === activeIdx);
+      });
+    }
+
+    function buildProductCardHtml(p, options = {}) {
+      const isCarouselSlide = Boolean(options.isCarouselSlide);
+      const catLabel = String(p.category || '').trim();
+      const isFood = catLabel.toLowerCase() === 'food';
+      const stock = Number(p.stock_qty ?? 0);
+      const isLow = stock <= Number(p.low_stock_alert ?? 5);
+      const isOut = stock <= 0;
+      const stockClass = isOut
+        ? 'bg-danger text-white'
+        : (isLow
+            ? 'bg-warning-subtle text-dark border border-warning-subtle'
+            : 'bg-success-subtle text-success border border-success-subtle');
+      const stockLabel = isOut ? 'អស់ស្តុក' : `ស្តុក: ${stock}`;
+      const safeNameForJs = escapeJsSingleQuote(p.name);
+      const safeImgForJs = escapeJsSingleQuote(p.image_url || FALLBACK_IMG);
+      const imgClickAttr = isOut
+        ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"`
+        : `onclick="selectProductImageToOrder(${p.id})" title="ចុចលើរូបភាពដើម្បីដាក់កន្ត្រក & បើកផ្ទាំង Order"`;
+
+      const { basePrice, finalPrice, discountPct, hasDiscount } = getProductPricing(p);
+      const ratingVal = p.rating ? Number(p.rating).toFixed(1) : '4.8';
+
+      if (isFood) {
+        const cardHtml = `
+          <div class="p-card food-card">
+            <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
+              ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
+              <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
+                onerror="this.src='${FALLBACK_IMG}'" />
+            </div>
+            <span class="food-price-badge">
+              ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
+            </span>
+          </div>
+        `;
+        return isCarouselSlide
+          ? `<div class="food-slide-item">${cardHtml}</div>`
+          : `<div class="col-12">${cardHtml}</div>`;
+      }
+
+      return `
+        <div class="col-6">
+          <div class="p-card">
+            <div>
+              <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
+                ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
+                <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
+                  onerror="this.src='${FALLBACK_IMG}'" />
+                <span class="rating-pill"><i class="fa-solid fa-star"></i> ${ratingVal}</span>
+              </div>
+              <div class="p-2.5 pb-1.5">
+                <div class="mb-1">
+                  <span class="p-stock-pill ${stockClass}">
+                    <i class="fa-solid fa-cubes" style="font-size: 0.6rem;"></i> ${stockLabel}
+                  </span>
+                </div>
+                <div class="fw-bold text-truncate mb-1" style="font-size: 0.88rem;" title="${escapeHtml(p.name)}">
+                  ${escapeHtml(p.name)}
+                </div>
+              </div>
+            </div>
+            <div class="px-2.5 pb-2.5 pt-1 d-flex justify-content-between align-items-center">
+              <div>
+                ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}
+                <span class="text-danger fw-bold" style="font-size: 0.96rem;">$${finalPrice.toFixed(2)}</span>
+              </div>
+              <button type="button" class="quick-plus-btn"
+                ${isOut ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"` : `onclick="selectProductImageToOrder(${p.id})"`}
+                aria-label="បន្ថែម & បើក Order">+</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderProducts() {
       syncSelectedCategory();
       const grid = document.getElementById('productsGrid');
@@ -2243,78 +2408,50 @@
         return;
       }
 
-      grid.innerHTML = filtered.map((p) => {
-        const catLabel = String(p.category || '').trim();
-        const isFood = catLabel.toLowerCase() === 'food';
-        const stock = Number(p.stock_qty ?? 0);
-        const isLow = stock <= Number(p.low_stock_alert ?? 5);
-        const isOut = stock <= 0;
-        const stockClass = isOut
-          ? 'bg-danger text-white'
-          : (isLow
-              ? 'bg-warning-subtle text-dark border border-warning-subtle'
-              : 'bg-success-subtle text-success border border-success-subtle');
-        const stockLabel = isOut ? 'អស់ស្តុក' : `ស្តុក: ${stock}`;
-        const safeNameForJs = escapeJsSingleQuote(p.name);
-        const safeImgForJs = escapeJsSingleQuote(p.image_url || FALLBACK_IMG);
-        const imgClickAttr = isOut
-          ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"`
-          : `onclick="selectProductImageToOrder(${p.id})" title="ចុចលើរូបភាពដើម្បីដាក់កន្ត្រក & បើកផ្ទាំង Order"`;
-
-        const { basePrice, finalPrice, discountPct, hasDiscount } = getProductPricing(p);
-        const ratingVal = p.rating ? Number(p.rating).toFixed(1) : '4.8';
-
-        if (isFood) {
-          return `
-            <div class="col-12">
-              <div class="p-card food-card">
-                <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
-                  ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
-                  <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
-                    onerror="this.src='${FALLBACK_IMG}'" />
-                </div>
-                <span class="food-price-badge">
-                  ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
-                </span>
+      if (selectedCategory.toLowerCase() === 'food') {
+        const slidesHtml = filtered.map((p) => buildProductCardHtml(p, { isCarouselSlide: true })).join('');
+        const dotsHtml = filtered.length > 1
+          ? `<div class="food-carousel-dots" id="foodCarouselDots">${
+              filtered.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideFoodCarouselTo(${i})" aria-label="រូបភាពទី ${i + 1}"></button>`).join('')
+            }</div>`
+          : '';
+        grid.innerHTML = `
+          <div class="col-12">
+            <div class="food-carousel-wrapper">
+              <div class="food-carousel-track" id="foodCarouselTrack" onscroll="syncFoodCarouselDots()">
+                ${slidesHtml}
               </div>
-            </div>
-          `;
-        }
-
-        return `
-          <div class="col-6">
-            <div class="p-card">
-              <div>
-                <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
-                  ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
-                  <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
-                    onerror="this.src='${FALLBACK_IMG}'" />
-                  <span class="rating-pill"><i class="fa-solid fa-star"></i> ${ratingVal}</span>
-                </div>
-                <div class="p-2.5 pb-1.5">
-                  <div class="mb-1">
-                    <span class="p-stock-pill ${stockClass}">
-                      <i class="fa-solid fa-cubes" style="font-size: 0.6rem;"></i> ${stockLabel}
-                    </span>
-                  </div>
-                  <div class="fw-bold text-truncate mb-1" style="font-size: 0.88rem;" title="${escapeHtml(p.name)}">
-                    ${escapeHtml(p.name)}
-                  </div>
-                </div>
-              </div>
-              <div class="px-2.5 pb-2.5 pt-1 d-flex justify-content-between align-items-center">
-                <div>
-                  ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}
-                  <span class="text-danger fw-bold" style="font-size: 0.96rem;">$${finalPrice.toFixed(2)}</span>
-                </div>
-                <button type="button" class="quick-plus-btn"
-                  ${isOut ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"` : `onclick="selectProductImageToOrder(${p.id})"`}
-                  aria-label="បន្ថែម & បើក Order">+</button>
-              </div>
+              ${dotsHtml}
             </div>
           </div>
         `;
-      }).join('');
+        return;
+      }
+
+      const foodItems = filtered.filter((p) => String(p.category || '').trim().toLowerCase() === 'food');
+      const otherItems = filtered.filter((p) => String(p.category || '').trim().toLowerCase() !== 'food');
+
+      let html = '';
+      if (foodItems.length > 0) {
+        const slidesHtml = foodItems.map((p) => buildProductCardHtml(p, { isCarouselSlide: true })).join('');
+        const dotsHtml = foodItems.length > 1
+          ? `<div class="food-carousel-dots" id="foodCarouselDots">${
+              foodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideFoodCarouselTo(${i})" aria-label="រូបភាពទី ${i + 1}"></button>`).join('')
+            }</div>`
+          : '';
+        html += `
+          <div class="col-12">
+            <div class="food-carousel-wrapper">
+              <div class="food-carousel-track" id="foodCarouselTrack" onscroll="syncFoodCarouselDots()">
+                ${slidesHtml}
+              </div>
+              ${dotsHtml}
+            </div>
+          </div>
+        `;
+      }
+      html += otherItems.map((p) => buildProductCardHtml(p, { isCarouselSlide: false })).join('');
+      grid.innerHTML = html;
     }
 
     function addToCart(productId, keepExistingQtyIfPresent = false) {
