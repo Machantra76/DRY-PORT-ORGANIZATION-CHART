@@ -232,7 +232,7 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       padding-top: 8px;
-      padding-bottom: calc(96px + var(--safe-bottom));
+      padding-bottom: calc(120px + var(--safe-bottom));
       width: 100%;
     }
 
@@ -340,29 +340,6 @@
       align-items: center;
       gap: 6px;
     }
-    .section-heading-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .scroll-fullscreen-toggle-btn {
-      border: 1.5px solid rgba(239, 35, 60, 0.3);
-      background: #ffffff;
-      color: var(--accent-dark);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      box-shadow: 0 3px 8px rgba(17, 24, 39, 0.05);
-    }
-    .scroll-fullscreen-toggle-btn.active {
-      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
-      color: #ffffff;
-      border-color: var(--accent);
-    }
     .section-heading-link {
       font-size: 0.78rem;
       font-weight: 700;
@@ -371,77 +348,6 @@
       border: none;
       padding: 0;
       white-space: nowrap;
-    }
-
-    /* Full-Screen Scroll Viewer Overlay */
-    .scroll-fullscreen-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 1110;
-      background: rgba(9, 13, 22, 0.96);
-      backdrop-filter: blur(8px);
-      display: flex;
-      flex-direction: column;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease;
-    }
-    .scroll-fullscreen-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .scroll-fs-topbar {
-      padding: calc(12px + var(--safe-top)) 14px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      color: #ffffff;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      flex-shrink: 0;
-    }
-    .scroll-fs-stage {
-      flex: 1 1 auto;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-      gap: 12px;
-    }
-    .scroll-fs-img-wrap {
-      width: 100%;
-      max-width: 780px;
-      flex: 1 1 auto;
-      min-height: 0;
-      border-radius: 20px;
-      overflow: hidden;
-      background: #111827;
-      border: 1.5px solid rgba(255, 255, 255, 0.16);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .scroll-fs-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-    .scroll-fs-footer {
-      width: 100%;
-      max-width: 780px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 18px;
-      padding: 12px 14px;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-shrink: 0;
     }
 
     .p-card {
@@ -454,9 +360,34 @@
       flex-direction: column;
       justify-content: space-between;
       height: 100%;
-      transition: transform 0.16s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
     }
     .p-card:active { transform: scale(0.98); }
+
+    /* Automatic full-screen-feel expansion when scrolled into view */
+    .p-card.scroll-focus {
+      border-color: rgba(239, 35, 60, 0.42);
+      box-shadow: 0 16px 34px rgba(239, 35, 60, 0.16);
+    }
+    .p-card.scroll-focus .p-img-box {
+      aspect-ratio: 16 / 12;
+      max-height: 72dvh;
+      border-radius: 16px;
+      box-shadow: 0 12px 26px rgba(17, 24, 39, 0.14);
+    }
+    .p-card.scroll-focus .p-img-box img {
+      object-fit: contain;
+      background: #0f172a;
+      transform: scale(1.02);
+    }
+    .p-card.food-card.scroll-focus .p-img-box {
+      aspect-ratio: 4 / 3;
+      max-height: 72dvh;
+    }
+    .p-card.food-card.scroll-focus .p-img-box img {
+      object-fit: contain;
+      background: #0f172a;
+    }
 
     .p-card.food-card {
       position: relative;
@@ -518,7 +449,7 @@
       width: calc(100% - 12px);
       overflow: hidden;
       cursor: pointer;
-      transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .p-img-box.disabled-img {
       cursor: pointer;
@@ -1174,15 +1105,9 @@
           <i class="fa-solid fa-fire text-danger"></i>
           <span>ម្ហូបលក់ល្អបំផុត</span>
         </div>
-        <div class="section-heading-actions">
-          <button type="button" id="scrollFullscreenToggleBtn" class="scroll-fullscreen-toggle-btn" onclick="toggleScrollFullscreenMode()">
-            <i class="fa-solid fa-expand"></i>
-            <span>ពេញអេក្រង់ Scroll</span>
-          </button>
-          <button type="button" class="section-heading-link" onclick="resetToAllProducts()">
-            មើលទាំងអស់ →
-          </button>
-        </div>
+        <button type="button" class="section-heading-link" onclick="resetToAllProducts()">
+          មើលទាំងអស់ →
+        </button>
       </div>
 
       <div class="row g-2.5" id="productsGrid">
@@ -1190,41 +1115,6 @@
       </div>
     </div>
   </main>
-
-  <!-- Full-Screen Scroll Image Viewer -->
-  <div class="scroll-fullscreen-backdrop" id="scrollFullscreenViewer" onclick="closeScrollFullscreenMode()">
-    <div class="scroll-fs-topbar" onclick="event.stopPropagation()">
-      <div class="d-flex align-items-center gap-2 min-w-0">
-        <span class="badge bg-danger rounded-pill px-2.5 py-1">SCROLL FULL</span>
-        <span id="scrollFsCounter" class="small fw-bold text-white-50">0 / 0</span>
-      </div>
-      <div class="d-flex align-items-center gap-2">
-        <button type="button" class="btn btn-outline-light btn-sm rounded-pill px-3" onclick="stepScrollFullscreen(-1)">
-          <i class="fa-solid fa-chevron-up"></i>
-        </button>
-        <button type="button" class="btn btn-outline-light btn-sm rounded-pill px-3" onclick="stepScrollFullscreen(1)">
-          <i class="fa-solid fa-chevron-down"></i>
-        </button>
-        <button type="button" class="btn btn-danger btn-sm rounded-circle" style="width:34px;height:34px;" onclick="closeScrollFullscreenMode()">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-    </div>
-    <div class="scroll-fs-stage" onclick="event.stopPropagation()">
-      <div class="scroll-fs-img-wrap">
-        <img id="scrollFsImg" src="" alt="Full screen product" onerror="this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80'" />
-      </div>
-      <div class="scroll-fs-footer">
-        <div class="min-w-0">
-          <div id="scrollFsName" class="fw-bold text-truncate" style="font-size:0.98rem;">ឈ្មោះទំនិញ</div>
-          <div id="scrollFsPrice" class="text-warning fw-bold" style="font-size:0.92rem;">$0.00</div>
-        </div>
-        <button type="button" id="scrollFsOrderBtn" class="btn btn-danger fw-bold rounded-pill px-3.5 py-2 flex-shrink-0">
-          Order / មើល
-        </button>
-      </div>
-    </div>
-  </div>
 
   <nav class="mobile-pill-nav-wrap" aria-label="Bottom Navigation">
     <div class="mobile-pill-nav">
@@ -1514,7 +1404,6 @@
     const ORDER_PREOPEN_NOTICE_ENABLED = true;
 
     let productsCache = [];
-    let visibleProductsCache = [];
     let categoryImagesMap = {};
     let selectedCategory = 'ALL';
     let cart = [];
@@ -1526,85 +1415,35 @@
     let trackPollTimer = null;
     let trackCountdownTimer = null;
     let serverClockOffsetMs = 0;
-
-    // Full-screen scroll viewer state
-    let scrollFullscreenActive = false;
-    let scrollFsIndex = 0;
-    let scrollFsWheelLock = 0;
-    let scrollFsTouchStartY = 0;
+    let scrollFocusObserver = null;
 
     const orderBroadcastChannel = ('BroadcastChannel' in window)
       ? new BroadcastChannel('kimly_orders_channel')
       : null;
 
-    function syncScrollFullscreenButton() {
-      const btn = document.getElementById('scrollFullscreenToggleBtn');
-      if (!btn) return;
-      btn.classList.toggle('active', scrollFullscreenActive);
-    }
-
-    function renderScrollFullscreenSlide() {
-      const viewer = document.getElementById('scrollFullscreenViewer');
-      if (!viewer) return;
-      const list = visibleProductsCache.length > 0 ? visibleProductsCache : productsCache;
-      if (!list.length) return;
-      scrollFsIndex = Math.max(0, Math.min(list.length - 1, scrollFsIndex));
-      const p = list[scrollFsIndex];
-      const { basePrice, finalPrice, hasDiscount } = getProductPricing(p);
-
-      const imgEl = document.getElementById('scrollFsImg');
-      const nameEl = document.getElementById('scrollFsName');
-      const priceEl = document.getElementById('scrollFsPrice');
-      const counterEl = document.getElementById('scrollFsCounter');
-      const orderBtn = document.getElementById('scrollFsOrderBtn');
-
-      if (imgEl) {
-        imgEl.src = p.image_url || FALLBACK_IMG;
-        imgEl.alt = p.name || '';
+    function initAutoScrollFocusObserver() {
+      const rootEl = document.getElementById('cardsScrollArea');
+      const cards = document.querySelectorAll('#productsGrid .p-card');
+      if (scrollFocusObserver) {
+        scrollFocusObserver.disconnect();
+        scrollFocusObserver = null;
       }
-      if (nameEl) nameEl.textContent = p.name || '';
-      if (priceEl) {
-        priceEl.innerHTML = hasDiscount
-          ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>$${finalPrice.toFixed(2)}`
-          : `$${finalPrice.toFixed(2)}`;
-      }
-      if (counterEl) counterEl.textContent = `${scrollFsIndex + 1} / ${list.length}`;
-      if (orderBtn) {
-        const isOut = Number(p.stock_qty ?? 0) <= 0;
-        orderBtn.onclick = () => {
-          closeScrollFullscreenMode();
-          if (isOut) notifyOutOfStock(p.name, p.image_url);
-          else selectProductImageToOrder(p.id);
-        };
-      }
-    }
+      if (!rootEl || !cards.length || !('IntersectionObserver' in window)) return;
 
-    function toggleScrollFullscreenMode() {
-      if (scrollFullscreenActive) closeScrollFullscreenMode();
-      else openScrollFullscreenMode(0);
-    }
+      scrollFocusObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            entry.target.classList.toggle('scroll-focus', entry.isIntersecting && entry.intersectionRatio >= 0.55);
+          });
+        },
+        {
+          root: rootEl,
+          rootMargin: '-22% 0px -22% 0px',
+          threshold: [0.55]
+        }
+      );
 
-    function openScrollFullscreenMode(startIdx = 0) {
-      const list = visibleProductsCache.length > 0 ? visibleProductsCache : productsCache;
-      if (!list.length) return;
-      scrollFullscreenActive = true;
-      scrollFsIndex = Math.max(0, Math.min(list.length - 1, startIdx));
-      syncScrollFullscreenButton();
-      renderScrollFullscreenSlide();
-      document.getElementById('scrollFullscreenViewer')?.classList.add('open');
-    }
-
-    function closeScrollFullscreenMode() {
-      scrollFullscreenActive = false;
-      syncScrollFullscreenButton();
-      document.getElementById('scrollFullscreenViewer')?.classList.remove('open');
-    }
-
-    function stepScrollFullscreen(delta) {
-      const list = visibleProductsCache.length > 0 ? visibleProductsCache : productsCache;
-      if (!list.length) return;
-      scrollFsIndex = (scrollFsIndex + delta + list.length) % list.length;
-      renderScrollFullscreenSlide();
+      cards.forEach((card) => scrollFocusObserver.observe(card));
     }
 
     function openOrderNoticeModal(productName) {
@@ -2066,7 +1905,6 @@
     }
 
     function openOrderDrawer() {
-      closeScrollFullscreenMode();
       closeTrackDrawer();
       setActiveNavItem('navCartsBtn');
       renderDrawerQuickProducts();
@@ -2085,7 +1923,6 @@
     }
 
     function openTrackDrawer() {
-      closeScrollFullscreenMode();
       closeOrderDrawer();
       setActiveNavItem('navAccountBtn');
       document.getElementById('trackDrawerBackdrop').classList.add('open');
@@ -2468,14 +2305,13 @@
         const matchQ = !q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q);
         return matchCat && matchQ;
       });
-      visibleProductsCache = filtered;
 
       if (filtered.length === 0) {
         grid.innerHTML = '<div class="col-12 text-center text-muted py-4">មិនមានទំនិញទេ</div>';
         return;
       }
 
-      grid.innerHTML = filtered.map((p, idx) => {
+      grid.innerHTML = filtered.map((p) => {
         const catLabel = String(p.category || '').trim();
         const isFood = catLabel.toLowerCase() === 'food';
         const stock = Number(p.stock_qty ?? 0);
@@ -2498,7 +2334,7 @@
 
         if (isFood) {
           return `
-            <div class="col-12" data-prod-idx="${idx}">
+            <div class="col-12">
               <div class="p-card food-card">
                 <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
                   ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
@@ -2514,7 +2350,7 @@
         }
 
         return `
-          <div class="col-6" data-prod-idx="${idx}">
+          <div class="col-6">
             <div class="p-card">
               <div>
                 <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
@@ -2547,6 +2383,8 @@
           </div>
         `;
       }).join('');
+
+      initAutoScrollFocusObserver();
     }
 
     function addToCart(productId, keepExistingQtyIfPresent = false) {
@@ -2857,30 +2695,6 @@
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-paper-plane me-1.5"></i> ផ្ញើ Order ឥឡូវនេះ';
       }
-    }
-
-    // Scroll wheel & touch step in full-screen viewer
-    const fsViewerEl = document.getElementById('scrollFullscreenViewer');
-    if (fsViewerEl) {
-      fsViewerEl.addEventListener('wheel', (e) => {
-        if (!scrollFullscreenActive) return;
-        e.preventDefault();
-        const now = Date.now();
-        if (now - scrollFsWheelLock < 180) return;
-        scrollFsWheelLock = now;
-        stepScrollFullscreen(e.deltaY > 0 ? 1 : -1);
-      }, { passive: false });
-
-      fsViewerEl.addEventListener('touchstart', (e) => {
-        scrollFsTouchStartY = e.touches?.[0]?.clientY || 0;
-      }, { passive: true });
-
-      fsViewerEl.addEventListener('touchend', (e) => {
-        if (!scrollFullscreenActive) return;
-        const endY = e.changedTouches?.[0]?.clientY || 0;
-        const dy = scrollFsTouchStartY - endY;
-        if (Math.abs(dy) > 45) stepScrollFullscreen(dy > 0 ? 1 : -1);
-      }, { passive: true });
     }
 
     window.addEventListener('storage', (e) => {
