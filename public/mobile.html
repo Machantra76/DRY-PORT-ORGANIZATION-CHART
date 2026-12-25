@@ -838,49 +838,45 @@
       background: #f1f5f9;
     }
 
-    /* Drawer Food Carousel */
-    .drawer-food-carousel-track {
+    /* Matching Food Card Size in Drawer Quick-Add */
+    .drawer-food-card {
+      position: relative;
       display: flex;
       flex-direction: row;
-      gap: 10px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      padding: 2px 2px 8px;
-    }
-    .drawer-food-carousel-track::-webkit-scrollbar {
-      display: none;
-    }
-    .drawer-food-slide-item {
-      flex: 0 0 78%;
-      max-width: 78%;
-      scroll-snap-align: center;
-      scroll-snap-stop: always;
-    }
-    .drawer-food-dots {
-      display: flex;
-      justify-content: center;
       align-items: center;
-      gap: 5px;
-      margin-top: 2px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-    .drawer-food-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      border: none;
-      padding: 0;
-      background: rgba(239, 35, 60, 0.25);
-      transition: all 0.2s ease;
+      justify-content: center;
+      background: #ffffff;
+      border: 1.5px solid rgba(239, 35, 60, 0.22);
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(17, 24, 39, 0.06);
+      padding: 6px;
       cursor: pointer;
+      transition: transform 0.16s ease;
     }
-    .drawer-food-dot.active {
-      width: 20px;
-      background: var(--accent);
+    .drawer-food-card:active { transform: scale(0.98); }
+    .drawer-food-card.disabled-card { opacity: 0.55; }
+    .drawer-food-img-box {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      aspect-ratio: 16 / 6;
+      min-height: 100px;
+      max-height: 200px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid #ffffff;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 2px var(--accent),
+        0 0 0 4px rgba(239, 35, 60, 0.18),
+        0 6px 14px rgba(17, 24, 39, 0.1);
+    }
+    .drawer-food-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .track-order-card {
@@ -2273,42 +2269,9 @@
       }
     }
 
-    function slideDrawerFoodTo(index) {
-      const track = document.getElementById('drawerFoodCarouselTrack');
-      if (!track) return;
-      const slides = track.querySelectorAll('.drawer-food-slide-item');
-      const clamped = Math.max(0, Math.min(slides.length - 1, index));
-      const target = slides[clamped];
-      if (target) {
-        track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
-      }
-    }
-
-    function syncDrawerFoodDots() {
-      const track = document.getElementById('drawerFoodCarouselTrack');
-      const dotsWrap = document.getElementById('drawerFoodDots');
-      if (!track || !dotsWrap) return;
-      const slides = Array.from(track.querySelectorAll('.drawer-food-slide-item'));
-      if (slides.length === 0) return;
-
-      const center = track.scrollLeft + track.clientWidth / 2;
-      let activeIdx = 0;
-      let bestDist = Infinity;
-      slides.forEach((slide, i) => {
-        const sCenter = slide.offsetLeft + slide.clientWidth / 2;
-        const dist = Math.abs(center - sCenter);
-        if (dist < bestDist) {
-          bestDist = dist;
-          activeIdx = i;
-        }
-      });
-
-      dotsWrap.querySelectorAll('.drawer-food-dot').forEach((dot, i) => {
-        dot.classList.toggle('active', i === activeIdx);
-      });
-    }
-
-    function buildDrawerQuickCardHtml(p, isCarouselSlide = false) {
+    function buildDrawerQuickCardHtml(p) {
+      const catLabel = String(p.category || '').trim();
+      const isFood = catLabel.toLowerCase() === 'food';
       const stock = Number(p.stock_qty ?? 0);
       const isOut = stock <= 0;
       const inCart = cart.find((c) => Number(c.id) === Number(p.id));
@@ -2320,33 +2283,48 @@
         ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"`
         : `onclick="quickAddFromDrawer(${p.id})"`;
 
-      const card = `
-        <div class="quick-prod-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
-          <div class="position-relative">
-            <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
-              class="quick-prod-img" onerror="this.src='${FALLBACK_IMG}'" />
-            ${hasDiscount
-              ? `<span class="badge bg-danger position-absolute top-0 start-0 m-1 rounded-pill" style="font-size: 0.6rem;">-${discountPct}%</span>`
-              : ''}
-            ${inCartQty > 0
-              ? `<span class="badge bg-danger position-absolute top-0 end-0 m-1 rounded-pill" style="font-size: 0.65rem;">+${inCartQty}</span>`
-              : ''}
-          </div>
-          <div class="p-1.5">
-            <div class="fw-bold text-truncate" style="font-size: 0.72rem;" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
-            <div class="d-flex justify-content-between align-items-center mt-0.5">
-              <span class="text-danger fw-bold" style="font-size: 0.72rem;">
+      if (isFood) {
+        return `
+          <div class="col-12">
+            <div class="drawer-food-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
+              <div class="drawer-food-img-box">
+                ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
+                <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
+                  onerror="this.src='${FALLBACK_IMG}'" />
+              </div>
+              <span class="food-price-badge">
                 ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
               </span>
-              <span class="${isOut ? 'text-danger' : 'text-muted'}" style="font-size: 0.64rem;">${isOut ? 'អស់' : `ស្តុក ${stock}`}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="col-4">
+          <div class="quick-prod-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
+            <div class="position-relative">
+              <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
+                class="quick-prod-img" onerror="this.src='${FALLBACK_IMG}'" />
+              ${hasDiscount
+                ? `<span class="badge bg-danger position-absolute top-0 start-0 m-1 rounded-pill" style="font-size: 0.6rem;">-${discountPct}%</span>`
+                : ''}
+              ${inCartQty > 0
+                ? `<span class="badge bg-danger position-absolute top-0 end-0 m-1 rounded-pill" style="font-size: 0.65rem;">+${inCartQty}</span>`
+                : ''}
+            </div>
+            <div class="p-1.5">
+              <div class="fw-bold text-truncate" style="font-size: 0.72rem;" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
+              <div class="d-flex justify-content-between align-items-center mt-0.5">
+                <span class="text-danger fw-bold" style="font-size: 0.72rem;">
+                  ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
+                </span>
+                <span class="${isOut ? 'text-danger' : 'text-muted'}" style="font-size: 0.64rem;">${isOut ? 'អស់' : `ស្តុក ${stock}`}</span>
+              </div>
             </div>
           </div>
         </div>
       `;
-
-      return isCarouselSlide
-        ? `<div class="drawer-food-slide-item">${card}</div>`
-        : `<div class="col-4">${card}</div>`;
     }
 
     function renderDrawerQuickProducts() {
@@ -2368,29 +2346,8 @@
       const otherItems = list.filter((p) => String(p.category || '').trim().toLowerCase() !== 'food');
 
       let html = '';
-
-      if (foodItems.length > 0) {
-        const slidesHtml = foodItems.map((p) => buildDrawerQuickCardHtml(p, true)).join('');
-        const dotsHtml = foodItems.length > 1
-          ? `<div class="drawer-food-dots" id="drawerFoodDots">${
-              foodItems.map((_, i) => `<button type="button" class="drawer-food-dot ${i === 0 ? 'active' : ''}" onclick="slideDrawerFoodTo(${i})" aria-label="ម្ហូបទី ${i + 1}"></button>`).join('')
-            }</div>`
-          : '';
-
-        html += `
-          <div class="col-12">
-            <div class="small fw-bold text-danger mb-1">
-              <i class="fa-solid fa-bowl-rice me-1"></i> Food (អូសឆ្វេង-ស្តាំ)
-            </div>
-            <div class="drawer-food-carousel-track" id="drawerFoodCarouselTrack" onscroll="syncDrawerFoodDots()">
-              ${slidesHtml}
-            </div>
-            ${dotsHtml}
-          </div>
-        `;
-      }
-
-      html += otherItems.map((p) => buildDrawerQuickCardHtml(p, false)).join('');
+      html += foodItems.map((p) => buildDrawerQuickCardHtml(p)).join('');
+      html += otherItems.map((p) => buildDrawerQuickCardHtml(p)).join('');
       grid.innerHTML = html;
     }
 
