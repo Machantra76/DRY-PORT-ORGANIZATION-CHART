@@ -731,22 +731,30 @@
       border-color: rgba(239, 68, 68, 0.35);
     }
 
+    /* Aligned Cart Item Card so (+)/(-) stay on one straight column */
     .cart-item-card {
       background: linear-gradient(180deg, #ffffff 0%, #fff8f8 100%);
       border: 1px solid rgba(17, 24, 39, 0.09);
       border-radius: 20px;
       padding: 12px;
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 108px;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 10px;
       box-shadow: 0 6px 16px rgba(17, 24, 39, 0.05);
     }
 
+    .cart-item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
     .cart-item-img {
-      width: 68px;
-      height: 68px;
+      width: 64px;
+      height: 64px;
       border-radius: 16px;
       object-fit: cover;
       flex-shrink: 0;
@@ -755,13 +763,17 @@
     }
 
     .qty-stepper {
-      display: inline-flex;
+      width: 108px;
+      display: grid;
+      grid-template-columns: 32px 1fr 32px;
       align-items: center;
-      gap: 8px;
+      justify-items: center;
+      gap: 2px;
       background: #fff1f2;
       border: 1px solid rgba(239, 35, 60, 0.15);
       border-radius: 999px;
-      padding: 4px 8px;
+      padding: 4px;
+      flex-shrink: 0;
     }
 
     .qty-btn {
@@ -778,6 +790,15 @@
       justify-content: center;
       line-height: 1;
       box-shadow: 0 4px 10px rgba(239, 35, 60, 0.25);
+      cursor: pointer;
+    }
+
+    .qty-value {
+      font-weight: 800;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      line-height: 1;
     }
 
     .cart-summary-banner {
@@ -815,6 +836,40 @@
       padding: 14px;
       margin-top: 14px;
     }
+
+    /* Smooth Horizontal Swipe Carousel for Drawer "food" Items */
+    .drawer-food-carousel-wrap {
+      position: relative;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    .drawer-food-carousel-track {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 4px 2px 10px;
+    }
+    .drawer-food-carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+    .drawer-food-slide {
+      flex: 0 0 88%;
+      max-width: 88%;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+    }
+    @media (min-width: 576px) {
+      .drawer-food-slide {
+        flex: 0 0 74%;
+        max-width: 74%;
+      }
+    }
+
     .quick-prod-card {
       background: #ffffff;
       border: 1px solid var(--border-soft);
@@ -852,6 +907,7 @@
       padding: 6px;
       cursor: pointer;
       transition: transform 0.16s ease;
+      height: 100%;
     }
     .drawer-food-card:active { transform: scale(0.98); }
     .drawer-food-card.disabled-card { opacity: 0.55; }
@@ -1088,6 +1144,10 @@
       .brand-tagline-fg { display: none; }
       .cat-chip { min-width: 98px; }
       .cat-chip img, .cat-chip i { width: 80px; height: 56px; }
+      .cart-item-card { grid-template-columns: minmax(0, 1fr) 98px; gap: 8px; padding: 10px; }
+      .cart-item-img { width: 54px; height: 54px; border-radius: 13px; }
+      .qty-stepper { width: 98px; grid-template-columns: 28px 1fr 28px; padding: 3px; }
+      .qty-btn { width: 28px; height: 28px; font-size: 0.92rem; }
     }
 
     @media (min-width: 480px) {
@@ -2269,7 +2329,8 @@
       }
     }
 
-    function buildDrawerQuickCardHtml(p) {
+    function buildDrawerQuickCardHtml(p, options = {}) {
+      const isFoodSlide = Boolean(options.isFoodSlide);
       const catLabel = String(p.category || '').trim();
       const isFood = catLabel.toLowerCase() === 'food';
       const stock = Number(p.stock_qty ?? 0);
@@ -2284,20 +2345,21 @@
         : `onclick="quickAddFromDrawer(${p.id})"`;
 
       if (isFood) {
-        return `
-          <div class="col-12">
-            <div class="drawer-food-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
-              <div class="drawer-food-img-box">
-                ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
-                <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
-                  onerror="this.src='${FALLBACK_IMG}'" />
-              </div>
-              <span class="food-price-badge">
-                ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
-              </span>
+        const cardHtml = `
+          <div class="drawer-food-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
+            <div class="drawer-food-img-box">
+              ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
+              <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
+                onerror="this.src='${FALLBACK_IMG}'" />
             </div>
+            <span class="food-price-badge">
+              ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
+            </span>
           </div>
         `;
+        return isFoodSlide
+          ? `<div class="drawer-food-slide">${cardHtml}</div>`
+          : `<div class="col-12">${cardHtml}</div>`;
       }
 
       return `
@@ -2327,6 +2389,41 @@
       `;
     }
 
+    function slideDrawerFoodCarouselTo(index) {
+      const track = document.getElementById('drawerFoodCarouselTrack');
+      if (!track) return;
+      const slides = track.querySelectorAll('.drawer-food-slide');
+      const clamped = Math.max(0, Math.min(slides.length - 1, index));
+      const target = slides[clamped];
+      if (target) {
+        track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+      }
+    }
+
+    function syncDrawerFoodCarouselDots() {
+      const track = document.getElementById('drawerFoodCarouselTrack');
+      const dotsWrap = document.getElementById('drawerFoodCarouselDots');
+      if (!track || !dotsWrap) return;
+      const slides = Array.from(track.querySelectorAll('.drawer-food-slide'));
+      if (slides.length === 0) return;
+
+      const center = track.scrollLeft + track.clientWidth / 2;
+      let activeIdx = 0;
+      let bestDist = Infinity;
+      slides.forEach((slide, i) => {
+        const sCenter = slide.offsetLeft + slide.clientWidth / 2;
+        const dist = Math.abs(center - sCenter);
+        if (dist < bestDist) {
+          bestDist = dist;
+          activeIdx = i;
+        }
+      });
+
+      dotsWrap.querySelectorAll('.food-carousel-dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i === activeIdx);
+      });
+    }
+
     function renderDrawerQuickProducts() {
       const grid = document.getElementById('drawerQuickProductsGrid');
       if (!grid) return;
@@ -2346,8 +2443,25 @@
       const otherItems = list.filter((p) => String(p.category || '').trim().toLowerCase() !== 'food');
 
       let html = '';
-      html += foodItems.map((p) => buildDrawerQuickCardHtml(p)).join('');
-      html += otherItems.map((p) => buildDrawerQuickCardHtml(p)).join('');
+      if (foodItems.length > 0) {
+        const slidesHtml = foodItems.map((p) => buildDrawerQuickCardHtml(p, { isFoodSlide: true })).join('');
+        const dotsHtml = foodItems.length > 1
+          ? `<div class="food-carousel-dots" id="drawerFoodCarouselDots">${
+              foodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideDrawerFoodCarouselTo(${i})" aria-label="រូបម្ហូបទី ${i + 1}"></button>`).join('')
+            }</div>`
+          : '';
+        html += `
+          <div class="col-12">
+            <div class="drawer-food-carousel-wrap">
+              <div class="drawer-food-carousel-track" id="drawerFoodCarouselTrack" onscroll="syncDrawerFoodCarouselDots()">
+                ${slidesHtml}
+              </div>
+              ${dotsHtml}
+            </div>
+          </div>
+        `;
+      }
+      html += otherItems.map((p) => buildDrawerQuickCardHtml(p, { isFoodSlide: false })).join('');
       grid.innerHTML = html;
     }
 
@@ -2635,7 +2749,7 @@
 
         return `
           <div class="cart-item-card">
-            <div class="d-flex align-items-center gap-3 min-w-0">
+            <div class="cart-item-info">
               <img src="${escapeHtml(item.image_url || FALLBACK_IMG)}" alt="${escapeHtml(item.name)}"
                 class="cart-item-img" onerror="this.src='${FALLBACK_IMG}'" />
               <div class="min-w-0">
@@ -2658,10 +2772,10 @@
                 </select>
               </div>
             </div>
-            <div class="qty-stepper flex-shrink-0">
-              <button type="button" class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
-              <span class="fw-bold px-1" style="font-size: 0.95rem;">${item.qty}</span>
-              <button type="button" class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+            <div class="qty-stepper">
+              <button type="button" class="qty-btn" onclick="changeQty(${idx}, -1)" aria-label="បន្ថយចំនួន">-</button>
+              <span class="qty-value">${item.qty}</span>
+              <button type="button" class="qty-btn" onclick="changeQty(${idx}, 1)" aria-label="បន្ថែមចំនួន">+</button>
             </div>
           </div>
         `;
