@@ -1449,21 +1449,20 @@
         </form>
       </div>
 
-      <div class="drawer-quick-add" id="drawerQuickAddSection">
+     <div class="drawer-quick-add" id="drawerQuickAddSection">
         <div class="d-flex justify-content-between align-items-center mb-2">
           <div class="fw-bold small text-danger">
             <i class="fa-solid fa-plus-circle me-1"></i> បន្ថែមមុខម្ហូប / ទំនិញថ្មីទៀត
           </div>
           <span class="badge bg-danger-subtle text-danger rounded-pill" style="font-size: 0.68rem;">
-            ស្លាយឆ្វេង-ស្តាំដើម្បីថែម
+            Food • ស្លាយឆ្វេង-ស្តាំដើម្បីថែម
           </span>
         </div>
         <div class="search-pill-wrap mb-2">
           <i class="fa-solid fa-magnifying-glass"></i>
           <input type="text" id="drawerQuickSearchInput" class="search-pill-input py-2"
-            placeholder="ស្វែងរកមុខម្ហូបបន្ថែម..." oninput="renderDrawerQuickProducts()" />
+            placeholder="ស្វែងរកមុខម្ហូប (Food) បន្ថែម..." oninput="renderDrawerQuickProducts()" />
         </div>
-        <div class="drawer-quick-cat-strip" id="drawerQuickCategoryBar"></div>
         <div class="drawer-quick-carousel-track" id="drawerQuickProductsGrid" onscroll="syncDrawerQuickDots()">
           <div class="text-center text-muted small py-2 w-100">កំពុងផ្ទុករូបភាពទំនិញ...</div>
         </div>
@@ -1480,6 +1479,86 @@
       'ALL': '/icons/foodgo-banner.png',
       'Food': '/images/cat-food.png'
     };
+    const DRAWER_QUICK_CATEGORY = 'food';
+    let drawerQuickCategory = DRAWER_QUICK_CATEGORY;
+
+    function selectDrawerQuickCategory() {
+      drawerQuickCategory = DRAWER_QUICK_CATEGORY;
+      renderDrawerQuickCategoryBar();
+      renderDrawerQuickProducts();
+    }
+
+    function renderDrawerQuickCategoryBar() {
+      const bar = document.getElementById('drawerQuickCategoryBar');
+      if (!bar) return;
+      bar.innerHTML = '';
+    }
+
+    function renderDrawerQuickProducts() {
+      const grid = document.getElementById('drawerQuickProductsGrid');
+      const dotsWrap = document.getElementById('drawerQuickDots');
+      if (!grid) return;
+
+      const q = (document.getElementById('drawerQuickSearchInput')?.value || '').trim().toLowerCase();
+      const list = productsCache.filter((p) => {
+        const cat = String(p.category || '').trim().toLowerCase();
+        const matchCat = cat === DRAWER_QUICK_CATEGORY;
+        const matchQ = !q || String(p.name).toLowerCase().includes(q) || cat.includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="text-center text-muted small py-2 w-100">មិនមានមុខម្ហូបក្នុង category "food" ទេ</div>';
+        if (dotsWrap) dotsWrap.innerHTML = '';
+        return;
+      }
+
+      grid.innerHTML = list.map((p) => {
+        const stock = Number(p.stock_qty ?? 0);
+        const isOut = stock <= 0;
+        const inCart = cart.find((c) => Number(c.id) === Number(p.id));
+        const inCartQty = inCart ? Number(inCart.qty || 0) : 0;
+        const { basePrice, finalPrice, discountPct, hasDiscount } = getProductPricing(p);
+        const safeNameForJs = escapeJsSingleQuote(p.name);
+        const safeImgForJs = escapeJsSingleQuote(p.image_url || FALLBACK_IMG);
+        const clickAttr = isOut
+          ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"`
+          : `onclick="quickAddFromDrawer(${p.id})"`;
+
+        return `
+          <div class="drawer-quick-slide">
+            <div class="quick-prod-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
+              <div class="position-relative">
+                <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
+                  class="quick-prod-img" onerror="this.src='${FALLBACK_IMG}'" />
+                ${hasDiscount
+                  ? `<span class="badge bg-danger position-absolute top-0 start-0 m-1 rounded-pill" style="font-size: 0.62rem;">-${discountPct}%</span>`
+                  : ''}
+                ${inCartQty > 0
+                  ? `<span class="badge bg-danger position-absolute top-0 end-0 m-1 rounded-pill" style="font-size: 0.68rem;">+${inCartQty}</span>`
+                  : ''}
+              </div>
+              <div class="p-2">
+                <div class="fw-bold text-truncate" style="font-size: 0.8rem;" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                  <span class="text-danger fw-bold" style="font-size: 0.8rem;">
+                    ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
+                  </span>
+                  <span class="${isOut ? 'text-danger' : 'text-muted'}" style="font-size: 0.68rem;">${isOut ? 'អស់' : `ស្តុក ${stock}`}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (dotsWrap) {
+        dotsWrap.innerHTML = list.length > 1
+          ? list.map((_, i) => `<button type="button" class="drawer-quick-dot ${i === 0 ? 'active' : ''}" onclick="slideDrawerQuickTo(${i})" aria-label="ទំនិញទី ${i + 1}"></button>`).join('')
+          : '';
+      }
+      grid.scrollLeft = 0;
+    }
 
     // បើក/បិទ សាររង់ចាំថ្ងៃ 11-1-2027 ពេលភ្ញៀវចុចរូប ឬ (+)
     const ORDER_PREOPEN_NOTICE_ENABLED = false;
