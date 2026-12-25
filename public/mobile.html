@@ -802,17 +802,38 @@
     }
 
     .cart-summary-banner {
-      background: linear-gradient(135deg, #1f2937 0%, var(--accent-dark) 100%);
+      background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
       color: #ffffff;
-      border-radius: 14px;
-      padding: 10px 16px;
+      border-radius: 16px;
+      padding: 10px 12px;
       margin-top: 12px;
-      min-height: 52px;
+      min-height: 58px;
       width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 8px 18px rgba(200, 16, 46, 0.22);
+      gap: 8px;
+      box-shadow: 0 8px 18px rgba(17, 24, 39, 0.2);
+    }
+
+    .btn-submit-red {
+      background: linear-gradient(135deg, #ef233c, #c8102e);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      min-height: 44px;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(239, 35, 60, 0.42);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-submit-red:active {
+      transform: scale(0.96);
+    }
+    .btn-submit-red:disabled {
+      opacity: 0.72;
     }
 
     .order-form-card {
@@ -829,12 +850,6 @@
       border-radius: 16px;
       padding: 12px 14px;
       box-shadow: 0 4px 12px rgba(17, 24, 39, 0.04);
-    }
-
-    .order-submit-zone {
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px dashed rgba(17, 24, 39, 0.14);
     }
 
     .drawer-quick-add {
@@ -1182,6 +1197,7 @@
       .cart-item-img { width: 54px; height: 54px; border-radius: 13px; }
       .qty-stepper { width: 98px; grid-template-columns: 28px 1fr 28px; padding: 3px; }
       .qty-btn { width: 28px; height: 28px; font-size: 0.92rem; }
+      .btn-submit-red { padding: 8px 10px; font-size: 0.78rem; }
     }
 
     @media (min-width: 480px) {
@@ -1560,20 +1576,27 @@
           </div>
         </div>
 
+        <!-- Total Banner + Red Submit Order Button Side-by-Side -->
         <div class="cart-summary-banner">
-          <div>
-            <div class="small text-white-50" style="font-size: 0.74rem; line-height: 1.15;">ទឹកប្រាក់សរុប (Total)</div>
-            <div class="small fw-semibold" style="line-height: 1.2;">ត្រៀមផ្ញើ Order</div>
+          <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
+            <div class="min-w-0">
+              <div class="small text-white-50 text-truncate" style="font-size: 0.72rem; line-height: 1.15;">ទឹកប្រាក់សរុប (Total)</div>
+              <div class="small fw-semibold text-truncate" style="font-size: 0.78rem; line-height: 1.2;">ត្រៀមផ្ញើ Order</div>
+            </div>
+            <span id="cartTotalUsd" class="fs-5 fw-bold text-warning ms-auto me-1">$0.00</span>
           </div>
-          <span id="cartTotalUsd" class="fs-5 fw-bold text-warning">$0.00</span>
+          <button type="submit" form="orderForm" id="btnSubmitOrder" class="btn-submit-red flex-shrink-0">
+            <i class="fa-solid fa-paper-plane me-1"></i> ផ្ញើ Order ឥឡូវនេះ
+          </button>
         </div>
+        <div id="orderFeedback" class="small fw-bold mt-2 text-center"></div>
       </div>
 
-      <!-- Auto-linked Account Info + GPS & Submit Order -->
-      <div class="order-form-card">
+      <!-- Hidden Account Info & GPS Form (Still auto-loads Account & captures GPS on submit) -->
+      <div class="order-form-card hidden">
         <form id="orderForm" onsubmit="submitOrder(event)">
-          <!-- Display Auto-Loaded Account Details -->
-          <div id="linkedAccountSummaryBox" class="account-summary-pill mb-2.5">
+          <!-- Hidden Account Summary Box -->
+          <div id="linkedAccountSummaryBox" class="account-summary-pill mb-2.5 hidden">
             <div class="d-flex justify-content-between align-items-center mb-1">
               <span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1 fw-bold" style="font-size: 0.7rem;">
                 <i class="fa-solid fa-user-check me-1"></i> ព័ត៌មានពី Account របស់អ្នក
@@ -1585,7 +1608,8 @@
             <div id="linkedAccountDetailsText" class="small text-dark mt-1.5" style="line-height: 1.55;"></div>
           </div>
 
-          <div id="gpsFieldGroup" class="mb-2.5">
+          <!-- Hidden GPS Field Group (Inputs kept intact for acquireLocationForOrder) -->
+          <div id="gpsFieldGroup" class="mb-2.5 hidden">
             <label class="form-label small fw-bold mb-1">
               <i class="fa-solid fa-location-dot text-danger me-1"></i> ទីតាំងដឹកជញ្ជូន (GPS)
             </label>
@@ -1613,13 +1637,6 @@
           <div id="notesFieldGroup" class="mb-3 hidden">
             <label class="form-label small fw-bold mb-1">កំណត់សម្គាល់</label>
             <input type="text" id="notesInput" class="form-control rounded-3 bg-white" placeholder="ខលមុនដល់..." />
-          </div>
-
-          <div class="order-submit-zone">
-            <button type="submit" id="btnSubmitOrder" class="btn btn-success w-100 fw-bold rounded-3 shadow-sm" style="min-height: 52px;">
-              <i class="fa-solid fa-paper-plane me-1.5"></i> ផ្ញើ Order ឥឡូវនេះ
-            </button>
-            <div id="orderFeedback" class="small fw-bold mt-2 text-center"></div>
           </div>
         </form>
       </div>
@@ -1867,10 +1884,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
     }
 
     function escapeJsSingleQuote(str) {
@@ -2134,7 +2151,6 @@
         if (signUpForm) signUpForm.classList.add('hidden');
         if (guestBtn) guestBtn.classList.remove('hidden');
       } else {
-        // Show Sign Up form directly on welcome popup when scanning QR / new user
         if (introActions) introActions.classList.add('hidden');
         if (signUpForm) signUpForm.classList.remove('hidden');
       }
@@ -3149,13 +3165,17 @@
       }
 
       if (!navigator.geolocation) {
-        box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
-        box.textContent = 'Browser នេះមិនគាំទ្រ GPS ទេ — កំពុងផ្ញើ Order ដោយគ្មាន GPS។';
+        if (box) {
+          box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
+          box.textContent = 'Browser នេះមិនគាំទ្រ GPS ទេ — កំពុងផ្ញើ Order ដោយគ្មាន GPS។';
+        }
         return Promise.resolve(null);
       }
 
-      box.className = 'p-2.5 rounded-3 border bg-info-subtle text-dark small';
-      box.textContent = 'កំពុងទាញ Location (GPS) ស្វ័យប្រវត្តិ...';
+      if (box) {
+        box.className = 'p-2.5 rounded-3 border bg-info-subtle text-dark small';
+        box.textContent = 'កំពុងទាញ Location (GPS) ស្វ័យប្រវត្តិ...';
+      }
 
       return new Promise((resolve) => {
         navigator.geolocation.getCurrentPosition(
@@ -3169,17 +3189,21 @@
             document.getElementById('lngInput').value = lng;
             document.getElementById('accInput').value = acc;
 
-            box.className = 'p-2.5 rounded-3 border bg-success-subtle text-success small fw-bold';
-            box.innerHTML = `
-              <div><i class="fa-solid fa-location-dot me-1"></i> បានទាញ Location (GPS) រួចរាល់ (±${acc}m)</div>
-              <div class="text-dark fw-normal mt-0.5">${lat.toFixed(6)}, ${lng.toFixed(6)}</div>
-              <a href="${mapsUrl}" target="_blank" rel="noopener" class="small text-primary">មើលលើ Google Maps</a>
-            `;
+            if (box) {
+              box.className = 'p-2.5 rounded-3 border bg-success-subtle text-success small fw-bold';
+              box.innerHTML = `
+                <div><i class="fa-solid fa-location-dot me-1"></i> បានទាញ Location (GPS) រួចរាល់ (±${acc}m)</div>
+                <div class="text-dark fw-normal mt-0.5">${lat.toFixed(6)}, ${lng.toFixed(6)}</div>
+                <a href="${mapsUrl}" target="_blank" rel="noopener" class="small text-primary">មើលលើ Google Maps</a>
+              `;
+            }
             resolve({ lat, lng, acc });
           },
           (err) => {
-            box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
-            box.textContent = `មិនអាចទាញ GPS បាន (${err.message}) — កំពុងផ្ញើ Order...`;
+            if (box) {
+              box.className = 'p-2.5 rounded-3 border bg-warning-subtle text-dark small';
+              box.textContent = `មិនអាចទាញ GPS បាន (${err.message}) — កំពុងផ្ញើ Order...`;
+            }
             resolve(null);
           },
           { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
@@ -3217,7 +3241,7 @@
 
       const btn = document.getElementById('btnSubmitOrder');
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1.5"></i> កំពុងទាញ Location & ផ្ញើ Order...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> កំពុងផ្ញើ Order...';
 
       await acquireLocationForOrder();
 
@@ -3290,8 +3314,11 @@
           document.getElementById('latInput').value = '';
           document.getElementById('lngInput').value = '';
           document.getElementById('accInput').value = '';
-          document.getElementById('locationBox').className = 'p-2.5 rounded-3 border bg-white small text-muted';
-          document.getElementById('locationBox').textContent = 'ប្រព័ន្ធនឹងទាញ Location (GPS) ស្វ័យប្រវត្តិពេលចុច «ផ្ញើ Order ឥឡូវនេះ»';
+          const locBox = document.getElementById('locationBox');
+          if (locBox) {
+            locBox.className = 'p-2.5 rounded-3 border bg-white small text-muted';
+            locBox.textContent = 'ប្រព័ន្ធនឹងទាញ Location (GPS) ស្វ័យប្រវត្តិពេលចុច «ផ្ញើ Order ឥឡូវនេះ»';
+          }
           const drawerBody = document.querySelector('#orderDrawer .drawer-body');
           if (drawerBody) drawerBody.scrollTo({ top: 0, behavior: 'smooth' });
           await loadProducts();
@@ -3305,7 +3332,7 @@
         fb.textContent = 'មិនអាចតភ្ជាប់ទៅ Server បានទេ';
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-paper-plane me-1.5"></i> ផ្ញើ Order ឥឡូវនេះ';
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane me-1"></i> ផ្ញើ Order ឥឡូវនេះ';
       }
     }
 
