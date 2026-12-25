@@ -46,17 +46,14 @@
       background-color: var(--bg-app);
       color: var(--ink-main);
       margin: 0;
-      padding-bottom: calc(88px + var(--safe-bottom));
+      padding-bottom: calc(96px + var(--safe-bottom));
       min-height: 100dvh;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      -webkit-overflow-scrolling: touch;
     }
 
     .hidden { display: none !important; }
 
-    /* FoodGo-inspired Header */
+    /* FoodGo-inspired Sticky Header */
     .mobile-topbar {
       position: sticky;
       top: 0;
@@ -71,7 +68,6 @@
       justify-content: space-between;
       gap: 10px;
       border-bottom: 1px solid rgba(239, 35, 60, 0.1);
-      flex-shrink: 0;
       width: 100%;
     }
 
@@ -176,11 +172,8 @@
     }
 
     .mobile-main-shell {
-      flex: 1 1 auto;
-      min-height: 0;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
       width: 100%;
     }
 
@@ -217,9 +210,7 @@
     }
 
     .fixed-top-controls {
-      flex-shrink: 0;
       background: var(--bg-app);
-      z-index: 1010;
       padding-top: 0;
       padding-bottom: 8px;
       border-bottom: 1px solid rgba(17, 24, 39, 0.05);
@@ -227,12 +218,7 @@
     }
 
     .cards-scroll-area {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding-top: 8px;
-      padding-bottom: calc(120px + var(--safe-bottom));
+      padding-top: 10px;
       width: 100%;
     }
 
@@ -360,34 +346,9 @@
       flex-direction: column;
       justify-content: space-between;
       height: 100%;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+      transition: transform 0.16s ease;
     }
     .p-card:active { transform: scale(0.98); }
-
-    /* Automatic full-screen-feel expansion when scrolled into view */
-    .p-card.scroll-focus {
-      border-color: rgba(239, 35, 60, 0.42);
-      box-shadow: 0 16px 34px rgba(239, 35, 60, 0.16);
-    }
-    .p-card.scroll-focus .p-img-box {
-      aspect-ratio: 16 / 12;
-      max-height: 72dvh;
-      border-radius: 16px;
-      box-shadow: 0 12px 26px rgba(17, 24, 39, 0.14);
-    }
-    .p-card.scroll-focus .p-img-box img {
-      object-fit: contain;
-      background: #0f172a;
-      transform: scale(1.02);
-    }
-    .p-card.food-card.scroll-focus .p-img-box {
-      aspect-ratio: 4 / 3;
-      max-height: 72dvh;
-    }
-    .p-card.food-card.scroll-focus .p-img-box img {
-      object-fit: contain;
-      background: #0f172a;
-    }
 
     .p-card.food-card {
       position: relative;
@@ -449,7 +410,6 @@
       width: calc(100% - 12px);
       overflow: hidden;
       cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .p-img-box.disabled-img {
       cursor: pointer;
@@ -460,9 +420,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .p-img-box:not(.disabled-img):active img { transform: scale(1.08); }
 
     .discount-ribbon {
       position: absolute;
@@ -1415,36 +1373,10 @@
     let trackPollTimer = null;
     let trackCountdownTimer = null;
     let serverClockOffsetMs = 0;
-    let scrollFocusObserver = null;
 
     const orderBroadcastChannel = ('BroadcastChannel' in window)
       ? new BroadcastChannel('kimly_orders_channel')
       : null;
-
-    function initAutoScrollFocusObserver() {
-      const rootEl = document.getElementById('cardsScrollArea');
-      const cards = document.querySelectorAll('#productsGrid .p-card');
-      if (scrollFocusObserver) {
-        scrollFocusObserver.disconnect();
-        scrollFocusObserver = null;
-      }
-      if (!rootEl || !cards.length || !('IntersectionObserver' in window)) return;
-
-      scrollFocusObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            entry.target.classList.toggle('scroll-focus', entry.isIntersecting && entry.intersectionRatio >= 0.55);
-          });
-        },
-        {
-          root: rootEl,
-          rootMargin: '-22% 0px -22% 0px',
-          threshold: [0.55]
-        }
-      );
-
-      cards.forEach((card) => scrollFocusObserver.observe(card));
-    }
 
     function openOrderNoticeModal(productName) {
       const modal = document.getElementById('orderNoticeModal');
@@ -1490,7 +1422,7 @@
       if (searchEl) searchEl.value = '';
       renderCategoryTabs();
       renderProducts();
-      document.getElementById('cardsScrollArea')?.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function getCategoryIconClass(cat) {
@@ -1689,7 +1621,7 @@
         selectedCategory = foodCat;
         renderCategoryTabs();
         renderProducts();
-        document.getElementById('cardsScrollArea')?.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (tab === 'search') {
         setActiveNavItem('navSearchBtn');
         const input = document.getElementById('productSearchInput');
@@ -2383,8 +2315,6 @@
           </div>
         `;
       }).join('');
-
-      initAutoScrollFocusObserver();
     }
 
     function addToCart(productId, keepExistingQtyIfPresent = false) {
