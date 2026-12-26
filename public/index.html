@@ -149,6 +149,95 @@
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16), 0 12px 24px rgba(29, 78, 216, 0.14);
     }
 
+    /* TOP FOOD AUTO-SLIDE LEFT MARQUEE (h=130px, w=90px) */
+    .top-food-section {
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
+    }
+    .top-food-marquee {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      padding: 4px 0;
+    }
+    .top-food-track {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      width: max-content;
+      animation: topFoodSlideLeft 22s linear infinite;
+      will-change: transform;
+    }
+    .top-food-marquee:hover .top-food-track,
+    .top-food-marquee:active .top-food-track {
+      animation-play-state: paused;
+    }
+    @keyframes topFoodSlideLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .p-card.top-food-card {
+      position: relative;
+      width: 90px;
+      min-width: 90px;
+      max-width: 90px;
+      height: 130px;
+      min-height: 130px;
+      max-height: 130px;
+      flex: 0 0 90px;
+      border-radius: 14px;
+      background: #0f172a;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .p-card.top-food-card .p-img-box {
+      width: 90px;
+      height: 130px;
+      margin: 0;
+      border: none;
+      border-radius: 14px;
+      box-shadow: none;
+      background: #0f172a;
+    }
+    .top-food-price-tag {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 4px;
+      z-index: 3;
+      background: rgba(15, 23, 42, 0.85);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      border-radius: 999px;
+      padding: 1px 5px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+    .top-food-mini-actions {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      z-index: 4;
+      display: flex;
+      gap: 2px;
+    }
+    .top-food-mini-actions .btn {
+      padding: 0 4px;
+      font-size: 0.58rem;
+      line-height: 1.3;
+      border-radius: 6px;
+    }
+
     .p-card.food-card {
       position: relative;
       justify-content: center;
@@ -441,6 +530,39 @@
       width: 128px !important;
       height: 128px !important;
       object-fit: contain;
+    }
+
+    /* MOBILE RESPONSIVE ADJUSTMENTS */
+    @media (max-width: 767.98px) {
+      .app-topbar {
+        padding: 10px 12px;
+      }
+      .shop-sticky-header {
+        position: static;
+      }
+      .checkout-panel {
+        position: static;
+      }
+      .products-scroll-box {
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        overflow: visible;
+        padding-right: 0;
+      }
+      .category-wrap {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+      }
+      .top-food-section {
+        padding: 8px;
+        border-radius: 14px;
+      }
+      .top-food-track {
+        animation-duration: 18s;
+      }
     }
 
     @page {
@@ -1247,7 +1369,7 @@
 
           <div class="mb-2.5 hidden" id="customCategoryWrap">
             <label class="form-label small fw-bold text-primary">ឈ្មោះ Category ថ្មី *</label>
-            <input type="text" id="prodCustomCategoryInput" class="form-control rounded-3" placeholder="ឧ. គ្រឿងសម្អាង / ឧបករណ៍ផ្ទះបាយ" />
+            <input type="text" id="prodCustomCategoryInput" class="form-control rounded-3" placeholder="ឧ. Top food / គ្រឿងសម្អាង" />
           </div>
 
           <div class="mb-2.5">
@@ -1339,7 +1461,8 @@
     ];
 
     const CATEGORY_DEFAULT_IMAGES = {
-      'Food': '/images/cat-food.png'
+      'Food': '/images/cat-food.png',
+      'Top food': '/images/cat-food.png'
     };
 
     let activeTab = 'shop';
@@ -1582,10 +1705,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function buildPaginationHtml({ totalItems, currentPage, pageSize, onPageChangeFn }) {
@@ -2637,6 +2760,36 @@
       }
     }
 
+    function renderTopFoodMarqueeCard(p, displayMode, isDuplicate = false) {
+      const imgSrc = String(p.image_url || '').trim() || FALLBACK_IMG;
+      const stock = Number(p.stock_qty ?? 0);
+      const isOut = stock <= 0;
+      const { finalPrice, discountPct, hasDiscount } = getProductPricing(p, displayMode);
+      const imgClickAttr = isOut ? '' : `onclick="addToCart(${p.id})" title="${escapeHtml(p.name)}"`;
+      const discountBadgeHtml = hasDiscount ? `<span class="discount-ribbon" style="font-size:0.55rem;padding:1px 5px;top:3px;left:3px;">-${discountPct}%</span>` : '';
+      const actionsHtml = isDuplicate ? '' : `
+        <div class="top-food-mini-actions">
+          <button type="button" class="btn btn-light text-primary fw-bold" onclick="openEditProductModal(${p.id})" title="Edit">
+            <i class="fa-solid fa-pen"></i>
+          </button>
+          <button type="button" class="btn btn-danger fw-bold" onclick="deleteProductCard(${p.id})" title="លុប">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      `;
+
+      return `
+        <div class="p-card top-food-card" ${isDuplicate ? 'aria-hidden="true"' : ''}>
+          ${actionsHtml}
+          <div class="p-img-box ${isOut ? 'out-of-stock' : ''}" ${imgClickAttr}>
+            ${discountBadgeHtml}
+            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.name)}" onerror="this.src='${FALLBACK_IMG}'" />
+          </div>
+          <span class="top-food-price-tag">$${finalPrice.toFixed(2)}</span>
+        </div>
+      `;
+    }
+
     function renderProducts() {
       syncSelectedCategory();
       const grid = document.getElementById('productsGrid');
@@ -2658,7 +2811,37 @@
         return;
       }
 
-      grid.innerHTML = filtered.map((p) => {
+      const topFoodItems = filtered.filter((p) => String(p.category || '').trim().toLowerCase() === 'top food');
+      const regularItems = filtered.filter((p) => String(p.category || '').trim().toLowerCase() !== 'top food');
+
+      let html = '';
+
+      if (topFoodItems.length > 0) {
+        const primaryCards = topFoodItems.map((p) => renderTopFoodMarqueeCard(p, displayMode, false)).join('');
+        const loopSource = topFoodItems.length === 1 ? [...topFoodItems, ...topFoodItems] : topFoodItems;
+        const duplicateCards = loopSource.map((p) => renderTopFoodMarqueeCard(p, displayMode, true)).join('');
+
+        html += `
+          <div class="col-12">
+            <div class="top-food-section">
+              <div class="d-flex justify-content-between align-items-center mb-1.5 px-1">
+                <span class="fw-bold small text-primary">
+                  <i class="fa-solid fa-fire me-1"></i> Top food (${topFoodItems.length})
+                </span>
+                <span class="text-muted" style="font-size: 0.68rem;">Auto ស្លាយទៅឆ្វេង • 90×130px</span>
+              </div>
+              <div class="top-food-marquee">
+                <div class="top-food-track">
+                  ${primaryCards}
+                  ${duplicateCards}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      html += regularItems.map((p) => {
         const imgSrc = String(p.image_url || '').trim() || FALLBACK_IMG;
         const catLabel = String(p.category || '').trim();
         const isFood = catLabel.toLowerCase() === 'food';
@@ -2746,6 +2929,8 @@
           </div>
         `;
       }).join('');
+
+      grid.innerHTML = html;
     }
 
     function openAddProductModal() {
