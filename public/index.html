@@ -160,27 +160,27 @@
       overflow: hidden;
     }
     .top-food-marquee {
-      position: relative;
-      width: 100%;
-      overflow: hidden;
-      padding: 4px 0;
-    }
-    .top-food-track {
-      display: flex;
-      align-items: stretch;
-      gap: 10px;
-      width: max-content;
-      animation: topFoodSlideLeft 22s linear infinite;
-      will-change: transform;
-    }
-    .top-food-marquee:hover .top-food-track,
-    .top-food-marquee:active .top-food-track {
-      animation-play-state: paused;
-    }
-    @keyframes topFoodSlideLeft {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
+  position: relative;
+  width: 90px;
+  max-width: 100%;
+  height: 130px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.top-food-track {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  width: max-content;
+  animation: topFoodSlideLeft 12s linear infinite;
+  will-change: transform;
+}
+@keyframes topFoodSlideLeft {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
     .p-card.top-food-card {
       position: relative;
       width: 90px;
