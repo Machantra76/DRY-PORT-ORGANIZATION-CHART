@@ -490,6 +490,168 @@
       filter: brightness(1);
     }
 
+    /* ============================================================
+       3) Category "គ្រឿងសមុទ្រ" — ជួរមុខក្រោយ (3D Coverflow)
+          ផ្ទៃរាបស្មើពណ៌ស (#ffffff) គ្មានកាត គ្មានស៊ុប គ្មានស្រមោល
+       ============================================================ */
+    .seafood-carousel-wrapper {
+      position: relative;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 10px 0 8px;
+      perspective: 950px;
+    }
+    .seafood-carousel-track {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      background: #ffffff;
+      padding: 14px calc(50% - 76px) 18px;
+    }
+    .seafood-carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+    .seafood-slide-item {
+      flex: 0 0 152px;
+      width: 152px;
+      max-width: 152px;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+      position: relative;
+      z-index: 1;
+      background: transparent;
+      transform: translateX(0) scale(0.84) translateZ(-36px);
+      opacity: 0.72;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.36s ease;
+      will-change: transform, opacity;
+    }
+    .seafood-slide-item.is-prev {
+      z-index: 4;
+      transform: translateX(18px) scale(0.91) rotateY(10deg);
+      opacity: 0.9;
+    }
+    .seafood-slide-item.is-next {
+      z-index: 4;
+      transform: translateX(-18px) scale(0.91) rotateY(-10deg);
+      opacity: 0.9;
+    }
+    .seafood-slide-item.is-center {
+      z-index: 10;
+      transform: translateX(0) scale(1.08) translateZ(20px);
+      opacity: 1;
+    }
+    .seafood-flat-item {
+      position: relative;
+      width: 100%;
+      background: #ffffff;
+      cursor: pointer;
+      user-select: none;
+    }
+    .seafood-flat-item.disabled-img {
+      opacity: 0.52;
+    }
+    .seafood-flat-img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      background: #ffffff;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+    .seafood-price-tag {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--accent-dark);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1.2;
+      pointer-events: none;
+    }
+    .seafood-discount-tag {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      line-height: 1.2;
+      pointer-events: none;
+    }
+
+    /* Drawer Seafood Flat Carousel */
+    .drawer-seafood-carousel-wrap {
+      position: relative;
+      width: 100%;
+      margin-bottom: 10px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 8px 0 6px;
+      perspective: 950px;
+    }
+    .drawer-seafood-carousel-track {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      background: #ffffff;
+      padding: 12px calc(50% - 72px) 16px;
+    }
+    .drawer-seafood-carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+    .drawer-seafood-slide {
+      flex: 0 0 144px;
+      width: 144px;
+      max-width: 144px;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+      position: relative;
+      z-index: 1;
+      background: transparent;
+      transform: translateX(0) scale(0.84) translateZ(-36px);
+      opacity: 0.72;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.36s ease;
+      will-change: transform, opacity;
+    }
+    .drawer-seafood-slide.is-prev {
+      z-index: 4;
+      transform: translateX(16px) scale(0.91) rotateY(10deg);
+      opacity: 0.9;
+    }
+    .drawer-seafood-slide.is-next {
+      z-index: 4;
+      transform: translateX(-16px) scale(0.91) rotateY(-10deg);
+      opacity: 0.9;
+    }
+    .drawer-seafood-slide.is-center {
+      z-index: 10;
+      transform: translateX(0) scale(1.08) translateZ(20px);
+      opacity: 1;
+    }
+
     .p-card {
       background: var(--surface);
       border: 1px solid var(--border-soft);
@@ -608,7 +770,8 @@
       margin-right: 4px;
       font-weight: 600;
     }
-    .topfood-price-badge .price-strike {
+    .topfood-price-badge .price-strike,
+    .seafood-price-tag .price-strike {
       font-size: 0.62rem;
       margin-right: 3px;
     }
@@ -647,8 +810,7 @@
       border-radius: 999px;
       box-shadow: 0 4px 10px rgba(239, 35, 60, 0.3);
     }
-    .p-card.topfood-card .discount-ribbon,
-    .drawer-topfood-card .discount-ribbon {
+    .p-card.topfood-card .discount-ribbon {
       top: 6px;
       left: 6px;
       font-size: 0.6rem;
@@ -1928,7 +2090,7 @@
           <div class="fw-bold small text-danger">
             <i class="fa-solid fa-plus-circle me-1"></i> បន្ថែមមុខម្ហូប / ទំនិញថ្មីទៀត
           </div>
-          <div class="d-flex align-items-center gap-1">
+          <div class="d-flex align-items-center gap-1 flex-wrap">
             <button type="button" id="drawerAllFilterBtn" class="section-filter-btn active" onclick="setDrawerCategoryFilter('ALL')">
               ទាំងអស់
             </button>
@@ -1937,6 +2099,9 @@
             </button>
             <button type="button" id="drawerFoodFilterBtn" class="section-filter-btn" onclick="setDrawerCategoryFilter('FOOD')">
               <i class="fa-solid fa-utensils me-1"></i> food
+            </button>
+            <button type="button" id="drawerSeafoodFilterBtn" class="section-filter-btn" onclick="setDrawerCategoryFilter('SEAFOOD')">
+              <i class="fa-solid fa-fish me-1"></i> គ្រឿងសមុទ្រ
             </button>
           </div>
         </div>
@@ -1983,7 +2148,7 @@
     let trackCountdownTimer = null;
     let serverClockOffsetMs = 0;
 
-    // Auto-slide timers & pause timestamps for "food" and "Top food" carousels
+    // Auto-slide timers & pause timestamps
     let foodAutoSlideTimer = null;
     let drawerFoodAutoSlideTimer = null;
     let foodCarouselPauseUntil = 0;
@@ -1994,17 +2159,27 @@
     let topFoodCarouselPauseUntil = 0;
     let drawerTopFoodCarouselPauseUntil = 0;
 
+    let seafoodAutoSlideTimer = null;
+    let drawerSeafoodAutoSlideTimer = null;
+    let seafoodCarouselPauseUntil = 0;
+    let drawerSeafoodCarouselPauseUntil = 0;
+
     const orderBroadcastChannel = ('BroadcastChannel' in window)
       ? new BroadcastChannel('kimly_orders_channel')
       : null;
 
-    // បំបែក Category "Top food" និង "food" ដាច់ពីគ្នាទាំងស្រុង
+    // បំបែក Category "Top food", "food" និង "គ្រឿងសមុទ្រ" ដាច់ពីគ្នាទាំងស្រុង
     function isTopFoodCategory(cat) {
       return String(cat || '').trim().toLowerCase() === 'top food';
     }
 
     function isFoodCategory(cat) {
       return String(cat || '').trim().toLowerCase() === 'food';
+    }
+
+    function isSeafoodCategory(cat) {
+      const c = String(cat || '').trim().toLowerCase();
+      return c === 'គ្រឿងសមុទ្រ' || c === 'seafood';
     }
 
     function loadCustomerAccount() {
@@ -2264,11 +2439,13 @@
     function setDrawerCategoryFilter(mode) {
       if (mode === 'TOP_FOOD') drawerCategoryFilter = 'TOP_FOOD';
       else if (mode === 'FOOD') drawerCategoryFilter = 'FOOD';
+      else if (mode === 'SEAFOOD') drawerCategoryFilter = 'SEAFOOD';
       else drawerCategoryFilter = 'ALL';
 
       document.getElementById('drawerAllFilterBtn')?.classList.toggle('active', drawerCategoryFilter === 'ALL');
       document.getElementById('drawerTopFoodFilterBtn')?.classList.toggle('active', drawerCategoryFilter === 'TOP_FOOD');
       document.getElementById('drawerFoodFilterBtn')?.classList.toggle('active', drawerCategoryFilter === 'FOOD');
+      document.getElementById('drawerSeafoodFilterBtn')?.classList.toggle('active', drawerCategoryFilter === 'SEAFOOD');
       renderDrawerQuickProducts();
     }
 
@@ -2287,6 +2464,7 @@
       const s = String(cat || '').toLowerCase();
       if (s === 'all') return 'fa-border-all';
       if (s === 'top food') return 'fa-crown';
+      if (s === 'គ្រឿងសមុទ្រ' || s === 'seafood') return 'fa-fish';
       if (/food|ម្ហូប|បាយ|គុយទាវ|សាច់/.test(s)) return 'fa-bowl-rice';
       if (/pizza|ភីហ្សា/.test(s)) return 'fa-pizza-slice';
       if (/burger|ប៊ឺហ្គឺ/.test(s)) return 'fa-burger';
@@ -3070,9 +3248,11 @@
     function buildDrawerQuickCardHtml(p, options = {}) {
       const isFoodSlide = Boolean(options.isFoodSlide);
       const isTopFoodSlide = Boolean(options.isTopFoodSlide);
+      const isSeafoodSlide = Boolean(options.isSeafoodSlide);
       const catLabel = String(p.category || '').trim();
       const isTopFood = isTopFoodCategory(catLabel);
       const isFood = isFoodCategory(catLabel);
+      const isSeafood = isSeafoodCategory(catLabel);
       const stock = Number(p.stock_qty ?? 0);
       const isOut = stock <= 0;
       const inCart = cart.find((c) => Number(c.id) === Number(p.id));
@@ -3083,6 +3263,23 @@
       const clickAttr = isOut
         ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"`
         : `onclick="quickAddFromDrawer(${p.id})"`;
+
+      // 0) «គ្រឿងសមុទ្រ» — ជួរមុខក្រោយ លើផ្ទៃរាបស្មើពណ៌ស គ្មានកាត/ស៊ុប
+      if (isSeafood) {
+        const flatHtml = `
+          <div class="seafood-flat-item ${isOut ? 'disabled-img' : ''}" ${clickAttr}>
+            ${hasDiscount ? `<span class="seafood-discount-tag">-${discountPct}%</span>` : ''}
+            <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
+              class="seafood-flat-img" onerror="this.src='${FALLBACK_IMG}'" />
+            <span class="seafood-price-tag">
+              ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
+            </span>
+          </div>
+        `;
+        return isSeafoodSlide
+          ? `<div class="drawer-seafood-slide">${flatHtml}</div>`
+          : `<div class="col-auto">${flatHtml}</div>`;
+      }
 
       // 1) "Top food" Card in Drawer: w=90px, h=130px + Front-to-Back 3D Slide
       if (isTopFood) {
@@ -3279,6 +3476,55 @@
       });
     }
 
+    // --- Front-to-Back «គ្រឿងសមុទ្រ» Carousel Controls (Flat White, No Card/Border) ---
+    function slideSeafoodCarouselTo(index) {
+      const track = document.getElementById('seafoodCarouselTrack');
+      if (!track) return;
+      const slides = track.querySelectorAll('.seafood-slide-item');
+      if (slides.length === 0) return;
+      const wrapped = ((index % slides.length) + slides.length) % slides.length;
+      const target = slides[wrapped];
+      if (target) {
+        const targetLeft = target.offsetLeft - (track.clientWidth - target.offsetWidth) / 2;
+        track.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+      }
+    }
+
+    function syncSeafoodCarouselDots() {
+      const track = document.getElementById('seafoodCarouselTrack');
+      const dotsWrap = document.getElementById('seafoodCarouselDots');
+      if (!track) return;
+      const activeIdx = updateCarouselDepthClasses(track, '.seafood-slide-item');
+      if (!dotsWrap) return;
+      dotsWrap.querySelectorAll('.food-carousel-dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i === activeIdx);
+      });
+    }
+
+    function slideDrawerSeafoodCarouselTo(index) {
+      const track = document.getElementById('drawerSeafoodCarouselTrack');
+      if (!track) return;
+      const slides = track.querySelectorAll('.drawer-seafood-slide');
+      if (slides.length === 0) return;
+      const wrapped = ((index % slides.length) + slides.length) % slides.length;
+      const target = slides[wrapped];
+      if (target) {
+        const targetLeft = target.offsetLeft - (track.clientWidth - target.offsetWidth) / 2;
+        track.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+      }
+    }
+
+    function syncDrawerSeafoodCarouselDots() {
+      const track = document.getElementById('drawerSeafoodCarouselTrack');
+      const dotsWrap = document.getElementById('drawerSeafoodCarouselDots');
+      if (!track) return;
+      const activeIdx = updateCarouselDepthClasses(track, '.drawer-seafood-slide');
+      if (!dotsWrap) return;
+      dotsWrap.querySelectorAll('.food-carousel-dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i === activeIdx);
+      });
+    }
+
     function bindCarouselInteractionPause(track, kind) {
       if (!track || track.dataset.autoPauseBound === '1') return;
       track.dataset.autoPauseBound = '1';
@@ -3287,6 +3533,8 @@
         else if (kind === 'drawer_food') drawerFoodCarouselPauseUntil = Date.now() + 4500;
         else if (kind === 'main_topfood') topFoodCarouselPauseUntil = Date.now() + 4500;
         else if (kind === 'drawer_topfood') drawerTopFoodCarouselPauseUntil = Date.now() + 4500;
+        else if (kind === 'main_seafood') seafoodCarouselPauseUntil = Date.now() + 4500;
+        else if (kind === 'drawer_seafood') drawerSeafoodCarouselPauseUntil = Date.now() + 4500;
       };
       track.addEventListener('pointerdown', pauseFn, { passive: true });
       track.addEventListener('touchstart', pauseFn, { passive: true });
@@ -3298,6 +3546,8 @@
       if (drawerFoodAutoSlideTimer) clearInterval(drawerFoodAutoSlideTimer);
       if (topFoodAutoSlideTimer) clearInterval(topFoodAutoSlideTimer);
       if (drawerTopFoodAutoSlideTimer) clearInterval(drawerTopFoodAutoSlideTimer);
+      if (seafoodAutoSlideTimer) clearInterval(seafoodAutoSlideTimer);
+      if (drawerSeafoodAutoSlideTimer) clearInterval(drawerSeafoodAutoSlideTimer);
 
       const mainFoodTrack = document.getElementById('foodCarouselTrack');
       if (mainFoodTrack) bindCarouselInteractionPause(mainFoodTrack, 'main_food');
@@ -3315,6 +3565,18 @@
       if (drawerTopFoodTrack) {
         bindCarouselInteractionPause(drawerTopFoodTrack, 'drawer_topfood');
         syncDrawerTopFoodCarouselDots();
+      }
+
+      const mainSeafoodTrack = document.getElementById('seafoodCarouselTrack');
+      if (mainSeafoodTrack) {
+        bindCarouselInteractionPause(mainSeafoodTrack, 'main_seafood');
+        syncSeafoodCarouselDots();
+      }
+
+      const drawerSeafoodTrack = document.getElementById('drawerSeafoodCarouselTrack');
+      if (drawerSeafoodTrack) {
+        bindCarouselInteractionPause(drawerSeafoodTrack, 'drawer_seafood');
+        syncDrawerSeafoodCarouselDots();
       }
 
       // Auto-slide for "food" (Main)
@@ -3362,6 +3624,29 @@
         const cur = getCarouselActiveIndex(track, '.drawer-topfood-slide');
         slideDrawerTopFoodCarouselTo((cur + 1) % slides.length);
       }, 2800);
+
+      // Auto-slide for «គ្រឿងសមុទ្រ» (Main - Front-to-Back Flat White)
+      seafoodAutoSlideTimer = setInterval(() => {
+        if (document.hidden || Date.now() < seafoodCarouselPauseUntil) return;
+        const track = document.getElementById('seafoodCarouselTrack');
+        if (!track) return;
+        const slides = track.querySelectorAll('.seafood-slide-item');
+        if (slides.length <= 1) return;
+        const cur = getCarouselActiveIndex(track, '.seafood-slide-item');
+        slideSeafoodCarouselTo((cur + 1) % slides.length);
+      }, 3000);
+
+      // Auto-slide for «គ្រឿងសមុទ្រ» (Drawer - Front-to-Back Flat White)
+      drawerSeafoodAutoSlideTimer = setInterval(() => {
+        if (document.hidden || Date.now() < drawerSeafoodCarouselPauseUntil) return;
+        if (!document.getElementById('orderDrawer')?.classList.contains('open')) return;
+        const track = document.getElementById('drawerSeafoodCarouselTrack');
+        if (!track) return;
+        const slides = track.querySelectorAll('.drawer-seafood-slide');
+        if (slides.length <= 1) return;
+        const cur = getCarouselActiveIndex(track, '.drawer-seafood-slide');
+        slideDrawerSeafoodCarouselTo((cur + 1) % slides.length);
+      }, 3000);
     }
 
     function renderDrawerQuickProducts() {
@@ -3374,6 +3659,7 @@
         let matchCat = true;
         if (drawerCategoryFilter === 'TOP_FOOD') matchCat = isTopFoodCategory(cat);
         else if (drawerCategoryFilter === 'FOOD') matchCat = isFoodCategory(cat);
+        else if (drawerCategoryFilter === 'SEAFOOD') matchCat = isSeafoodCategory(cat);
         return matchCat && (!q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q));
       });
 
@@ -3384,11 +3670,36 @@
 
       const topFoodItems = list.filter((p) => isTopFoodCategory(p.category));
       const foodItems = list.filter((p) => isFoodCategory(p.category));
-      const otherItems = (drawerCategoryFilter === 'TOP_FOOD' || drawerCategoryFilter === 'FOOD')
+      const seafoodItems = list.filter((p) => isSeafoodCategory(p.category));
+      const otherItems = (
+        drawerCategoryFilter === 'TOP_FOOD' ||
+        drawerCategoryFilter === 'FOOD' ||
+        drawerCategoryFilter === 'SEAFOOD'
+      )
         ? []
-        : list.filter((p) => !isTopFoodCategory(p.category) && !isFoodCategory(p.category));
+        : list.filter((p) => !isTopFoodCategory(p.category) && !isFoodCategory(p.category) && !isSeafoodCategory(p.category));
 
       let html = '';
+
+      // 0) «គ្រឿងសមុទ្រ» Front-to-Back Flat White Carousel
+      if (seafoodItems.length > 0) {
+        const seaSlidesHtml = seafoodItems.map((p) => buildDrawerQuickCardHtml(p, { isSeafoodSlide: true })).join('');
+        const seaDotsHtml = seafoodItems.length > 1
+          ? `<div class="food-carousel-dots" id="drawerSeafoodCarouselDots">${
+              seafoodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideDrawerSeafoodCarouselTo(${i})" aria-label="គ្រឿងសមុទ្រ ទី ${i + 1}"></button>`).join('')
+            }</div>`
+          : '';
+        html += `
+          <div class="col-12">
+            <div class="drawer-seafood-carousel-wrap">
+              <div class="drawer-seafood-carousel-track" id="drawerSeafoodCarouselTrack" onscroll="syncDrawerSeafoodCarouselDots()">
+                ${seaSlidesHtml}
+              </div>
+              ${seaDotsHtml}
+            </div>
+          </div>
+        `;
+      }
 
       // 1) "Top food" Front-to-Back Carousel (w=90px, h=130px)
       if (topFoodItems.length > 0) {
@@ -3434,6 +3745,11 @@
       html += otherItems.map((p) => buildDrawerQuickCardHtml(p)).join('');
       grid.innerHTML = html;
 
+      const drawerSeaTrack = document.getElementById('drawerSeafoodCarouselTrack');
+      if (drawerSeaTrack) {
+        bindCarouselInteractionPause(drawerSeaTrack, 'drawer_seafood');
+        syncDrawerSeafoodCarouselDots();
+      }
       const drawerTopTrack = document.getElementById('drawerTopFoodCarouselTrack');
       if (drawerTopTrack) {
         bindCarouselInteractionPause(drawerTopTrack, 'drawer_topfood');
@@ -3448,9 +3764,11 @@
     function buildProductCardHtml(p, options = {}) {
       const isCarouselSlide = Boolean(options.isCarouselSlide);
       const isTopFoodSlide = Boolean(options.isTopFoodSlide);
+      const isSeafoodSlide = Boolean(options.isSeafoodSlide);
       const catLabel = String(p.category || '').trim();
       const isTopFood = isTopFoodCategory(catLabel);
       const isFood = isFoodCategory(catLabel);
+      const isSeafood = isSeafoodCategory(catLabel);
       const stock = Number(p.stock_qty ?? 0);
       const isLow = stock <= Number(p.low_stock_alert ?? 5);
       const isOut = stock <= 0;
@@ -3468,6 +3786,23 @@
 
       const { basePrice, finalPrice, discountPct, hasDiscount } = getProductPricing(p);
       const ratingVal = p.rating ? Number(p.rating).toFixed(1) : '4.8';
+
+      // 0) «គ្រឿងសមុទ្រ» — ជួរមុខក្រោយ លើផ្ទៃរាបស្មើពណ៌ស គ្មានកាត/ស៊ុប
+      if (isSeafood) {
+        const flatHtml = `
+          <div class="seafood-flat-item ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
+            ${hasDiscount ? `<span class="seafood-discount-tag">-${discountPct}%</span>` : ''}
+            <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
+              class="seafood-flat-img" onerror="this.src='${FALLBACK_IMG}'" />
+            <span class="seafood-price-tag">
+              ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
+            </span>
+          </div>
+        `;
+        return isSeafoodSlide
+          ? `<div class="seafood-slide-item">${flatHtml}</div>`
+          : `<div class="col-auto">${flatHtml}</div>`;
+      }
 
       // 1) "Top food" Card: Image size w=90px, h=130px
       if (isTopFood) {
@@ -3565,6 +3900,32 @@
         return;
       }
 
+      // When filtering exclusively by «គ្រឿងសមុទ្រ»
+      if (isSeafoodCategory(selectedCategory)) {
+        const seaSlidesHtml = filtered.map((p) => buildProductCardHtml(p, { isSeafoodSlide: true })).join('');
+        const seaDotsHtml = filtered.length > 1
+          ? `<div class="food-carousel-dots" id="seafoodCarouselDots">${
+              filtered.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideSeafoodCarouselTo(${i})" aria-label="គ្រឿងសមុទ្រ ទី ${i + 1}"></button>`).join('')
+            }</div>`
+          : '';
+        grid.innerHTML = `
+          <div class="col-12">
+            <div class="seafood-carousel-wrapper">
+              <div class="seafood-carousel-track" id="seafoodCarouselTrack" onscroll="syncSeafoodCarouselDots()">
+                ${seaSlidesHtml}
+              </div>
+              ${seaDotsHtml}
+            </div>
+          </div>
+        `;
+        const mainSeaTrack = document.getElementById('seafoodCarouselTrack');
+        if (mainSeaTrack) {
+          bindCarouselInteractionPause(mainSeaTrack, 'main_seafood');
+          syncSeafoodCarouselDots();
+        }
+        return;
+      }
+
       // When filtering exclusively by "Top food"
       if (bestSellerTopFoodOnly || isTopFoodCategory(selectedCategory)) {
         const slidesHtml = filtered.map((p) => buildProductCardHtml(p, { isTopFoodSlide: true })).join('');
@@ -3614,10 +3975,11 @@
         return;
       }
 
-      // When "ALL" is selected: show "Top food" (90x130 3D front-to-back), then "food" (original banner carousel), then other items
+      // When "ALL" is selected: show "Top food", "គ្រឿងសមុទ្រ" (flat white front-to-back), "food", then other items
       const topFoodItems = filtered.filter((p) => isTopFoodCategory(p.category));
+      const seafoodItems = filtered.filter((p) => isSeafoodCategory(p.category));
       const foodItems = filtered.filter((p) => isFoodCategory(p.category));
-      const otherItems = filtered.filter((p) => !isTopFoodCategory(p.category) && !isFoodCategory(p.category));
+      const otherItems = filtered.filter((p) => !isTopFoodCategory(p.category) && !isFoodCategory(p.category) && !isSeafoodCategory(p.category));
 
       let html = '';
 
@@ -3635,6 +3997,25 @@
                 ${topSlidesHtml}
               </div>
               ${topDotsHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      if (seafoodItems.length > 0) {
+        const seaSlidesHtml = seafoodItems.map((p) => buildProductCardHtml(p, { isSeafoodSlide: true })).join('');
+        const seaDotsHtml = seafoodItems.length > 1
+          ? `<div class="food-carousel-dots" id="seafoodCarouselDots">${
+              seafoodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideSeafoodCarouselTo(${i})" aria-label="គ្រឿងសមុទ្រ ទី ${i + 1}"></button>`).join('')
+            }</div>`
+          : '';
+        html += `
+          <div class="col-12">
+            <div class="seafood-carousel-wrapper">
+              <div class="seafood-carousel-track" id="seafoodCarouselTrack" onscroll="syncSeafoodCarouselDots()">
+                ${seaSlidesHtml}
+              </div>
+              ${seaDotsHtml}
             </div>
           </div>
         `;
@@ -3666,6 +4047,11 @@
       if (mainTopTrack) {
         bindCarouselInteractionPause(mainTopTrack, 'main_topfood');
         syncTopFoodCarouselDots();
+      }
+      const mainSeaTrack = document.getElementById('seafoodCarouselTrack');
+      if (mainSeaTrack) {
+        bindCarouselInteractionPause(mainSeaTrack, 'main_seafood');
+        syncSeafoodCarouselDots();
       }
       const mainTrack = document.getElementById('foodCarouselTrack');
       if (mainTrack) bindCarouselInteractionPause(mainTrack, 'main_food');
