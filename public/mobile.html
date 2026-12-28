@@ -377,7 +377,7 @@
     }
 
     /* ============================================================
-       1) Horizontal Swipe Carousel for Category "food" (950 x 160)
+       1) Original Horizontal Swipe Carousel for Category "food"
        ============================================================ */
     .food-carousel-wrapper {
       position: relative;
@@ -504,7 +504,7 @@
     }
     .p-card:active { transform: scale(0.98); }
 
-    /* Category "food" Card: បណ្តោយ 950px, កំពស់ 160px */
+    /* Original "food" Card */
     .p-card.food-card {
       position: relative;
       flex-direction: row;
@@ -517,11 +517,10 @@
     }
     .p-card.food-card .p-img-box {
       width: 100%;
-      max-width: 950px;
-      aspect-ratio: 950 / 160;
-      height: 160px;
-      min-height: 160px;
-      max-height: 160px;
+      max-width: 900px;
+      aspect-ratio: 16 / 6;
+      min-height: 100px;
+      max-height: 200px;
       margin: 0 auto;
       background: #ffffff;
       border: 3px solid #ffffff;
@@ -1023,7 +1022,7 @@
       margin-top: 14px;
     }
 
-    /* Horizontal Swipe Carousel for Drawer "food" Items (950 x 160) */
+    /* Original Horizontal Swipe Carousel for Drawer "food" Items */
     .drawer-food-carousel-wrap {
       position: relative;
       width: 100%;
@@ -1134,7 +1133,7 @@
       background: #f1f5f9;
     }
 
-    /* Matching "food" Card Size (950 x 160) in Drawer Quick-Add */
+    /* Original Matching "food" Card Size in Drawer Quick-Add */
     .drawer-food-card {
       position: relative;
       display: flex;
@@ -1155,11 +1154,10 @@
     .drawer-food-img-box {
       position: relative;
       width: 100%;
-      max-width: 950px;
-      aspect-ratio: 950 / 160;
-      height: 160px;
-      min-height: 160px;
-      max-height: 160px;
+      max-width: 900px;
+      aspect-ratio: 16 / 6;
+      min-height: 100px;
+      max-height: 200px;
       margin: 0 auto;
       background: #ffffff;
       border: 3px solid #ffffff;
@@ -3101,7 +3099,7 @@
           : `<div class="col-auto">${cardHtml}</div>`;
       }
 
-      // 2) "food" Card in Drawer (950 x 160)
+      // 2) Original "food" Card in Drawer
       if (isFood) {
         const cardHtml = `
           <div class="drawer-food-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
@@ -3179,7 +3177,7 @@
       return activeIdx;
     }
 
-    // --- "food" Carousel Controls ---
+    // --- Original "food" Carousel Controls ---
     function slideFoodCarouselTo(index) {
       const track = document.getElementById('foodCarouselTrack');
       if (!track) return;
@@ -3408,7 +3406,7 @@
         `;
       }
 
-      // 2) "food" Carousel (950 x 160)
+      // 2) Original "food" Carousel
       if (foodItems.length > 0) {
         const slidesHtml = foodItems.map((p) => buildDrawerQuickCardHtml(p, { isFoodSlide: true })).join('');
         const dotsHtml = foodItems.length > 1
@@ -3486,7 +3484,7 @@
           : `<div class="col-auto">${cardHtml}</div>`;
       }
 
-      // 2) "food" Card (950 x 160)
+      // 2) Original "food" Card
       if (isFood) {
         const cardHtml = `
           <div class="p-card food-card">
@@ -3612,7 +3610,7 @@
         return;
       }
 
-      // When "ALL" is selected: show "Top food" (146x205 3D front-to-back, NO border), then "food" (950x160 banner carousel), then other items
+      // When "ALL" is selected: show "Top food" (146x205 3D front-to-back, NO border), then "food" (original banner carousel), then other items
       const topFoodItems = filtered.filter((p) => isTopFoodCategory(p.category));
       const foodItems = filtered.filter((p) => isFoodCategory(p.category));
       const otherItems = filtered.filter((p) => !isTopFoodCategory(p.category) && !isFoodCategory(p.category));
