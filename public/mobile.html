@@ -377,7 +377,7 @@
     }
 
     /* ============================================================
-       1) Original Horizontal Swipe Carousel for Category "food"
+       1) Full-Width Even Horizontal Carousel for Category "food" (950 x 160)
        ============================================================ */
     .food-carousel-wrapper {
       position: relative;
@@ -386,28 +386,24 @@
     .food-carousel-track {
       display: flex;
       flex-direction: row;
-      gap: 12px;
+      gap: 0;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
-      padding: 4px 2px 14px;
+      padding: 4px 0 12px;
     }
     .food-carousel-track::-webkit-scrollbar {
       display: none;
     }
     .food-slide-item {
-      flex: 0 0 86%;
-      max-width: 86%;
+      flex: 0 0 100%;
+      width: 100%;
+      max-width: 100%;
+      padding: 0 2px;
       scroll-snap-align: center;
       scroll-snap-stop: always;
-    }
-    @media (min-width: 576px) {
-      .food-slide-item {
-        flex: 0 0 72%;
-        max-width: 72%;
-      }
     }
     .food-carousel-dots {
       display: flex;
@@ -504,12 +500,13 @@
     }
     .p-card:active { transform: scale(0.98); }
 
-    /* Original "food" Card */
+    /* Category "food" Card: សមាមាត្រ 950 x 160 ពេញស្មើ 100% */
     .p-card.food-card {
       position: relative;
       flex-direction: row;
       align-items: center;
       justify-content: center;
+      width: 100%;
       background: #ffffff;
       border: 1.5px solid rgba(239, 35, 60, 0.22);
       box-shadow: 0 8px 20px rgba(17, 24, 39, 0.06);
@@ -517,10 +514,10 @@
     }
     .p-card.food-card .p-img-box {
       width: 100%;
-      max-width: 900px;
-      aspect-ratio: 16 / 6;
-      min-height: 100px;
-      max-height: 200px;
+      max-width: 950px;
+      aspect-ratio: 950 / 160;
+      height: auto;
+      max-height: 160px;
       margin: 0 auto;
       background: #ffffff;
       border: 3px solid #ffffff;
@@ -530,18 +527,23 @@
         0 0 0 4px rgba(239, 35, 60, 0.18),
         0 6px 14px rgba(17, 24, 39, 0.1);
     }
+    .p-card.food-card .p-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+    }
 
     .food-price-badge {
       position: absolute;
-      right: 14px;
-      bottom: 12px;
+      right: 12px;
+      bottom: 10px;
       z-index: 2;
       background: rgba(255, 255, 255, 0.96);
       color: var(--accent-dark);
       border: 1.5px solid var(--accent);
       border-radius: 999px;
-      padding: 3px 12px;
-      font-size: 0.96rem;
+      padding: 2px 10px;
+      font-size: clamp(0.76rem, 3vw, 0.92rem);
       font-weight: 800;
       line-height: 1.2;
       box-shadow: 0 6px 16px rgba(239, 35, 60, 0.2);
@@ -1022,7 +1024,7 @@
       margin-top: 14px;
     }
 
-    /* Original Horizontal Swipe Carousel for Drawer "food" Items */
+    /* Full-Width Even Horizontal Carousel for Drawer "food" Items (950 x 160) */
     .drawer-food-carousel-wrap {
       position: relative;
       width: 100%;
@@ -1031,28 +1033,24 @@
     .drawer-food-carousel-track {
       display: flex;
       flex-direction: row;
-      gap: 12px;
+      gap: 0;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
-      padding: 4px 2px 10px;
+      padding: 4px 0 10px;
     }
     .drawer-food-carousel-track::-webkit-scrollbar {
       display: none;
     }
     .drawer-food-slide {
-      flex: 0 0 88%;
-      max-width: 88%;
+      flex: 0 0 100%;
+      width: 100%;
+      max-width: 100%;
+      padding: 0 2px;
       scroll-snap-align: center;
       scroll-snap-stop: always;
-    }
-    @media (min-width: 576px) {
-      .drawer-food-slide {
-        flex: 0 0 74%;
-        max-width: 74%;
-      }
     }
 
     /* Front-to-Back Horizontal Auto-Slide Carousel for Drawer "Top food" Items (146x205px, NO border/frame) */
@@ -1133,13 +1131,14 @@
       background: #f1f5f9;
     }
 
-    /* Original Matching "food" Card Size in Drawer Quick-Add */
+    /* Matching "food" Card Size (950 x 160 ពេញស្មើ 100%) in Drawer Quick-Add */
     .drawer-food-card {
       position: relative;
       display: flex;
       flex-direction: row;
       align-items: center;
       justify-content: center;
+      width: 100%;
       background: #ffffff;
       border: 1.5px solid rgba(239, 35, 60, 0.22);
       border-radius: 18px;
@@ -1154,10 +1153,10 @@
     .drawer-food-img-box {
       position: relative;
       width: 100%;
-      max-width: 900px;
-      aspect-ratio: 16 / 6;
-      min-height: 100px;
-      max-height: 200px;
+      max-width: 950px;
+      aspect-ratio: 950 / 160;
+      height: auto;
+      max-height: 160px;
       margin: 0 auto;
       background: #ffffff;
       border: 3px solid #ffffff;
@@ -1171,7 +1170,7 @@
     .drawer-food-img-box img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: fill;
       display: block;
     }
 
@@ -3099,7 +3098,7 @@
           : `<div class="col-auto">${cardHtml}</div>`;
       }
 
-      // 2) Original "food" Card in Drawer
+      // 2) "food" Card in Drawer (950 x 160 ពេញស្មើ)
       if (isFood) {
         const cardHtml = `
           <div class="drawer-food-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
@@ -3177,7 +3176,7 @@
       return activeIdx;
     }
 
-    // --- Original "food" Carousel Controls ---
+    // --- "food" Carousel Controls (Centered & Full-Width) ---
     function slideFoodCarouselTo(index) {
       const track = document.getElementById('foodCarouselTrack');
       if (!track) return;
@@ -3186,7 +3185,8 @@
       const wrapped = ((index % slides.length) + slides.length) % slides.length;
       const target = slides[wrapped];
       if (target) {
-        track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+        const targetLeft = target.offsetLeft - (track.clientWidth - target.offsetWidth) / 2;
+        track.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
       }
     }
 
@@ -3210,7 +3210,8 @@
       const wrapped = ((index % slides.length) + slides.length) % slides.length;
       const target = slides[wrapped];
       if (target) {
-        track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+        const targetLeft = target.offsetLeft - (track.clientWidth - target.offsetWidth) / 2;
+        track.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
       }
     }
 
@@ -3406,7 +3407,7 @@
         `;
       }
 
-      // 2) Original "food" Carousel
+      // 2) "food" Carousel (950 x 160 ពេញស្មើ)
       if (foodItems.length > 0) {
         const slidesHtml = foodItems.map((p) => buildDrawerQuickCardHtml(p, { isFoodSlide: true })).join('');
         const dotsHtml = foodItems.length > 1
@@ -3484,7 +3485,7 @@
           : `<div class="col-auto">${cardHtml}</div>`;
       }
 
-      // 2) Original "food" Card
+      // 2) "food" Card (950 x 160 ពេញស្មើ 100%)
       if (isFood) {
         const cardHtml = `
           <div class="p-card food-card">
@@ -3610,7 +3611,7 @@
         return;
       }
 
-      // When "ALL" is selected: show "Top food" (146x205 3D front-to-back, NO border), then "food" (original banner carousel), then other items
+      // When "ALL" is selected: show "Top food" (146x205 3D front-to-back, NO border), then "food" (950x160 full-width banner carousel), then other items
       const topFoodItems = filtered.filter((p) => isTopFoodCategory(p.category));
       const foodItems = filtered.filter((p) => isFoodCategory(p.category));
       const otherItems = filtered.filter((p) => !isTopFoodCategory(p.category) && !isFoodCategory(p.category));
