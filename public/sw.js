@@ -1,11 +1,10 @@
-const CACHE_NAME = 'online-shop-mobile-v3';
+const CACHE_NAME = 'online-shop-mobile-v4';
 
 const APP_SHELL = [
-  '/mobile.html',
   '/manifest.json',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/apple-touch-icon-180.png'
+  '/icons/foodgo-logo.png',
+  '/icons/foodgo-banner.png',
+  '/icons/foodgo-banner1.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -25,13 +24,13 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
+    caches.keys().then((keys) =>
+      Promise.all(
         keys
           .filter((key) => key !== CACHE_NAME)
           .map((key) => caches.delete(key))
-      );
-    })
+      )
+    )
   );
   self.clients.claim();
 });
@@ -42,18 +41,20 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // កុំ cache API requests (ទំនិញ /api/products និង Order /api/orders)
+  // កុំ cache API requests
   if (url.pathname.startsWith('/api/')) {
     return;
   }
 
-  // សម្រាប់ navigation (បើកទំព័រ) ប្រើ Network First ដើម្បីបានកូដថ្មីជានិច្ច
+  // Navigation: Network First
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          if (res && res.ok && url.origin === self.location.origin) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
           return res;
         })
         .catch(() => caches.match(req))
@@ -61,17 +62,22 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // សម្រាប់ static files (icons, manifest, css/js) ប្រើ Cache First + fallback Network
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (res && res.status === 200 && url.origin === self.location.origin) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-        }
-        return res;
-      });
-    })
-  );
+  // Same-origin static assets (រូបភាព, icons, css/js): Stale-While-Revalidate
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        const networkFetch = fetch(req)
+          .then((res) => {
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => cached || Response.error());
+
+        return cached || networkFetch;
+      })
+    );
+  }
 });
