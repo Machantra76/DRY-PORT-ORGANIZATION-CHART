@@ -376,13 +376,8 @@
       white-space: nowrap;
     }
 
-    /* ============================================================
-       1) Full-Width Taller Horizontal Carousel for Category "food"
-       ============================================================ */
-    .food-carousel-wrapper {
-      position: relative;
-      width: 100%;
-    }
+    /* 1) Full-Width Taller Horizontal Carousel for Category "food" */
+    .food-carousel-wrapper { position: relative; width: 100%; }
     .food-carousel-track {
       display: flex;
       flex-direction: row;
@@ -394,9 +389,7 @@
       scrollbar-width: none;
       padding: 4px 0 12px;
     }
-    .food-carousel-track::-webkit-scrollbar {
-      display: none;
-    }
+    .food-carousel-track::-webkit-scrollbar { display: none; }
     .food-slide-item {
       flex: 0 0 100%;
       width: 100%;
@@ -429,15 +422,8 @@
       background: var(--accent);
     }
 
-    /* ============================================================
-       2) Front-to-Back (3D Coverflow) Auto-Slide Carousel for Category "Top food"
-          Larger size (146x205px image / 156px slide) + NO border/frame color
-       ============================================================ */
-    .topfood-carousel-wrapper {
-      position: relative;
-      width: 100%;
-      perspective: 1000px;
-    }
+    /* 2) Front-to-Back (3D Coverflow) Auto-Slide Carousel for Category "Top food" */
+    .topfood-carousel-wrapper { position: relative; width: 100%; perspective: 1000px; }
     .topfood-carousel-track {
       display: flex;
       flex-direction: row;
@@ -450,9 +436,7 @@
       scrollbar-width: none;
       padding: 16px calc(50% - 78px) 20px;
     }
-    .topfood-carousel-track::-webkit-scrollbar {
-      display: none;
-    }
+    .topfood-carousel-track::-webkit-scrollbar { display: none; }
     .topfood-slide-item {
       flex: 0 0 156px;
       width: 156px;
@@ -500,7 +484,6 @@
     }
     .p-card:active { transform: scale(0.98); }
 
-    /* Category "food" Card: កំពស់ធំស្អាត មិនតឿ ពេញស្មើ 100% */
     .p-card.food-card {
       position: relative;
       flex-direction: row;
@@ -552,7 +535,6 @@
       pointer-events: none;
     }
 
-    /* "Top food" Card: Larger size (146x205px image / 156px width) + NO border/frame color */
     .p-card.topfood-card {
       position: relative;
       flex-direction: column;
@@ -566,10 +548,7 @@
       box-shadow: none;
       padding: 0;
     }
-    .topfood-slide-item.is-center .p-card.topfood-card {
-      border: none;
-      box-shadow: none;
-    }
+    .topfood-slide-item.is-center .p-card.topfood-card { border: none; box-shadow: none; }
     .p-card.topfood-card .p-img-box {
       width: 146px;
       height: 205px;
@@ -610,10 +589,7 @@
       margin-right: 4px;
       font-weight: 600;
     }
-    .topfood-price-badge .price-strike {
-      font-size: 0.68rem;
-      margin-right: 3px;
-    }
+    .topfood-price-badge .price-strike { font-size: 0.68rem; margin-right: 3px; }
 
     .p-img-box {
       position: relative;
@@ -625,16 +601,8 @@
       overflow: hidden;
       cursor: pointer;
     }
-    .p-img-box.disabled-img {
-      cursor: pointer;
-      opacity: 0.55;
-    }
-    .p-img-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .p-img-box.disabled-img { cursor: pointer; opacity: 0.55; }
+    .p-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .discount-ribbon {
       position: absolute;
@@ -687,10 +655,7 @@
       box-shadow: 0 4px 10px rgba(239, 35, 60, 0.28);
       transition: transform 0.14s ease, background 0.14s ease;
     }
-    .quick-plus-btn:active {
-      transform: scale(0.9);
-      background: var(--accent-dark);
-    }
+    .quick-plus-btn:active { transform: scale(0.9); background: var(--accent-dark); }
 
     .p-stock-pill {
       display: inline-flex;
@@ -713,10 +678,7 @@
       pointer-events: none;
       transition: opacity 0.22s ease;
     }
-    .order-drawer-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .order-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
 
     .order-drawer {
       position: fixed;
@@ -749,12 +711,7 @@
       justify-content: center;
       cursor: pointer;
     }
-    .drawer-handle {
-      width: 42px;
-      height: 5px;
-      border-radius: 999px;
-      background: #cbd5e1;
-    }
+    .drawer-handle { width: 42px; height: 5px; border-radius: 999px; background: #cbd5e1; }
 
     .drawer-header {
       padding: 6px 18px 12px;
@@ -796,7 +753,6 @@
       text-align: center;
       animation: sadPanelExpand 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
     @keyframes sadPanelExpand {
       0% { opacity: 0; min-height: 92px; transform: scale(0.95) translateY(8px); }
       100% { opacity: 1; min-height: 310px; transform: scale(1) translateY(0); }
@@ -892,12 +848,8 @@
       padding: 10px 12px;
       margin-bottom: 12px;
     }
-    .cart-live-timer-card.expired {
-      background: #fef2f2;
-      border-color: rgba(239, 68, 68, 0.35);
-    }
+    .cart-live-timer-card.expired { background: #fef2f2; border-color: rgba(239, 68, 68, 0.35); }
 
-    /* Aligned Cart Item Card so (+)/(-) stay on one straight column */
     .cart-item-card {
       background: linear-gradient(180deg, #ffffff 0%, #fff8f8 100%);
       border: 1px solid rgba(17, 24, 39, 0.09);
@@ -910,14 +862,7 @@
       margin-bottom: 10px;
       box-shadow: 0 6px 16px rgba(17, 24, 39, 0.05);
     }
-
-    .cart-item-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
+    .cart-item-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .cart-item-img {
       width: 64px;
       height: 64px;
@@ -941,7 +886,6 @@
       padding: 4px;
       flex-shrink: 0;
     }
-
     .qty-btn {
       width: 32px;
       height: 32px;
@@ -958,14 +902,7 @@
       box-shadow: 0 4px 10px rgba(239, 35, 60, 0.25);
       cursor: pointer;
     }
-
-    .qty-value {
-      font-weight: 800;
-      font-size: 0.95rem;
-      font-variant-numeric: tabular-nums;
-      text-align: center;
-      line-height: 1;
-    }
+    .qty-value { font-weight: 800; font-size: 0.95rem; font-variant-numeric: tabular-nums; text-align: center; line-height: 1; }
 
     .cart-summary-banner {
       background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
@@ -995,12 +932,8 @@
       box-shadow: 0 6px 16px rgba(239, 35, 60, 0.42);
       transition: transform 0.14s ease, filter 0.14s ease;
     }
-    .btn-submit-red:active {
-      transform: scale(0.96);
-    }
-    .btn-submit-red:disabled {
-      opacity: 0.72;
-    }
+    .btn-submit-red:active { transform: scale(0.96); }
+    .btn-submit-red:disabled { opacity: 0.72; }
 
     .order-form-card {
       background: #fff8f8;
@@ -1026,12 +959,7 @@
       margin-top: 14px;
     }
 
-    /* Full-Width Taller Horizontal Carousel for Drawer "food" Items */
-    .drawer-food-carousel-wrap {
-      position: relative;
-      width: 100%;
-      margin-bottom: 10px;
-    }
+    .drawer-food-carousel-wrap { position: relative; width: 100%; margin-bottom: 10px; }
     .drawer-food-carousel-track {
       display: flex;
       flex-direction: row;
@@ -1043,9 +971,7 @@
       scrollbar-width: none;
       padding: 4px 0 10px;
     }
-    .drawer-food-carousel-track::-webkit-scrollbar {
-      display: none;
-    }
+    .drawer-food-carousel-track::-webkit-scrollbar { display: none; }
     .drawer-food-slide {
       flex: 0 0 100%;
       width: 100%;
@@ -1055,13 +981,7 @@
       scroll-snap-stop: always;
     }
 
-    /* Front-to-Back Horizontal Auto-Slide Carousel for Drawer "Top food" Items (146x205px, NO border/frame) */
-    .drawer-topfood-carousel-wrap {
-      position: relative;
-      width: 100%;
-      margin-bottom: 10px;
-      perspective: 1000px;
-    }
+    .drawer-topfood-carousel-wrap { position: relative; width: 100%; margin-bottom: 10px; perspective: 1000px; }
     .drawer-topfood-carousel-track {
       display: flex;
       flex-direction: row;
@@ -1074,9 +994,7 @@
       scrollbar-width: none;
       padding: 14px calc(50% - 78px) 18px;
     }
-    .drawer-topfood-carousel-track::-webkit-scrollbar {
-      display: none;
-    }
+    .drawer-topfood-carousel-track::-webkit-scrollbar { display: none; }
     .drawer-topfood-slide {
       flex: 0 0 156px;
       width: 156px;
@@ -1093,22 +1011,9 @@
                   filter 0.36s ease;
       will-change: transform, opacity;
     }
-    .drawer-topfood-slide.is-prev {
-      z-index: 4;
-      transform: translateX(12px) scale(0.94) rotateY(7deg);
-      opacity: 0.92;
-    }
-    .drawer-topfood-slide.is-next {
-      z-index: 4;
-      transform: translateX(-12px) scale(0.94) rotateY(-7deg);
-      opacity: 0.92;
-    }
-    .drawer-topfood-slide.is-center {
-      z-index: 10;
-      transform: scale(1.06) translateZ(18px);
-      opacity: 1;
-      filter: brightness(1);
-    }
+    .drawer-topfood-slide.is-prev { z-index: 4; transform: translateX(12px) scale(0.94) rotateY(7deg); opacity: 0.92; }
+    .drawer-topfood-slide.is-next { z-index: 4; transform: translateX(-12px) scale(0.94) rotateY(-7deg); opacity: 0.92; }
+    .drawer-topfood-slide.is-center { z-index: 10; transform: scale(1.06) translateZ(18px); opacity: 1; filter: brightness(1); }
 
     .quick-prod-card {
       background: #ffffff;
@@ -1125,15 +1030,8 @@
     }
     .quick-prod-card:active { transform: scale(0.96); }
     .quick-prod-card.disabled-card { opacity: 0.55; }
-    .quick-prod-img {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      object-fit: cover;
-      display: block;
-      background: #f1f5f9;
-    }
+    .quick-prod-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: #f1f5f9; }
 
-    /* Matching "food" Card Size (កំពស់ធំស្អាត មិនតឿ ពេញស្មើ 100%) in Drawer Quick-Add */
     .drawer-food-card {
       position: relative;
       display: flex;
@@ -1170,15 +1068,8 @@
         0 0 0 4px rgba(239, 35, 60, 0.18),
         0 6px 14px rgba(17, 24, 39, 0.1);
     }
-    .drawer-food-img-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      display: block;
-    }
+    .drawer-food-img-box img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
 
-    /* Matching "Top food" Card Size (146x205px, NO border/frame) in Drawer Quick-Add */
     .drawer-topfood-card {
       position: relative;
       display: flex;
@@ -1196,10 +1087,7 @@
       transition: transform 0.16s ease;
       height: 100%;
     }
-    .drawer-topfood-slide.is-center .drawer-topfood-card {
-      border: none;
-      box-shadow: none;
-    }
+    .drawer-topfood-slide.is-center .drawer-topfood-card { border: none; box-shadow: none; }
     .drawer-topfood-card:active { transform: scale(0.98); }
     .drawer-topfood-card.disabled-card { opacity: 0.55; }
     .drawer-topfood-img-box {
@@ -1217,12 +1105,7 @@
       overflow: hidden;
       box-shadow: none;
     }
-    .drawer-topfood-img-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .drawer-topfood-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .track-order-card {
       background: #fff8f8;
@@ -1239,14 +1122,8 @@
       padding: 8px 10px;
       margin: 8px 0;
     }
-    .countdown-box.expired {
-      background: #fef2f2;
-      border-color: rgba(239, 68, 68, 0.28);
-    }
-    .countdown-digits {
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.5px;
-    }
+    .countdown-box.expired { background: #fef2f2; border-color: rgba(239, 68, 68, 0.28); }
+    .countdown-digits { font-variant-numeric: tabular-nums; letter-spacing: 0.5px; }
 
     .welcome-backdrop, .oos-backdrop, .notice-backdrop {
       position: fixed;
@@ -1266,10 +1143,7 @@
     }
     .oos-backdrop { z-index: 1080; }
     .notice-backdrop { z-index: 1120; }
-    .welcome-backdrop.open, .oos-backdrop.open, .notice-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .welcome-backdrop.open, .oos-backdrop.open, .notice-backdrop.open { opacity: 1; pointer-events: auto; }
     .welcome-card, .oos-modal-card, .notice-modal-card {
       width: 100%;
       max-width: min(400px, 94vw);
@@ -1285,9 +1159,7 @@
     }
     .welcome-backdrop.open .welcome-card,
     .oos-backdrop.open .oos-modal-card,
-    .notice-backdrop.open .notice-modal-card {
-      transform: scale(1) translateY(0);
-    }
+    .notice-backdrop.open .notice-modal-card { transform: scale(1) translateY(0); }
 
     .signup-form-box {
       background: #ffffff;
@@ -1353,13 +1225,7 @@
       box-shadow: 0 10px 20px rgba(239, 68, 68, 0.16);
       background: #f8fafc;
     }
-    .oos-img-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      filter: grayscale(35%);
-    }
+    .oos-img-frame img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(35%); }
 
     /* Bottom Pill Nav (5 Items including Account) */
     .mobile-pill-nav-wrap {
@@ -1407,10 +1273,7 @@
       white-space: nowrap;
     }
     .pill-nav-item i { font-size: 1.02rem; }
-    .pill-nav-item.active {
-      color: var(--accent);
-      font-weight: 800;
-    }
+    .pill-nav-item.active { color: var(--accent); font-weight: 800; }
     .pill-nav-item.active::after {
       content: '';
       position: absolute;
@@ -1468,13 +1331,8 @@
 
     @media (min-width: 480px) {
       .fixed-top-controls.container,
-      .cards-scroll-area.container {
-        max-width: 720px;
-      }
-      .promo-hero-banner {
-        min-height: 240px;
-        padding: 22px 24px;
-      }
+      .cards-scroll-area.container { max-width: 720px; }
+      .promo-hero-banner { min-height: 240px; padding: 22px 24px; }
       .cat-chip { min-width: 126px; }
       .cat-chip img, .cat-chip i { width: 106px; height: 74px; }
     }
@@ -1487,6 +1345,7 @@
         src="/icons/foodgo-logo.png"
         alt="FoodGo Logo"
         class="brand-logo-img"
+        decoding="async"
         onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80'"
       />
       <div class="min-w-0">
@@ -1583,7 +1442,7 @@
     </div>
   </nav>
 
-  <!-- Bilingual Pre-Order Notice Popup (Shows on clicking image or +) -->
+  <!-- Bilingual Pre-Order Notice Popup -->
   <div class="notice-backdrop" id="orderNoticeModal" onclick="closeOrderNoticeModal()">
     <div class="notice-modal-card" onclick="event.stopPropagation()">
       <div class="notice-date-pill">
@@ -1615,13 +1474,14 @@
     </div>
   </div>
 
-  <!-- Welcome & Sign Up Modal (Shows on QR Scan / First Open) -->
+  <!-- Welcome & Sign Up Modal -->
   <div class="welcome-backdrop" id="welcomeModal">
     <div class="welcome-card" onclick="event.stopPropagation()">
       <img
         src="/icons/foodgo-logo.png"
         alt="FoodGo Logo"
         class="welcome-logo-img"
+        decoding="async"
         onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80'"
       />
       <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 mb-2 fw-bold" style="font-size: 0.72rem;">
@@ -1634,7 +1494,6 @@
         សូមចុះឈ្មោះ (Sign Up) បង្កើត Account ដើម្បី Order ផ្ទាល់ និងដំឡើង App ដោយស្វ័យប្រវត្តិ។
       </p>
 
-      <!-- Step 1: Welcome Action Buttons -->
       <div id="welcomeIntroActions">
         <button type="button" class="btn btn-danger w-100 fw-bold rounded-pill py-2.5 shadow-sm mb-2" onclick="revealWelcomeSignUpForm()">
           <i class="fa-solid fa-user-plus me-1.5"></i> Sign Up បង្កើត Account
@@ -1644,7 +1503,6 @@
         </button>
       </div>
 
-      <!-- Step 2: Sign Up Form (Name, Phone, Address) -->
       <form id="welcomeSignUpForm" class="signup-form-box mt-2" onsubmit="handleWelcomeSignUp(event)">
         <div class="fw-bold small text-danger mb-2">
           <i class="fa-solid fa-id-card me-1"></i> បង្កើត Account ភ្ញៀវ (Sign Up)
@@ -1669,6 +1527,7 @@
     </div>
   </div>
 
+  <!-- Out of Stock Modal -->
   <div class="oos-backdrop" id="outOfStockModal" onclick="closeOutOfStockModal(event)">
     <div class="oos-modal-card" onclick="event.stopPropagation()">
       <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1.5 mb-2.5 fw-bold" style="font-size: 0.75rem;">
@@ -1676,7 +1535,7 @@
       </span>
 
       <div class="oos-img-frame">
-        <img id="oosModalImg" src="" alt="Out of Stock Product" onerror="this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80'" />
+        <img id="oosModalImg" src="" alt="Out of Stock Product" decoding="async" onerror="this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80'" />
       </div>
 
       <div id="oosModalName" class="fw-bold text-dark mb-1" style="font-size: 1rem;">ឈ្មោះទំនិញ</div>
@@ -1690,7 +1549,7 @@
     </div>
   </div>
 
-  <!-- Customer Account Drawer (Bottom Nav: Account) -->
+  <!-- Customer Account Drawer -->
   <div class="order-drawer-backdrop" id="accountDrawerBackdrop" onclick="closeAccountDrawer()"></div>
   <section class="order-drawer" id="accountDrawer" aria-label="Customer Account">
     <div class="drawer-handle-wrap" onclick="closeAccountDrawer()">
@@ -1824,7 +1683,6 @@
     </div>
 
     <div class="drawer-body">
-      <!-- Same Promo Banner as Home Page -->
       <div class="drawer-promo-banner" id="drawerPromoBanner">
         <button type="button" class="promo-hero-cta" onclick="focusDrawerQuickSearch()">
           បញ្ជាទិញឥឡូវនេះ <i class="fa-solid fa-arrow-right"></i>
@@ -1857,7 +1715,6 @@
           </div>
         </div>
 
-        <!-- Total Banner + Red Submit Order Button Side-by-Side -->
         <div class="cart-summary-banner">
           <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
             <div class="min-w-0">
@@ -1873,10 +1730,8 @@
         <div id="orderFeedback" class="small fw-bold mt-2 text-center"></div>
       </div>
 
-      <!-- Hidden Account Info & GPS Form (Still auto-loads Account & captures GPS on submit) -->
       <div class="order-form-card hidden">
         <form id="orderForm" onsubmit="submitOrder(event)">
-          <!-- Hidden Account Summary Box -->
           <div id="linkedAccountSummaryBox" class="account-summary-pill mb-2.5 hidden">
             <div class="d-flex justify-content-between align-items-center mb-1">
               <span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1 fw-bold" style="font-size: 0.7rem;">
@@ -1889,7 +1744,6 @@
             <div id="linkedAccountDetailsText" class="small text-dark mt-1.5" style="line-height: 1.55;"></div>
           </div>
 
-          <!-- Hidden GPS Field Group (Inputs kept intact for acquireLocationForOrder) -->
           <div id="gpsFieldGroup" class="mb-2.5 hidden">
             <label class="form-label small fw-bold mb-1">
               <i class="fa-solid fa-location-dot text-danger me-1"></i> ទីតាំងដឹកជញ្ជូន (GPS)
@@ -1956,6 +1810,8 @@
     const LAST_TRACK_KEY = 'kimly_last_track_query_v1';
     const ORDER_SYNC_KEY = 'kimly_order_sync_v1';
     const CUSTOMER_ACCOUNT_KEY = 'kimly_customer_account_v1';
+    const PRODUCTS_CACHE_KEY = 'kimly_products_cache_v1';
+    const CATEGORIES_CACHE_KEY = 'kimly_categories_cache_v1';
     const CATEGORY_DEFAULT_IMAGES = {
       'ALL': '/icons/foodgo-banner.png',
       'Top food': '/images/cat-food.png',
@@ -2001,6 +1857,46 @@
 
     function isFoodCategory(cat) {
       return String(cat || '').trim().toLowerCase() === 'food';
+    }
+
+    function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+    }
+
+    function loadCachedProducts() {
+      try {
+        const raw = localStorage.getItem(PRODUCTS_CACHE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.map(enrichProduct) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCachedProducts(list) {
+      try {
+        localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify(list.slice(0, 120)));
+      } catch {}
+    }
+
+    function loadCachedCategories() {
+      try {
+        const raw = localStorage.getItem(CATEGORIES_CACHE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCachedCategories(map) {
+      try {
+        localStorage.setItem(CATEGORIES_CACHE_KEY, JSON.stringify(map));
+      } catch {}
     }
 
     function loadCustomerAccount() {
@@ -2193,10 +2089,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
     }
 
     function escapeJsSingleQuote(str) {
@@ -2293,7 +2189,7 @@
 
     async function loadCategoriesFromServer() {
       try {
-        const res = await fetch('/api/categories?_t=' + Date.now(), { cache: 'no-store' });
+        const res = await fetchWithTimeout('/api/categories?_t=' + Date.now(), { cache: 'no-store' }, 7000);
         if (!res.ok) return;
         const data = await res.json();
         const rows = Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []);
@@ -2303,7 +2199,10 @@
           const img = String(r.image_url ?? r.image ?? '').trim();
           if (name && img) nextMap[name] = img;
         });
-        categoryImagesMap = nextMap;
+        if (Object.keys(nextMap).length > 0) {
+          categoryImagesMap = nextMap;
+          saveCachedCategories(nextMap);
+        }
       } catch {}
     }
 
@@ -2330,7 +2229,6 @@
           <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1 mb-2 fw-bold" style="font-size: 0.72rem;">
             <i class="fa-solid fa-heart-crack me-1"></i> Empty Cart • Toy Sad
           </span>
-
           <div class="sad-toy-stage" aria-hidden="true">
             <svg viewBox="0 0 180 165" width="168" height="154" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -2347,7 +2245,6 @@
                   <stop offset="100%" stop-color="#0284c7" />
                 </linearGradient>
               </defs>
-
               <ellipse cx="44" cy="48" rx="17" ry="26" transform="rotate(-24 44 48)" fill="url(#toyEarGrad)" stroke="#881337" stroke-width="2.5" />
               <ellipse cx="136" cy="48" rx="17" ry="26" transform="rotate(24 136 48)" fill="url(#toyEarGrad)" stroke="#881337" stroke-width="2.5" />
               <ellipse cx="90" cy="128" rx="34" ry="27" fill="url(#toyBodyGrad)" stroke="#881337" stroke-width="2.5" />
@@ -2371,11 +2268,8 @@
             </svg>
           </div>
           <div class="sad-toy-shadow"></div>
-
           <div class="fw-bold text-dark mb-1" style="font-size: 0.96rem;">${escapeHtml(headline)}</div>
-          <div class="small text-muted mb-3" style="max-width: 280px; line-height: 1.5;">
-            ${escapeHtml(subline)}
-          </div>
+          <div class="small text-muted mb-3" style="max-width: 280px; line-height: 1.5;">${escapeHtml(subline)}</div>
           <button type="button" class="btn btn-danger btn-sm rounded-pill px-4 py-2 fw-bold shadow-sm" onclick="focusDrawerQuickSearch()">
             <i class="fa-solid fa-plus me-1"></i> ជ្រើសរើសមុខម្ហូបបន្ថែម
           </button>
@@ -2392,7 +2286,6 @@
           <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 mb-2 fw-bold" style="font-size: 0.72rem;">
             <i class="fa-solid fa-hands-praying me-1"></i> សូមអរគុណ • Order Sent
           </span>
-
           <div class="happy-toy-stage" aria-hidden="true">
             <svg viewBox="0 0 190 168" width="182" height="160" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -2409,7 +2302,6 @@
                   <stop offset="100%" stop-color="#fcd34d" />
                 </linearGradient>
               </defs>
-
               <circle class="sparkle-dot" cx="28" cy="36" r="5" fill="#f59e0b" />
               <circle class="sparkle-dot s2" cx="162" cy="32" r="5.5" fill="#10b981" />
               <circle class="sparkle-dot s3" cx="168" cy="84" r="4" fill="#ef233c" />
@@ -2430,7 +2322,6 @@
               </g>
             </svg>
           </div>
-
           <div class="fw-bold text-dark mb-1" style="font-size: 1rem;">
             សូមអរគុណច្រើន${safeName ? ` ${safeName}` : ''}! លើកដៃសំពះគោរព 🙏
           </div>
@@ -2792,9 +2683,9 @@
       }
 
       try {
-        const res = await fetch(`/api/orders/track?q=${encodeURIComponent(q)}&_t=${Date.now()}`, {
+        const res = await fetchWithTimeout(`/api/orders/track?q=${encodeURIComponent(q)}&_t=${Date.now()}`, {
           cache: 'no-store'
-        });
+        }, 7000);
         const data = await res.json();
         const rows = Array.isArray(data.data) ? data.data : (Array.isArray(data.orders) ? data.orders : []);
 
@@ -3013,7 +2904,7 @@
     function syncSelectedCategory() {
       if (selectedCategory === 'ALL') return;
       const activeCats = getActiveCategories();
-      if (!activeCats.includes(selectedCategory)) selectedCategory = 'ALL';
+      if (activeCats.length > 0 && !activeCats.includes(selectedCategory)) selectedCategory = 'ALL';
     }
 
     function renderCategoryTabs() {
@@ -3027,7 +2918,7 @@
         const iconCls = getCategoryIconClass(cat);
         const imgUrl = getCategoryImageUrl(cat);
         const visualHtml = imgUrl
-          ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(label)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" /><i class="fa-solid ${iconCls}" style="display:none;"></i>`
+          ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(label)}" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" /><i class="fa-solid ${iconCls}" style="display:none;"></i>`
           : `<i class="fa-solid ${iconCls}"></i>`;
         return `
           <button type="button" class="cat-chip ${active}" onclick="selectCategory('${safeCat}')">
@@ -3047,19 +2938,42 @@
     }
 
     async function loadProducts() {
+      const cachedCats = loadCachedCategories();
+      if (Object.keys(cachedCats).length > 0) categoryImagesMap = cachedCats;
+
+      const cachedProds = loadCachedProducts();
+      if (cachedProds.length > 0 && productsCache.length === 0) {
+        productsCache = cachedProds;
+        renderCategoryTabs();
+        renderProducts();
+        renderDrawerQuickProducts();
+      }
+
       try {
         await loadCategoriesFromServer();
-        const res = await fetch('/api/products?_t=' + Date.now(), { cache: 'no-store' });
+        const res = await fetchWithTimeout('/api/products?_t=' + Date.now(), { cache: 'no-store' }, 8000);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        const rawList = Array.isArray(data.data) ? data.data : [];
+        const rawList = Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []);
         productsCache = rawList.map(enrichProduct);
+        if (productsCache.length > 0) {
+          saveCachedProducts(productsCache);
+        }
         renderCategoryTabs();
         renderProducts();
         renderDrawerQuickProducts();
         startFoodAutoSlideCarousels();
       } catch {
-        document.getElementById('productsGrid').innerHTML =
-          '<div class="col-12 text-center text-danger py-4">មិនអាចទាញបញ្ជីទំនិញបានទេ</div>';
+        if (productsCache.length === 0) {
+          document.getElementById('productsGrid').innerHTML = `
+            <div class="col-12 text-center text-danger py-4">
+              <div class="mb-2">មិនអាចទាញបញ្ជីទំនិញបានទេ</div>
+              <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="loadProducts()">
+                <i class="fa-solid fa-rotate-right me-1"></i> ព្យាយាមម្តងទៀត
+              </button>
+            </div>
+          `;
+        }
       }
     }
 
@@ -3086,7 +3000,7 @@
             <div class="drawer-topfood-img-box">
               ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
               <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
-                onerror="this.src='${FALLBACK_IMG}'" />
+                loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'" />
             </div>
             <span class="topfood-price-badge">
               ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
@@ -3104,7 +3018,7 @@
             <div class="drawer-food-img-box">
               ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
               <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
-                onerror="this.src='${FALLBACK_IMG}'" />
+                loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'" />
             </div>
             <span class="food-price-badge">
               ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
@@ -3121,7 +3035,7 @@
           <div class="quick-prod-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
             <div class="position-relative">
               <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
-                class="quick-prod-img" onerror="this.src='${FALLBACK_IMG}'" />
+                class="quick-prod-img" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'" />
               ${hasDiscount
                 ? `<span class="badge bg-danger position-absolute top-0 start-0 m-1 rounded-pill" style="font-size: 0.6rem;">-${discountPct}%</span>`
                 : ''}
@@ -3461,7 +3375,7 @@
             <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
               ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
               <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
-                onerror="this.src='${FALLBACK_IMG}'" />
+                loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'" />
             </div>
             <span class="topfood-price-badge">
               ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
@@ -3479,7 +3393,7 @@
             <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
               ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
               <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
-                onerror="this.src='${FALLBACK_IMG}'" />
+                loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'" />
             </div>
             <span class="food-price-badge">
               ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
@@ -3498,7 +3412,7 @@
               <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
                 ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
                 <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
-                  onerror="this.src='${FALLBACK_IMG}'" />
+                  loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'" />
                 <span class="rating-pill"><i class="fa-solid fa-star"></i> ${ratingVal}</span>
               </div>
               <div class="p-2.5 pb-1.5">
@@ -3537,7 +3451,7 @@
         let matchCat = true;
         if (bestSellerTopFoodOnly) matchCat = isTopFoodCategory(cat);
         else if (bestSellerFoodOnly) matchCat = isFoodCategory(cat);
-        else matchCat = (selectedCategory === 'ALL' || cat === selectedCategory);
+        else matchCat = (selectedCategory === 'ALL' || cat.toLowerCase() === selectedCategory.toLowerCase());
 
         const matchQ = !q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q);
         return matchCat && matchQ;
@@ -3764,7 +3678,7 @@
           <div class="cart-item-card">
             <div class="cart-item-info">
               <img src="${escapeHtml(item.image_url || FALLBACK_IMG)}" alt="${escapeHtml(item.name)}"
-                class="cart-item-img" onerror="this.src='${FALLBACK_IMG}'" />
+                class="cart-item-img" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'" />
               <div class="min-w-0">
                 <div class="fw-bold text-truncate" style="font-size: 0.94rem;">
                   ${escapeHtml(item.name)}
@@ -3930,11 +3844,11 @@
       };
 
       try {
-        const res = await fetch('/api/orders', {
+        const res = await fetchWithTimeout('/api/orders', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
-        });
+        }, 12000);
         const data = await res.json();
 
         if (data.success || data.ok) {
