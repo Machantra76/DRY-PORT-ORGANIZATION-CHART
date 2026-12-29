@@ -423,14 +423,37 @@ app.get('/api/health', async (req, res) => {
 app.get('/api/categories', async (req, res) => {
   try {
     const result = await pool.query('SELECT * FROM shop_categories ORDER BY id ASC');
-    const rows = result.rows.map(normalizeCategoryRow);
-    res.json({ success: true, data: rows });
+    const rows = (result.rows || []).map((row) => {
+      try {
+        return typeof normalizeCategoryRow === 'function' ? normalizeCategoryRow(row) : row;
+      } catch {
+        return row;
+      }
+    });
+    return res.json({ success: true, data: rows });
   } catch (err) {
     console.error('GET /api/categories error:', err);
-    res.status(500).json({ success: false, error: 'មិនអាចទាញបញ្ជី Category បានទេ' });
+
+    // Fallback: ទាញ categories ពី products ជំនួសការបោះ 500
+    try {
+      const fallbackResult = await pool.query(
+        `SELECT DISTINCT TRIM(category) AS name
+         FROM products
+         WHERE category IS NOT NULL AND TRIM(category) <> ''
+         ORDER BY name ASC`
+      );
+      const fallbackRows = (fallbackResult.rows || []).map((r, idx) => ({
+        id: idx + 1,
+        name: r.name,
+        image_url: ''
+      }));
+      return res.json({ success: true, data: fallbackRows, fallback: true });
+    } catch (fallbackErr) {
+      console.error('GET /api/categories fallback error:', fallbackErr);
+      return res.json({ success: true, data: [], fallback: true });
+    }
   }
 });
-
 app.post('/api/categories', async (req, res) => {
   try {
     const name = String(req.body.name || '').trim();
