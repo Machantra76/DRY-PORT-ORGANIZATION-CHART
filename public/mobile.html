@@ -377,7 +377,7 @@
     }
 
     /* ============================================================
-       1) Horizontal Swipe Carousel for Category "food" (Lower Height)
+       1) Horizontal Swipe Carousel for Category "food" (Same Height as គ្រឿងសមុទ្រ / Keep Width)
        ============================================================ */
     .food-carousel-wrapper {
       position: relative;
@@ -435,7 +435,7 @@
 
     /* ============================================================
        2) Front-to-Back (3D Coverflow) Carousel for Category "Top food"
-          Taller Card Image Size: w=96px, h=175px
+          Frameless + Wider for all phones, same height: 175px
        ============================================================ */
     .topfood-carousel-wrapper {
       position: relative;
@@ -446,28 +446,29 @@
       display: flex;
       flex-direction: row;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
-      padding: 16px calc(50% - 52px) 20px;
+      padding: 16px calc(50% - min(86px, 20vw)) 20px;
     }
     .topfood-carousel-track::-webkit-scrollbar {
       display: none;
     }
     .topfood-slide-item {
-      flex: 0 0 104px;
-      width: 104px;
-      max-width: 104px;
+      --topfood-w: clamp(134px, 36vw, 172px);
+      flex: 0 0 var(--topfood-w);
+      width: var(--topfood-w);
+      max-width: var(--topfood-w);
       scroll-snap-align: center;
       scroll-snap-stop: always;
       position: relative;
       z-index: 1;
-      transform: scale(0.86) translateZ(-20px);
-      opacity: 0.78;
-      filter: brightness(0.95);
+      transform: scale(0.88) translateZ(-20px);
+      opacity: 0.8;
+      filter: brightness(0.96);
       transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
                   opacity 0.36s ease,
                   filter 0.36s ease;
@@ -475,17 +476,17 @@
     }
     .topfood-slide-item.is-prev {
       z-index: 4;
-      transform: translateX(10px) scale(0.92) rotateY(8deg);
-      opacity: 0.9;
+      transform: translateX(10px) scale(0.93) rotateY(7deg);
+      opacity: 0.92;
     }
     .topfood-slide-item.is-next {
       z-index: 4;
-      transform: translateX(-10px) scale(0.92) rotateY(-8deg);
-      opacity: 0.9;
+      transform: translateX(-10px) scale(0.93) rotateY(-7deg);
+      opacity: 0.92;
     }
     .topfood-slide-item.is-center {
       z-index: 10;
-      transform: scale(1.08) translateZ(16px);
+      transform: scale(1.06) translateZ(16px);
       opacity: 1;
       filter: brightness(1);
     }
@@ -504,7 +505,7 @@
     }
     .p-card:active { transform: scale(0.98); }
 
-    /* "food" Card (Reduced Height Slightly) */
+    /* "food" Card (Height matched to seafood/banner row, width unchanged) */
     .p-card.food-card {
       position: relative;
       flex-direction: row;
@@ -518,9 +519,10 @@
     .p-card.food-card .p-img-box {
       width: 100%;
       max-width: 900px;
-      aspect-ratio: 16 / 4.8;
-      min-height: 82px;
-      max-height: 155px;
+      height: 118px;
+      min-height: 118px;
+      max-height: 118px;
+      aspect-ratio: auto;
       margin: 0 auto;
       background: #ffffff;
       border: 3px solid #ffffff;
@@ -548,39 +550,37 @@
       pointer-events: none;
     }
 
-    /* "Top food" Card: Taller Image size w=96px, h=175px */
+    /* "Top food" Card: Frameless, Wider for all phones, same height 175px */
     .p-card.topfood-card {
       position: relative;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      width: 104px;
+      width: 100%;
       margin: 0 auto;
-      background: #ffffff;
-      border: 1.5px solid rgba(239, 35, 60, 0.25);
+      background: transparent;
+      border: none;
       border-radius: 16px;
-      box-shadow: 0 8px 18px rgba(17, 24, 39, 0.12);
-      padding: 4px;
+      box-shadow: none;
+      padding: 0;
     }
     .topfood-slide-item.is-center .p-card.topfood-card {
-      border-color: var(--accent);
-      box-shadow: 0 12px 24px rgba(239, 35, 60, 0.28);
+      border: none;
+      box-shadow: none;
     }
     .p-card.topfood-card .p-img-box {
-      width: 96px;
+      width: 100%;
       height: 175px;
-      min-width: 96px;
-      max-width: 96px;
+      min-width: 0;
+      max-width: none;
       min-height: 175px;
       max-height: 175px;
       aspect-ratio: auto;
       margin: 0;
-      background: #ffffff;
-      border: 2px solid #ffffff;
-      border-radius: 13px;
-      box-shadow:
-        0 0 0 1.5px var(--accent),
-        0 4px 10px rgba(17, 24, 39, 0.12);
+      background: transparent;
+      border: none;
+      border-radius: 14px;
+      box-shadow: none;
     }
     .topfood-price-badge {
       position: absolute;
@@ -1024,7 +1024,7 @@
       margin-top: 14px;
     }
 
-    /* Horizontal Swipe Carousel for Drawer "food" Items (Lower Height) */
+    /* Horizontal Swipe Carousel for Drawer "food" Items (Same Height as គ្រឿងសមុទ្រ / Keep Width) */
     .drawer-food-carousel-wrap {
       position: relative;
       width: 100%;
@@ -1057,7 +1057,7 @@
       }
     }
 
-    /* Front-to-Back Horizontal Swipe Carousel for Drawer "Top food" Items (Taller: w=96px, h=175px) */
+    /* Front-to-Back Horizontal Swipe Carousel for Drawer "Top food" Items (Frameless + Wider, h=175px) */
     .drawer-topfood-carousel-wrap {
       position: relative;
       width: 100%;
@@ -1068,28 +1068,29 @@
       display: flex;
       flex-direction: row;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
-      padding: 14px calc(50% - 52px) 18px;
+      padding: 14px calc(50% - min(86px, 20vw)) 18px;
     }
     .drawer-topfood-carousel-track::-webkit-scrollbar {
       display: none;
     }
     .drawer-topfood-slide {
-      flex: 0 0 104px;
-      width: 104px;
-      max-width: 104px;
+      --topfood-w: clamp(134px, 36vw, 172px);
+      flex: 0 0 var(--topfood-w);
+      width: var(--topfood-w);
+      max-width: var(--topfood-w);
       scroll-snap-align: center;
       scroll-snap-stop: always;
       position: relative;
       z-index: 1;
-      transform: scale(0.86) translateZ(-20px);
-      opacity: 0.78;
-      filter: brightness(0.95);
+      transform: scale(0.88) translateZ(-20px);
+      opacity: 0.8;
+      filter: brightness(0.96);
       transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
                   opacity 0.36s ease,
                   filter 0.36s ease;
@@ -1097,17 +1098,17 @@
     }
     .drawer-topfood-slide.is-prev {
       z-index: 4;
-      transform: translateX(10px) scale(0.92) rotateY(8deg);
-      opacity: 0.9;
+      transform: translateX(10px) scale(0.93) rotateY(7deg);
+      opacity: 0.92;
     }
     .drawer-topfood-slide.is-next {
       z-index: 4;
-      transform: translateX(-10px) scale(0.92) rotateY(-8deg);
-      opacity: 0.9;
+      transform: translateX(-10px) scale(0.93) rotateY(-7deg);
+      opacity: 0.92;
     }
     .drawer-topfood-slide.is-center {
       z-index: 10;
-      transform: scale(1.08) translateZ(16px);
+      transform: scale(1.06) translateZ(16px);
       opacity: 1;
       filter: brightness(1);
     }
@@ -1135,7 +1136,7 @@
       background: #f1f5f9;
     }
 
-    /* Matching "food" Card Size (Reduced Height) in Drawer Quick-Add */
+    /* Matching "food" Card Size (Height matched to seafood/banner row) in Drawer Quick-Add */
     .drawer-food-card {
       position: relative;
       display: flex;
@@ -1157,9 +1158,9 @@
       position: relative;
       width: 100%;
       max-width: 900px;
-      aspect-ratio: 16 / 4.8;
-      min-height: 82px;
-      max-height: 155px;
+      height: 118px;
+      min-height: 118px;
+      max-height: 118px;
       margin: 0 auto;
       background: #ffffff;
       border: 3px solid #ffffff;
@@ -1177,46 +1178,44 @@
       display: block;
     }
 
-    /* Matching "Top food" Card Size (Taller: w=96px, h=175px) in Drawer Quick-Add */
+    /* Matching "Top food" Card Size (Frameless + Wider, h=175px) in Drawer Quick-Add */
     .drawer-topfood-card {
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      width: 104px;
+      width: 100%;
       margin: 0 auto;
-      background: #ffffff;
-      border: 1.5px solid rgba(239, 35, 60, 0.25);
+      background: transparent;
+      border: none;
       border-radius: 16px;
-      box-shadow: 0 8px 18px rgba(17, 24, 39, 0.12);
-      padding: 4px;
+      box-shadow: none;
+      padding: 0;
       cursor: pointer;
       transition: transform 0.16s ease;
       height: 100%;
     }
     .drawer-topfood-slide.is-center .drawer-topfood-card {
-      border-color: var(--accent);
-      box-shadow: 0 12px 24px rgba(239, 35, 60, 0.28);
+      border: none;
+      box-shadow: none;
     }
     .drawer-topfood-card:active { transform: scale(0.98); }
     .drawer-topfood-card.disabled-card { opacity: 0.55; }
     .drawer-topfood-img-box {
       position: relative;
-      width: 96px;
+      width: 100%;
       height: 175px;
-      min-width: 96px;
-      max-width: 96px;
+      min-width: 0;
+      max-width: none;
       min-height: 175px;
       max-height: 175px;
       margin: 0;
-      background: #ffffff;
-      border: 2px solid #ffffff;
-      border-radius: 13px;
+      background: transparent;
+      border: none;
+      border-radius: 14px;
       overflow: hidden;
-      box-shadow:
-        0 0 0 1.5px var(--accent),
-        0 4px 10px rgba(17, 24, 39, 0.12);
+      box-shadow: none;
     }
     .drawer-topfood-img-box img {
       width: 100%;
@@ -3084,7 +3083,7 @@
         ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"`
         : `onclick="quickAddFromDrawer(${p.id})"`;
 
-      // 1) "Top food" Card in Drawer: Taller w=96px, h=175px + Front-to-Back 3D Slide
+      // 1) "Top food" Card in Drawer: Frameless + Wider, h=175px + Front-to-Back 3D Slide
       if (isTopFood) {
         const cardHtml = `
           <div class="drawer-topfood-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
@@ -3103,7 +3102,7 @@
           : `<div class="col-auto">${cardHtml}</div>`;
       }
 
-      // 2) "food" Card in Drawer (Lower Height)
+      // 2) "food" Card in Drawer (Same Height as គ្រឿងសមុទ្រ / Keep Width)
       if (isFood) {
         const cardHtml = `
           <div class="drawer-food-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
@@ -3230,7 +3229,7 @@
       });
     }
 
-    // --- Front-to-Back "Top food" Carousel Controls (Taller: w=96px, h=175px) ---
+    // --- Front-to-Back "Top food" Carousel Controls (Frameless + Wider, h=175px) ---
     function slideTopFoodCarouselTo(index) {
       const track = document.getElementById('topFoodCarouselTrack');
       if (!track) return;
@@ -3340,7 +3339,7 @@
         slideDrawerFoodCarouselTo((cur + 1) % slides.length);
       }, 3200);
 
-      // Auto-slide for "Top food" (Main - Front-to-Back 96x175)
+      // Auto-slide for "Top food" (Main - Front-to-Back Wider, h=175)
       topFoodAutoSlideTimer = setInterval(() => {
         if (document.hidden || Date.now() < topFoodCarouselPauseUntil) return;
         const track = document.getElementById('topFoodCarouselTrack');
@@ -3351,7 +3350,7 @@
         slideTopFoodCarouselTo((cur + 1) % slides.length);
       }, 2800);
 
-      // Auto-slide for "Top food" (Drawer - Front-to-Back 96x175)
+      // Auto-slide for "Top food" (Drawer - Front-to-Back Wider, h=175)
       drawerTopFoodAutoSlideTimer = setInterval(() => {
         if (document.hidden || Date.now() < drawerTopFoodCarouselPauseUntil) return;
         if (!document.getElementById('orderDrawer')?.classList.contains('open')) return;
@@ -3390,7 +3389,7 @@
 
       let html = '';
 
-      // 1) "Top food" Front-to-Back Carousel (Taller: w=96px, h=175px)
+      // 1) "Top food" Front-to-Back Carousel (Frameless + Wider, h=175px)
       if (topFoodItems.length > 0) {
         const topSlidesHtml = topFoodItems.map((p) => buildDrawerQuickCardHtml(p, { isTopFoodSlide: true })).join('');
         const topDotsHtml = topFoodItems.length > 1
@@ -3410,7 +3409,7 @@
         `;
       }
 
-      // 2) "food" Carousel (Reduced Height)
+      // 2) "food" Carousel (Same Height as គ្រឿងសមុទ្រ / Keep Width)
       if (foodItems.length > 0) {
         const slidesHtml = foodItems.map((p) => buildDrawerQuickCardHtml(p, { isFoodSlide: true })).join('');
         const dotsHtml = foodItems.length > 1
@@ -3469,7 +3468,7 @@
       const { basePrice, finalPrice, discountPct, hasDiscount } = getProductPricing(p);
       const ratingVal = p.rating ? Number(p.rating).toFixed(1) : '4.8';
 
-      // 1) "Top food" Card: Taller Image size w=96px, h=175px
+      // 1) "Top food" Card: Frameless + Wider, h=175px
       if (isTopFood) {
         const cardHtml = `
           <div class="p-card topfood-card">
@@ -3488,7 +3487,7 @@
           : `<div class="col-auto">${cardHtml}</div>`;
       }
 
-      // 2) "food" Card (Reduced Height Slightly)
+      // 2) "food" Card (Same Height as គ្រឿងសមុទ្រ / Keep Width)
       if (isFood) {
         const cardHtml = `
           <div class="p-card food-card">
@@ -3614,7 +3613,7 @@
         return;
       }
 
-      // When "ALL" is selected: show "Top food" (96x175 3D front-to-back), then "food" (reduced-height banner carousel), then other items
+      // When "ALL" is selected: show "Top food" (frameless wider 3D front-to-back), then "food" (banner carousel), then other items
       const topFoodItems = filtered.filter((p) => isTopFoodCategory(p.category));
       const foodItems = filtered.filter((p) => isFoodCategory(p.category));
       const otherItems = filtered.filter((p) => !isTopFoodCategory(p.category) && !isFoodCategory(p.category));
@@ -4089,3 +4088,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
