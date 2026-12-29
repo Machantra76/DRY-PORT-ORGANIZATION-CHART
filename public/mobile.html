@@ -376,27 +376,38 @@
       white-space: nowrap;
     }
 
-    /* 1) Full-Width Taller Horizontal Carousel for Category "food" */
-    .food-carousel-wrapper { position: relative; width: 100%; }
+    /* ============================================================
+       1) Horizontal Swipe Carousel for Category "food" (Lower Height)
+       ============================================================ */
+    .food-carousel-wrapper {
+      position: relative;
+      width: 100%;
+    }
     .food-carousel-track {
       display: flex;
       flex-direction: row;
-      gap: 0;
+      gap: 12px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
-      padding: 4px 0 12px;
+      padding: 4px 2px 12px;
     }
-    .food-carousel-track::-webkit-scrollbar { display: none; }
+    .food-carousel-track::-webkit-scrollbar {
+      display: none;
+    }
     .food-slide-item {
-      flex: 0 0 100%;
-      width: 100%;
-      max-width: 100%;
-      padding: 0 2px;
+      flex: 0 0 86%;
+      max-width: 86%;
       scroll-snap-align: center;
       scroll-snap-stop: always;
+    }
+    @media (min-width: 576px) {
+      .food-slide-item {
+        flex: 0 0 72%;
+        max-width: 72%;
+      }
     }
     .food-carousel-dots {
       display: flex;
@@ -422,30 +433,39 @@
       background: var(--accent);
     }
 
-    /* 2) Front-to-Back (3D Coverflow) Auto-Slide Carousel for Category "Top food" */
-    .topfood-carousel-wrapper { position: relative; width: 100%; perspective: 1000px; }
+    /* ============================================================
+       2) Front-to-Back (3D Coverflow) Carousel for Category "Top food"
+          Taller Card Image Size: w=96px, h=175px
+       ============================================================ */
+    .topfood-carousel-wrapper {
+      position: relative;
+      width: 100%;
+      perspective: 950px;
+    }
     .topfood-carousel-track {
       display: flex;
       flex-direction: row;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
-      padding: 16px calc(50% - 78px) 20px;
+      padding: 16px calc(50% - 52px) 20px;
     }
-    .topfood-carousel-track::-webkit-scrollbar { display: none; }
+    .topfood-carousel-track::-webkit-scrollbar {
+      display: none;
+    }
     .topfood-slide-item {
-      flex: 0 0 156px;
-      width: 156px;
-      max-width: 156px;
+      flex: 0 0 104px;
+      width: 104px;
+      max-width: 104px;
       scroll-snap-align: center;
       scroll-snap-stop: always;
       position: relative;
       z-index: 1;
-      transform: scale(0.88) translateZ(-20px);
+      transform: scale(0.86) translateZ(-20px);
       opacity: 0.78;
       filter: brightness(0.95);
       transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
@@ -455,17 +475,17 @@
     }
     .topfood-slide-item.is-prev {
       z-index: 4;
-      transform: translateX(12px) scale(0.94) rotateY(7deg);
-      opacity: 0.92;
+      transform: translateX(10px) scale(0.92) rotateY(8deg);
+      opacity: 0.9;
     }
     .topfood-slide-item.is-next {
       z-index: 4;
-      transform: translateX(-12px) scale(0.94) rotateY(-7deg);
-      opacity: 0.92;
+      transform: translateX(-10px) scale(0.92) rotateY(-8deg);
+      opacity: 0.9;
     }
     .topfood-slide-item.is-center {
       z-index: 10;
-      transform: scale(1.06) translateZ(18px);
+      transform: scale(1.08) translateZ(16px);
       opacity: 1;
       filter: brightness(1);
     }
@@ -484,24 +504,23 @@
     }
     .p-card:active { transform: scale(0.98); }
 
+    /* "food" Card (Reduced Height Slightly) */
     .p-card.food-card {
       position: relative;
       flex-direction: row;
       align-items: center;
       justify-content: center;
-      width: 100%;
       background: #ffffff;
       border: 1.5px solid rgba(239, 35, 60, 0.22);
       box-shadow: 0 8px 20px rgba(17, 24, 39, 0.06);
-      padding: 6px;
+      padding: 5px;
     }
     .p-card.food-card .p-img-box {
       width: 100%;
-      max-width: 950px;
-      aspect-ratio: 16 / 5;
-      height: auto;
-      min-height: clamp(190px, 38vw, 260px);
-      max-height: 290px;
+      max-width: 900px;
+      aspect-ratio: 16 / 4.8;
+      min-height: 82px;
+      max-height: 155px;
       margin: 0 auto;
       background: #ffffff;
       border: 3px solid #ffffff;
@@ -510,12 +529,6 @@
         0 0 0 2px var(--accent),
         0 0 0 4px rgba(239, 35, 60, 0.18),
         0 6px 14px rgba(17, 24, 39, 0.1);
-    }
-    .p-card.food-card .p-img-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
     }
 
     .food-price-badge {
@@ -527,58 +540,64 @@
       color: var(--accent-dark);
       border: 1.5px solid var(--accent);
       border-radius: 999px;
-      padding: 2px 10px;
-      font-size: clamp(0.76rem, 3vw, 0.92rem);
+      padding: 2px 11px;
+      font-size: 0.92rem;
       font-weight: 800;
       line-height: 1.2;
       box-shadow: 0 6px 16px rgba(239, 35, 60, 0.2);
       pointer-events: none;
     }
 
+    /* "Top food" Card: Taller Image size w=96px, h=175px */
     .p-card.topfood-card {
       position: relative;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      width: 156px;
+      width: 104px;
       margin: 0 auto;
-      background: transparent;
-      border: none;
-      border-radius: 18px;
-      box-shadow: none;
-      padding: 0;
+      background: #ffffff;
+      border: 1.5px solid rgba(239, 35, 60, 0.25);
+      border-radius: 16px;
+      box-shadow: 0 8px 18px rgba(17, 24, 39, 0.12);
+      padding: 4px;
     }
-    .topfood-slide-item.is-center .p-card.topfood-card { border: none; box-shadow: none; }
+    .topfood-slide-item.is-center .p-card.topfood-card {
+      border-color: var(--accent);
+      box-shadow: 0 12px 24px rgba(239, 35, 60, 0.28);
+    }
     .p-card.topfood-card .p-img-box {
-      width: 146px;
-      height: 205px;
-      min-width: 146px;
-      max-width: 146px;
-      min-height: 205px;
-      max-height: 205px;
+      width: 96px;
+      height: 175px;
+      min-width: 96px;
+      max-width: 96px;
+      min-height: 175px;
+      max-height: 175px;
       aspect-ratio: auto;
       margin: 0;
-      background: transparent;
-      border: none;
-      border-radius: 18px;
-      box-shadow: none;
+      background: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 13px;
+      box-shadow:
+        0 0 0 1.5px var(--accent),
+        0 4px 10px rgba(17, 24, 39, 0.12);
     }
     .topfood-price-badge {
       position: absolute;
       left: 50%;
-      bottom: 10px;
+      bottom: 8px;
       transform: translateX(-50%);
       z-index: 3;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       color: var(--accent-dark);
-      border: none;
+      border: 1.5px solid var(--accent);
       border-radius: 999px;
-      padding: 3px 11px;
-      font-size: 0.82rem;
+      padding: 2px 9px;
+      font-size: 0.74rem;
       font-weight: 800;
-      line-height: 1.2;
+      line-height: 1.15;
       white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(17, 24, 39, 0.14);
+      box-shadow: 0 4px 10px rgba(239, 35, 60, 0.22);
       pointer-events: none;
     }
 
@@ -589,7 +608,10 @@
       margin-right: 4px;
       font-weight: 600;
     }
-    .topfood-price-badge .price-strike { font-size: 0.68rem; margin-right: 3px; }
+    .topfood-price-badge .price-strike {
+      font-size: 0.62rem;
+      margin-right: 3px;
+    }
 
     .p-img-box {
       position: relative;
@@ -601,8 +623,16 @@
       overflow: hidden;
       cursor: pointer;
     }
-    .p-img-box.disabled-img { cursor: pointer; opacity: 0.55; }
-    .p-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .p-img-box.disabled-img {
+      cursor: pointer;
+      opacity: 0.55;
+    }
+    .p-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
 
     .discount-ribbon {
       position: absolute;
@@ -619,10 +649,10 @@
     }
     .p-card.topfood-card .discount-ribbon,
     .drawer-topfood-card .discount-ribbon {
-      top: 8px;
-      left: 8px;
-      font-size: 0.68rem;
-      padding: 2px 8px;
+      top: 6px;
+      left: 6px;
+      font-size: 0.6rem;
+      padding: 1px 6px;
     }
 
     .rating-pill {
@@ -655,7 +685,10 @@
       box-shadow: 0 4px 10px rgba(239, 35, 60, 0.28);
       transition: transform 0.14s ease, background 0.14s ease;
     }
-    .quick-plus-btn:active { transform: scale(0.9); background: var(--accent-dark); }
+    .quick-plus-btn:active {
+      transform: scale(0.9);
+      background: var(--accent-dark);
+    }
 
     .p-stock-pill {
       display: inline-flex;
@@ -678,7 +711,10 @@
       pointer-events: none;
       transition: opacity 0.22s ease;
     }
-    .order-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .order-drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
 
     .order-drawer {
       position: fixed;
@@ -711,7 +747,12 @@
       justify-content: center;
       cursor: pointer;
     }
-    .drawer-handle { width: 42px; height: 5px; border-radius: 999px; background: #cbd5e1; }
+    .drawer-handle {
+      width: 42px;
+      height: 5px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
 
     .drawer-header {
       padding: 6px 18px 12px;
@@ -753,6 +794,7 @@
       text-align: center;
       animation: sadPanelExpand 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
     @keyframes sadPanelExpand {
       0% { opacity: 0; min-height: 92px; transform: scale(0.95) translateY(8px); }
       100% { opacity: 1; min-height: 310px; transform: scale(1) translateY(0); }
@@ -848,8 +890,12 @@
       padding: 10px 12px;
       margin-bottom: 12px;
     }
-    .cart-live-timer-card.expired { background: #fef2f2; border-color: rgba(239, 68, 68, 0.35); }
+    .cart-live-timer-card.expired {
+      background: #fef2f2;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
 
+    /* Aligned Cart Item Card so (+)/(-) stay on one straight column */
     .cart-item-card {
       background: linear-gradient(180deg, #ffffff 0%, #fff8f8 100%);
       border: 1px solid rgba(17, 24, 39, 0.09);
@@ -862,7 +908,14 @@
       margin-bottom: 10px;
       box-shadow: 0 6px 16px rgba(17, 24, 39, 0.05);
     }
-    .cart-item-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .cart-item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
     .cart-item-img {
       width: 64px;
       height: 64px;
@@ -886,6 +939,7 @@
       padding: 4px;
       flex-shrink: 0;
     }
+
     .qty-btn {
       width: 32px;
       height: 32px;
@@ -902,7 +956,14 @@
       box-shadow: 0 4px 10px rgba(239, 35, 60, 0.25);
       cursor: pointer;
     }
-    .qty-value { font-weight: 800; font-size: 0.95rem; font-variant-numeric: tabular-nums; text-align: center; line-height: 1; }
+
+    .qty-value {
+      font-weight: 800;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      line-height: 1;
+    }
 
     .cart-summary-banner {
       background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
@@ -932,8 +993,12 @@
       box-shadow: 0 6px 16px rgba(239, 35, 60, 0.42);
       transition: transform 0.14s ease, filter 0.14s ease;
     }
-    .btn-submit-red:active { transform: scale(0.96); }
-    .btn-submit-red:disabled { opacity: 0.72; }
+    .btn-submit-red:active {
+      transform: scale(0.96);
+    }
+    .btn-submit-red:disabled {
+      opacity: 0.72;
+    }
 
     .order-form-card {
       background: #fff8f8;
@@ -959,51 +1024,70 @@
       margin-top: 14px;
     }
 
-    .drawer-food-carousel-wrap { position: relative; width: 100%; margin-bottom: 10px; }
+    /* Horizontal Swipe Carousel for Drawer "food" Items (Lower Height) */
+    .drawer-food-carousel-wrap {
+      position: relative;
+      width: 100%;
+      margin-bottom: 10px;
+    }
     .drawer-food-carousel-track {
       display: flex;
       flex-direction: row;
-      gap: 0;
+      gap: 12px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
-      padding: 4px 0 10px;
+      padding: 4px 2px 10px;
     }
-    .drawer-food-carousel-track::-webkit-scrollbar { display: none; }
+    .drawer-food-carousel-track::-webkit-scrollbar {
+      display: none;
+    }
     .drawer-food-slide {
-      flex: 0 0 100%;
-      width: 100%;
-      max-width: 100%;
-      padding: 0 2px;
+      flex: 0 0 88%;
+      max-width: 88%;
       scroll-snap-align: center;
       scroll-snap-stop: always;
     }
+    @media (min-width: 576px) {
+      .drawer-food-slide {
+        flex: 0 0 74%;
+        max-width: 74%;
+      }
+    }
 
-    .drawer-topfood-carousel-wrap { position: relative; width: 100%; margin-bottom: 10px; perspective: 1000px; }
+    /* Front-to-Back Horizontal Swipe Carousel for Drawer "Top food" Items (Taller: w=96px, h=175px) */
+    .drawer-topfood-carousel-wrap {
+      position: relative;
+      width: 100%;
+      margin-bottom: 10px;
+      perspective: 950px;
+    }
     .drawer-topfood-carousel-track {
       display: flex;
       flex-direction: row;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
-      padding: 14px calc(50% - 78px) 18px;
+      padding: 14px calc(50% - 52px) 18px;
     }
-    .drawer-topfood-carousel-track::-webkit-scrollbar { display: none; }
+    .drawer-topfood-carousel-track::-webkit-scrollbar {
+      display: none;
+    }
     .drawer-topfood-slide {
-      flex: 0 0 156px;
-      width: 156px;
-      max-width: 156px;
+      flex: 0 0 104px;
+      width: 104px;
+      max-width: 104px;
       scroll-snap-align: center;
       scroll-snap-stop: always;
       position: relative;
       z-index: 1;
-      transform: scale(0.88) translateZ(-20px);
+      transform: scale(0.86) translateZ(-20px);
       opacity: 0.78;
       filter: brightness(0.95);
       transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
@@ -1011,9 +1095,22 @@
                   filter 0.36s ease;
       will-change: transform, opacity;
     }
-    .drawer-topfood-slide.is-prev { z-index: 4; transform: translateX(12px) scale(0.94) rotateY(7deg); opacity: 0.92; }
-    .drawer-topfood-slide.is-next { z-index: 4; transform: translateX(-12px) scale(0.94) rotateY(-7deg); opacity: 0.92; }
-    .drawer-topfood-slide.is-center { z-index: 10; transform: scale(1.06) translateZ(18px); opacity: 1; filter: brightness(1); }
+    .drawer-topfood-slide.is-prev {
+      z-index: 4;
+      transform: translateX(10px) scale(0.92) rotateY(8deg);
+      opacity: 0.9;
+    }
+    .drawer-topfood-slide.is-next {
+      z-index: 4;
+      transform: translateX(-10px) scale(0.92) rotateY(-8deg);
+      opacity: 0.9;
+    }
+    .drawer-topfood-slide.is-center {
+      z-index: 10;
+      transform: scale(1.08) translateZ(16px);
+      opacity: 1;
+      filter: brightness(1);
+    }
 
     .quick-prod-card {
       background: #ffffff;
@@ -1030,20 +1127,26 @@
     }
     .quick-prod-card:active { transform: scale(0.96); }
     .quick-prod-card.disabled-card { opacity: 0.55; }
-    .quick-prod-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: #f1f5f9; }
+    .quick-prod-img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      background: #f1f5f9;
+    }
 
+    /* Matching "food" Card Size (Reduced Height) in Drawer Quick-Add */
     .drawer-food-card {
       position: relative;
       display: flex;
       flex-direction: row;
       align-items: center;
       justify-content: center;
-      width: 100%;
       background: #ffffff;
       border: 1.5px solid rgba(239, 35, 60, 0.22);
       border-radius: 18px;
       box-shadow: 0 8px 20px rgba(17, 24, 39, 0.06);
-      padding: 6px;
+      padding: 5px;
       cursor: pointer;
       transition: transform 0.16s ease;
       height: 100%;
@@ -1053,11 +1156,10 @@
     .drawer-food-img-box {
       position: relative;
       width: 100%;
-      max-width: 950px;
-      aspect-ratio: 16 / 5;
-      height: auto;
-      min-height: clamp(190px, 38vw, 260px);
-      max-height: 290px;
+      max-width: 900px;
+      aspect-ratio: 16 / 4.8;
+      min-height: 82px;
+      max-height: 155px;
       margin: 0 auto;
       background: #ffffff;
       border: 3px solid #ffffff;
@@ -1068,44 +1170,60 @@
         0 0 0 4px rgba(239, 35, 60, 0.18),
         0 6px 14px rgba(17, 24, 39, 0.1);
     }
-    .drawer-food-img-box img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+    .drawer-food-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
 
+    /* Matching "Top food" Card Size (Taller: w=96px, h=175px) in Drawer Quick-Add */
     .drawer-topfood-card {
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      width: 156px;
+      width: 104px;
       margin: 0 auto;
-      background: transparent;
-      border: none;
-      border-radius: 18px;
-      box-shadow: none;
-      padding: 0;
+      background: #ffffff;
+      border: 1.5px solid rgba(239, 35, 60, 0.25);
+      border-radius: 16px;
+      box-shadow: 0 8px 18px rgba(17, 24, 39, 0.12);
+      padding: 4px;
       cursor: pointer;
       transition: transform 0.16s ease;
       height: 100%;
     }
-    .drawer-topfood-slide.is-center .drawer-topfood-card { border: none; box-shadow: none; }
+    .drawer-topfood-slide.is-center .drawer-topfood-card {
+      border-color: var(--accent);
+      box-shadow: 0 12px 24px rgba(239, 35, 60, 0.28);
+    }
     .drawer-topfood-card:active { transform: scale(0.98); }
     .drawer-topfood-card.disabled-card { opacity: 0.55; }
     .drawer-topfood-img-box {
       position: relative;
-      width: 146px;
-      height: 205px;
-      min-width: 146px;
-      max-width: 146px;
-      min-height: 205px;
-      max-height: 205px;
+      width: 96px;
+      height: 175px;
+      min-width: 96px;
+      max-width: 96px;
+      min-height: 175px;
+      max-height: 175px;
       margin: 0;
-      background: transparent;
-      border: none;
-      border-radius: 18px;
+      background: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 13px;
       overflow: hidden;
-      box-shadow: none;
+      box-shadow:
+        0 0 0 1.5px var(--accent),
+        0 4px 10px rgba(17, 24, 39, 0.12);
     }
-    .drawer-topfood-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .drawer-topfood-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
 
     .track-order-card {
       background: #fff8f8;
@@ -1122,8 +1240,14 @@
       padding: 8px 10px;
       margin: 8px 0;
     }
-    .countdown-box.expired { background: #fef2f2; border-color: rgba(239, 68, 68, 0.28); }
-    .countdown-digits { font-variant-numeric: tabular-nums; letter-spacing: 0.5px; }
+    .countdown-box.expired {
+      background: #fef2f2;
+      border-color: rgba(239, 68, 68, 0.28);
+    }
+    .countdown-digits {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+    }
 
     .welcome-backdrop, .oos-backdrop, .notice-backdrop {
       position: fixed;
@@ -1143,7 +1267,10 @@
     }
     .oos-backdrop { z-index: 1080; }
     .notice-backdrop { z-index: 1120; }
-    .welcome-backdrop.open, .oos-backdrop.open, .notice-backdrop.open { opacity: 1; pointer-events: auto; }
+    .welcome-backdrop.open, .oos-backdrop.open, .notice-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
     .welcome-card, .oos-modal-card, .notice-modal-card {
       width: 100%;
       max-width: min(400px, 94vw);
@@ -1159,7 +1286,9 @@
     }
     .welcome-backdrop.open .welcome-card,
     .oos-backdrop.open .oos-modal-card,
-    .notice-backdrop.open .notice-modal-card { transform: scale(1) translateY(0); }
+    .notice-backdrop.open .notice-modal-card {
+      transform: scale(1) translateY(0);
+    }
 
     .signup-form-box {
       background: #ffffff;
@@ -1225,7 +1354,13 @@
       box-shadow: 0 10px 20px rgba(239, 68, 68, 0.16);
       background: #f8fafc;
     }
-    .oos-img-frame img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(35%); }
+    .oos-img-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(35%);
+    }
 
     /* Bottom Pill Nav (5 Items including Account) */
     .mobile-pill-nav-wrap {
@@ -1273,7 +1408,10 @@
       white-space: nowrap;
     }
     .pill-nav-item i { font-size: 1.02rem; }
-    .pill-nav-item.active { color: var(--accent); font-weight: 800; }
+    .pill-nav-item.active {
+      color: var(--accent);
+      font-weight: 800;
+    }
     .pill-nav-item.active::after {
       content: '';
       position: absolute;
@@ -1331,8 +1469,13 @@
 
     @media (min-width: 480px) {
       .fixed-top-controls.container,
-      .cards-scroll-area.container { max-width: 720px; }
-      .promo-hero-banner { min-height: 240px; padding: 22px 24px; }
+      .cards-scroll-area.container {
+        max-width: 720px;
+      }
+      .promo-hero-banner {
+        min-height: 240px;
+        padding: 22px 24px;
+      }
       .cat-chip { min-width: 126px; }
       .cat-chip img, .cat-chip i { width: 106px; height: 74px; }
     }
@@ -1345,7 +1488,6 @@
         src="/icons/foodgo-logo.png"
         alt="FoodGo Logo"
         class="brand-logo-img"
-        decoding="async"
         onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80'"
       />
       <div class="min-w-0">
@@ -1442,7 +1584,7 @@
     </div>
   </nav>
 
-  <!-- Bilingual Pre-Order Notice Popup -->
+  <!-- Bilingual Pre-Order Notice Popup (Shows on clicking image or +) -->
   <div class="notice-backdrop" id="orderNoticeModal" onclick="closeOrderNoticeModal()">
     <div class="notice-modal-card" onclick="event.stopPropagation()">
       <div class="notice-date-pill">
@@ -1474,14 +1616,13 @@
     </div>
   </div>
 
-  <!-- Welcome & Sign Up Modal -->
+  <!-- Welcome & Sign Up Modal (Shows on QR Scan / First Open) -->
   <div class="welcome-backdrop" id="welcomeModal">
     <div class="welcome-card" onclick="event.stopPropagation()">
       <img
         src="/icons/foodgo-logo.png"
         alt="FoodGo Logo"
         class="welcome-logo-img"
-        decoding="async"
         onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80'"
       />
       <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 mb-2 fw-bold" style="font-size: 0.72rem;">
@@ -1494,6 +1635,7 @@
         សូមចុះឈ្មោះ (Sign Up) បង្កើត Account ដើម្បី Order ផ្ទាល់ និងដំឡើង App ដោយស្វ័យប្រវត្តិ។
       </p>
 
+      <!-- Step 1: Welcome Action Buttons -->
       <div id="welcomeIntroActions">
         <button type="button" class="btn btn-danger w-100 fw-bold rounded-pill py-2.5 shadow-sm mb-2" onclick="revealWelcomeSignUpForm()">
           <i class="fa-solid fa-user-plus me-1.5"></i> Sign Up បង្កើត Account
@@ -1503,6 +1645,7 @@
         </button>
       </div>
 
+      <!-- Step 2: Sign Up Form (Name, Phone, Address) -->
       <form id="welcomeSignUpForm" class="signup-form-box mt-2" onsubmit="handleWelcomeSignUp(event)">
         <div class="fw-bold small text-danger mb-2">
           <i class="fa-solid fa-id-card me-1"></i> បង្កើត Account ភ្ញៀវ (Sign Up)
@@ -1527,7 +1670,6 @@
     </div>
   </div>
 
-  <!-- Out of Stock Modal -->
   <div class="oos-backdrop" id="outOfStockModal" onclick="closeOutOfStockModal(event)">
     <div class="oos-modal-card" onclick="event.stopPropagation()">
       <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1.5 mb-2.5 fw-bold" style="font-size: 0.75rem;">
@@ -1535,7 +1677,7 @@
       </span>
 
       <div class="oos-img-frame">
-        <img id="oosModalImg" src="" alt="Out of Stock Product" decoding="async" onerror="this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80'" />
+        <img id="oosModalImg" src="" alt="Out of Stock Product" onerror="this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80'" />
       </div>
 
       <div id="oosModalName" class="fw-bold text-dark mb-1" style="font-size: 1rem;">ឈ្មោះទំនិញ</div>
@@ -1549,7 +1691,7 @@
     </div>
   </div>
 
-  <!-- Customer Account Drawer -->
+  <!-- Customer Account Drawer (Bottom Nav: Account) -->
   <div class="order-drawer-backdrop" id="accountDrawerBackdrop" onclick="closeAccountDrawer()"></div>
   <section class="order-drawer" id="accountDrawer" aria-label="Customer Account">
     <div class="drawer-handle-wrap" onclick="closeAccountDrawer()">
@@ -1683,6 +1825,7 @@
     </div>
 
     <div class="drawer-body">
+      <!-- Same Promo Banner as Home Page -->
       <div class="drawer-promo-banner" id="drawerPromoBanner">
         <button type="button" class="promo-hero-cta" onclick="focusDrawerQuickSearch()">
           បញ្ជាទិញឥឡូវនេះ <i class="fa-solid fa-arrow-right"></i>
@@ -1715,6 +1858,7 @@
           </div>
         </div>
 
+        <!-- Total Banner + Red Submit Order Button Side-by-Side -->
         <div class="cart-summary-banner">
           <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
             <div class="min-w-0">
@@ -1730,8 +1874,10 @@
         <div id="orderFeedback" class="small fw-bold mt-2 text-center"></div>
       </div>
 
+      <!-- Hidden Account Info & GPS Form (Still auto-loads Account & captures GPS on submit) -->
       <div class="order-form-card hidden">
         <form id="orderForm" onsubmit="submitOrder(event)">
+          <!-- Hidden Account Summary Box -->
           <div id="linkedAccountSummaryBox" class="account-summary-pill mb-2.5 hidden">
             <div class="d-flex justify-content-between align-items-center mb-1">
               <span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1 fw-bold" style="font-size: 0.7rem;">
@@ -1744,6 +1890,7 @@
             <div id="linkedAccountDetailsText" class="small text-dark mt-1.5" style="line-height: 1.55;"></div>
           </div>
 
+          <!-- Hidden GPS Field Group (Inputs kept intact for acquireLocationForOrder) -->
           <div id="gpsFieldGroup" class="mb-2.5 hidden">
             <label class="form-label small fw-bold mb-1">
               <i class="fa-solid fa-location-dot text-danger me-1"></i> ទីតាំងដឹកជញ្ជូន (GPS)
@@ -1810,19 +1957,17 @@
     const LAST_TRACK_KEY = 'kimly_last_track_query_v1';
     const ORDER_SYNC_KEY = 'kimly_order_sync_v1';
     const CUSTOMER_ACCOUNT_KEY = 'kimly_customer_account_v1';
-    const PRODUCTS_CACHE_KEY = 'kimly_products_cache_v1';
-    const CATEGORIES_CACHE_KEY = 'kimly_categories_cache_v1';
     const CATEGORY_DEFAULT_IMAGES = {
       'ALL': '/icons/foodgo-banner.png',
       'Top food': '/images/cat-food.png',
       'Food': '/images/cat-food.png'
     };
 
-    const ORDER_PREOPEN_NOTICE_ENABLED = true;
+    // បើក/បិទ សាររង់ចាំថ្ងៃ 11-1-2027 ពេលភ្ញៀវចុចរូប ឬ (+)
+    const ORDER_PREOPEN_NOTICE_ENABLED = false;
 
     let productsCache = [];
     let categoryImagesMap = {};
-    let categoriesApiFailed = false;
     let selectedCategory = 'ALL';
     let bestSellerFoodOnly = false;
     let bestSellerTopFoodOnly = false;
@@ -1838,6 +1983,7 @@
     let trackCountdownTimer = null;
     let serverClockOffsetMs = 0;
 
+    // Auto-slide timers & pause timestamps for "food" and "Top food" carousels
     let foodAutoSlideTimer = null;
     let drawerFoodAutoSlideTimer = null;
     let foodCarouselPauseUntil = 0;
@@ -1852,52 +1998,13 @@
       ? new BroadcastChannel('kimly_orders_channel')
       : null;
 
+    // បំបែក Category "Top food" និង "food" ដាច់ពីគ្នាទាំងស្រុង
     function isTopFoodCategory(cat) {
       return String(cat || '').trim().toLowerCase() === 'top food';
     }
 
     function isFoodCategory(cat) {
       return String(cat || '').trim().toLowerCase() === 'food';
-    }
-
-    function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
-    }
-
-    function loadCachedProducts() {
-      try {
-        const raw = localStorage.getItem(PRODUCTS_CACHE_KEY);
-        if (!raw) return [];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed.map(enrichProduct) : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveCachedProducts(list) {
-      try {
-        localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify(list.slice(0, 120)));
-      } catch {}
-    }
-
-    function loadCachedCategories() {
-      try {
-        const raw = localStorage.getItem(CATEGORIES_CACHE_KEY);
-        if (!raw) return {};
-        const parsed = JSON.parse(raw);
-        return parsed && typeof parsed === 'object' ? parsed : {};
-      } catch {
-        return {};
-      }
-    }
-
-    function saveCachedCategories(map) {
-      try {
-        localStorage.setItem(CATEGORIES_CACHE_KEY, JSON.stringify(map));
-      } catch {}
     }
 
     function loadCustomerAccount() {
@@ -2189,17 +2296,9 @@
     }
 
     async function loadCategoriesFromServer() {
-      // Avoid hammering a broken 500 endpoint on every reload; retry once after 60s
-      if (categoriesApiFailed) return;
       try {
-        const res = await fetchWithTimeout('/api/categories?_t=' + Date.now(), { cache: 'no-store' }, 5000);
-        if (!res.ok) {
-          if (res.status >= 500) {
-            categoriesApiFailed = true;
-            setTimeout(() => { categoriesApiFailed = false; }, 60000);
-          }
-          return;
-        }
+        const res = await fetch('/api/categories?_t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
         const data = await res.json();
         const rows = Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []);
         const nextMap = {};
@@ -2208,10 +2307,7 @@
           const img = String(r.image_url ?? r.image ?? '').trim();
           if (name && img) nextMap[name] = img;
         });
-        if (Object.keys(nextMap).length > 0) {
-          categoryImagesMap = nextMap;
-          saveCachedCategories(nextMap);
-        }
+        categoryImagesMap = nextMap;
       } catch {}
     }
 
@@ -2238,6 +2334,7 @@
           <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1 mb-2 fw-bold" style="font-size: 0.72rem;">
             <i class="fa-solid fa-heart-crack me-1"></i> Empty Cart • Toy Sad
           </span>
+
           <div class="sad-toy-stage" aria-hidden="true">
             <svg viewBox="0 0 180 165" width="168" height="154" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -2254,6 +2351,7 @@
                   <stop offset="100%" stop-color="#0284c7" />
                 </linearGradient>
               </defs>
+
               <ellipse cx="44" cy="48" rx="17" ry="26" transform="rotate(-24 44 48)" fill="url(#toyEarGrad)" stroke="#881337" stroke-width="2.5" />
               <ellipse cx="136" cy="48" rx="17" ry="26" transform="rotate(24 136 48)" fill="url(#toyEarGrad)" stroke="#881337" stroke-width="2.5" />
               <ellipse cx="90" cy="128" rx="34" ry="27" fill="url(#toyBodyGrad)" stroke="#881337" stroke-width="2.5" />
@@ -2277,8 +2375,11 @@
             </svg>
           </div>
           <div class="sad-toy-shadow"></div>
+
           <div class="fw-bold text-dark mb-1" style="font-size: 0.96rem;">${escapeHtml(headline)}</div>
-          <div class="small text-muted mb-3" style="max-width: 280px; line-height: 1.5;">${escapeHtml(subline)}</div>
+          <div class="small text-muted mb-3" style="max-width: 280px; line-height: 1.5;">
+            ${escapeHtml(subline)}
+          </div>
           <button type="button" class="btn btn-danger btn-sm rounded-pill px-4 py-2 fw-bold shadow-sm" onclick="focusDrawerQuickSearch()">
             <i class="fa-solid fa-plus me-1"></i> ជ្រើសរើសមុខម្ហូបបន្ថែម
           </button>
@@ -2295,6 +2396,7 @@
           <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 mb-2 fw-bold" style="font-size: 0.72rem;">
             <i class="fa-solid fa-hands-praying me-1"></i> សូមអរគុណ • Order Sent
           </span>
+
           <div class="happy-toy-stage" aria-hidden="true">
             <svg viewBox="0 0 190 168" width="182" height="160" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -2311,6 +2413,7 @@
                   <stop offset="100%" stop-color="#fcd34d" />
                 </linearGradient>
               </defs>
+
               <circle class="sparkle-dot" cx="28" cy="36" r="5" fill="#f59e0b" />
               <circle class="sparkle-dot s2" cx="162" cy="32" r="5.5" fill="#10b981" />
               <circle class="sparkle-dot s3" cx="168" cy="84" r="4" fill="#ef233c" />
@@ -2331,6 +2434,7 @@
               </g>
             </svg>
           </div>
+
           <div class="fw-bold text-dark mb-1" style="font-size: 1rem;">
             សូមអរគុណច្រើន${safeName ? ` ${safeName}` : ''}! លើកដៃសំពះគោរព 🙏
           </div>
@@ -2692,9 +2796,9 @@
       }
 
       try {
-        const res = await fetchWithTimeout(`/api/orders/track?q=${encodeURIComponent(q)}&_t=${Date.now()}`, {
+        const res = await fetch(`/api/orders/track?q=${encodeURIComponent(q)}&_t=${Date.now()}`, {
           cache: 'no-store'
-        }, 7000);
+        });
         const data = await res.json();
         const rows = Array.isArray(data.data) ? data.data : (Array.isArray(data.orders) ? data.orders : []);
 
@@ -2913,31 +3017,29 @@
     function syncSelectedCategory() {
       if (selectedCategory === 'ALL') return;
       const activeCats = getActiveCategories();
-      if (activeCats.length > 0 && !activeCats.includes(selectedCategory)) selectedCategory = 'ALL';
+      if (!activeCats.includes(selectedCategory)) selectedCategory = 'ALL';
     }
 
     function renderCategoryTabs() {
-      try {
-        syncSelectedCategory();
-        const bar = document.getElementById('categoryTabsBar');
-        const cats = ['ALL', ...getActiveCategories()];
-        bar.innerHTML = cats.map((cat) => {
-          const active = selectedCategory === cat ? 'active' : '';
-          const label = cat === 'ALL' ? 'ទាំងអស់' : cat;
-          const safeCat = encodeURIComponent(cat);
-          const iconCls = getCategoryIconClass(cat);
-          const imgUrl = getCategoryImageUrl(cat);
-          const visualHtml = imgUrl
-            ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(label)}" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" /><i class="fa-solid ${iconCls}" style="display:none;"></i>`
-            : `<i class="fa-solid ${iconCls}"></i>`;
-          return `
-            <button type="button" class="cat-chip ${active}" onclick="selectCategory('${safeCat}')">
-              ${visualHtml}
-              <span>${escapeHtml(label)}</span>
-            </button>
-          `;
-        }).join('');
-      } catch {}
+      syncSelectedCategory();
+      const bar = document.getElementById('categoryTabsBar');
+      const cats = ['ALL', ...getActiveCategories()];
+      bar.innerHTML = cats.map((cat) => {
+        const active = selectedCategory === cat ? 'active' : '';
+        const label = cat === 'ALL' ? 'ទាំងអស់' : cat;
+        const safeCat = encodeURIComponent(cat);
+        const iconCls = getCategoryIconClass(cat);
+        const imgUrl = getCategoryImageUrl(cat);
+        const visualHtml = imgUrl
+          ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(label)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" /><i class="fa-solid ${iconCls}" style="display:none;"></i>`
+          : `<i class="fa-solid ${iconCls}"></i>`;
+        return `
+          <button type="button" class="cat-chip ${active}" onclick="selectCategory('${safeCat}')">
+            ${visualHtml}
+            <span>${escapeHtml(label)}</span>
+          </button>
+        `;
+      }).join('');
     }
 
     function selectCategory(encodedCat) {
@@ -2949,47 +3051,19 @@
     }
 
     async function loadProducts() {
-      const cachedCats = loadCachedCategories();
-      if (Object.keys(cachedCats).length > 0) categoryImagesMap = cachedCats;
-
-      const cachedProds = loadCachedProducts();
-      if (cachedProds.length > 0 && productsCache.length === 0) {
-        productsCache = cachedProds;
-        renderCategoryTabs();
-        renderProducts();
-        renderDrawerQuickProducts();
-      }
-
-      // Fetch categories in background without blocking or breaking products
-      loadCategoriesFromServer().then(() => renderCategoryTabs()).catch(() => {});
-
       try {
-        const res = await fetchWithTimeout('/api/products?_t=' + Date.now(), { cache: 'no-store' }, 8000);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        await loadCategoriesFromServer();
+        const res = await fetch('/api/products?_t=' + Date.now(), { cache: 'no-store' });
         const data = await res.json();
-        const rawList = Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []);
-        const enriched = rawList.map(enrichProduct);
-        if (enriched.length > 0) {
-          productsCache = enriched;
-          saveCachedProducts(productsCache);
-        } else if (productsCache.length === 0) {
-          productsCache = [];
-        }
+        const rawList = Array.isArray(data.data) ? data.data : [];
+        productsCache = rawList.map(enrichProduct);
         renderCategoryTabs();
         renderProducts();
         renderDrawerQuickProducts();
         startFoodAutoSlideCarousels();
       } catch {
-        if (productsCache.length === 0) {
-          document.getElementById('productsGrid').innerHTML = `
-            <div class="col-12 text-center text-danger py-4">
-              <div class="mb-2">មិនអាចទាញបញ្ជីទំនិញបានទេ</div>
-              <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="loadProducts()">
-                <i class="fa-solid fa-rotate-right me-1"></i> ព្យាយាមម្តងទៀត
-              </button>
-            </div>
-          `;
-        }
+        document.getElementById('productsGrid').innerHTML =
+          '<div class="col-12 text-center text-danger py-4">មិនអាចទាញបញ្ជីទំនិញបានទេ</div>';
       }
     }
 
@@ -3010,13 +3084,14 @@
         ? `onclick="notifyOutOfStock('${safeNameForJs}', '${safeImgForJs}')"`
         : `onclick="quickAddFromDrawer(${p.id})"`;
 
+      // 1) "Top food" Card in Drawer: Taller w=96px, h=175px + Front-to-Back 3D Slide
       if (isTopFood) {
         const cardHtml = `
           <div class="drawer-topfood-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
             <div class="drawer-topfood-img-box">
               ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
               <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
-                loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'" />
+                onerror="this.src='${FALLBACK_IMG}'" />
             </div>
             <span class="topfood-price-badge">
               ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
@@ -3028,13 +3103,14 @@
           : `<div class="col-auto">${cardHtml}</div>`;
       }
 
+      // 2) "food" Card in Drawer (Lower Height)
       if (isFood) {
         const cardHtml = `
           <div class="drawer-food-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
             <div class="drawer-food-img-box">
               ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
               <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
-                loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'" />
+                onerror="this.src='${FALLBACK_IMG}'" />
             </div>
             <span class="food-price-badge">
               ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
@@ -3046,12 +3122,13 @@
           : `<div class="col-12">${cardHtml}</div>`;
       }
 
+      // 3) Standard Grid Card in Drawer
       return `
         <div class="col-4">
           <div class="quick-prod-card ${isOut ? 'disabled-card' : ''}" ${clickAttr}>
             <div class="position-relative">
               <img src="${escapeHtml(p.image_url || FALLBACK_IMG)}" alt="${escapeHtml(p.name)}"
-                class="quick-prod-img" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'" />
+                class="quick-prod-img" onerror="this.src='${FALLBACK_IMG}'" />
               ${hasDiscount
                 ? `<span class="badge bg-danger position-absolute top-0 start-0 m-1 rounded-pill" style="font-size: 0.6rem;">-${discountPct}%</span>`
                 : ''}
@@ -3104,6 +3181,7 @@
       return activeIdx;
     }
 
+    // --- "food" Carousel Controls ---
     function slideFoodCarouselTo(index) {
       const track = document.getElementById('foodCarouselTrack');
       if (!track) return;
@@ -3112,8 +3190,7 @@
       const wrapped = ((index % slides.length) + slides.length) % slides.length;
       const target = slides[wrapped];
       if (target) {
-        const targetLeft = target.offsetLeft - (track.clientWidth - target.offsetWidth) / 2;
-        track.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
       }
     }
 
@@ -3137,8 +3214,7 @@
       const wrapped = ((index % slides.length) + slides.length) % slides.length;
       const target = slides[wrapped];
       if (target) {
-        const targetLeft = target.offsetLeft - (track.clientWidth - target.offsetWidth) / 2;
-        track.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
       }
     }
 
@@ -3154,6 +3230,7 @@
       });
     }
 
+    // --- Front-to-Back "Top food" Carousel Controls (Taller: w=96px, h=175px) ---
     function slideTopFoodCarouselTo(index) {
       const track = document.getElementById('topFoodCarouselTrack');
       if (!track) return;
@@ -3240,6 +3317,7 @@
         syncDrawerTopFoodCarouselDots();
       }
 
+      // Auto-slide for "food" (Main)
       foodAutoSlideTimer = setInterval(() => {
         if (document.hidden || Date.now() < foodCarouselPauseUntil) return;
         const track = document.getElementById('foodCarouselTrack');
@@ -3250,6 +3328,7 @@
         slideFoodCarouselTo((cur + 1) % slides.length);
       }, 3200);
 
+      // Auto-slide for "food" (Drawer)
       drawerFoodAutoSlideTimer = setInterval(() => {
         if (document.hidden || Date.now() < drawerFoodCarouselPauseUntil) return;
         if (!document.getElementById('orderDrawer')?.classList.contains('open')) return;
@@ -3261,6 +3340,7 @@
         slideDrawerFoodCarouselTo((cur + 1) % slides.length);
       }, 3200);
 
+      // Auto-slide for "Top food" (Main - Front-to-Back 96x175)
       topFoodAutoSlideTimer = setInterval(() => {
         if (document.hidden || Date.now() < topFoodCarouselPauseUntil) return;
         const track = document.getElementById('topFoodCarouselTrack');
@@ -3271,6 +3351,7 @@
         slideTopFoodCarouselTo((cur + 1) % slides.length);
       }, 2800);
 
+      // Auto-slide for "Top food" (Drawer - Front-to-Back 96x175)
       drawerTopFoodAutoSlideTimer = setInterval(() => {
         if (document.hidden || Date.now() < drawerTopFoodCarouselPauseUntil) return;
         if (!document.getElementById('orderDrawer')?.classList.contains('open')) return;
@@ -3284,83 +3365,84 @@
     }
 
     function renderDrawerQuickProducts() {
-      try {
-        const grid = document.getElementById('drawerQuickProductsGrid');
-        if (!grid) return;
+      const grid = document.getElementById('drawerQuickProductsGrid');
+      if (!grid) return;
 
-        const q = (document.getElementById('drawerQuickSearchInput')?.value || '').trim().toLowerCase();
-        const list = productsCache.filter((p) => {
-          const cat = String(p.category || '').trim();
-          let matchCat = true;
-          if (drawerCategoryFilter === 'TOP_FOOD') matchCat = isTopFoodCategory(cat);
-          else if (drawerCategoryFilter === 'FOOD') matchCat = isFoodCategory(cat);
-          return matchCat && (!q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q));
-        });
+      const q = (document.getElementById('drawerQuickSearchInput')?.value || '').trim().toLowerCase();
+      const list = productsCache.filter((p) => {
+        const cat = String(p.category || '').trim();
+        let matchCat = true;
+        if (drawerCategoryFilter === 'TOP_FOOD') matchCat = isTopFoodCategory(cat);
+        else if (drawerCategoryFilter === 'FOOD') matchCat = isFoodCategory(cat);
+        return matchCat && (!q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q));
+      });
 
-        if (list.length === 0) {
-          grid.innerHTML = '<div class="col-12 text-center text-muted small py-2">មិនមានទំនិញទេ</div>';
-          return;
-        }
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="col-12 text-center text-muted small py-2">មិនមានទំនិញទេ</div>';
+        return;
+      }
 
-        const topFoodItems = list.filter((p) => isTopFoodCategory(p.category));
-        const foodItems = list.filter((p) => isFoodCategory(p.category));
-        const otherItems = (drawerCategoryFilter === 'TOP_FOOD' || drawerCategoryFilter === 'FOOD')
-          ? []
-          : list.filter((p) => !isTopFoodCategory(p.category) && !isFoodCategory(p.category));
+      const topFoodItems = list.filter((p) => isTopFoodCategory(p.category));
+      const foodItems = list.filter((p) => isFoodCategory(p.category));
+      const otherItems = (drawerCategoryFilter === 'TOP_FOOD' || drawerCategoryFilter === 'FOOD')
+        ? []
+        : list.filter((p) => !isTopFoodCategory(p.category) && !isFoodCategory(p.category));
 
-        let html = '';
+      let html = '';
 
-        if (topFoodItems.length > 0) {
-          const topSlidesHtml = topFoodItems.map((p) => buildDrawerQuickCardHtml(p, { isTopFoodSlide: true })).join('');
-          const topDotsHtml = topFoodItems.length > 1
-            ? `<div class="food-carousel-dots" id="drawerTopFoodCarouselDots">${
-                topFoodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideDrawerTopFoodCarouselTo(${i})" aria-label="Top food ទី ${i + 1}"></button>`).join('')
-              }</div>`
-            : '';
-          html += `
-            <div class="col-12">
-              <div class="drawer-topfood-carousel-wrap">
-                <div class="drawer-topfood-carousel-track" id="drawerTopFoodCarouselTrack" onscroll="syncDrawerTopFoodCarouselDots()">
-                  ${topSlidesHtml}
-                </div>
-                ${topDotsHtml}
+      // 1) "Top food" Front-to-Back Carousel (Taller: w=96px, h=175px)
+      if (topFoodItems.length > 0) {
+        const topSlidesHtml = topFoodItems.map((p) => buildDrawerQuickCardHtml(p, { isTopFoodSlide: true })).join('');
+        const topDotsHtml = topFoodItems.length > 1
+          ? `<div class="food-carousel-dots" id="drawerTopFoodCarouselDots">${
+              topFoodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideDrawerTopFoodCarouselTo(${i})" aria-label="Top food ទី ${i + 1}"></button>`).join('')
+            }</div>`
+          : '';
+        html += `
+          <div class="col-12">
+            <div class="drawer-topfood-carousel-wrap">
+              <div class="drawer-topfood-carousel-track" id="drawerTopFoodCarouselTrack" onscroll="syncDrawerTopFoodCarouselDots()">
+                ${topSlidesHtml}
               </div>
+              ${topDotsHtml}
             </div>
-          `;
-        }
+          </div>
+        `;
+      }
 
-        if (foodItems.length > 0) {
-          const slidesHtml = foodItems.map((p) => buildDrawerQuickCardHtml(p, { isFoodSlide: true })).join('');
-          const dotsHtml = foodItems.length > 1
-            ? `<div class="food-carousel-dots" id="drawerFoodCarouselDots">${
-                foodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideDrawerFoodCarouselTo(${i})" aria-label="រូបម្ហូបទី ${i + 1}"></button>`).join('')
-              }</div>`
-            : '';
-          html += `
-            <div class="col-12">
-              <div class="drawer-food-carousel-wrap">
-                <div class="drawer-food-carousel-track" id="drawerFoodCarouselTrack" onscroll="syncDrawerFoodCarouselDots()">
-                  ${slidesHtml}
-                </div>
-                ${dotsHtml}
+      // 2) "food" Carousel (Reduced Height)
+      if (foodItems.length > 0) {
+        const slidesHtml = foodItems.map((p) => buildDrawerQuickCardHtml(p, { isFoodSlide: true })).join('');
+        const dotsHtml = foodItems.length > 1
+          ? `<div class="food-carousel-dots" id="drawerFoodCarouselDots">${
+              foodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideDrawerFoodCarouselTo(${i})" aria-label="រូបម្ហូបទី ${i + 1}"></button>`).join('')
+            }</div>`
+          : '';
+        html += `
+          <div class="col-12">
+            <div class="drawer-food-carousel-wrap">
+              <div class="drawer-food-carousel-track" id="drawerFoodCarouselTrack" onscroll="syncDrawerFoodCarouselDots()">
+                ${slidesHtml}
               </div>
+              ${dotsHtml}
             </div>
-          `;
-        }
+          </div>
+        `;
+      }
 
-        html += otherItems.map((p) => buildDrawerQuickCardHtml(p)).join('');
-        grid.innerHTML = html;
+      // 3) Other Categories
+      html += otherItems.map((p) => buildDrawerQuickCardHtml(p)).join('');
+      grid.innerHTML = html;
 
-        const drawerTopTrack = document.getElementById('drawerTopFoodCarouselTrack');
-        if (drawerTopTrack) {
-          bindCarouselInteractionPause(drawerTopTrack, 'drawer_topfood');
-          syncDrawerTopFoodCarouselDots();
-        }
-        const drawerTrack = document.getElementById('drawerFoodCarouselTrack');
-        if (drawerTrack) {
-          bindCarouselInteractionPause(drawerTrack, 'drawer_food');
-        }
-      } catch {}
+      const drawerTopTrack = document.getElementById('drawerTopFoodCarouselTrack');
+      if (drawerTopTrack) {
+        bindCarouselInteractionPause(drawerTopTrack, 'drawer_topfood');
+        syncDrawerTopFoodCarouselDots();
+      }
+      const drawerTrack = document.getElementById('drawerFoodCarouselTrack');
+      if (drawerTrack) {
+        bindCarouselInteractionPause(drawerTrack, 'drawer_food');
+      }
     }
 
     function buildProductCardHtml(p, options = {}) {
@@ -3387,13 +3469,14 @@
       const { basePrice, finalPrice, discountPct, hasDiscount } = getProductPricing(p);
       const ratingVal = p.rating ? Number(p.rating).toFixed(1) : '4.8';
 
+      // 1) "Top food" Card: Taller Image size w=96px, h=175px
       if (isTopFood) {
         const cardHtml = `
           <div class="p-card topfood-card">
             <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
               ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
               <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
-                loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'" />
+                onerror="this.src='${FALLBACK_IMG}'" />
             </div>
             <span class="topfood-price-badge">
               ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
@@ -3405,13 +3488,14 @@
           : `<div class="col-auto">${cardHtml}</div>`;
       }
 
+      // 2) "food" Card (Reduced Height Slightly)
       if (isFood) {
         const cardHtml = `
           <div class="p-card food-card">
             <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
               ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
               <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
-                loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'" />
+                onerror="this.src='${FALLBACK_IMG}'" />
             </div>
             <span class="food-price-badge">
               ${hasDiscount ? `<span class="price-strike">$${basePrice.toFixed(2)}</span>` : ''}$${finalPrice.toFixed(2)}
@@ -3423,6 +3507,7 @@
           : `<div class="col-12">${cardHtml}</div>`;
       }
 
+      // 3) Standard Product Card
       return `
         <div class="col-6">
           <div class="p-card">
@@ -3430,7 +3515,7 @@
               <div class="p-img-box ${isOut ? 'disabled-img' : ''}" ${imgClickAttr}>
                 ${hasDiscount ? `<span class="discount-ribbon">-${discountPct}%</span>` : ''}
                 <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}"
-                  loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'" />
+                  onerror="this.src='${FALLBACK_IMG}'" />
                 <span class="rating-pill"><i class="fa-solid fa-star"></i> ${ratingVal}</span>
               </div>
               <div class="p-2.5 pb-1.5">
@@ -3459,130 +3544,131 @@
     }
 
     function renderProducts() {
-      try {
-        syncSelectedCategory();
-        syncBestSellerFilterButton();
-        const grid = document.getElementById('productsGrid');
-        const q = (document.getElementById('productSearchInput')?.value || '').trim().toLowerCase();
+      syncSelectedCategory();
+      syncBestSellerFilterButton();
+      const grid = document.getElementById('productsGrid');
+      const q = (document.getElementById('productSearchInput')?.value || '').trim().toLowerCase();
 
-        const filtered = productsCache.filter((p) => {
-          const cat = String(p.category || '').trim();
-          let matchCat = true;
-          if (bestSellerTopFoodOnly) matchCat = isTopFoodCategory(cat);
-          else if (bestSellerFoodOnly) matchCat = isFoodCategory(cat);
-          else matchCat = (selectedCategory === 'ALL' || cat.toLowerCase() === selectedCategory.toLowerCase());
+      const filtered = productsCache.filter((p) => {
+        const cat = String(p.category || '').trim();
+        let matchCat = true;
+        if (bestSellerTopFoodOnly) matchCat = isTopFoodCategory(cat);
+        else if (bestSellerFoodOnly) matchCat = isFoodCategory(cat);
+        else matchCat = (selectedCategory === 'ALL' || cat === selectedCategory);
 
-          const matchQ = !q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q);
-          return matchCat && matchQ;
-        });
+        const matchQ = !q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
 
-        if (filtered.length === 0) {
-          grid.innerHTML = '<div class="col-12 text-center text-muted py-4">មិនមានទំនិញទេ</div>';
-          return;
-        }
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="col-12 text-center text-muted py-4">មិនមានទំនិញទេ</div>';
+        return;
+      }
 
-        if (bestSellerTopFoodOnly || isTopFoodCategory(selectedCategory)) {
-          const slidesHtml = filtered.map((p) => buildProductCardHtml(p, { isTopFoodSlide: true })).join('');
-          const dotsHtml = filtered.length > 1
-            ? `<div class="food-carousel-dots" id="topFoodCarouselDots">${
-                filtered.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideTopFoodCarouselTo(${i})" aria-label="Top food ទី ${i + 1}"></button>`).join('')
-              }</div>`
-            : '';
-          grid.innerHTML = `
-            <div class="col-12">
-              <div class="topfood-carousel-wrapper">
-                <div class="topfood-carousel-track" id="topFoodCarouselTrack" onscroll="syncTopFoodCarouselDots()">
-                  ${slidesHtml}
-                </div>
-                ${dotsHtml}
+      // When filtering exclusively by "Top food"
+      if (bestSellerTopFoodOnly || isTopFoodCategory(selectedCategory)) {
+        const slidesHtml = filtered.map((p) => buildProductCardHtml(p, { isTopFoodSlide: true })).join('');
+        const dotsHtml = filtered.length > 1
+          ? `<div class="food-carousel-dots" id="topFoodCarouselDots">${
+              filtered.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideTopFoodCarouselTo(${i})" aria-label="Top food ទី ${i + 1}"></button>`).join('')
+            }</div>`
+          : '';
+        grid.innerHTML = `
+          <div class="col-12">
+            <div class="topfood-carousel-wrapper">
+              <div class="topfood-carousel-track" id="topFoodCarouselTrack" onscroll="syncTopFoodCarouselDots()">
+                ${slidesHtml}
               </div>
+              ${dotsHtml}
             </div>
-          `;
-          const mainTopTrack = document.getElementById('topFoodCarouselTrack');
-          if (mainTopTrack) {
-            bindCarouselInteractionPause(mainTopTrack, 'main_topfood');
-            syncTopFoodCarouselDots();
-          }
-          return;
-        }
-
-        if (bestSellerFoodOnly || isFoodCategory(selectedCategory)) {
-          const slidesHtml = filtered.map((p) => buildProductCardHtml(p, { isCarouselSlide: true })).join('');
-          const dotsHtml = filtered.length > 1
-            ? `<div class="food-carousel-dots" id="foodCarouselDots">${
-                filtered.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideFoodCarouselTo(${i})" aria-label="រូបភាពទី ${i + 1}"></button>`).join('')
-              }</div>`
-            : '';
-          grid.innerHTML = `
-            <div class="col-12">
-              <div class="food-carousel-wrapper">
-                <div class="food-carousel-track" id="foodCarouselTrack" onscroll="syncFoodCarouselDots()">
-                  ${slidesHtml}
-                </div>
-                ${dotsHtml}
-              </div>
-            </div>
-          `;
-          const mainTrack = document.getElementById('foodCarouselTrack');
-          if (mainTrack) bindCarouselInteractionPause(mainTrack, 'main_food');
-          return;
-        }
-
-        const topFoodItems = filtered.filter((p) => isTopFoodCategory(p.category));
-        const foodItems = filtered.filter((p) => isFoodCategory(p.category));
-        const otherItems = filtered.filter((p) => !isTopFoodCategory(p.category) && !isFoodCategory(p.category));
-
-        let html = '';
-
-        if (topFoodItems.length > 0) {
-          const topSlidesHtml = topFoodItems.map((p) => buildProductCardHtml(p, { isTopFoodSlide: true })).join('');
-          const topDotsHtml = topFoodItems.length > 1
-            ? `<div class="food-carousel-dots" id="topFoodCarouselDots">${
-                topFoodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideTopFoodCarouselTo(${i})" aria-label="Top food ទី ${i + 1}"></button>`).join('')
-              }</div>`
-            : '';
-          html += `
-            <div class="col-12">
-              <div class="topfood-carousel-wrapper">
-                <div class="topfood-carousel-track" id="topFoodCarouselTrack" onscroll="syncTopFoodCarouselDots()">
-                  ${topSlidesHtml}
-                </div>
-                ${topDotsHtml}
-              </div>
-            </div>
-          `;
-        }
-
-        if (foodItems.length > 0) {
-          const slidesHtml = foodItems.map((p) => buildProductCardHtml(p, { isCarouselSlide: true })).join('');
-          const dotsHtml = foodItems.length > 1
-            ? `<div class="food-carousel-dots" id="foodCarouselDots">${
-                foodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideFoodCarouselTo(${i})" aria-label="រូបភាពទី ${i + 1}"></button>`).join('')
-              }</div>`
-            : '';
-          html += `
-            <div class="col-12">
-              <div class="food-carousel-wrapper">
-                <div class="food-carousel-track" id="foodCarouselTrack" onscroll="syncFoodCarouselDots()">
-                  ${slidesHtml}
-                </div>
-                ${dotsHtml}
-              </div>
-            </div>
-          `;
-        }
-
-        html += otherItems.map((p) => buildProductCardHtml(p, { isCarouselSlide: false })).join('');
-        grid.innerHTML = html;
-
+          </div>
+        `;
         const mainTopTrack = document.getElementById('topFoodCarouselTrack');
         if (mainTopTrack) {
           bindCarouselInteractionPause(mainTopTrack, 'main_topfood');
           syncTopFoodCarouselDots();
         }
+        return;
+      }
+
+      // When filtering exclusively by "food"
+      if (bestSellerFoodOnly || isFoodCategory(selectedCategory)) {
+        const slidesHtml = filtered.map((p) => buildProductCardHtml(p, { isCarouselSlide: true })).join('');
+        const dotsHtml = filtered.length > 1
+          ? `<div class="food-carousel-dots" id="foodCarouselDots">${
+              filtered.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideFoodCarouselTo(${i})" aria-label="រូបភាពទី ${i + 1}"></button>`).join('')
+            }</div>`
+          : '';
+        grid.innerHTML = `
+          <div class="col-12">
+            <div class="food-carousel-wrapper">
+              <div class="food-carousel-track" id="foodCarouselTrack" onscroll="syncFoodCarouselDots()">
+                ${slidesHtml}
+              </div>
+              ${dotsHtml}
+            </div>
+          </div>
+        `;
         const mainTrack = document.getElementById('foodCarouselTrack');
         if (mainTrack) bindCarouselInteractionPause(mainTrack, 'main_food');
-      } catch {}
+        return;
+      }
+
+      // When "ALL" is selected: show "Top food" (96x175 3D front-to-back), then "food" (reduced-height banner carousel), then other items
+      const topFoodItems = filtered.filter((p) => isTopFoodCategory(p.category));
+      const foodItems = filtered.filter((p) => isFoodCategory(p.category));
+      const otherItems = filtered.filter((p) => !isTopFoodCategory(p.category) && !isFoodCategory(p.category));
+
+      let html = '';
+
+      if (topFoodItems.length > 0) {
+        const topSlidesHtml = topFoodItems.map((p) => buildProductCardHtml(p, { isTopFoodSlide: true })).join('');
+        const topDotsHtml = topFoodItems.length > 1
+          ? `<div class="food-carousel-dots" id="topFoodCarouselDots">${
+              topFoodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideTopFoodCarouselTo(${i})" aria-label="Top food ទី ${i + 1}"></button>`).join('')
+            }</div>`
+          : '';
+        html += `
+          <div class="col-12">
+            <div class="topfood-carousel-wrapper">
+              <div class="topfood-carousel-track" id="topFoodCarouselTrack" onscroll="syncTopFoodCarouselDots()">
+                ${topSlidesHtml}
+              </div>
+              ${topDotsHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      if (foodItems.length > 0) {
+        const slidesHtml = foodItems.map((p) => buildProductCardHtml(p, { isCarouselSlide: true })).join('');
+        const dotsHtml = foodItems.length > 1
+          ? `<div class="food-carousel-dots" id="foodCarouselDots">${
+              foodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideFoodCarouselTo(${i})" aria-label="រូបភាពទី ${i + 1}"></button>`).join('')
+            }</div>`
+          : '';
+        html += `
+          <div class="col-12">
+            <div class="food-carousel-wrapper">
+              <div class="food-carousel-track" id="foodCarouselTrack" onscroll="syncFoodCarouselDots()">
+                ${slidesHtml}
+              </div>
+              ${dotsHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      html += otherItems.map((p) => buildProductCardHtml(p, { isCarouselSlide: false })).join('');
+      grid.innerHTML = html;
+
+      const mainTopTrack = document.getElementById('topFoodCarouselTrack');
+      if (mainTopTrack) {
+        bindCarouselInteractionPause(mainTopTrack, 'main_topfood');
+        syncTopFoodCarouselDots();
+      }
+      const mainTrack = document.getElementById('foodCarouselTrack');
+      if (mainTrack) bindCarouselInteractionPause(mainTrack, 'main_food');
     }
 
     function addToCart(productId, keepExistingQtyIfPresent = false) {
@@ -3698,7 +3784,7 @@
           <div class="cart-item-card">
             <div class="cart-item-info">
               <img src="${escapeHtml(item.image_url || FALLBACK_IMG)}" alt="${escapeHtml(item.name)}"
-                class="cart-item-img" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'" />
+                class="cart-item-img" onerror="this.src='${FALLBACK_IMG}'" />
               <div class="min-w-0">
                 <div class="fw-bold text-truncate" style="font-size: 0.94rem;">
                   ${escapeHtml(item.name)}
@@ -3864,11 +3950,11 @@
       };
 
       try {
-        const res = await fetchWithTimeout('/api/orders', {
+        const res = await fetch('/api/orders', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
-        }, 12000);
+        });
         const data = await res.json();
 
         if (data.success || data.ok) {
