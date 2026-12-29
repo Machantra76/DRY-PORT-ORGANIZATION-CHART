@@ -2099,53 +2099,6 @@
         setTimeout(() => document.getElementById('signupNameInput')?.focus(), 120);
       }
     }
-    <script>
-(function () {
-  if (window.__foodgoMediaGuardInstalled) return;
-  window.__foodgoMediaGuardInstalled = true;
-
-  const RETRY_LIMIT = 2;
-
-  function buildRetryUrl(src, attempt) {
-    try {
-      const u = new URL(src, window.location.origin);
-      if (u.protocol === 'blob:' || u.protocol === 'data:') return src;
-      u.searchParams.set('_img_retry', String(attempt));
-      return u.toString();
-    } catch {
-      const sep = src.includes('?') ? '&' : '?';
-      return `${src}${sep}_img_retry=${attempt}`;
-    }
-  }
-
-  document.addEventListener('error', function (ev) {
-    const img = ev.target;
-    if (!(img instanceof HTMLImageElement)) return;
-
-    const fallback = (typeof FALLBACK_IMG === 'string' && FALLBACK_IMG)
-      ? FALLBACK_IMG
-      : 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80';
-
-    const currentSrc = img.currentSrc || img.getAttribute('src') || '';
-    if (!currentSrc || currentSrc === fallback) return;
-
-    const attempts = Number(img.dataset.imgRetryCount || '0');
-    if (attempts < RETRY_LIMIT && !currentSrc.startsWith('data:') && !currentSrc.startsWith('blob:')) {
-      img.dataset.imgRetryCount = String(attempts + 1);
-      const nextUrl = buildRetryUrl(currentSrc, attempts + 1);
-      setTimeout(() => {
-        if (img.isConnected) img.src = nextUrl;
-      }, 450 * (attempts + 1));
-      return;
-    }
-
-    if (img.dataset.fallbackApplied !== '1') {
-      img.dataset.fallbackApplied = '1';
-      img.src = fallback;
-    }
-  }, true);
-})();
-</script>
 
     async function handleWelcomeSignUp(e) {
       e.preventDefault();
