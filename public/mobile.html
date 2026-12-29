@@ -1822,6 +1822,7 @@
 
     let productsCache = [];
     let categoryImagesMap = {};
+    let categoriesApiFailed = false;
     let selectedCategory = 'ALL';
     let bestSellerFoodOnly = false;
     let bestSellerTopFoodOnly = false;
@@ -2188,9 +2189,17 @@
     }
 
     async function loadCategoriesFromServer() {
+      // Avoid hammering a broken 500 endpoint on every reload; retry once after 60s
+      if (categoriesApiFailed) return;
       try {
-        const res = await fetchWithTimeout('/api/categories?_t=' + Date.now(), { cache: 'no-store' }, 7000);
-        if (!res.ok) return;
+        const res = await fetchWithTimeout('/api/categories?_t=' + Date.now(), { cache: 'no-store' }, 5000);
+        if (!res.ok) {
+          if (res.status >= 500) {
+            categoriesApiFailed = true;
+            setTimeout(() => { categoriesApiFailed = false; }, 60000);
+          }
+          return;
+        }
         const data = await res.json();
         const rows = Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []);
         const nextMap = {};
@@ -2908,25 +2917,27 @@
     }
 
     function renderCategoryTabs() {
-      syncSelectedCategory();
-      const bar = document.getElementById('categoryTabsBar');
-      const cats = ['ALL', ...getActiveCategories()];
-      bar.innerHTML = cats.map((cat) => {
-        const active = selectedCategory === cat ? 'active' : '';
-        const label = cat === 'ALL' ? 'ទាំងអស់' : cat;
-        const safeCat = encodeURIComponent(cat);
-        const iconCls = getCategoryIconClass(cat);
-        const imgUrl = getCategoryImageUrl(cat);
-        const visualHtml = imgUrl
-          ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(label)}" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" /><i class="fa-solid ${iconCls}" style="display:none;"></i>`
-          : `<i class="fa-solid ${iconCls}"></i>`;
-        return `
-          <button type="button" class="cat-chip ${active}" onclick="selectCategory('${safeCat}')">
-            ${visualHtml}
-            <span>${escapeHtml(label)}</span>
-          </button>
-        `;
-      }).join('');
+      try {
+        syncSelectedCategory();
+        const bar = document.getElementById('categoryTabsBar');
+        const cats = ['ALL', ...getActiveCategories()];
+        bar.innerHTML = cats.map((cat) => {
+          const active = selectedCategory === cat ? 'active' : '';
+          const label = cat === 'ALL' ? 'ទាំងអស់' : cat;
+          const safeCat = encodeURIComponent(cat);
+          const iconCls = getCategoryIconClass(cat);
+          const imgUrl = getCategoryImageUrl(cat);
+          const visualHtml = imgUrl
+            ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(label)}" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" /><i class="fa-solid ${iconCls}" style="display:none;"></i>`
+            : `<i class="fa-solid ${iconCls}"></i>`;
+          return `
+            <button type="button" class="cat-chip ${active}" onclick="selectCategory('${safeCat}')">
+              ${visualHtml}
+              <span>${escapeHtml(label)}</span>
+            </button>
+          `;
+        }).join('');
+      } catch {}
     }
 
     function selectCategory(encodedCat) {
@@ -2949,15 +2960,20 @@
         renderDrawerQuickProducts();
       }
 
+      // Fetch categories in background without blocking or breaking products
+      loadCategoriesFromServer().then(() => renderCategoryTabs()).catch(() => {});
+
       try {
-        await loadCategoriesFromServer();
         const res = await fetchWithTimeout('/api/products?_t=' + Date.now(), { cache: 'no-store' }, 8000);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         const rawList = Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []);
-        productsCache = rawList.map(enrichProduct);
-        if (productsCache.length > 0) {
+        const enriched = rawList.map(enrichProduct);
+        if (enriched.length > 0) {
+          productsCache = enriched;
           saveCachedProducts(productsCache);
+        } else if (productsCache.length === 0) {
+          productsCache = [];
         }
         renderCategoryTabs();
         renderProducts();
@@ -3268,81 +3284,83 @@
     }
 
     function renderDrawerQuickProducts() {
-      const grid = document.getElementById('drawerQuickProductsGrid');
-      if (!grid) return;
+      try {
+        const grid = document.getElementById('drawerQuickProductsGrid');
+        if (!grid) return;
 
-      const q = (document.getElementById('drawerQuickSearchInput')?.value || '').trim().toLowerCase();
-      const list = productsCache.filter((p) => {
-        const cat = String(p.category || '').trim();
-        let matchCat = true;
-        if (drawerCategoryFilter === 'TOP_FOOD') matchCat = isTopFoodCategory(cat);
-        else if (drawerCategoryFilter === 'FOOD') matchCat = isFoodCategory(cat);
-        return matchCat && (!q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q));
-      });
+        const q = (document.getElementById('drawerQuickSearchInput')?.value || '').trim().toLowerCase();
+        const list = productsCache.filter((p) => {
+          const cat = String(p.category || '').trim();
+          let matchCat = true;
+          if (drawerCategoryFilter === 'TOP_FOOD') matchCat = isTopFoodCategory(cat);
+          else if (drawerCategoryFilter === 'FOOD') matchCat = isFoodCategory(cat);
+          return matchCat && (!q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q));
+        });
 
-      if (list.length === 0) {
-        grid.innerHTML = '<div class="col-12 text-center text-muted small py-2">មិនមានទំនិញទេ</div>';
-        return;
-      }
+        if (list.length === 0) {
+          grid.innerHTML = '<div class="col-12 text-center text-muted small py-2">មិនមានទំនិញទេ</div>';
+          return;
+        }
 
-      const topFoodItems = list.filter((p) => isTopFoodCategory(p.category));
-      const foodItems = list.filter((p) => isFoodCategory(p.category));
-      const otherItems = (drawerCategoryFilter === 'TOP_FOOD' || drawerCategoryFilter === 'FOOD')
-        ? []
-        : list.filter((p) => !isTopFoodCategory(p.category) && !isFoodCategory(p.category));
+        const topFoodItems = list.filter((p) => isTopFoodCategory(p.category));
+        const foodItems = list.filter((p) => isFoodCategory(p.category));
+        const otherItems = (drawerCategoryFilter === 'TOP_FOOD' || drawerCategoryFilter === 'FOOD')
+          ? []
+          : list.filter((p) => !isTopFoodCategory(p.category) && !isFoodCategory(p.category));
 
-      let html = '';
+        let html = '';
 
-      if (topFoodItems.length > 0) {
-        const topSlidesHtml = topFoodItems.map((p) => buildDrawerQuickCardHtml(p, { isTopFoodSlide: true })).join('');
-        const topDotsHtml = topFoodItems.length > 1
-          ? `<div class="food-carousel-dots" id="drawerTopFoodCarouselDots">${
-              topFoodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideDrawerTopFoodCarouselTo(${i})" aria-label="Top food ទី ${i + 1}"></button>`).join('')
-            }</div>`
-          : '';
-        html += `
-          <div class="col-12">
-            <div class="drawer-topfood-carousel-wrap">
-              <div class="drawer-topfood-carousel-track" id="drawerTopFoodCarouselTrack" onscroll="syncDrawerTopFoodCarouselDots()">
-                ${topSlidesHtml}
+        if (topFoodItems.length > 0) {
+          const topSlidesHtml = topFoodItems.map((p) => buildDrawerQuickCardHtml(p, { isTopFoodSlide: true })).join('');
+          const topDotsHtml = topFoodItems.length > 1
+            ? `<div class="food-carousel-dots" id="drawerTopFoodCarouselDots">${
+                topFoodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideDrawerTopFoodCarouselTo(${i})" aria-label="Top food ទី ${i + 1}"></button>`).join('')
+              }</div>`
+            : '';
+          html += `
+            <div class="col-12">
+              <div class="drawer-topfood-carousel-wrap">
+                <div class="drawer-topfood-carousel-track" id="drawerTopFoodCarouselTrack" onscroll="syncDrawerTopFoodCarouselDots()">
+                  ${topSlidesHtml}
+                </div>
+                ${topDotsHtml}
               </div>
-              ${topDotsHtml}
             </div>
-          </div>
-        `;
-      }
+          `;
+        }
 
-      if (foodItems.length > 0) {
-        const slidesHtml = foodItems.map((p) => buildDrawerQuickCardHtml(p, { isFoodSlide: true })).join('');
-        const dotsHtml = foodItems.length > 1
-          ? `<div class="food-carousel-dots" id="drawerFoodCarouselDots">${
-              foodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideDrawerFoodCarouselTo(${i})" aria-label="រូបម្ហូបទី ${i + 1}"></button>`).join('')
-            }</div>`
-          : '';
-        html += `
-          <div class="col-12">
-            <div class="drawer-food-carousel-wrap">
-              <div class="drawer-food-carousel-track" id="drawerFoodCarouselTrack" onscroll="syncDrawerFoodCarouselDots()">
-                ${slidesHtml}
+        if (foodItems.length > 0) {
+          const slidesHtml = foodItems.map((p) => buildDrawerQuickCardHtml(p, { isFoodSlide: true })).join('');
+          const dotsHtml = foodItems.length > 1
+            ? `<div class="food-carousel-dots" id="drawerFoodCarouselDots">${
+                foodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideDrawerFoodCarouselTo(${i})" aria-label="រូបម្ហូបទី ${i + 1}"></button>`).join('')
+              }</div>`
+            : '';
+          html += `
+            <div class="col-12">
+              <div class="drawer-food-carousel-wrap">
+                <div class="drawer-food-carousel-track" id="drawerFoodCarouselTrack" onscroll="syncDrawerFoodCarouselDots()">
+                  ${slidesHtml}
+                </div>
+                ${dotsHtml}
               </div>
-              ${dotsHtml}
             </div>
-          </div>
-        `;
-      }
+          `;
+        }
 
-      html += otherItems.map((p) => buildDrawerQuickCardHtml(p)).join('');
-      grid.innerHTML = html;
+        html += otherItems.map((p) => buildDrawerQuickCardHtml(p)).join('');
+        grid.innerHTML = html;
 
-      const drawerTopTrack = document.getElementById('drawerTopFoodCarouselTrack');
-      if (drawerTopTrack) {
-        bindCarouselInteractionPause(drawerTopTrack, 'drawer_topfood');
-        syncDrawerTopFoodCarouselDots();
-      }
-      const drawerTrack = document.getElementById('drawerFoodCarouselTrack');
-      if (drawerTrack) {
-        bindCarouselInteractionPause(drawerTrack, 'drawer_food');
-      }
+        const drawerTopTrack = document.getElementById('drawerTopFoodCarouselTrack');
+        if (drawerTopTrack) {
+          bindCarouselInteractionPause(drawerTopTrack, 'drawer_topfood');
+          syncDrawerTopFoodCarouselDots();
+        }
+        const drawerTrack = document.getElementById('drawerFoodCarouselTrack');
+        if (drawerTrack) {
+          bindCarouselInteractionPause(drawerTrack, 'drawer_food');
+        }
+      } catch {}
     }
 
     function buildProductCardHtml(p, options = {}) {
@@ -3441,128 +3459,130 @@
     }
 
     function renderProducts() {
-      syncSelectedCategory();
-      syncBestSellerFilterButton();
-      const grid = document.getElementById('productsGrid');
-      const q = (document.getElementById('productSearchInput')?.value || '').trim().toLowerCase();
+      try {
+        syncSelectedCategory();
+        syncBestSellerFilterButton();
+        const grid = document.getElementById('productsGrid');
+        const q = (document.getElementById('productSearchInput')?.value || '').trim().toLowerCase();
 
-      const filtered = productsCache.filter((p) => {
-        const cat = String(p.category || '').trim();
-        let matchCat = true;
-        if (bestSellerTopFoodOnly) matchCat = isTopFoodCategory(cat);
-        else if (bestSellerFoodOnly) matchCat = isFoodCategory(cat);
-        else matchCat = (selectedCategory === 'ALL' || cat.toLowerCase() === selectedCategory.toLowerCase());
+        const filtered = productsCache.filter((p) => {
+          const cat = String(p.category || '').trim();
+          let matchCat = true;
+          if (bestSellerTopFoodOnly) matchCat = isTopFoodCategory(cat);
+          else if (bestSellerFoodOnly) matchCat = isFoodCategory(cat);
+          else matchCat = (selectedCategory === 'ALL' || cat.toLowerCase() === selectedCategory.toLowerCase());
 
-        const matchQ = !q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
+          const matchQ = !q || String(p.name).toLowerCase().includes(q) || cat.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
 
-      if (filtered.length === 0) {
-        grid.innerHTML = '<div class="col-12 text-center text-muted py-4">មិនមានទំនិញទេ</div>';
-        return;
-      }
+        if (filtered.length === 0) {
+          grid.innerHTML = '<div class="col-12 text-center text-muted py-4">មិនមានទំនិញទេ</div>';
+          return;
+        }
 
-      if (bestSellerTopFoodOnly || isTopFoodCategory(selectedCategory)) {
-        const slidesHtml = filtered.map((p) => buildProductCardHtml(p, { isTopFoodSlide: true })).join('');
-        const dotsHtml = filtered.length > 1
-          ? `<div class="food-carousel-dots" id="topFoodCarouselDots">${
-              filtered.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideTopFoodCarouselTo(${i})" aria-label="Top food ទី ${i + 1}"></button>`).join('')
-            }</div>`
-          : '';
-        grid.innerHTML = `
-          <div class="col-12">
-            <div class="topfood-carousel-wrapper">
-              <div class="topfood-carousel-track" id="topFoodCarouselTrack" onscroll="syncTopFoodCarouselDots()">
-                ${slidesHtml}
+        if (bestSellerTopFoodOnly || isTopFoodCategory(selectedCategory)) {
+          const slidesHtml = filtered.map((p) => buildProductCardHtml(p, { isTopFoodSlide: true })).join('');
+          const dotsHtml = filtered.length > 1
+            ? `<div class="food-carousel-dots" id="topFoodCarouselDots">${
+                filtered.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideTopFoodCarouselTo(${i})" aria-label="Top food ទី ${i + 1}"></button>`).join('')
+              }</div>`
+            : '';
+          grid.innerHTML = `
+            <div class="col-12">
+              <div class="topfood-carousel-wrapper">
+                <div class="topfood-carousel-track" id="topFoodCarouselTrack" onscroll="syncTopFoodCarouselDots()">
+                  ${slidesHtml}
+                </div>
+                ${dotsHtml}
               </div>
-              ${dotsHtml}
             </div>
-          </div>
-        `;
+          `;
+          const mainTopTrack = document.getElementById('topFoodCarouselTrack');
+          if (mainTopTrack) {
+            bindCarouselInteractionPause(mainTopTrack, 'main_topfood');
+            syncTopFoodCarouselDots();
+          }
+          return;
+        }
+
+        if (bestSellerFoodOnly || isFoodCategory(selectedCategory)) {
+          const slidesHtml = filtered.map((p) => buildProductCardHtml(p, { isCarouselSlide: true })).join('');
+          const dotsHtml = filtered.length > 1
+            ? `<div class="food-carousel-dots" id="foodCarouselDots">${
+                filtered.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideFoodCarouselTo(${i})" aria-label="រូបភាពទី ${i + 1}"></button>`).join('')
+              }</div>`
+            : '';
+          grid.innerHTML = `
+            <div class="col-12">
+              <div class="food-carousel-wrapper">
+                <div class="food-carousel-track" id="foodCarouselTrack" onscroll="syncFoodCarouselDots()">
+                  ${slidesHtml}
+                </div>
+                ${dotsHtml}
+              </div>
+            </div>
+          `;
+          const mainTrack = document.getElementById('foodCarouselTrack');
+          if (mainTrack) bindCarouselInteractionPause(mainTrack, 'main_food');
+          return;
+        }
+
+        const topFoodItems = filtered.filter((p) => isTopFoodCategory(p.category));
+        const foodItems = filtered.filter((p) => isFoodCategory(p.category));
+        const otherItems = filtered.filter((p) => !isTopFoodCategory(p.category) && !isFoodCategory(p.category));
+
+        let html = '';
+
+        if (topFoodItems.length > 0) {
+          const topSlidesHtml = topFoodItems.map((p) => buildProductCardHtml(p, { isTopFoodSlide: true })).join('');
+          const topDotsHtml = topFoodItems.length > 1
+            ? `<div class="food-carousel-dots" id="topFoodCarouselDots">${
+                topFoodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideTopFoodCarouselTo(${i})" aria-label="Top food ទី ${i + 1}"></button>`).join('')
+              }</div>`
+            : '';
+          html += `
+            <div class="col-12">
+              <div class="topfood-carousel-wrapper">
+                <div class="topfood-carousel-track" id="topFoodCarouselTrack" onscroll="syncTopFoodCarouselDots()">
+                  ${topSlidesHtml}
+                </div>
+                ${topDotsHtml}
+              </div>
+            </div>
+          `;
+        }
+
+        if (foodItems.length > 0) {
+          const slidesHtml = foodItems.map((p) => buildProductCardHtml(p, { isCarouselSlide: true })).join('');
+          const dotsHtml = foodItems.length > 1
+            ? `<div class="food-carousel-dots" id="foodCarouselDots">${
+                foodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideFoodCarouselTo(${i})" aria-label="រូបភាពទី ${i + 1}"></button>`).join('')
+              }</div>`
+            : '';
+          html += `
+            <div class="col-12">
+              <div class="food-carousel-wrapper">
+                <div class="food-carousel-track" id="foodCarouselTrack" onscroll="syncFoodCarouselDots()">
+                  ${slidesHtml}
+                </div>
+                ${dotsHtml}
+              </div>
+            </div>
+          `;
+        }
+
+        html += otherItems.map((p) => buildProductCardHtml(p, { isCarouselSlide: false })).join('');
+        grid.innerHTML = html;
+
         const mainTopTrack = document.getElementById('topFoodCarouselTrack');
         if (mainTopTrack) {
           bindCarouselInteractionPause(mainTopTrack, 'main_topfood');
           syncTopFoodCarouselDots();
         }
-        return;
-      }
-
-      if (bestSellerFoodOnly || isFoodCategory(selectedCategory)) {
-        const slidesHtml = filtered.map((p) => buildProductCardHtml(p, { isCarouselSlide: true })).join('');
-        const dotsHtml = filtered.length > 1
-          ? `<div class="food-carousel-dots" id="foodCarouselDots">${
-              filtered.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideFoodCarouselTo(${i})" aria-label="រូបភាពទី ${i + 1}"></button>`).join('')
-            }</div>`
-          : '';
-        grid.innerHTML = `
-          <div class="col-12">
-            <div class="food-carousel-wrapper">
-              <div class="food-carousel-track" id="foodCarouselTrack" onscroll="syncFoodCarouselDots()">
-                ${slidesHtml}
-              </div>
-              ${dotsHtml}
-            </div>
-          </div>
-        `;
         const mainTrack = document.getElementById('foodCarouselTrack');
         if (mainTrack) bindCarouselInteractionPause(mainTrack, 'main_food');
-        return;
-      }
-
-      const topFoodItems = filtered.filter((p) => isTopFoodCategory(p.category));
-      const foodItems = filtered.filter((p) => isFoodCategory(p.category));
-      const otherItems = filtered.filter((p) => !isTopFoodCategory(p.category) && !isFoodCategory(p.category));
-
-      let html = '';
-
-      if (topFoodItems.length > 0) {
-        const topSlidesHtml = topFoodItems.map((p) => buildProductCardHtml(p, { isTopFoodSlide: true })).join('');
-        const topDotsHtml = topFoodItems.length > 1
-          ? `<div class="food-carousel-dots" id="topFoodCarouselDots">${
-              topFoodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideTopFoodCarouselTo(${i})" aria-label="Top food ទី ${i + 1}"></button>`).join('')
-            }</div>`
-          : '';
-        html += `
-          <div class="col-12">
-            <div class="topfood-carousel-wrapper">
-              <div class="topfood-carousel-track" id="topFoodCarouselTrack" onscroll="syncTopFoodCarouselDots()">
-                ${topSlidesHtml}
-              </div>
-              ${topDotsHtml}
-            </div>
-          </div>
-        `;
-      }
-
-      if (foodItems.length > 0) {
-        const slidesHtml = foodItems.map((p) => buildProductCardHtml(p, { isCarouselSlide: true })).join('');
-        const dotsHtml = foodItems.length > 1
-          ? `<div class="food-carousel-dots" id="foodCarouselDots">${
-              foodItems.map((_, i) => `<button type="button" class="food-carousel-dot ${i === 0 ? 'active' : ''}" onclick="slideFoodCarouselTo(${i})" aria-label="រូបភាពទី ${i + 1}"></button>`).join('')
-            }</div>`
-          : '';
-        html += `
-          <div class="col-12">
-            <div class="food-carousel-wrapper">
-              <div class="food-carousel-track" id="foodCarouselTrack" onscroll="syncFoodCarouselDots()">
-                ${slidesHtml}
-              </div>
-              ${dotsHtml}
-            </div>
-          </div>
-        `;
-      }
-
-      html += otherItems.map((p) => buildProductCardHtml(p, { isCarouselSlide: false })).join('');
-      grid.innerHTML = html;
-
-      const mainTopTrack = document.getElementById('topFoodCarouselTrack');
-      if (mainTopTrack) {
-        bindCarouselInteractionPause(mainTopTrack, 'main_topfood');
-        syncTopFoodCarouselDots();
-      }
-      const mainTrack = document.getElementById('foodCarouselTrack');
-      if (mainTrack) bindCarouselInteractionPause(mainTrack, 'main_food');
+      } catch {}
     }
 
     function addToCart(productId, keepExistingQtyIfPresent = false) {
